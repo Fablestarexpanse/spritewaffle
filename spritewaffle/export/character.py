@@ -356,12 +356,14 @@ def _write_bundle(job_root: Path, out_dir: Path, character: str, fps_for, frame_
     js.write_text(json.dumps(meta, indent=2))
     from . import godot                                          # Godot 4: SpriteFrames .tres + scene
     godot_files = godot.write(out_dir, meta, pixel=mode == "indexed")
+    from . import engines                                        # Phaser 3 module + Unity direction component
+    engine_files = engines.write(out_dir, meta, tp_files)
     result = {"aseprite": str(ase_path), "atlas": str(page_files[0]), "pages": [str(p) for p in page_files],
             "engine_json": [str(p) for p in tp_files], "json": str(js), "mode": mode,
-            "godot": [str(p) for p in godot_files],
+            "godot": [str(p) for p in godot_files], "engines": [str(p) for p in engine_files],
             "animations": [a["name"] for a in meta_anims], "colours": len(pal), "skipped": skipped,
             **({"map_pages": map_pages} if map_pages else {})}
-    files = [ase_path, js, *page_files, *tp_files, *godot_files, *sorted(effect_outputs)]
+    files = [ase_path, js, *page_files, *tp_files, *godot_files, *engine_files, *sorted(effect_outputs)]
     files.extend(out_dir / page for pages in map_pages.values() for page in pages)
     if shadow_sheet:
         files += [out_dir / shadow_sheet["image"], out_dir / shadow_sheet["json"]]
