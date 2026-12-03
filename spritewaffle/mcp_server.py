@@ -250,6 +250,18 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return q.eta()
 
     @mcp.tool()
+    def floor_shadows(character: str, job_id: str, squash: float | None = None, slant: float | None = None,
+                      opacity: float | None = None, facing: str | None = None, action: str | None = None) -> dict:
+        """Queue a floor shadow for every frame (CPU), cast from the sprite onto the floor at its feet.
+        squash 0.05-1 (how flat), slant -2..2 (lean; + to screen right), opacity 0.05-1. Saved as NNN_shadow.png
+        next to each frame; the character export writes a full-cell <name>_shadows.png sheet."""
+        job = job_for(character, job_id)
+        args = {k: v for k, v in (("squash", squash), ("slant", slant), ("opacity", opacity), ("facing", facing),
+                                  ("action", action)) if v is not None}
+        task = q.submit(job.root, "shadows", args, profile=job.read_meta()["inputs"].get("profile"))
+        return {"tasks": [task["id"]]}
+
+    @mcp.tool()
     def cast_heights(image: bool = False) -> dict:
         """Every character, creature and animal at its in-game height in pixels, with warnings (e.g. a cat as
         tall as a knight). image=True also writes the chart PNG and returns its path."""

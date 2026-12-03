@@ -51,7 +51,7 @@ def _rel(job: Job, p: Path | None) -> str | None:
 
 def _maps(job: Job, color: Path) -> dict:
     """Reserved slots next to a colour frame: <frame>_depth.png, <frame>_normal.png (null if absent)."""
-    return {kind: _rel(job, alignment.map_path(color, kind)) for kind in alignment.MAP_KINDS}
+    return {kind: _rel(job, alignment.map_path(color, kind)) for kind in alignment.LAYER_KINDS}
 
 
 def _footpoints(folder: Path, frames: list[Path]) -> list:
@@ -123,7 +123,7 @@ def _frame_set(job: Job, facing: str, action: str, n: str, rep: dict, vc: int, e
         k = source_indices.get(edit.source)
         f = use[k] if k is not None else edit.source
         foot = pts[k] if k is not None and k < len(pts) else None
-        maps = {"depth": None, "normal": None}
+        maps = {"depth": None, "normal": None, "shadow": None}
         if edit.replaced or edit.inserted:
             foot = layout.foot_point(timeline.pixels([edit.image])[0])
         elif k is not None:
@@ -227,7 +227,7 @@ def build(job: Job) -> dict:
 
 DEFAULTS = {"schema_version": SCHEMA_VERSION, "mirror_policy": "legacy", "mirror_map": None, "align_feet": False,
             "views": [], "animations": [], "base_job": None}
-FRAME_DEFAULTS = {"mirrored": False, "source_view_index": None, "foot_point": None, "depth": None, "normal": None,
+FRAME_DEFAULTS = {"mirrored": False, "source_view_index": None, "foot_point": None, "depth": None, "normal": None, "shadow": None,
                   "master": None, "downscale": None, "color_unaligned": None}
 
 

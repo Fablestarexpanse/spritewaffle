@@ -1866,6 +1866,7 @@ function paneAnimations(j, st) {
     ${clips ? `<div class="row"><h2 style="margin:0">Animation clips</h2><span class="spacer"></span>
       <button class="ghost" id="ttAnims">Turntable…</button>
       <button class="ghost" id="lightMaps" title="Depth and normal maps for every clip, for lighting in the engine (GPU)">Lighting maps</button>
+      <button class="ghost" id="floorShadows" title="A floor shadow for every frame, cast from the sprite itself (no GPU); exported as its own sheet">Shadows…</button>
       <button class="ghost" id="alignFeet" title="Writes aligned copies with a consistent foot position">${j.inputs.align_feet ? "Re-align feet" : "Align feet"}</button>
       ${j.inputs.align_feet ? `<span class="chip">Alignment enabled</span>` : ""}</div>${clips}` : ""}
     ${generation}
@@ -1898,6 +1899,7 @@ function paneAnimations(j, st) {
   if ($("#ttAnims")) $("#ttAnims").onclick = () => showTurntable(j, Object.keys(byAction).sort()[0]);
   if ($("#alignFeet")) $("#alignFeet").onclick = () => run("align", {}, "Foot alignment queued");
   if ($("#lightMaps")) $("#lightMaps").onclick = () => run("maps", {}, "Lighting maps queued");
+  if ($("#floorShadows")) $("#floorShadows").onclick = () => showShadows(j);
   $("#queueAnim").onclick = () => {
     const [method, motion] = source.split("|");
     const args = {facings: selected, actions: selectedActions, mirror: (j.inputs.mirror_policy || "legacy") === "legacy" ? form.mirror : true};
@@ -2418,6 +2420,45 @@ async function showLibrary() {
   openWorkspaceDialog(d);
   $("#dClose").onclick = () => d.close();
   $$("[data-mapprove]").forEach(b => b.onclick = async () => { await api(`/api/motions/${encodeURIComponent(b.dataset.mapprove)}/approve`, {}); toast("Motion approved"); showLibrary(); lastSig = ""; });
+}
+
+// Floor shadows (core/shadows.py): settings, a live preview on the first frame, then a CPU task for all frames
+function showShadows(j) {
+  const s = {squash: 0.3, slant: 0.45, opacity: 0.45, ...(j.inputs.shadow || {})}, d = $("#dlg");
+  const first = j.actions.map(a => Object.values(a.sets || {}).find(x => x.frames?.length)?.frames?.[0]).find(Boolean);
+  d.innerHTML = `<h2>Floor shadows <span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
+    <p class="hint" style="margin-top:0">Each frame's shadow is cast from the sprite itself onto the floor at its feet, saved beside the frame
+      (NNN_shadow.png) and exported as its own sheet. Pixel art gets a hard shadow, other styles a soft one.</p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+      <canvas id="shPrev" width="1" height="1" style="image-rendering:pixelated;background:#8a8f7a;border-radius:6px"></canvas>
+      <div class="field" style="min-width:240px">
+        <label>How flat <input type="range" id="shSquash" min="0.05" max="1" step="0.05" value="${s.squash}"></label>
+        <label>Lean (left ↔ right) <input type="range" id="shSlant" min="-2" max="2" step="0.05" value="${s.slant}"></label>
+        <label>Darkness <input type="range" id="shOpacity" min="0.05" max="1" step="0.05" value="${s.opacity}"></label>
+        <button class="primary" id="shGo">Make shadows for every clip</button>
+      </div></div>`;
+  openWorkspaceDialog(d);
+  $("#dClose").onclick = () => d.close();
+  const img = new Image();
+  const draw = () => {
+    if (!img.complete || !img.naturalWidth) return;
+    const w = img.naturalWidth, h = img.naturalHeight, k = Math.max(2, Math.floor(260 / h)), cv = $("#shPrev"), x = cv.getContext("2d");
+    cv.width = w * k; cv.height = h * k; x.imageSmoothingEnabled = false;
+    const t = document.createElement("canvas"); t.width = w; t.height = h; const tx = t.getContext("2d"); tx.drawImage(img, 0, 0);
+    const src = tx.getImageData(0, 0, w, h).data, out = tx.createImageData(w, h);
+    let foot = 0; for (let i = 3; i < src.length; i += 4) if (src[i]) foot = Math.max(foot, Math.floor((i >> 2) / w) + 1);
+    const sq = +$("#shSquash").value, sl = +$("#shSlant").value, op = +$("#shOpacity").value;
+    for (let p = 0; p < w * h; p++) if (src[p * 4 + 3]) {
+      const yy = Math.floor(p / w), xx = p % w, up = Math.max(0, foot - (yy + 0.5));
+      const sx = Math.round(xx + up * sl), sy = Math.round(foot - 0.5 - up * sq);
+      for (const [ax, ay] of [[sx, sy], [sx, sy - 1], [sx - 1, sy]]) if (ax >= 0 && ax < w && ay >= 0 && ay < h) out.data[(ay * w + ax) * 4 + 3] = op * 255;
+    }
+    x.clearRect(0, 0, cv.width, cv.height);
+    tx.putImageData(out, 0, 0); x.drawImage(t, 0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
+  };
+  if (first) { img.onload = draw; img.src = first; } else $("#shPrev").replaceWith(Object.assign(document.createElement("p"), {className: "muted", textContent: "No finished frames yet."}));
+  ["#shSquash", "#shSlant", "#shOpacity"].forEach(id => $(id).oninput = draw);
+  $("#shGo").onclick = () => { run("shadows", {squash: +$("#shSquash").value, slant: +$("#shSlant").value, opacity: +$("#shOpacity").value}, "Shadows queued"); d.close(); };
 }
 
 // Cast heights: every character, creature and animal at its game size on one floor (core/cast.py)

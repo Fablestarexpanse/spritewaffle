@@ -624,6 +624,14 @@ def cmd_views3d(a):
         _print(views3d.views(job, count=a.count, seed=a.seed, only=only))
 
 
+def cmd_shadows(a):
+    from .core import shadows
+    job = _job(a.job)
+    if a.squash is not None or a.slant is not None or a.opacity is not None:
+        shadows.set_settings(job, a.squash, a.slant, a.opacity)
+    _print(shadows.make(job, a.facing, a.action))
+
+
 def cmd_cast(a):
     from .core import cast
     es = cast.entries()
@@ -1092,6 +1100,10 @@ def build() -> argparse.ArgumentParser:
         (("--note",), {"help": "extra words for the 3D steps, e.g. 'six legs'"}),
         (("--only",), {"metavar": "YAW,YAW", "help": "re-roll these views"}),
         (("--seed",), {"type": int}))
+    cmd("shadows", cmd_shadows, "a floor shadow for every frame, cast from the sprite (CPU)", JOB, OPT_FACING, OPT_ACTION,
+        (("--squash",), {"type": float, "help": "0.05-1, how flat (default 0.3)"}),
+        (("--slant",), {"type": float, "help": "-2..2, lean; + to screen right (default 0.45)"}),
+        (("--opacity",), {"type": float, "help": "0.05-1 (default 0.45)"}))
     cmd("cast", cmd_cast, "every character, creature and animal at its game height; --out writes the chart PNG",
         (("--out",), {"help": "chart PNG path"}))
     cmd("describe", cmd_describe, "write the job's description from its anchor image (local vision model)", JOB,

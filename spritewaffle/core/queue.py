@@ -172,6 +172,12 @@ def _stages():
         rep = texture.generate(job, seed=a.get("seed"), only=a.get("only"))
         return {"variants": len(rep["variants"])}
 
+    def shadows(job, prof, a):
+        from . import shadows as shadowmod
+        if any(k in a for k in ("squash", "slant", "opacity")):
+            shadowmod.set_settings(job, a.get("squash"), a.get("slant"), a.get("opacity"))
+        return shadowmod.make(job, a.get("facing"), a.get("action"))
+
     def describe(job, prof, a):
         return {"description": generate.describe_anchor(job, seed=a.get("seed"))}
 
@@ -200,12 +206,12 @@ def _stages():
     gpu = {"texture": texture_gen, "model3d": model3d, "effect_render": effect_render, "sheet": sheet, "anchor": anchor, "facings": facings, "action": action, "transfer": transfer, "bridge": bridge,
            "ortho": ortho, "maps": maps,
            "views_model": views_model, "views": views, "describe": describe}
-    cpu = {"effect_process": effect_process, "mirror": mirror, "stack": stack, "flow": flow, "extract": extract, "select": select, "pixelize": pixelize, "qa": qa, "export": export, "align": align,
+    cpu = {"shadows": shadows, "effect_process": effect_process, "mirror": mirror, "stack": stack, "flow": flow, "extract": extract, "select": select, "pixelize": pixelize, "qa": qa, "export": export, "align": align,
            "texture_retile": texture_retile}
     return {**{k: ("gpu", f) for k, f in gpu.items()}, **{k: ("cpu", f) for k, f in cpu.items()}}
 
 
-STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views", "describe")
+STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views", "describe", "shadows")
 POST_ACTION = ("select", "pixelize", "qa", "export")
 # stages after which the asset manifest (core/manifest.py) is rebuilt
 MANIFEST_STAGES = ("anchor", "facings", "sheet", "pixelize", "mirror", "flow", "transfer", "export", "align", "maps", "views")

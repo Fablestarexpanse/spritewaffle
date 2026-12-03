@@ -13,6 +13,7 @@ Use `spritewaffle --help` to list the 51 top-level commands and
 | Jobs and preferences | `studio jobs`, `studio job`, `studio create-job`, `studio update-job`, `archive` | `status`, `studio` |
 | Anchor, sheet import, facings, and actions | `anchor`, `sheet-import`, `facings`, `action`, `animate`, `approve` | `generate`, `animate`, `animate_all`, `approve`, `studio` with `run-stage` |
 | Time estimate before an animate batch; queue time left (Animations panel, Queue pill) | `animate --estimate` | `estimate_animate`, `queue_eta` |
+| Floor shadows per frame (Animations → Shadows…) | `shadows --squash --slant --opacity` | `floor_shadows` |
 | Cast heights: everyone at game size on one floor (Project → Cast heights…) | `cast --out chart.png` | `cast_heights` |
 | Describe an anchor from its image (Anchor → Describe it for me) | `describe` | `describe_anchor` |
 | Disk use and permanent deletes of archived jobs, backups, kept takes (Project → Disk use…) | `storage`, `storage --delete-archived … --yes` | `disk_use`, `delete_storage`, `studio` with `disk-use` / `delete-storage` |

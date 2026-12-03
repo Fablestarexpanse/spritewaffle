@@ -13,6 +13,7 @@ from ..frames import layout, video
 from . import camera, fsutil
 
 MAP_KINDS = ("depth", "normal")
+LAYER_KINDS = MAP_KINDS + ("shadow",)   # files next to a frame that alignment moves with it
 METADATA_NAME = "alignment.json"
 
 
@@ -21,13 +22,13 @@ def map_path(frame: Path, kind: str) -> Path:
 
 
 def _snapshot(root: Path, files: list[Path], border: int) -> dict:
-    maps = [map_path(frame, kind) for frame in files for kind in MAP_KINDS]
+    maps = [map_path(frame, kind) for frame in files for kind in LAYER_KINDS]
     return receipt.snapshot(root, [*files, *maps], {"canvas_border_px": border})
 
 
 def _derived_images(directory: Path) -> set[Path]:
     return set(video.colour_frames(directory)).union(
-        *(directory.glob(f"[0-9][0-9][0-9]_{kind}.png") for kind in MAP_KINDS))
+        *(directory.glob(f"[0-9][0-9][0-9]_{kind}.png") for kind in LAYER_KINDS))
 
 
 def metadata(directory: Path) -> dict:
@@ -82,7 +83,7 @@ def rebuild(job, profile, directory: Path, border: int) -> dict:
         aligned, points, warnings, offsets = layout.align_feet_with_offsets(cells, border=border)
         maps = []
         for source, cell, offset in zip(sources, cells, offsets):
-            for kind in MAP_KINDS:
+            for kind in LAYER_KINDS:
                 auxiliary = map_path(source, kind)
                 if auxiliary.is_file():
                     with Image.open(auxiliary) as image:

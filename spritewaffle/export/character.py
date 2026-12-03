@@ -89,10 +89,13 @@ def collect(job_root: Path, frame_set: str = "12f", require_pass: bool = True) -
             if any(m and m.exists() for m in mp):
                 maps[kind] = np.stack([np.array(Image.open(m).convert("RGBA")) if m and m.exists() else np.zeros_like(cells[0])
                                        for m in mp])
+        sh = _map_files(items, images, "shadow")                  # floor shadows: own full-cell sheet
+        shadow = (np.stack([np.array(Image.open(m).convert("RGBA")) if m and m.exists() else np.zeros_like(cells[0])
+                            for m in sh]) if any(m and m.exists() for m in sh) else None)
         pl = sd / "placements.json"
         places = json.loads(pl.read_text()) if pl.exists() else []
         pivot = transform.get("pivot") or (places[0].get("pivot") if places else None)
-        anims.append({"name": f"{action}_{facing}", "facing": facing, "action": action, "cells": cells,
+        anims.append({"name": f"{action}_{facing}", "facing": facing, "action": action, "cells": cells, "shadow": shadow,
                       "loop": playback.loop, "playback": playback,
                       "pivot": pivot or feet_pivot(cells), "maps": maps, "timeline": items, "clip": clip,
                       "alignment_offsets": offsets})
@@ -150,7 +153,7 @@ def _input_snapshot(root: Path, fps_for, frame_set: str, require_pass: bool, pro
         aligned_dir = directory / "frames_aligned"
         if any(image.parent == aligned_dir for image in images):
             files.append(aligned_dir / alignment.METADATA_NAME)
-        for kind in alignment.MAP_KINDS:
+        for kind in alignment.LAYER_KINDS:
             files.extend(path for path in _map_files(items, images, kind) if path is not None)
         if edits := timeline.export_settings(items):
             settings.setdefault("timeline", {})[f"{facing}/{action}"] = edits
@@ -332,6 +335,10 @@ def _write_bundle(job_root: Path, out_dir: Path, character: str, fps_for, frame_
         if any(kind in a.get("maps", {}) for a in anims):
             map_pages[kind] = [p.name for p in atlasmod.save_map_pages(out_dir, f"{base}_{kind}",
                                                                       atlasmod.map_pages(pages, layout, anims, kind, extrude))]
+    from ..core import shadows as shadowmod
+    for old in out_dir.glob(f"{base}_shadows.*"):
+        old.unlink()
+    shadow_sheet = shadowmod.sheet(anims, out_dir, base)
     for ma in meta_anims:
         ma.pop("row", None)
         ma["frames_atlas"] = layout[ma["name"]]["frames"]
@@ -343,7 +350,8 @@ def _write_bundle(job_root: Path, out_dir: Path, character: str, fps_for, frame_
             **({"palette": [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in pal.tolist()]} if mode == "indexed" else {}),
             "pages": [{"image": p.name, "w": int(pg.shape[1]), "h": int(pg.shape[0])} for p, pg in zip(page_files, pages)],
             "max_size": max_size, "mirror": mirror, "pot": pot, "extrude": extrude, "animations": meta_anims,
-            "skipped": skipped, **({"map_pages": map_pages} if map_pages else {})}
+            "skipped": skipped, **({"map_pages": map_pages} if map_pages else {}),
+            **({"shadows": shadow_sheet} if shadow_sheet else {})}
     js = out_dir / f"{character}_atlas.json"
     js.write_text(json.dumps(meta, indent=2))
     from . import godot                                          # Godot 4: SpriteFrames .tres + scene
@@ -355,4 +363,7 @@ def _write_bundle(job_root: Path, out_dir: Path, character: str, fps_for, frame_
             **({"map_pages": map_pages} if map_pages else {})}
     files = [ase_path, js, *page_files, *tp_files, *godot_files, *sorted(effect_outputs)]
     files.extend(out_dir / page for pages in map_pages.values() for page in pages)
+    if shadow_sheet:
+        files += [out_dir / shadow_sheet["image"], out_dir / shadow_sheet["json"]]
+        result["shadows"] = shadow_sheet
     return result, files
