@@ -181,7 +181,10 @@ def quantize(occ: np.ndarray, colour: np.ndarray, k: int, palette: list[str] | N
 # Orthographic, the camera `elevation` degrees above the horizon, lambert-lit, on flat #00FF00.
 
 def _view(pos, col, faces, yaw, elevation=0.0, size=1024, frac=0.45, samples=1_500_000, seed=0, light=(-0.4, 0.6, 0.7),
-         foot=None, cx=0.5):
+         foot=None, cx=0.5, origin=None, height=None):
+    """origin + height (model units): a fixed root and scale for animation frames, so the figure neither
+    drifts nor resizes between frames (a jump rises instead of shrinking). Without them each frame is fitted
+    to its own bounds."""
     rng = np.random.default_rng(seed)
     a, b, c = pos[faces[:, 0]], pos[faces[:, 1]], pos[faces[:, 2]]
     nrm = np.cross(b - a, c - a)
@@ -196,7 +199,7 @@ def _view(pos, col, faces, yaw, elevation=0.0, size=1024, frac=0.45, samples=1_5
     pts = pos[f[:, 0]] * w[:, None] + pos[f[:, 1]] * u[:, None] + pos[f[:, 2]] * v[:, None]
     cols = col[f[:, 0]] * w[:, None] + col[f[:, 1]] * u[:, None] + col[f[:, 2]] * v[:, None]
     n = nrm[tri] / np.maximum(np.linalg.norm(nrm[tri], axis=1, keepdims=True), 1e-12)
-    centre = (pos.min(0) + pos.max(0)) / 2
+    centre = np.asarray(origin, float) if origin is not None else (pos.min(0) + pos.max(0)) / 2
     pts = pts - centre
     phi = np.radians(-yaw)                       # model front (+z) turned to face direction `yaw`
     R = np.array([[np.cos(phi), 0, np.sin(phi)], [0, 1, 0], [-np.sin(phi), 0, np.cos(phi)]])
@@ -210,10 +213,12 @@ def _view(pos, col, faces, yaw, elevation=0.0, size=1024, frac=0.45, samples=1_5
     L = np.array(light) / np.linalg.norm(light)
     shade = 0.45 + 0.55 * np.clip(nn @ L, 0, 1)
     rgb = np.clip(cols * shade[:, None], 0, 255)
-    H = p[:, 1].max() - p[:, 1].min()
+    H = float(height) if height else p[:, 1].max() - p[:, 1].min()
     k = size * frac / H
     sx = np.round(size * cx + p[:, 0] * k).astype(int)
-    if foot is None:
+    if origin is not None:                       # the origin (the floor under the root) sits on the foot line
+        sy = np.round(size * (foot if foot is not None else 0.5 + frac / 2) - p[:, 1] * k).astype(int)
+    elif foot is None:
         sy = np.round(size / 2 - (p[:, 1] - (p[:, 1].max() + p[:, 1].min()) / 2) * k).astype(int)
     else:                                        # lowest point on the anchor's foot line
         sy = np.round(size * foot - (p[:, 1] - p[:, 1].min()) * k).astype(int)
@@ -253,13 +258,13 @@ def drop_floor(pos, col, faces, band=0.006, share=0.15, span=0.85):
 
 
 def view(pos, col, faces, yaw, elevation=0.0, size=1024, frac=0.45, samples=1_500_000, seed=0, light=(-0.4, 0.6, 0.7),
-         foot=None, cx=0.5, work=256):
+         foot=None, cx=0.5, work=256, origin=None, height=None):
     """Render at `work` px (dense enough that no far surface shows through gaps), then scale up to `size`.
     Measured 2026-11-27: rendered straight at 1024 px the chest's lock and the goblin's face showed through
     from the back, and H3 drew those back views as front views."""
     from PIL import Image
     small = _view(pos, col, faces, yaw, elevation, size=min(size, work), frac=frac, samples=samples, seed=seed,
-                  light=light, foot=foot, cx=cx)
+                  light=light, foot=foot, cx=cx, origin=origin, height=height)
     if size <= work:
         return small
     return np.array(Image.fromarray(small).resize((size, size), Image.BICUBIC))

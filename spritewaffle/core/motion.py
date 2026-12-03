@@ -58,6 +58,39 @@ def add(name: str, job: Job, facing: str, action: str, base: str | Path | None =
     return meta
 
 
+def add_clip(name: str, clip: str | Path, action: str, facing: str, base: str | Path | None = None,
+             notes: str = "", method: str | None = None) -> dict:
+    """Put a clip made outside a job (e.g. the 3D mannequin) into the library as a motion in review."""
+    if not NAME.match(name):
+        raise ValueError("motion name: letters, digits, _ and - only")
+    if method is not None and method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}")
+    d = library(base) / name
+    d.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(clip, d / "clip.mp4")
+    meta = {"name": name, "action": action, "facing": facing, "frames": _count_frames(d / "clip.mp4"),
+            "source": "3D mannequin (core/mannequin.py)", "status": "review", "notes": notes, "method": method,
+            "added": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    (d / "motion.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
+def make_mannequin(action: str, facings: list[str], body: str = "adult", elevation: float = 0.0,
+                   base: str | Path | None = None) -> list[dict]:
+    """Render 3D mannequin driving clips (CPU, about 8 s each) and add them to the library in review,
+    named <action>_<facing>_3d (or _3d_chibi), recommended transfer TARA."""
+    import tempfile
+    from . import mannequin
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in facings:
+            name = f"{action}_{f}_3d" + ("_chibi" if body == "chibi" else "")
+            clip = mannequin.render_clip(Path(tmp) / f"{name}.mp4", action, f, body, elevation=elevation)
+            out.append(add_clip(name, clip, action, f, base, notes=f"3D mannequin ({body}), camera {elevation:g} deg",
+                                method="tara"))
+    return out
+
+
 def get(name: str, base: str | Path | None = None) -> dict:
     if not isinstance(name, str) or not NAME.fullmatch(name):
         raise ValueError("motion name: letters, digits, _ and - only")

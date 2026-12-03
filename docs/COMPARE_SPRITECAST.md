@@ -41,3 +41,27 @@ palettes; style sets; lighting (depth/normal) maps per frame; 16-32 views from a
 6. **3D-guided animation:** a rigged mannequin's motion rendered with our mesh viewer and redrawn per frame by H3
    (like our 3D views, but moving). Biggest gain in consistency; needs a rig + skinning in the viewer and CC0
    mannequin/motion assets (download needs Ronan's OK). L.
+
+## UI and flow, side by side
+
+| | SpriteCast | SpriteWaffle |
+|---|---|---|
+| Where you work | in chat with Claude; it asks only for what is missing (size, facing, camera, style) | a browser studio: job list, then Anchor > Facings > Animations > Export tabs |
+| Before spending | renders the free 3D guide, states the cost, waits for an OK | renders are free (local GPU); now an estimate of time and GPU renders before a batch |
+| Approval | the person says yes to each paid step | Approve buttons on anchor, facings, views; takes keep every re-roll |
+| Fixing by hand | single-purpose pages: touch-up (paint red = clear, green = restore from the drawing, blue = a prop's front piece; polygon tool), body proportions, pixel edit | timeline editor, pixel editor, frame repair, per-view prompt editor |
+| Languages | five (EN, ES, PT-BR, KO, ZH, JA pages and docs) | English only |
+| First run | "try SpriteCast": a free run on a bundled example | doctor command; no sample project |
+
+Ideas from their flow still open (not built):
+- **Ask only for what is missing**: our New asset forms ask everything up front; a short guided "new character" path
+  (describe -> anchor -> approve -> facings -> pick actions -> go) with defaults would suit a first-time user.
+- **Restore-from-original brush** (their green paint): paint back pixels a cut-out removed, from the source frame.
+- **A sample project** shipped with the repo so a new user can click through every tab before rendering anything.
+- **Front piece for props** a character stands inside (arches, chairs): a second layer drawn over the character.
+
+## Built 2026-12-03 (our own versions)
+Palette presets (8 classic + 2 SpriteWaffle OKLCH ramp palettes); time estimate before batches and queue time
+left; cast heights chart; floor shadows per frame from the sprite's own silhouette (own export sheet); Phaser 3
+module and Unity direction component in the character export; a procedural 3D mannequin (adult / chibi; idle,
+walk, run, jump, attack) that renders driving clips at any facing and camera for TARA / flow.

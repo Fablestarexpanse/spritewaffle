@@ -789,6 +789,8 @@ def cmd_motion(a):
         _print(motion.add(a.name, _job(a.job), a.facing, a.action, notes=a.notes or "", method=a.method))
     elif a.sub == "approve":
         _print(motion.approve(a.name))
+    elif a.sub == "mannequin":
+        _print(motion.make_mannequin(a.action, _csv(a.facings) or ["S"], a.body, a.elevation))
     else:
         for m in motion.list_all():
             rec = f"  [{m['method']} recommended]" if m.get("method") else ""
@@ -1165,6 +1167,11 @@ def build() -> argparse.ArgumentParser:
     ma.add_argument("--notes")
     ma.add_argument("--method", choices=("flow", "tara"), help="recommended transfer for this motion")
     mp.add_parser("approve", help="approve a motion for use").add_argument("name")
+    mq = mp.add_parser("mannequin", help="render 3D mannequin driving clips into the library (review)")
+    mq.add_argument("--action", required=True, choices=("idle", "walk", "run", "jump", "attack"))
+    mq.add_argument("--facings", help="comma list, default S")
+    mq.add_argument("--body", choices=("adult", "chibi"), default="adult")
+    mq.add_argument("--elevation", type=float, default=0.0, help="camera degrees above the horizon")
     mp.add_parser("list", help="list motions")
     for spp in mp.choices.values():
         spp.set_defaults(fn=cmd_motion)

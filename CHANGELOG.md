@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **3D driving clips:** Motion library → *Make 3D driving clips…* renders a 3D mannequin (adult or chibi) doing idle, walk, run, jump or attack at any facing and camera, for TARA / flow.
+- **Floor shadows** per frame (Animations → Shadows…), exported as their own sheet.
+- **Cast heights** (Project menu): the whole cast at game size on one floor.
+- **Palette presets:** PICO-8, Game Boy, DawnBringer 16, Sweetie 16, ENDESGA 32, C64, ZX Spectrum, CGA and two SpriteWaffle palettes.
+- **Time estimates** before queueing animations, and time left on the queue.
+- Character exports also write a **Phaser 3** helper module and a **Unity** direction component.
 - **Project → Disk use…** shows what takes the space and can permanently delete archived jobs, backups and a job's kept takes (`spritewaffle storage`, MCP `disk_use` / `delete_storage`).
 - Clip QA badges say why in plain words; the reason shows under the badge.
 - **Describe it for me** on Anchor writes the description of an imported image (`spritewaffle describe`, MCP `describe_anchor`).

@@ -2411,6 +2411,17 @@ async function showLibrary() {
   d.innerHTML = `<h2>Motion library <span class="badge warn">experimental</span><span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
     <p class="muted" style="margin-top:0">Approved driving clips reused across the cast (Animations → Source). Use a plain grey mannequin:
       a costumed driver leaks its look into the result. Add clips from an animation's detail view.</p>
+    <details style="margin:0 0 12px"><summary>Make 3D driving clips…</summary>
+      <p class="hint">A plain 3D mannequin acts the move at any facing and camera angle (made here, no GPU, about 8 s a facing).
+        The clips land in review; use them as Motion source with TARA.</p>
+      <div class="row">
+        <label>Move <select id="mqAction">${["idle", "walk", "run", "jump", "attack"].map(a => `<option>${a}</option>`).join("")}</select></label>
+        <label>Body <select id="mqBody"><option value="adult">Adult (7 heads)</option><option value="chibi">Chibi (3 heads)</option></select></label>
+        <label>Camera <select id="mqElev"><option value="0">Eye level</option><option value="20">A little above (20°)</option><option value="35">Top-down 3/4 (35°)</option></select></label>
+      </div>
+      <div class="row">${["S", "SE", "E", "NE", "N", "NW", "W", "SW"].map(f => `<label><input type="checkbox" data-mqf="${f}" ${["S", "SE", "E", "NE", "N"].includes(f) ? "checked" : ""}> ${f}</label>`).join("")}
+        <button class="primary" id="mqGo">Make clips</button></div>
+    </details>
     <div class="grid4">${ms.map(m => `<div class="card">
       <video src="${esc(m.clip)}" autoplay loop muted playsinline style="width:100%;border-radius:4px;background:#000"></video>
       <b>${esc(m.name)}</b><span class="muted">${esc(m.action)} · ${esc(m.facing)} · ${m.frames}f</span>
@@ -2419,6 +2430,14 @@ async function showLibrary() {
       || `<p class="muted">No motions yet.</p>`}</div>`;
   openWorkspaceDialog(d);
   $("#dClose").onclick = () => d.close();
+  $("#mqGo").onclick = async () => {
+    const facings = $$("[data-mqf]").filter(c => c.checked).map(c => c.dataset.mqf);
+    if (!facings.length) return toast("Pick at least one facing", true);
+    $("#mqGo").disabled = true; toast(`Making ${facings.length} clip${facings.length === 1 ? "" : "s"}: about ${facings.length * 8} s`);
+    try { await api("/api/motions/mannequin", {action: $("#mqAction").value, body: $("#mqBody").value, elevation: +$("#mqElev").value, facings});
+          toast("3D driving clips added for review"); showLibrary(); }
+    finally { if ($("#mqGo")) $("#mqGo").disabled = false; }
+  };
   $$("[data-mapprove]").forEach(b => b.onclick = async () => { await api(`/api/motions/${encodeURIComponent(b.dataset.mapprove)}/approve`, {}); toast("Motion approved"); showLibrary(); lastSig = ""; });
 }
 

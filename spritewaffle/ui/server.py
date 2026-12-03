@@ -1289,6 +1289,19 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (KeyError, ValueError, FileNotFoundError) as e:
             bad(e)
 
+    @app.post("/api/motions/mannequin")
+    def mannequin_motions(body: dict = Body(...)):
+        """Render 3D mannequin driving clips into the library (review). CPU, about 8 s per facing."""
+        from ..core import mannequin
+        try:
+            facings = list(body.get("facings") or ["S"])
+            if any(f not in mannequin.FACING_YAW for f in facings):
+                raise ValueError("unknown facing")
+            return motion_lib.make_mannequin(str(body.get("action")), facings, str(body.get("body") or "adult"),
+                                             float(body.get("elevation") or 0), base)
+        except ValueError as e:
+            bad(e)
+
     @app.post("/api/motions/{name}/approve")
     def approve_motion(name: str):
         try:

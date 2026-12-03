@@ -250,6 +250,14 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return q.eta()
 
     @mcp.tool()
+    def mannequin_motions(action: str, facings: list[str], body: str = "adult", elevation: float = 0.0) -> dict:
+        """Render 3D mannequin driving clips (CPU, ~8 s each) into the motion library, in review for the human.
+        action: idle | walk | run | jump | attack; facings: S SE E NE N NW W SW; body: adult | chibi;
+        elevation: camera degrees above the horizon. Named <action>_<facing>_3d; recommended transfer TARA."""
+        from .core import motion as motion_lib
+        return {"motions": motion_lib.make_mannequin(action, facings, body, elevation, base)}
+
+    @mcp.tool()
     def floor_shadows(character: str, job_id: str, squash: float | None = None, slant: float | None = None,
                       opacity: float | None = None, facing: str | None = None, action: str | None = None) -> dict:
         """Queue a floor shadow for every frame (CPU), cast from the sprite onto the floor at its feet.
