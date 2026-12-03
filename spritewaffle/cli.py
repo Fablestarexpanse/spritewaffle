@@ -341,6 +341,12 @@ def cmd_animate(a):
         raise ValueError(f"unknown facings {bad}; use {','.join(FACINGS)}")
     job = _job(a.job)
     args = {"seconds": a.seconds} if not a.motion else {}
+    if a.estimate:
+        e = Queue().estimate_animate(job.root, facings, _csv(a.actions), a.profile or job.read_meta()["inputs"].get("profile"),
+                                     mirror=not a.no_mirror, motion=a.motion, method=a.method)
+        print(f"{e['renders']} renders ({e['render_stage']}), {e['mirrored']} mirrored: about {e['seconds'] // 60} min "
+              f"{e['seconds'] % 60} s, {e['gpu_seconds'] // 60} min of it on the GPU. Nothing queued.")
+        return
     ts = Queue().submit_animate(job.root, facings, _csv(a.actions), a.profile or job.read_meta()["inputs"].get("profile"),
                                 mirror=not a.no_mirror,
                                 motion=a.motion, method=a.method, **args)
@@ -980,7 +986,8 @@ def build() -> argparse.ArgumentParser:
         (("--seconds",), {"type": float, "default": 2.0}),
         (("--no-mirror",), {"action": "store_true", "help": "render W/NW/SW instead of mirroring"}),
         (("--motion",), {"help": "use this library motion instead of H3 [experimental]"}),
-        (("--method",), {"choices": ("tara", "flow"), "default": "flow", "help": "with --motion"}))
+        (("--method",), {"choices": ("tara", "flow"), "default": "flow", "help": "with --motion"}),
+        (("--estimate",), {"action": "store_true", "help": "print how many renders and how long; queue nothing"}))
     from .prompts.styles import STYLES
     cmd("style", cmd_style, "art style of this job: " + ", ".join(f"{k} ({v['label']})" for k, v in STYLES.items()),
         JOB, (("style",), {"choices": tuple(STYLES)}))

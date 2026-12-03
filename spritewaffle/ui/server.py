@@ -224,6 +224,8 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             c["t"] = time.time()
         tasks = queue.list()
         counts = {s: sum(t["status"] == s for t in tasks) for s in ("queued", "running", "failed")}
+        counts["eta"] = queue.eta(limits)
+        counts["typical"] = queue.typical()
         w = state.get("worker")
         def short(t: dict) -> dict:
             parts = Path(str(t["job"])).parts[-2:]
@@ -972,6 +974,14 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (KeyError, ValueError, FileNotFoundError) as e:
             bad(e)
         return [t["id"] for t in tasks]
+
+    @app.post("/api/jobs/{char}/{jid}/estimate")
+    def estimate(char: str, jid: str, body: dict = Body(...)):
+        """Renders and time an animate batch would take, before queueing it."""
+        j = job_or_404(char, jid)
+        return queue.estimate_animate(j.root, list(body.get("facings") or []), list(body.get("actions") or []),
+                                      job_profile(j, body), mirror=bool(body.get("mirror", True)),
+                                      motion=body.get("motion"), method=body.get("method", "tara"))
 
     @app.post("/api/jobs/{char}/{jid}/export_character")
     def export_character(char: str, jid: str, body: dict = Body(default={})):

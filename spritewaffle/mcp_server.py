@@ -237,6 +237,19 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return {"tasks": [task["id"]]}
 
     @mcp.tool()
+    def estimate_animate(character: str, job_id: str, facings: list[str], actions: list[str], mirror: bool = True,
+                         motion: str | None = None, method: str = "tara") -> dict:
+        """How many renders and roughly how long (seconds) an animate batch would take, before queueing it.
+        Uses this machine's recent task times. Also: queue_eta for the work already queued."""
+        job = job_for(character, job_id)
+        return q.estimate_animate(job.root, facings, actions, job.read_meta()["inputs"].get("profile"), mirror, motion, method)
+
+    @mcp.tool()
+    def queue_eta() -> dict:
+        """Roughly how many seconds of queued work are left (GPU tasks one at a time)."""
+        return q.eta()
+
+    @mcp.tool()
     def disk_use() -> dict:
         """Sizes of active jobs (with their kept takes), archived jobs, backups and the queue, biggest first."""
         from .core import storage

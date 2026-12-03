@@ -53,6 +53,17 @@ GPU_RETRIES = 1          # a failed render is tried once more, with a new seed
 NO_RETRY = (ValueError, KeyError, FileNotFoundError, PermissionError, NotImplementedError)
 
 
+# Typical seconds per stage until this machine has its own (measured 2026-11-26/27 on an RTX 4090:
+# an H3 clip with its transition pose ~60 s, TARA ~95 s, flow ~12 s, pixelize ~8 s, a 3D model ~55 s,
+# 16 views ~120 s, lighting maps of one clip ~30 s, a facing ~15 s).
+TYPICAL = {"action": 60, "transfer": 95, "flow": 12, "select": 2, "pixelize": 8, "qa": 1, "export": 1, "mirror": 1,
+           "anchor": 20, "facings": 90, "sheet": 60, "bridge": 30, "views_model": 55, "views": 120, "maps": 30,
+           "describe": 10, "texture": 25, "texture_retile": 3, "model3d": 90, "ortho": 40, "stack": 5,
+           "effect_render": 70, "effect_process": 5, "extract": 3, "align": 2}
+GPU_STAGES = ("texture", "model3d", "effect_render", "sheet", "anchor", "facings", "action", "transfer", "bridge",
+              "ortho", "maps", "views_model", "views", "describe")
+
+
 def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S")
 
@@ -228,9 +239,11 @@ class Queue:
         tasks = []
         for p in self.dir.glob("*.json"):
             try:
-                tasks.append(json.loads(fsutil.read_text(p)))
+                t = json.loads(fsutil.read_text(p))
             except (json.JSONDecodeError, OSError):
                 continue
+            if isinstance(t, dict) and "seq" in t:          # task files only
+                tasks.append(t)
         tasks.sort(key=lambda t: t["seq"])
         return [t for t in tasks if status is None or t["status"] == status]
 
@@ -260,7 +273,7 @@ class Queue:
                 raise ValueError(f"unknown task in after: {a}")
         with self._lock:
             t = {"id": uuid.uuid4().hex[:10], "seq": self._next_seq(), "job": str(job), "stage": stage,
-                 "resource": "gpu" if stage in ("texture", "model3d", "effect_render", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "maps", "views_model", "views", "describe") else "cpu",
+                 "resource": "gpu" if stage in GPU_STAGES else "cpu",
                  "args": args, "profile": profile, "after": list(after or []), "status": "queued",
                  "created": _now(), "started": None, "finished": None, "error": None, "result": None}
             return self._put(t)
@@ -463,6 +476,63 @@ class Queue:
                 n += 1
         return n
 
+    # --- timing: what this machine takes per stage, for estimates ---------------------------------
+    def _timings_path(self) -> Path:
+        return self.dir / "timings.txt"              # not *.json: list() reads those as tasks
+
+    def record_time(self, stage: str, seconds: float) -> None:
+        """Keep the last 20 durations of each stage (written by the worker when a task finishes)."""
+        try:
+            d = json.loads(fsutil.read_text(self._timings_path())) if self._timings_path().exists() else {}
+        except (ValueError, OSError):
+            d = {}
+        d[stage] = (d.get(stage, []) + [round(float(seconds), 1)])[-20:]
+        fsutil.write_text(self._timings_path(), json.dumps(d))
+
+    def typical(self) -> dict[str, float]:
+        """Median seconds per stage: this machine's own record where it has 3 or more, else TYPICAL."""
+        try:
+            d = json.loads(fsutil.read_text(self._timings_path())) if self._timings_path().exists() else {}
+        except (ValueError, OSError):
+            d = {}
+        out = dict(TYPICAL)
+        for stage, xs in d.items():
+            if len(xs) >= 3:
+                out[stage] = sorted(xs)[len(xs) // 2]
+        return out
+
+    def eta(self, limits: dict | None = None) -> dict:
+        """Seconds of work left in the queue: GPU tasks run one at a time, CPU ones `cpu` at a time."""
+        lim = {"gpu": 1, "cpu": 2, **(limits or {})}
+        typ, left = self.typical(), {"gpu": 0.0, "cpu": 0.0}
+        now = time.time()
+        for t in self.list():
+            if t["status"] not in ("queued", "running"):
+                continue
+            s = typ.get(t["stage"], 10)
+            if t["status"] == "running" and t.get("started"):
+                try:
+                    s = max(0.0, s - (now - time.mktime(time.strptime(t["started"], "%Y-%m-%dT%H:%M:%S"))))
+                except ValueError:
+                    pass
+            left[t["resource"]] += s
+        return {"seconds": round(max(left["gpu"] / lim["gpu"], left["cpu"] / lim["cpu"])), "gpu_seconds": round(left["gpu"])}
+
+    def estimate_animate(self, job, facings: list[str], actions: list[str], profile: str | None = None,
+                         mirror: bool = True, motion: str | None = None, method: str = "tara") -> dict:
+        """What `submit_animate` would queue, in renders and time, without queueing anything."""
+        flip = self._mirror_plan(job, facings, mirror, profile)
+        typ = self.typical()
+        mirrored = [f for f in facings if f in flip]
+        renders = [f for f in facings if f not in mirrored]
+        render_stage = ("flow" if method == "flow" else "transfer") if motion else "action"
+        per_render = typ[render_stage] + (0 if render_stage == "flow" else typ["select"] + typ["pixelize"]) + typ["qa"] + typ["export"]
+        per_mirror = typ["mirror"] + typ["qa"] + typ["export"]
+        n_r, n_m = len(renders) * len(actions), len(mirrored) * len(actions)
+        gpu = n_r * typ[render_stage] if render_stage != "flow" else 0
+        return {"renders": n_r, "mirrored": n_m, "gpu_seconds": round(gpu),
+                "seconds": round(n_r * per_render + n_m * per_mirror), "render_stage": render_stage}
+
     def prune(self, days: float = 7, statuses=("done", "cancelled")) -> int:
         """Delete finished task files older than `days`. Measured 2026-12-03: nobody pressed Clear
         finished and jobs/_queue had grown to 120 done tasks; the worker now prunes on start."""
@@ -565,6 +635,10 @@ class Worker:
             # 64 px profile: `spritewaffle animate` without --profile cut a 104 px job's jump off)
             result = fn(job, resolve(t.get("profile") or job.read_meta()["inputs"].get("profile")), t["args"])
             self.q.update(t["id"], status="done", finished=_now(), result=result)
+            try:                                             # this machine's own timings, for estimates
+                self.q.record_time(t["stage"], time.time() - time.mktime(time.strptime(t["started"], "%Y-%m-%dT%H:%M:%S")))
+            except (KeyError, TypeError, ValueError, OSError):
+                pass
             if t["stage"] in MANIFEST_STAGES:              # keep the asset manifest current (JSON only)
                 from . import manifest
                 manifest.refresh(job)

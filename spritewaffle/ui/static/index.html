@@ -911,7 +911,7 @@ async function loadStatus() {
     : "Worker idle";
   $("#pWorker").title = (status.running || []).map(x => `${x.job} · ${x.stage} ${x.action || ""} ${x.facing || ""}${x.attempt > 1 ? ` (attempt ${x.attempt})` : ""}`).join("\n");
   const q = status.queue;
-  $("#pQueue").innerHTML = `Queue: ${q.running ? `${q.running} running · ` : ""}${q.queued} waiting${q.failed ? ` · <span style="color:var(--bad)">${q.failed} failed</span>` : ""}`;
+  $("#pQueue").innerHTML = `Queue: ${q.running ? `${q.running} running · ` : ""}${q.queued} waiting${q.eta?.seconds && (q.running || q.queued) ? ` · about ${fmtDuration(q.eta.seconds)} left` : ""}${q.failed ? ` · <span style="color:var(--bad)">${q.failed} failed</span>` : ""}`;
   if (q.failed > (loadStatus.failed ?? q.failed)) {
     toast("A task failed. Open Queue and select Failed to see details or retry.", true);
   }
@@ -1838,6 +1838,7 @@ function paneAnimations(j, st) {
         <button class="primary" id="queueAnim" ${ready && canGenerate && n ? "" : "disabled"}>${n ? `Queue ${n} animation${n === 1 ? "" : "s"}` : "Queue animations"}</button>
         ${ready && canGenerate && !n ? '<span class="hint">Select at least one available facing and one action.</span>' : ""}
         <span class="muted">${mirrored ? `${mirrored} by mirroring (no render)` : ""}</span>
+        ${n ? `<span class="muted" id="animEta" title="From this machine's recent task times (or typical ones until it has some)">${animEta(n - mirrored, mirrored, source)}</span>` : ""}
       </div>
     </div></details></section>`;
   const clips = Object.keys(byAction).sort().map(action => `<section>
@@ -1913,6 +1914,18 @@ function paneAnimations(j, st) {
   if ($("#palLoad")) $("#palLoad").onclick = () => { const f = $("#palFile").value.trim(); if (!f) return toast("Give the path to a .gpl, .hex or .png", true); pal({op: "file", file: f}); };
   if ($("#palUnlock")) $("#palUnlock").onclick = () => pal({op: "unlock"});
   if ($("#palApply")) $("#palApply").onclick = () => run("reprocess", {}, "Clips queued for the new palette");
+}
+
+// rough time for an animate batch, from status.queue.typical (per-stage medians, core/queue.py)
+function animEta(renders, mirrored, source) {
+  const t = status.queue?.typical || {}, stage = source.startsWith("flow|") ? "flow" : source.startsWith("tara|") ? "transfer" : "action";
+  const post = (stage === "flow" ? 0 : (t.select || 2) + (t.pixelize || 8)) + (t.qa || 1) + (t.export || 1);
+  const secs = renders * ((t[stage] || 60) + post) + mirrored * ((t.mirror || 1) + (t.qa || 1) + (t.export || 1));
+  return `About ${fmtDuration(secs)}${stage === "flow" ? " (no GPU)" : ` · ${renders} render${renders === 1 ? "" : "s"} on the GPU`}`;
+}
+function fmtDuration(s) {
+  s = Math.round(s);
+  return s < 90 ? `${s} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
 }
 
 function qaBadge(qa, hasFrames) {
