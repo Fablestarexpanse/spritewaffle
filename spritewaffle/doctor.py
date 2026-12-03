@@ -65,6 +65,9 @@ def check(comfy_url: str | None = None) -> list[tuple[str, str, str]]:
                         if allowed is not None and val not in allowed:
                             problems.append(f"model missing: {val}")
             out.append((FAIL if problems else OK, f"template {slot}", ("; ".join(problems) + " (see docs/COMFYUI_SETUP.md)") if problems else "nodes + models present"))
+        has = "SpriteWafflePixelize" in obj
+        out.append((OK if has else WARN, "SpriteWaffle nodes", "loaded in ComfyUI" if has else
+                    "not installed (optional, for running our workflows in ComfyUI: `spritewaffle comfy-nodes install --comfy <ComfyUI folder>`)"))
     except ComfyError as e:
         out.append((FAIL, "ComfyUI", f"{e} (generation stages need it; frame processing does not)"))
 

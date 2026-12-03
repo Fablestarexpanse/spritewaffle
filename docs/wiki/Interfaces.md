@@ -14,6 +14,7 @@ Use `spritewaffle --help` to list the 51 top-level commands and
 | Anchor, sheet import, facings, and actions | `anchor`, `sheet-import`, `facings`, `action`, `animate`, `approve` | `generate`, `animate`, `animate_all`, `approve`, `studio` with `run-stage` |
 | Time estimate before an animate batch; queue time left (Animations panel, Queue pill) | `animate --estimate` | `estimate_animate`, `queue_eta` |
 | Walk-through prop layers (Stack → Walk-through prop) | `stack --walk-through 0.5,0.6` | `stack(front={x, z})` |
+| ComfyUI pixel nodes (Project → ComfyUI nodes…) | `comfy-nodes install/status` | `comfy_nodes` |
 | Sample project (home → Open the sample) | `sample` | `install_sample` |
 | Quick character and the next step (home → Quick character…, guide strip) | `next --job` | `next_step` |
 | 3D mannequin driving clips for the motion library (Motion library → Make 3D driving clips…) | `motion mannequin --action walk --facings S,SE` | `mannequin_motions` |

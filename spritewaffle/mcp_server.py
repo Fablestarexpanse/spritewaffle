@@ -250,6 +250,16 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return q.eta()
 
     @mcp.tool()
+    def comfy_nodes(action: str = "status", comfy_dir: str | None = None) -> dict:
+        """Our pixel nodes for ComfyUI (Pixelize, Remove Background, Save Sprite with alpha), for running our
+        workflows inside ComfyUI. action: status | install. comfy_dir: the ComfyUI folder or its custom_nodes
+        folder (default SPRITEWAFFLE_COMFY_DIR). Install only when the user asked; ComfyUI needs a restart after."""
+        from . import comfy_nodes as cn
+        if action not in ("status", "install"):
+            raise ValueError("action is status or install")
+        return cn.install(comfy_dir) if action == "install" else cn.status(comfy_dir)
+
+    @mcp.tool()
     def install_sample() -> dict:
         """Copy the shipped sample knight (anchor, 8 directions, idle + walk clips) into the jobs folder as
         knight/sample, for trying every tool without rendering. Never overwrites."""

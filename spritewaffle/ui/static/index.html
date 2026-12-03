@@ -433,6 +433,7 @@
       <button id="btnLib" type="button" aria-haspopup="dialog">Motion library…</button>
       <button id="btnCast" type="button" aria-haspopup="dialog">Cast heights…</button>
       <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
+      <button id="btnComfyNodes" type="button" aria-haspopup="dialog" title="Our pixel nodes for people who run SpriteWaffle workflows inside ComfyUI">ComfyUI nodes…</button>
     </nav>
   </details>
   <button id="btnSettings" aria-haspopup="dialog">Appearance…</button>
@@ -2580,6 +2581,30 @@ async function showCast() {
   $$("[data-close]").forEach(a => a.onclick = () => d.close());
 }
 
+// ComfyUI nodes: our pixelizer as ComfyUI nodes (Pixelize, Remove Background, Save Sprite), copied into custom_nodes.
+async function showComfyNodes() {
+  const d = $("#dlg");
+  const draw = async (dir) => {
+    const s = await api("/api/comfy_nodes" + (dir ? "?comfy=" + encodeURIComponent(dir) : ""));
+    const state = s.error ? esc(s.error) : !s.installed ? "Not installed." : s.ours === false ? "A different folder named spritewaffle_pixel is there; move it away first."
+      : s.up_to_date ? `Installed, version ${esc(s.version)}.` : `Installed version ${esc(s.version)}; this app is ${esc(s.current)}. Install again to update.`;
+    d.innerHTML = `<h2>ComfyUI nodes <span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
+      <p class="hint" style="margin-top:0">For running SpriteWaffle workflows inside ComfyUI: <b>SpriteWaffle Pixelize</b> (AI render to real pixel art, one grid and palette for a whole batch), <b>Remove Background</b> and <b>Save Sprite</b> (PNG with transparency). Same pixelizer as this app. Restart ComfyUI after installing.</p>
+      <label style="display:block">ComfyUI folder (or its custom_nodes) <input id="cnDir" style="width:100%;display:block;margin-top:4px" value="${esc(dir || "")}" placeholder="blank: SPRITEWAFFLE_COMFY_DIR"></label>
+      <p id="cnState">${state}</p>
+      <p><button class="ghost" id="cnCheck">Check</button> <button id="cnInstall" ${s.ours === false ? "disabled" : ""}>${s.installed ? "Install again" : "Install"}</button></p>`;
+    $("#dClose").onclick = () => d.close();
+    $("#cnCheck").onclick = () => draw($("#cnDir").value.trim());
+    $("#cnInstall").onclick = async () => {
+      const r = await api("/api/comfy_nodes", {comfy: $("#cnDir").value.trim() || null});
+      await draw($("#cnDir").value.trim());
+      if (r && r.note) $("#cnState").textContent += " " + r.note;
+    };
+  };
+  openWorkspaceDialog(d);
+  await draw("");
+}
+
 // Disk use: what takes the space and the three permanent deletes (archived job, backup, takes).
 async function showDiskUse() {
   const d = $("#dlg");
@@ -2690,6 +2715,7 @@ document.addEventListener("keydown", event => {
 });
 $("#btnLib").onclick = showLibrary;
 $("#btnDisk").onclick = showDiskUse;
+$("#btnComfyNodes").onclick = showComfyNodes;
 $("#btnCast").onclick = showCast;
 $("#search").oninput = loadJobs;
 $("#jfSort").value = jf.sort || "recent"; $("#jfNeeds").checked = !!jf.needs; $("#jfGroup").checked = !!jf.group;

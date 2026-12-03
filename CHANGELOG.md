@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **ComfyUI nodes:** our pixelizer as a ComfyUI node pack (*SpriteWaffle Pixelize*, *Remove Background*, *Save Sprite* with alpha) for running our workflows inside ComfyUI. Install from Project → ComfyUI nodes…, `spritewaffle comfy-nodes install --comfy <folder>` or MCP `comfy_nodes`; `doctor` says whether ComfyUI has them loaded.
 - **Quick character…** on the home screen and a **guide strip** with the one next step (approve and continue).
 - **Open the sample**: a finished pixel knight to explore every tab without rendering.
 - Pixel editor **Restore** brush: paint back the frame as the pipeline made it.

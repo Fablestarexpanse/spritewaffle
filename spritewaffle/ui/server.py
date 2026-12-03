@@ -1357,6 +1357,22 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (FileNotFoundError, ValueError) as e:
             bad(e)
 
+    @app.get("/api/comfy_nodes")
+    def comfy_nodes_status(comfy: str | None = None):
+        from .. import comfy_nodes
+        try:
+            return comfy_nodes.status(comfy)
+        except (ValueError, FileNotFoundError) as e:
+            return {"installed": False, "error": str(e)}
+
+    @app.post("/api/comfy_nodes")
+    def comfy_nodes_install(body: dict):
+        from .. import comfy_nodes
+        try:
+            return comfy_nodes.install(body.get("comfy"))
+        except (ValueError, FileNotFoundError, FileExistsError) as e:
+            bad(e)
+
     @app.post("/api/sample")
     def install_sample():
         """Copy the shipped sample knight into the jobs folder (never overwrites)."""

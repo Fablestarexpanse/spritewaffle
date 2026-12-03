@@ -637,6 +637,11 @@ def cmd_shadows(a):
     _print(shadows.make(job, a.facing, a.action))
 
 
+def cmd_comfy_nodes(a):
+    from . import comfy_nodes
+    _print(comfy_nodes.install(a.comfy) if a.sub == "install" else comfy_nodes.status(a.comfy))
+
+
 def cmd_sample(a):
     from . import sample
     r = sample.install()
@@ -1129,6 +1134,9 @@ def build() -> argparse.ArgumentParser:
         (("--squash",), {"type": float, "help": "0.05-1, how flat (default 0.3)"}),
         (("--slant",), {"type": float, "help": "-2..2, lean; + to screen right (default 0.45)"}),
         (("--opacity",), {"type": float, "help": "0.05-1 (default 0.45)"}))
+    cmd("comfy-nodes", cmd_comfy_nodes, "our pixel nodes for ComfyUI: install them or check what is installed",
+        (("sub",), {"choices": ["install", "status"]}),
+        (("--comfy",), {"help": "ComfyUI folder or its custom_nodes folder (default: SPRITEWAFFLE_COMFY_DIR)"}))
     cmd("sample", cmd_sample, "copy the sample knight into the jobs folder to try every tool without rendering")
     cmd("next", cmd_next, "the one next step for a character, in plain words", JOB)
     cmd("cast", cmd_cast, "every character, creature and animal at its game height; --out writes the chart PNG",
