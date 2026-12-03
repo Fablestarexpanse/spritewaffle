@@ -2438,11 +2438,13 @@ function renderHome() {
     <div class="row" style="justify-content:center;margin:14px 0">${kinds.map((t, i) =>
       `<button ${i === 0 ? 'class="primary"' : ""} data-new="${t}" title="${esc(TYPES[t]?.help || "")}">New ${esc(typeLabel(t))}</button>`).join("")}</div>
     <p style="margin-top:14px"><button class="primary" id="quickChar" title="Name it, describe it, pick the moves: SpriteWaffle shows you each next step">Quick character…</button>
-      <span class="muted">New here? A guided path from one description to an exported, animated character.</span></p>
+      <span class="muted">New here? A guided path from one description to an exported, animated character.</span>
+      <button class="ghost" id="openSample" title="A finished pixel knight to look around every tab before rendering anything">Open the sample</button></p>
     <p>Import artwork you already have, or generate a starting image with local ComfyUI.</p>
     ${!status.comfy || status.comfy.ok ? "" : '<p class="warn">ComfyUI is offline. You can still edit and export existing assets.</p>'}</div>`;
   $$("[data-new]").forEach(b => b.onclick = () => showNew(b.dataset.new));
   if ($("#quickChar")) $("#quickChar").onclick = showQuickCharacter;
+  if ($("#openSample")) $("#openSample").onclick = async () => { const r = await api("/api/sample", {}); await loadJobs(); if (r.open) location.hash = r.open; };
 }
 
 // --- queue + library ---------------------------------------------------------------------

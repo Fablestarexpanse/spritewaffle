@@ -1353,6 +1353,15 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (FileNotFoundError, ValueError) as e:
             bad(e)
 
+    @app.post("/api/sample")
+    def install_sample():
+        """Copy the shipped sample knight into the jobs folder (never overwrites)."""
+        from .. import sample
+        try:
+            return sample.install(base)
+        except FileNotFoundError as e:
+            bad(e)
+
     @app.get("/api/cast")
     def cast_chart():
         """Every character / creature / animal at its game height, plus plain warnings."""

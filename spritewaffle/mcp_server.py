@@ -250,6 +250,13 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return q.eta()
 
     @mcp.tool()
+    def install_sample() -> dict:
+        """Copy the shipped sample knight (anchor, 8 directions, idle + walk clips) into the jobs folder as
+        knight/sample, for trying every tool without rendering. Never overwrites."""
+        from . import sample
+        return sample.install(base)
+
+    @mcp.tool()
     def next_step(character: str, job_id: str) -> dict:
         """The one next step for a character in plain words, and the call that does it (core/guide.py). An
         'approve_and_run' step needs the human's approval first: show them the picture, then approve and run."""

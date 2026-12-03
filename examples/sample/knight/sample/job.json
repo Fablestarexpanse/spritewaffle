@@ -1,0 +1,123 @@
+{
+  "character": "knight",
+  "job_id": "sample",
+  "inputs": {
+    "asset_type": "character",
+    "style": "pixel",
+    "description": "a small chibi knight in a blue tunic with a silver helmet and a red plume, brown boots",
+    "sample": true
+  },
+  "stages": {
+    "anchor": {
+      "status": "approved",
+      "time": "2026-11-20T10:55:57"
+    },
+    "facings": {
+      "status": "approved",
+      "time": "2026-11-20T11:31:27",
+      "mirrored": [],
+      "warnings": [
+        "anchor is asymmetric ({'silhouette': 0.16734365700084586, 'color': 0.15786681226282312, 'asymmetric': True}); mirrored facings will flip that detail"
+      ]
+    },
+    "select:E/walk": {
+      "status": "done",
+      "time": "2026-11-20T11:30:33",
+      "sets": [
+        "12",
+        "24"
+      ],
+      "warnings": []
+    },
+    "pixelize:E/walk": {
+      "status": "done",
+      "time": "2026-11-20T19:44:20",
+      "grid": {
+        "size": 6,
+        "ox": 0,
+        "oy": 0,
+        "source": "fallback",
+        "score": 0.0,
+        "resample": 1.070631970260223
+      },
+      "palette_size": 16
+    },
+    "qa:E/walk": {
+      "status": "pass",
+      "time": "2026-11-20T19:44:20",
+      "sets": {
+        "12f": "pass",
+        "24f": "pass"
+      }
+    },
+    "select:N/walk": {
+      "status": "done",
+      "time": "2026-11-20T11:19:48",
+      "sets": [
+        "12",
+        "24"
+      ],
+      "warnings": []
+    },
+    "pixelize:N/walk": {
+      "status": "done",
+      "time": "2026-11-20T19:44:23",
+      "grid": {
+        "size": 6,
+        "ox": 0,
+        "oy": 0,
+        "source": "fallback",
+        "score": 0.0,
+        "resample": 1.0588235294117647
+      },
+      "palette_size": 16
+    },
+    "qa:N/walk": {
+      "status": "pass",
+      "time": "2026-11-20T19:44:24",
+      "sets": {
+        "12f": "pass",
+        "24f": "pass"
+      }
+    },
+    "select:S/idle": {
+      "status": "done",
+      "time": "2026-11-20T11:23:48",
+      "sets": [
+        "12",
+        "24"
+      ],
+      "warnings": []
+    },
+    "pixelize:S/idle": {
+      "status": "done",
+      "time": "2026-11-20T19:44:25",
+      "grid": {
+        "size": 6,
+        "ox": 0,
+        "oy": 0,
+        "source": "fallback",
+        "score": 0.0,
+        "resample": 1.0827067669172932
+      },
+      "palette_size": 16
+    },
+    "qa:S/idle": {
+      "status": "pass",
+      "time": "2026-11-20T19:44:25",
+      "sets": {
+        "12f": "pass",
+        "24f": "pass"
+      }
+    },
+    "qa:W/walk": {
+      "status": "pass",
+      "time": "2026-11-20T19:44:25",
+      "sets": {
+        "12f": "pass",
+        "24f": "pass"
+      }
+    }
+  },
+  "provenance": []
+}

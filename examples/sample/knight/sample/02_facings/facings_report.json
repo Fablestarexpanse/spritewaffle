@@ -1,0 +1,41 @@
+{
+ "diagonals": "nearest",
+ "facings": {
+  "S": {
+   "color": 0.0,
+   "height_ratio": 1.0
+  },
+  "E": {
+   "color": 0.182,
+   "height_ratio": 1.006
+  },
+  "N": {
+   "color": 0.195,
+   "height_ratio": 1.003
+  },
+  "W": {
+   "color": 0.178,
+   "height_ratio": 1.001
+  },
+  "SE": {
+   "color": 0.165,
+   "height_ratio": 1.004
+  },
+  "NE": {
+   "color": 0.182,
+   "height_ratio": 1.019
+  },
+  "NW": {
+   "color": 0.208,
+   "height_ratio": 1.004
+  },
+  "SW": {
+   "color": 0.106,
+   "height_ratio": 1.001
+  }
+ },
+ "mirrored": {},
+ "warnings": [
+  "anchor is asymmetric ({'silhouette': 0.16734365700084586, 'color': 0.15786681226282312, 'asymmetric': True}); mirrored facings will flip that detail"
+ ]
+}
