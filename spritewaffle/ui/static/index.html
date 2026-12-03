@@ -1013,7 +1013,8 @@ async function showQuickCharacter() {
     <div class="row"><label>Style <select id="qcStyle">${artOptions(art)}</select></label>
       <span class="field"><span>Moves</span><span>${moves.map(m => `<label><input type="checkbox" data-qcm="${m}" ${["idle", "walk"].includes(m) ? "checked" : ""}> ${m}</label>`).join(" ")}</span></span></div>
     <p id="qcError" class="warn" hidden></p>
-    <div class="row"><button class="primary" id="qcGo" ${status.comfy?.ok === false ? "disabled title=\"Start ComfyUI first\"" : ""}>Create and draw the starting picture</button></div>`;
+    ${status.comfy?.ok === false ? '<p class="hint">ComfyUI is not running: the character is created now, and the guide draws its picture once ComfyUI is up.</p>' : ""}
+    <div class="row"><button class="primary" id="qcGo">${status.comfy?.ok === false ? "Create the character" : "Create and draw the starting picture"}</button></div>`;
   openWorkspaceDialog(d);
   $("#qcClose").onclick = () => d.close();
   $("#qcGo").onclick = async () => {
@@ -1022,10 +1023,11 @@ async function showQuickCharacter() {
     const actions = $$("[data-qcm]").filter(c => c.checked).map(c => c.dataset.qcm);
     try {
       const r = await api("/api/jobs", {character: name, asset_type: "character", style: $("#qcStyle").value, description: desc, guide: {actions}}, {announceErrors: false});
-      await api(`/api/jobs/${encodeURIComponent(r.character)}/${encodeURIComponent(r.job_id)}/run`, {stage: "anchor", args: {describe: desc}});
+      if (status.comfy?.ok !== false)
+        await api(`/api/jobs/${encodeURIComponent(r.character)}/${encodeURIComponent(r.job_id)}/run`, {stage: "anchor", args: {describe: desc}});
       d.close();
       location.hash = `${r.character}/${r.job_id}/anchor`;
-      toast("Drawing the starting picture");
+      toast(status.comfy?.ok === false ? "Character created: start ComfyUI, then press Draw it" : "Drawing the starting picture");
     } catch (e) { err.textContent = e.message; err.hidden = false; }
   };
   $("#qcName").focus();
@@ -2338,6 +2340,14 @@ function paneStack(j, st) {
       <label>Slices <input id="stH" type="number" value="${info?.slices || form.stackH}" min="4" max="96" style="width:70px"></label>
       <button id="buildStack" ${(form.stMethod === "carve" ? s.views.top : s.model3d) ? "" : "disabled"}>${form.stMethod === "carve" ? "Rebuild from views" : "Rebuild from model"}</button>
     </div>
+    <details class="walkthrough" ${j.inputs.stack_front ? "open" : ""}><summary>Walk-through prop (front piece)…</summary>
+      <p class="hint">For an arch, a doorway or a chair a character stands in: the export also writes a back and a front layer for each
+        rotation. In the game draw the back, then the character standing there, then the front. Worked out from the 3D stack, nothing to paint.</p>
+      <div class="row"><label><input type="checkbox" id="wtOn" ${j.inputs.stack_front ? "checked" : ""}> Make front and back layers</label>
+        <label>Stand point across <input type="range" id="wtX" min="0" max="1" step="0.05" value="${j.inputs.stack_front?.x ?? 0.5}"></label>
+        <label>in depth (back → front) <input type="range" id="wtZ" min="0" max="1" step="0.05" value="${j.inputs.stack_front?.z ?? 0.5}"></label>
+        <span class="muted">Applies on the next rebuild.</span></div>
+    </details>
     ${s.slices ? `<h3 style="margin:16px 0 6px">Viewer <span class="muted">drag to turn</span></h3>
       <div class="stackview">
         <canvas id="svCanvas" width="360" height="360"></canvas>
@@ -2363,6 +2373,8 @@ function paneStack(j, st) {
   $("#stMethod").onchange = e => { form.stMethod = e.target.value; renderJob(); };
   $("#genOrtho").onclick = () => run("stack_pipeline", {views: true, height: h(), method: meth()}, meth() === "3d" ? "3D model + stack queued" : "Views + stack queued");
   $("#buildStack").onclick = () => run("stack_pipeline", {views: false, height: h(), method: meth()}, "Stack rebuild queued");
+  const wtSave = async () => { await api(jobPath() + "/settings", {stack_front: $("#wtOn").checked ? {x: +$("#wtX").value, z: +$("#wtZ").value} : null}); toast("Saved: rebuild the stack to apply"); };
+  ["#wtOn", "#wtX", "#wtZ"].forEach(id => { if ($(id)) $(id).onchange = wtSave; });
   if (s.slices) startStackViewer(s);
 }
 

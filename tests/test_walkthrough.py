@@ -1,0 +1,40 @@
+"""Walk-through prop layers: back + front per rotation from the stack (stack/carve.render_split)."""
+import numpy as np
+import pytest
+
+from spritewaffle.stack import carve, stage
+
+
+def _arch():
+    """Two posts and a lintel, 8 deep: a character stands in the middle."""
+    sl = np.zeros((10, 8, 12, 4), np.uint8)
+    sl[:, :, 1:3, 3] = 255
+    sl[:, :, 9:11, 3] = 255
+    sl[8:, :, :, 3] = 255
+    sl[..., 0] = 180
+    return sl
+
+
+def test_back_and_front_add_up_to_the_full_stack():
+    sl = _arch()
+    for a in (0, 45, 90, 180):
+        full = carve.render(sl, a)
+        back, front = carve.render_split(sl, a)
+        assert ((back[..., 3] > 0) | (front[..., 3] > 0)).sum() == (full[..., 3] > 0).sum()
+        assert (front[..., 3] > 0).any() and (back[..., 3] > 0).any()
+
+
+def test_standing_further_forward_moves_voxels_to_the_back_layer():
+    sl = _arch()
+    _, f_mid = carve.render_split(sl, 0, (0.5, 0.5))
+    _, f_front = carve.render_split(sl, 0, (0.5, 0.95))
+    assert (f_front[..., 3] > 0).sum() < (f_mid[..., 3] > 0).sum()
+
+
+def test_stand_point_is_checked(tmp_path):
+    from spritewaffle.core.job import Job
+    j = Job.create("arch", "a", base=tmp_path, asset_type="prop")
+    assert stage.set_front(j, 0.5, 0.7) == {"x": 0.5, "z": 0.7}
+    with pytest.raises(ValueError):
+        stage.set_front(j, 2, 0.5)
+    assert stage.set_front(j, None, None) is None and "stack_front" not in j.read_meta()["inputs"]

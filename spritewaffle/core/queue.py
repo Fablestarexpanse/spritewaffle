@@ -131,6 +131,9 @@ def _stages():
 
     def stack(job, prof, a):
         from ..stack import stage as stack_stage
+        if "front" in a:                                  # walk-through layers: stand point or None
+            f = a["front"] or {}
+            stack_stage.set_front(job, f.get("x"), f.get("z"))
         return stack_stage.build(job, prof, stack_height=a.get("height", 24), layer_px=a.get("layer_px", 1),
                                  method=a.get("method", "3d"))
 

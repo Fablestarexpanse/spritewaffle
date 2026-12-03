@@ -557,6 +557,11 @@ def cmd_ortho(a):
 def cmd_stack(a):
     from .stack import stage
     job = _job(a.job)
+    if a.no_walk_through:
+        stage.set_front(job, None, None)
+    elif a.walk_through:
+        x, z = (float(v) for v in a.walk_through.split(","))
+        stage.set_front(job, x, z)
     _print(stage.build(job, _profile(a, job), stack_height=a.height, layer_px=a.layer_px))
 
 
@@ -1097,7 +1102,9 @@ def build() -> argparse.ArgumentParser:
         JOB, SEED, (("--only",), {"help": "e.g. top,right"}))
     cmd("stack", cmd_stack, "sprite stacking: carve the 4 views into slices + turntable + rotations",
         JOB, PROFILE, (("--height",), {"type": int, "default": 24, "help": "number of slices"}),
-        (("--layer-px",), {"type": int, "default": 1}))
+        (("--layer-px",), {"type": int, "default": 1}),
+        (("--walk-through",), {"metavar": "X,Z", "help": "stand point 0..1 across,depth: also write back + front layers"}),
+        (("--no-walk-through",), {"action": "store_true", "help": "stop writing the walk-through layers"}))
 
     # video -> pixel art
     cmd("run", cmd_run, "whole video pipeline on an existing clip: extract, select, pixelize, qa, export",

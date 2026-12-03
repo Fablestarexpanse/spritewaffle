@@ -312,6 +312,10 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 raise ValueError("prompt_writer must be 'template' or 'ai'")
             j.update_inputs(profile=body.get("profile"), asset_type=body.get("asset_type"),
                             prompt_writer=body.get("prompt_writer"), style=body.get("style"))
+            if "stack_front" in body:                     # walk-through prop layers: stand point or null
+                from ..stack import stage as stack_stage
+                f = body["stack_front"] or {}
+                stack_stage.set_front(j, f.get("x"), f.get("z"))
             if "guide" in body:                           # hide (null) or change the guide strip
                 with j.mutate() as meta:
                     if body["guide"]:

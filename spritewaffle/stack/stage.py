@@ -149,5 +149,32 @@ def _export(job: Job, sl: np.ndarray, occ: np.ndarray, palette, layer_px: int, s
     Image.fromarray(np.concatenate(rots, axis=1), "RGBA").save(out / f"{name}_rotations.png")
     (out / f"{name}_rotations.json").write_text(json.dumps({
         "angles": list(range(0, 360, 45)), "cell": [w, h], "rects": [[i * w, 0, w, h] for i in range(8)]}, indent=2))
+    front = job.read_meta()["inputs"].get("stack_front")         # walk-through prop: back + front layers
+    for old in out.glob(f"{name}_rotations_back.png"):
+        old.unlink()
+    for old in out.glob(f"{name}_rotations_front.png"):
+        old.unlink()
+    if front:
+        pairs = [carve.render_split(sl, a, (front["x"], front["z"]), layer_px) for a in range(0, 360, 45)]
+        Image.fromarray(np.concatenate([b for b, _ in pairs], axis=1), "RGBA").save(out / f"{name}_rotations_back.png")
+        Image.fromarray(np.concatenate([f for _, f in pairs], axis=1), "RGBA").save(out / f"{name}_rotations_front.png")
+        meta = json.loads((out / f"{name}_rotations.json").read_text())
+        meta["walk_through"] = {"back": f"{name}_rotations_back.png", "front": f"{name}_rotations_front.png",
+                                "stand": front, "draw": "back, then the character standing there, then front"}
+        (out / f"{name}_rotations.json").write_text(json.dumps(meta, indent=2))
     job.set_stage("stack", "done", slices=H, size=[W, D], voxels=int(occ.sum()), method=method)
     return {"slices": H, "slice_size": [W, D], "voxels": int(occ.sum()), "dir": str(out), "method": method}
+
+
+def set_front(job: Job, x: float | None, z: float | None) -> dict | None:
+    """Where a character stands inside the prop (fractions across and in depth of the top view), or None
+    to turn the walk-through layers off. Applied on the next stack build."""
+    if x is None or z is None:
+        with job.mutate() as meta:
+            meta["inputs"].pop("stack_front", None)
+        return None
+    x, z = float(x), float(z)
+    if not (0 <= x <= 1 and 0 <= z <= 1):
+        raise ValueError("stand point must be 0..1 across and in depth")
+    job.update_inputs(stack_front={"x": round(x, 3), "z": round(z, 3)})
+    return {"x": round(x, 3), "z": round(z, 3)}

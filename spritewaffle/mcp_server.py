@@ -453,12 +453,17 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
 
     @mcp.tool()
     def stack(character: str, job_id: str, height: int = 24, regenerate_views: bool = True,
-              seed: int | None = None) -> dict:
+              seed: int | None = None, front: dict | None = None) -> dict:
         """Sprite stacking for a rigid prop/vehicle (approved anchor = front view): queue orthographic
         back/right/top views, then carve them into `height` horizontal slices + turntable GIF + an
         8-angle rotation sheet. regenerate_views=False rebuilds from existing views (CPU only, seconds).
-        Hollow shapes come out solid; the left side mirrors the right."""
+        Hollow shapes come out solid; the left side mirrors the right.
+        front: {"x": 0..1, "z": 0..1}, where a character stands inside the prop (an arch, a chair): the export
+        also writes back and front layers per rotation (draw back, the character, then front). {} turns it off."""
         job = job_for(character, job_id)
+        if front is not None:
+            from .stack import stage as stack_stage
+            stack_stage.set_front(job, front.get("x"), front.get("z"))
         if regenerate_views and job.read_meta()["stages"].get("anchor", {}).get("status") != "approved":
             raise ValueError("the anchor is not approved yet; show it to the human first")
         ts = q.submit_stack_pipeline(job.root, profile=job.read_meta()["inputs"].get("profile"),

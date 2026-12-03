@@ -53,7 +53,7 @@ palettes; style sets; lighting (depth/normal) maps per frame; 16-32 views from a
 | Languages | five (EN, ES, PT-BR, KO, ZH, JA pages and docs) | English only |
 | First run | "try SpriteCast": a free run on a bundled example | doctor command; no sample project |
 
-Ideas from their flow still open (not built):
+Ideas from their flow (all built 2026-12-03, our own way):
 - **Ask only for what is missing**: our New asset forms ask everything up front; a short guided "new character" path
   (describe -> anchor -> approve -> facings -> pick actions -> go) with defaults would suit a first-time user.
 - **Restore-from-original brush** (their green paint): paint back pixels a cut-out removed, from the source frame.
@@ -65,3 +65,9 @@ Palette presets (8 classic + 2 SpriteWaffle OKLCH ramp palettes); time estimate 
 left; cast heights chart; floor shadows per frame from the sprite's own silhouette (own export sheet); Phaser 3
 module and Unity direction component in the character export; a procedural 3D mannequin (adult / chibi; idle,
 walk, run, jump, attack) that renders driving clips at any facing and camera for TARA / flow.
+- Guided path: **Quick character…** (name, description, moves) and a guide strip with the one next step
+  (core/guide.py; also MCP next_step, CLI next). Approvals stay the human's click.
+- **Restore brush** in the pixel editor: paints back the frame as the pipeline made it.
+- **Sample project**: examples/sample (a finished knight, 1.1 MB); home -> Open the sample.
+- **Walk-through props**: back and front layers per rotation worked out from the 3D stack (pick where a character
+  stands); SpriteCast paints its front pieces by hand.

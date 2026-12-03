@@ -131,5 +131,33 @@ def render(sl: np.ndarray, angle_deg: float, layer_px: int = 1, scale: int = 1) 
     return out
 
 
+def render_split(sl: np.ndarray, angle_deg: float, stand: tuple[float, float] = (0.5, 0.5),
+                 layer_px: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """(back, front) layers of a stack at a rotation, for props a character stands inside (an arch, a chair
+    back, a doorway): every voxel nearer the camera than the stand point goes to the front layer. stand is
+    (across, depth) as fractions of the slice: (0.5, 0.5) the middle, depth 1.0 the prop's front edge.
+    Draw back, then the character standing at that point, then front. Same canvas as render()."""
+    H, D, W = sl.shape[:3]
+    side = int(np.ceil(np.hypot(D, W))) + 2
+    canvas_h = side + H * layer_px + 2
+    back = np.zeros((canvas_h, side, 4), np.uint8)
+    front = np.zeros_like(back)
+    M = cv2.getRotationMatrix2D((W / 2, D / 2), angle_deg, 1.0)
+    M[:, 2] += (side / 2 - W / 2, side / 2 - D / 2)
+    sy = (M @ np.array([stand[0] * W, stand[1] * D, 1.0]))[1]     # the stand point's row after rotation
+    rows = np.arange(side)[:, None]
+    for z in range(H):
+        rot = cv2.warpAffine(sl[z], M, (side, side), flags=cv2.INTER_NEAREST,
+                             borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        y0 = canvas_h - side - z * layer_px - 1
+        m = rot[..., 3] > 0
+        near = m & (rows > sy)
+        for layer, sel in ((back, m & ~near), (front, near)):
+            region = layer[y0:y0 + side]
+            region[sel] = rot[sel]
+        back[y0:y0 + side][near] = 0                    # a nearer voxel above hides what was drawn behind it
+    return back, front
+
+
 def turntable(sl: np.ndarray, steps: int = 16, layer_px: int = 1) -> list[np.ndarray]:
     return [render(sl, 360 * i / steps, layer_px) for i in range(steps)]

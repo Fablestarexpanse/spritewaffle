@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Quick character…** on the home screen and a **guide strip** with the one next step (approve and continue).
+- **Open the sample**: a finished pixel knight to explore every tab without rendering.
+- Pixel editor **Restore** brush: paint back the frame as the pipeline made it.
+- **Walk-through props**: back and front layers per rotation for arches, doorways and chairs, worked out from the stack.
 - **3D driving clips:** Motion library → *Make 3D driving clips…* renders a 3D mannequin (adult or chibi) doing idle, walk, run, jump or attack at any facing and camera, for TARA / flow.
 - **Floor shadows** per frame (Animations → Shadows…), exported as their own sheet.
 - **Cast heights** (Project menu): the whole cast at game size on one floor.
