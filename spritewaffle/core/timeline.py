@@ -398,11 +398,19 @@ def describe_pixels(root: Path, frame_set: Path, frame: str, *, include_pixels: 
     from . import job_palette
     from .job import Job
 
-    _, image, _, fingerprint = frame_artwork(root, frame_set, frame)
+    selected, image, _, fingerprint = frame_artwork(root, frame_set, frame)
     palette = (job_palette.get(Job(root)) or {}).get("colours", [])
     view = {"width": image.width, "height": image.height, "fingerprint": fingerprint, "palette": palette}
     if include_pixels:
         view["rgba"] = b64encode(image.tobytes()).decode("ascii")
+        # the frame as the pipeline made it, for the editor's Restore brush (paints those pixels back)
+        try:
+            with Image.open(selected.source) as src:
+                src = src.convert("RGBA")
+                if src.size == image.size:
+                    view["source_rgba"] = b64encode(src.tobytes()).decode("ascii")
+        except (OSError, TypeError, AttributeError):
+            pass
     return view
 
 

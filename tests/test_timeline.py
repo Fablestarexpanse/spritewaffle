@@ -755,6 +755,9 @@ def test_pixel_save_edits_only_changed_rgba_on_selected_copy(clip):
     expected.putpixel((6, 6), (0, 0, 0, 0))
     with Image.open(painted.image) as result:
         assert result.tobytes() == expected.tobytes()
+    after = timeline.describe_pixels(job.root, directory, copy)            # Restore brush: the pipeline's pixels
+    with Image.open(painted.source) as src:
+        assert b64decode(after["source_rgba"]) == src.convert("RGBA").tobytes() != b64decode(after["rgba"])
     state = timeline.describe(job.root, directory, profile.fps("walk"))
     assert state["qa_needs_review"] and len(state["frames"][2]["history"]) == 2
     assert stages.export_status(job, profile)["formats"]["png"]["status"] == "stale"

@@ -54,6 +54,7 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
       <div class="row" id="pxTools" role="group" aria-label="Drawing tools">
         <button type="button" data-tool="pencil" aria-pressed="true">Pencil</button>
         <button type="button" data-tool="eraser" aria-pressed="false">Eraser</button>
+        <button type="button" data-tool="restore" aria-pressed="false" title="Paint back the frame as the pipeline made it, pixel by pixel">Restore</button>
         <button type="button" data-tool="fill" aria-pressed="false">Fill</button>
         <button type="button" data-tool="picker" aria-pressed="false">Pick color</button>
         <button type="button" data-tool="select" aria-pressed="false">Select</button>
@@ -97,7 +98,7 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
   const modified = new Set(), past = [], future = [];
   const tools = [...get("Tools").querySelectorAll("[data-tool]")];
   const maxZoom = 32;
-  let width, height, fingerprint, original, image, pixels, fullFrame;
+  let width, height, fingerprint, original, image, pixels, fullFrame, source;
   let zoom = 1, tool = "pencil", point = [0, 0], gesture = null, pending = false;
   let selection = null, selecting = null;
   const offset = ([x, y]) => 4 * (y * width + x);
@@ -207,6 +208,7 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
 
   function brush() {
     if (tool === "eraser") return 0;
+    if (tool === "restore") return "restore";
     if (!alpha.reportValidity()) return null;
     return Number.parseInt(color.value.slice(1), 16) * 256 + alpha.valueAsNumber;
   }
@@ -228,7 +230,10 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
     let error = dx + dy;
     // Bresenham connects pointer samples without gaps when the brush moves quickly.
     for (;;) {
-      if (!selection || insidePixelRectangle(selection, x, y)) changePixel(changes, offset([x, y]), value);
+      if (!selection || insidePixelRectangle(selection, x, y)) {
+        const at = offset([x, y]);
+        changePixel(changes, at, value === "restore" ? source.getUint32(at) : value);
+      }
       if (x === endX && y === endY) break;
       const twice = 2 * error;
       if (twice >= dy) { error += dy; x += stepX; }
@@ -268,7 +273,7 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
   function step(back) {
     const entry = (back ? past : future).pop();
     if (!entry) return;
-    for (const [index, before] of entry.changes) setPixel(index, back ? before : entry.value);
+    for (const [index, before] of entry.changes) setPixel(index, back ? before : entry.value === "restore" ? source.getUint32(index) : entry.value);
     (back ? future : past).push(entry);
     paintCanvas();
     sync();
@@ -375,6 +380,7 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
     ({width, height, fingerprint} = data);
     const bytes = Uint8ClampedArray.from(atob(data.rgba), byte => byte.charCodeAt(0));
     original = new DataView(bytes.buffer);
+    source = data.source_rgba ? new DataView(Uint8ClampedArray.from(atob(data.source_rgba), byte => byte.charCodeAt(0)).buffer) : original;
     image = new ImageData(bytes.slice(), width, height);
     pixels = new DataView(image.data.buffer);
     fullFrame = pixelRectangle([0, 0], [width - 1, height - 1]);
