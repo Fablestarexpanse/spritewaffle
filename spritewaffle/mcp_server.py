@@ -229,6 +229,37 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return {"tasks": [task["id"]]}
 
     @mcp.tool()
+    def describe_anchor(character: str, job_id: str) -> dict:
+        """Queue writing the job's description from its anchor image (local Qwen3-VL), e.g. after an
+        import left it empty. Replaces the current description."""
+        job = job_for(character, job_id)
+        task = q.submit(job.root, "describe", {}, profile=job.read_meta()["inputs"].get("profile"))
+        return {"tasks": [task["id"]]}
+
+    @mcp.tool()
+    def disk_use() -> dict:
+        """Sizes of active jobs (with their kept takes), archived jobs, backups and the queue, biggest first."""
+        from .core import storage
+        return storage.usage(base)
+
+    @mcp.tool()
+    def delete_storage(kind: str, id: str, confirm: bool = False) -> dict:
+        """PERMANENT delete, only after the human said yes to this exact item. kind: archived
+        ('character/job' under _archive) | backup (a folder in _backup) | takes ('character/job': its kept
+        re-rolls). Active jobs cannot be deleted here: archive them first. Pass confirm=True."""
+        from .core import storage
+        if not confirm:
+            raise ValueError("permanent delete: ask the human, then pass confirm=True")
+        if kind == "archived":
+            return storage.delete_archived(id, base)
+        if kind == "backup":
+            return storage.delete_backup(id, base)
+        if kind == "takes":
+            char, _, jid = id.partition("/")
+            return storage.delete_takes(job_for(char, jid))
+        raise ValueError("kind must be archived, backup or takes")
+
+    @mcp.tool()
     def lighting_maps(character: str, job_id: str, facing: str | None = None, action: str | None = None) -> dict:
         """Queue depth + normal maps (Depth Anything V2 small on the GPU) for every pixelized clip, or
         one facing/action. Written next to each frame as NNN_depth.png / NNN_normal.png and listed in

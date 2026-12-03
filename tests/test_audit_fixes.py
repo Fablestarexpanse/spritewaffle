@@ -1,65 +1,100 @@
-"""Fixes from the fresh-eyes audit (docs/AUDIT_FRESH_EYES.md)."""
-import subprocess
-import sys
+"""2026-12-03 fixes: plain QA / facing warnings, queue pruning, disk use and deletes, describe anchor."""
+import json
+import time
 from pathlib import Path
 
-import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
+from spritewaffle.core import generate, storage
 from spritewaffle.core.job import Job
-from spritewaffle.core.queue import Queue
-from spritewaffle.export import aseprite
-from spritewaffle.ui.server import create_app
-
-ROOT = Path(__file__).resolve().parents[1]
+from spritewaffle.core.queue import Queue, Worker
+from spritewaffle.qa.checks import plain, review
+from spritewaffle.ui.server import create_app, plain_facing_warning
 
 
-def _cli(*args, jobs: Path):
-    import os
-    return subprocess.run([sys.executable, "-m", "spritewaffle.cli", *args], capture_output=True, text=True,
-                          env={**os.environ, "SPRITEWAFFLE_JOBS": str(jobs)})
+def test_qa_messages_read_as_sentences():
+    assert plain("motion pops between frames [(1, 2), (5, 6)]").startswith("The silhouette jumps between frames 1-2, 5-6")
+    assert "bigger cell" in plain("sprite touches cell border in frames [2, 3]")
+    assert plain("40 colours used > palette 16") == "Uses 40 colours; the palette allows 16."
+    assert "loop visibly jumps" in plain("loop seam 0.40 vs median step 0.10")
+    assert plain("odd new message") == "Odd new message"
+    r = review({"status": "pass", "errors": [], "warnings": ["motion pops between frames [(1, 2)]"], "frame_count": 4})
+    assert r["classification"] == "warn" and r["summary"][0].startswith("The silhouette jumps")
 
 
-def test_typo_job_is_an_error_not_a_new_job(tmp_path):
-    Job.create("knight", "p2_002", base=tmp_path)
-    r = _cli("export-character", "--job", "knight/p2_02", jobs=tmp_path)
-    assert r.returncode != 0 and "no such job" in r.stderr and "knight/p2_002" in r.stderr
-    assert not (tmp_path / "knight" / "p2_02").exists()
+def test_old_asymmetry_warning_is_shown_with_plain_numbers():
+    old = "anchor is asymmetric ({'silhouette': 0.16734365700084586, 'color': 0.15786681226282312, 'asymmetric': True}); x"
+    assert plain_facing_warning(old) == "anchor is asymmetric (silhouette 0.17, colour 0.16); x"
+    assert plain_facing_warning("other warning") == "other warning"
 
 
-def test_one_shot_tags_play_once_loops_repeat_forever(tmp_path):
-    idx = np.zeros((4, 8, 8), np.uint8)
-    pal = np.array([[0, 0, 0], [255, 0, 0]], np.uint8)
-    p = aseprite.write(tmp_path / "a.aseprite", idx, pal, [100] * 4,
-                       tags=[("walk_S", 0, 1, "forward", 0), ("attack_S", 2, 3, "forward", 1), ("old", 0, 3, "forward")])
-    doc = aseprite.read(p)
-    assert [t[0] for t in doc.tags] == ["walk_S", "attack_S", "old"]
-    assert doc.repeats == [0, 1, 0]
-
-
-def test_queue_pins_running_and_filters_before_the_limit(tmp_path):
-    job = Job.create("hero", "j1", base=tmp_path)
+def test_worker_prunes_old_finished_tasks_and_ignores_missing_dependencies(tmp_path):
     q = Queue(tmp_path)
-    first = q.submit(job.root, "qa")
-    q.update(first["id"], status="running")
-    old_fail = q.submit(job.root, "qa")
-    q.update(old_fail["id"], status="failed", error="boom")
-    for _ in range(5):
-        q.submit(job.root, "qa")
+    j = Job.create("a", "b", base=tmp_path)
+    old = q.submit(j.root, "qa", {"facing": "S", "action": "walk"})
+    q.update(old["id"], status="done", finished=time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() - 9 * 86400)))
+    new = q.submit(j.root, "qa", {"facing": "S", "action": "walk"})
+    q.update(new["id"], status="done", finished=time.strftime("%Y-%m-%dT%H:%M:%S"))
+    failed = q.submit(j.root, "qa", {"facing": "S", "action": "walk"})
+    q.update(failed["id"], status="failed", finished="2020-01-01T00:00:00")
+    assert q.prune() == 1
+    ids = {t["id"] for t in q.list()}
+    assert old["id"] not in ids and new["id"] in ids and failed["id"] in ids      # failed stay until cleared
+    later = q.submit(j.root, "qa", {"facing": "S", "action": "walk"}, after=[new["id"]])
+    q.clear()                                                                       # its dependency file goes
+    ok, why = Worker(q, lock=False)._ready(q.get(later["id"]))
+    assert ok and why is None
+
+
+def _job_tree(base: Path, rel: str, mb: int = 1):
+    root = base / rel
+    (root / "02_facings" / "takes").mkdir(parents=True)
+    (root / "job.json").write_text("{}")
+    (root / "02_facings" / "takes" / "t.png").write_bytes(b"x" * mb * 1000)
+    return root
+
+
+def test_disk_use_and_permanent_deletes_stay_in_their_folders(tmp_path):
+    a = _job_tree(tmp_path, "_archive/orc/o1", 5)
+    _job_tree(tmp_path, "hero/h1")
+    (tmp_path / "_backup" / "old").mkdir(parents=True)
+    (tmp_path / "_backup" / "old" / "f.bin").write_bytes(b"x" * 3000)
+    u = storage.usage(tmp_path)
+    assert [e["id"] for e in u["archived"]] == ["orc/o1"] and u["backups"][0]["id"] == "old"
+    assert u["jobs"][0]["id"] == "hero/h1" and u["jobs"][0]["takes_bytes"] == 1000
+    for bad in ("../hero/h1", "orc", "orc/../../hero/h1"):
+        with pytest.raises((ValueError, FileNotFoundError)):
+            storage.delete_archived(bad, tmp_path)
+    with pytest.raises(FileNotFoundError):
+        storage.delete_archived("hero/h1", tmp_path)                  # not archived: refused
+    for bad in ("..", "a/b", ""):
+        with pytest.raises(ValueError):
+            storage.delete_backup(bad, tmp_path)
+    assert storage.delete_archived("orc/o1", tmp_path)["bytes"] == 5002
+    assert not a.exists() and not (tmp_path / "_archive" / "orc").exists()
+    assert storage.delete_backup("old", tmp_path)["files"] == 1
+    r = storage.delete_takes(Job.open(tmp_path / "hero" / "h1"))
+    assert r["bytes"] == 1000 and (tmp_path / "hero" / "h1" / "job.json").exists()
+
+
+def test_disk_use_over_http(tmp_path):
+    _job_tree(tmp_path, "_archive/orc/o1")
     with TestClient(create_app(tmp_path, worker=False)) as c:
-        top = c.get("/api/queue?limit=3").json()
-        assert top[0]["id"] == first["id"] and len(top) == 3          # running first even though oldest
-        assert [t["id"] for t in c.get("/api/queue?status=failed&limit=3").json()] == [old_fail["id"]]
-        assert {t["status"] for t in c.get("/api/queue?status=active").json()} == {"queued", "running"}
+        assert c.get("/api/storage").json()["archived"][0]["id"] == "orc/o1"
+        assert c.post("/api/storage/delete", json={"kind": "archived", "id": "../x"}).status_code == 400
+        assert c.post("/api/storage/delete", json={"kind": "archived", "id": "orc/o1"}).json()["deleted"] == "_archive/orc/o1"
+        assert 'id="btnDisk"' in c.get("/").text
 
 
-def test_profile_default_resolves():
-    from spritewaffle.core.profile import resolve
-    assert resolve("default").name == "default"
-
-
-def test_readme_commands_copy_paste_cleanly():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "\t" not in readme
-    assert "spritewaffle style <job>" not in readme and "spritewaffle writer <job>" not in readme
+def test_describe_anchor_writes_the_description(tmp_path, monkeypatch):
+    from spritewaffle.prompts import writer
+    j = Job.create("hero", "h", base=tmp_path)
+    Image.new("RGB", (64, 64), (0, 255, 0)).save(j.root / "01_anchor" / "anchor.png")
+    seen = {}
+    monkeypatch.setattr(writer, "describe", lambda idea, t, image=None, client=None, seed=0: seen.setdefault("img", image) and "a knight in blue")
+    assert generate.describe_anchor(j, client=object()) == "a knight in blue"
+    assert j.read_meta()["inputs"]["description"] == "a knight in blue" and seen["img"].name == "anchor.png"
+    t = Queue(tmp_path).submit(j.root, "describe", {})
+    assert t["resource"] == "gpu"

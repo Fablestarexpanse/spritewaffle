@@ -1,6 +1,8 @@
 """QA report for one exported animation: metrics, errors, warnings, re-roll suggestion."""
 from __future__ import annotations
 
+import re
+
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -187,7 +189,42 @@ def review(report: dict) -> dict:
                          **({"frame_id": order[index]} if index < len(order) else {}),
                          "issues": frames[index]})
     return {"status": status, "classification": classification, "errors": errors, "warnings": warnings,
-            "reroll": report.get("reroll", []), "frame_findings": findings}
+            "reroll": report.get("reroll", []), "frame_findings": findings,
+            "summary": [plain(m) for m in errors + warnings]}
+
+
+def _frames(text: str) -> str:
+    nums = re.findall(r"\d+", text)
+    return ", ".join(nums[:8]) + ("…" if len(nums) > 8 else "")
+
+
+def plain(message: str) -> str:
+    """A saved QA message as a sentence a person can act on (frame numbers zero-based, as in the
+    timeline). Stored reports keep their original wording; this is for display."""
+    m = message.strip()
+    if g := re.match(r"motion pops between frames (\[.*\])", m):
+        pairs = re.findall(r"\((\d+), (\d+)\)", g.group(1))
+        return ("The silhouette jumps between frames " + ", ".join(f"{a}-{b}" for a, b in pairs[:6])
+                + ": pick other frames (Edit timeline) or re-render the clip.")
+    if g := re.match(r"(\d+) consecutive duplicate frames", m):
+        return f"{g.group(1)} frames repeat the frame before them: the motion stalls there."
+    if g := re.match(r"empty frames: (.*)", m):
+        return f"Frames {_frames(g.group(1))} are empty."
+    if g := re.match(r"sprite touches cell border in frames (.*)", m):
+        return (f"The sprite touches the cell edge in frames {_frames(g.group(1))}, so it gets cut off: "
+                "use a bigger cell (Profile sizes).")
+    if g := re.match(r"sprite height varies \(CV ([\d.]+)\)", m):
+        return "The sprite's height changes a lot between frames (it grows or shrinks)."
+    if g := re.match(r"(\d+) colours used > palette (\d+)", m):
+        return f"Uses {g.group(1)} colours; the palette allows {g.group(2)}."
+    if g := re.match(r"stray pixels per frame up to (\d+)", m):
+        return f"Up to {g.group(1)} loose stray pixels in a frame."
+    if m.startswith("preserve-canvas placements differ"):
+        return "Frames are placed differently, so the character seems to slide (fake camera motion)."
+    if g := re.match(r"(Animation tag '.*' )?loop seam", m, re.I):
+        who = f"In tag {g.group(1).split(' ', 2)[2].strip()}, the" if g.group(1) else "The"
+        return f"{who} last frame doesn't lead smoothly back to the first, so the loop visibly jumps."
+    return m[0].upper() + m[1:] if m else m
 
 
 def read(path: Path) -> dict | None:

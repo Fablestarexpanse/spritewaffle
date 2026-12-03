@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Project → Disk use…** shows what takes the space and can permanently delete archived jobs, backups and a job's kept takes (`spritewaffle storage`, MCP `disk_use` / `delete_storage`).
+- Clip QA badges say why in plain words; the reason shows under the badge.
+- **Describe it for me** on Anchor writes the description of an imported image (`spritewaffle describe`, MCP `describe_anchor`).
+- The queue removes finished tasks older than a week when the worker starts; **Clear failed too** clears failed ones.
 - **More than 8 views:** Facings → *More views from a 3D model* builds a 3D model of the anchor (TRELLIS.2) and draws 16, 24 or 32 views from it, in review; the approved eight stay as they are. Body plans for people, animals and monsters, plus your own extra words. Also `spritewaffle views3d` and MCP `more_views`.
 - Sprite stacks from a 3D model drop one-voxel strands at thin tips (fewer single-pixel prongs; tips and poles kept).
 - **Family palettes:** a variant (fitted item, edit) keeps its base character's colours exactly and only adds colours for what is new, so skin and clothes match across the family. New variants get it automatically; existing ones on **Rebuild from facings**.

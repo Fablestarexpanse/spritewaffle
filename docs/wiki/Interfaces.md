@@ -12,6 +12,8 @@ Use `spritewaffle --help` to list the 51 top-level commands and
 | --- | --- | --- |
 | Jobs and preferences | `studio jobs`, `studio job`, `studio create-job`, `studio update-job`, `archive` | `status`, `studio` |
 | Anchor, sheet import, facings, and actions | `anchor`, `sheet-import`, `facings`, `action`, `animate`, `approve` | `generate`, `animate`, `animate_all`, `approve`, `studio` with `run-stage` |
+| Describe an anchor from its image (Anchor → Describe it for me) | `describe` | `describe_anchor` |
+| Disk use and permanent deletes of archived jobs, backups, kept takes (Project → Disk use…) | `storage`, `storage --delete-archived … --yes` | `disk_use`, `delete_storage`, `studio` with `disk-use` / `delete-storage` |
 | More than 8 views from a 3D model (Facings → More views from a 3D model) | `views3d --step model`, `views3d --step views --count 16` | `more_views` |
 | Edit a view's prompt before a re-roll | `prompt --file 02_facings/NE.png --set …` | `prompt` |
 | Assembly, repair, and QA | `run`, `extract`, `select`, `pixelize`, `qa`, `qa-review`, `timeline`, `align-feet`, `maps` | `animation_timeline`, `timeline_pixels`, `edit_timeline_frame`, `preview_frame_reprocess`, `preview_frame_reposition`, `align_feet`, `lighting_maps`, `studio` with `run-stage` |

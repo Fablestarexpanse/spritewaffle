@@ -161,6 +161,9 @@ def _stages():
         rep = texture.generate(job, seed=a.get("seed"), only=a.get("only"))
         return {"variants": len(rep["variants"])}
 
+    def describe(job, prof, a):
+        return {"description": generate.describe_anchor(job, seed=a.get("seed"))}
+
     def views_model(job, prof, a):
         from . import views3d
         if "note" in a:                                  # the human's own words for the 3D steps
@@ -185,13 +188,13 @@ def _stages():
 
     gpu = {"texture": texture_gen, "model3d": model3d, "effect_render": effect_render, "sheet": sheet, "anchor": anchor, "facings": facings, "action": action, "transfer": transfer, "bridge": bridge,
            "ortho": ortho, "maps": maps,
-           "views_model": views_model, "views": views}
+           "views_model": views_model, "views": views, "describe": describe}
     cpu = {"effect_process": effect_process, "mirror": mirror, "stack": stack, "flow": flow, "extract": extract, "select": select, "pixelize": pixelize, "qa": qa, "export": export, "align": align,
            "texture_retile": texture_retile}
     return {**{k: ("gpu", f) for k, f in gpu.items()}, **{k: ("cpu", f) for k, f in cpu.items()}}
 
 
-STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views")
+STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views", "describe")
 POST_ACTION = ("select", "pixelize", "qa", "export")
 # stages after which the asset manifest (core/manifest.py) is rebuilt
 MANIFEST_STAGES = ("anchor", "facings", "sheet", "pixelize", "mirror", "flow", "transfer", "export", "align", "maps", "views")
@@ -257,7 +260,7 @@ class Queue:
                 raise ValueError(f"unknown task in after: {a}")
         with self._lock:
             t = {"id": uuid.uuid4().hex[:10], "seq": self._next_seq(), "job": str(job), "stage": stage,
-                 "resource": "gpu" if stage in ("texture", "model3d", "effect_render", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "maps", "views_model", "views") else "cpu",
+                 "resource": "gpu" if stage in ("texture", "model3d", "effect_render", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "maps", "views_model", "views", "describe") else "cpu",
                  "args": args, "profile": profile, "after": list(after or []), "status": "queued",
                  "created": _now(), "started": None, "finished": None, "error": None, "result": None}
             return self._put(t)
@@ -460,6 +463,23 @@ class Queue:
                 n += 1
         return n
 
+    def prune(self, days: float = 7, statuses=("done", "cancelled")) -> int:
+        """Delete finished task files older than `days`. Measured 2026-12-03: nobody pressed Clear
+        finished and jobs/_queue had grown to 120 done tasks; the worker now prunes on start."""
+        cutoff = time.time() - days * 86400
+        n = 0
+        for t in self.list():
+            if t["status"] not in statuses:
+                continue
+            try:
+                stamp = time.mktime(time.strptime(t.get("finished") or t.get("created") or "", "%Y-%m-%dT%H:%M:%S"))
+            except ValueError:
+                continue
+            if stamp < cutoff:
+                self._path(t["id"]).unlink(missing_ok=True)
+                n += 1
+        return n
+
     def update(self, tid: str, **fields) -> dict:
         with self._lock:
             t = self.get(tid)
@@ -523,9 +543,12 @@ class Worker:
         """Tasks left 'running' by a dead worker go back to 'queued' (we hold the only lock)."""
         for t in self.q.list("running"):
             self.q.update(t["id"], status="queued", started=None, error="re-queued after worker restart")
+        self.q.prune()
 
     def _ready(self, t: dict) -> tuple[bool, str | None]:
         for a in t["after"]:
+            if not self.q._path(a).exists():          # cleared or pruned: it had finished
+                continue
             st = self.q.get(a)["status"]
             if st in ("failed", "cancelled"):
                 return False, f"blocked: dependency {a} {st}"

@@ -428,6 +428,7 @@
       <button id="btnProjectPalette" type="button" aria-haspopup="dialog">Master palette…</button>
       <button id="btnProjectReferences" type="button" aria-haspopup="dialog">Reference library…</button>
       <button id="btnLib" type="button" aria-haspopup="dialog">Motion library…</button>
+      <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
     </nav>
   </details>
   <button id="btnSettings" aria-haspopup="dialog">Appearance…</button>
@@ -456,7 +457,8 @@
     <div class="seg" id="qFilter" role="group" aria-label="Queue filter">
       <button data-f="all" class="on" aria-pressed="true">All</button><button data-f="active" aria-pressed="false">Active</button><button data-f="failed" aria-pressed="false">Failed</button>
     </div>
-    <button class="ghost" id="qClear">Clear finished</button>
+    <button class="ghost" id="qClear" title="Removes done and cancelled tasks (the worker also removes ones older than a week)">Clear finished</button>
+    <button class="ghost" id="qClearFailed" title="Removes failed tasks too; retry first any you still want">Clear failed too</button>
   </div>
   <div id="tasks"></div>
 </div>
@@ -1514,6 +1516,8 @@ function paneAnchor(j, st) {
         ${status.comfy?.ok === false ? '<p class="warn">Start your local ComfyUI to generate artwork. You can import a starting image now.</p>' : ""}
         <label class="field"><span>Describe the artwork</span>
           <textarea id="desc" placeholder="${j.anchor && !j.inputs.description ? "(no description: imported) Describe it here before a re-roll." : j.asset_type === "item" ? "e.g. a copper ray gun with a blue grip" : "e.g. a knight with a blue cloak and silver boots"}">${esc(j.inputs.description || "")}</textarea></label>
+        ${j.anchor && !["effect", "texture", "tileset"].includes(j.asset_type) ? `<div class="row" style="margin:4px 0 0"><button class="ghost" id="descAnchor" type="button" ${status.comfy?.ok === false ? "disabled" : ""}
+          title="The local vision model looks at the anchor and writes the description for you (replaces the text above)">${j.inputs.description ? "Re-describe from the image" : "Describe it for me"}</button></div>` : ""}
         <div class="row">
           <label class="field" style="max-width:100%">Style reference <select id="styleRef"><option value="">None</option>
             ${heroes.length ? `<optgroup label="Approved hero jobs">${heroes.map(h => `<option value="${esc(h.character)}/${esc(h.job_id)}">${esc(h.character)} · ${esc(h.job_id)}</option>`).join("")}</optgroup>` : ""}
@@ -1615,6 +1619,7 @@ function paneAnchor(j, st) {
     run("anchor", args, "Anchor queued");
   };
   if ($("#apAnchor")) $("#apAnchor").onclick = () => approve("anchor");
+  if ($("#descAnchor")) $("#descAnchor").onclick = () => run("describe", {}, "Description queued: it appears here when done");
   if ($("#nextStep")) $("#nextStep").onclick = () => goToStage((STEPS[j.asset_type] || STEPS.character)[1]);
   $("#genAnchor").onclick = ((go) => () => {
     if (st("anchor") === "approved" && !confirm("Draw a new anchor? The current one is kept as a take, and the approval is reset.")) return;
@@ -1838,6 +1843,7 @@ function paneAnimations(j, st) {
           ${preview ? img(preview, f + " " + action) : `<span class="ph">${set.has_frames ? "Frames ready" : a.has_clip ? "Processing" : "Rendering"}</span>`}
           <span class="row" style="margin:0;justify-content:space-between"><b>${f}</b>
             <span>${mode && mode !== "fl2va" && mode !== "i2v" ? `<span class="chip">${esc(mode)}</span>` : ""} ${qaBadge(qa, set.has_frames)}</span></span>
+          ${qa && qa.classification !== "pass" ? qaReason(qa) : ""}
           <div class="anim-actions">
             ${set.has_frames ? `<button type="button" data-timeline="${key}" aria-label="Edit timeline for ${label}" aria-haspopup="dialog">Edit timeline</button>` : ""}
             <button class="ghost" type="button" data-detail="${key}" aria-label="Details for ${label}" aria-haspopup="dialog">Details</button>
@@ -1896,7 +1902,15 @@ function paneAnimations(j, st) {
 function qaBadge(qa, hasFrames) {
   const classification = qa?.classification || (hasFrames ? "review" : "");
   const labels = {fail: "Fail", warn: "Warning", pass: "Pass", review: "Needs review"};
-  return badge(classification, labels[classification]);
+  const why = (qa?.summary || []).join("\n");
+  const b = badge(classification, labels[classification]);
+  return why ? b.replace("<span ", `<span title="${esc(why)}" `) : b;
+}
+
+// the first reason a clip is flagged, in plain words, for the clip card
+function qaReason(qa) {
+  const s = qa?.summary || [];
+  return s.length ? `<p class="muted qa-reason" style="margin:4px 0 0;font-size:.8rem">${esc(s[0])}${s.length > 1 ? ` <span title="${esc(s.slice(1).join("\n"))}">(+${s.length - 1} more)</span>` : ""}</p>` : "";
 }
 
 function qaFrameDetails(set) {
@@ -2376,6 +2390,34 @@ async function showLibrary() {
   $$("[data-mapprove]").forEach(b => b.onclick = async () => { await api(`/api/motions/${encodeURIComponent(b.dataset.mapprove)}/approve`, {}); toast("Motion approved"); showLibrary(); lastSig = ""; });
 }
 
+// Disk use: what takes the space and the three permanent deletes (archived job, backup, takes).
+async function showDiskUse() {
+  const d = $("#dlg");
+  d.innerHTML = `<h2>Disk use <span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2><p class="muted">Measuring…</p>`;
+  openWorkspaceDialog(d);
+  $("#dClose").onclick = () => d.close();
+  const u = await api("/api/storage"), mb = b => (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + " MB";
+  const row = (e, kind, label, del) => `<tr><td>${esc(e.id)}</td><td style="text-align:right">${mb(e.bytes)}</td><td>${label || ""}</td>
+    <td>${del ? `<button class="ghost" data-sdel="${kind}" data-sid="${esc(e.id)}" data-sbytes="${e.bytes}">${del}</button>` : ""}</td></tr>`;
+  const table = (title, hint, rows) => `<h3 style="margin:14px 0 4px">${title}</h3><p class="hint" style="margin:0 0 6px">${hint}</p>
+    <table class="disk"><tbody>${rows || `<tr><td class="muted">none</td></tr>`}</tbody></table>`;
+  d.innerHTML = `<h2>Disk use <span class="muted">${mb(u.total_bytes)}</span><span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
+    <p class="hint" style="margin-top:0;word-break:break-all">${esc(u.base)}</p>
+    <p class="hint" style="margin-top:0">Deleting here is permanent. Active jobs are not deleted: archive one first (Job settings → Archive this job…).</p>
+    ${table("Archived jobs", "Archived jobs are hidden from the job list but still use space.", u.archived.map(e => row(e, "archived", "", "Delete…")).join(""))}
+    ${table("Backups", "Copies made before big changes (jobs/_backup).", u.backups.map(e => row(e, "backup", "", "Delete…")).join(""))}
+    ${table("Active jobs", "Kept takes are earlier re-rolls you can switch back to.", u.jobs.map(e => row(e, "takes", e.takes_bytes ? "takes " + mb(e.takes_bytes) : "", e.takes_bytes ? "Delete takes…" : "")).join(""))}
+    ${u.queue ? `<p class="hint">Queue history: ${u.queue.files} task files (finished ones older than a week are removed when the worker starts).</p>` : ""}`;
+  openWorkspaceDialog(d);
+  $("#dClose").onclick = () => d.close();
+  $$("[data-sdel]").forEach(b => b.onclick = async () => {
+    const what = {archived: "the archived job", backup: "the backup", takes: "the kept takes of"}[b.dataset.sdel];
+    if (!confirm(`Permanently delete ${what} ${b.dataset.sid} (${mb(+b.dataset.sbytes)})? This cannot be undone.`)) return;
+    const r = await api("/api/storage/delete", {kind: b.dataset.sdel, id: b.dataset.sid});
+    toast(`Deleted ${r.deleted} (${mb(r.bytes)})`); showDiskUse(); lastSig = "";
+  });
+}
+
 // --- refresh loop --------------------------------------------------------------------------
 function jobSignature(job) {
   const usesComfy = ["anchor", "facings", "animations"].includes(tab);
@@ -2457,6 +2499,7 @@ document.addEventListener("keydown", event => {
   }
 });
 $("#btnLib").onclick = showLibrary;
+$("#btnDisk").onclick = showDiskUse;
 $("#search").oninput = loadJobs;
 $("#jfSort").value = jf.sort || "recent"; $("#jfNeeds").checked = !!jf.needs; $("#jfGroup").checked = !!jf.group;
 $("#jfSort").onchange = e => { jf.sort = e.target.value; saveJf(); };
@@ -2483,6 +2526,7 @@ $$("#qFilter button").forEach(b => b.onclick = () => {
   loadQueue();
 });
 $("#qClear").onclick = async () => { const r = await api("/api/queue/clear", {}); toast(`Removed ${r.removed} finished tasks`); loadQueue(); };
+$("#qClearFailed").onclick = async () => { const r = await api("/api/queue/clear", {failed: true}); toast(`Removed ${r.removed} finished and failed tasks`); loadQueue(); };
 window.addEventListener("hashchange", () => { fromHash(); poll([refreshAll]); });
 fromHash();
 poll([refreshAll]);

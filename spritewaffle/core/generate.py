@@ -102,6 +102,20 @@ def style_set(base: Path, reference_ids: list[str], *, description: str | None, 
             for i in ids]
 
 
+def describe_anchor(job: Job, client: ComfyClient | None = None, seed: int | None = None) -> str:
+    """Write the job's description from its anchor image (Qwen3-VL), e.g. after importing artwork:
+    re-rolls and the 3D views need words. Overwrites the description; the human can edit it after."""
+    from ..prompts import writer
+    a = job.root / "01_anchor" / "anchor.png"
+    if not a.exists():
+        raise FileNotFoundError("no anchor image to describe")
+    asset_type = anchor_asset_type(job, None)
+    text = writer.describe("", asset_type, image=a, client=client or ComfyClient(), seed=_seed(seed))
+    job.update_inputs(description=text)
+    job.log_provenance("inputs.description", source="described from 01_anchor/anchor.png", model="qwen3-vl")
+    return text
+
+
 def anchor_asset_type(job: Job, asset_type: str | None) -> str:
     return asset_type or job.read_meta()["inputs"].get("asset_type") or "character"
 

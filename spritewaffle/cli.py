@@ -615,6 +615,35 @@ def cmd_views3d(a):
         _print(views3d.views(job, count=a.count, seed=a.seed, only=only))
 
 
+def cmd_describe(a):
+    from .core import generate
+    print(generate.describe_anchor(_job(a.job), seed=a.seed))
+
+
+def cmd_storage(a):
+    from .core import storage
+    if a.delete_archived or a.delete_backup or a.delete_takes:
+        if not a.yes:
+            raise SystemExit("permanent delete: add --yes")
+        if a.delete_archived:
+            _print(storage.delete_archived(a.delete_archived))
+        if a.delete_backup:
+            _print(storage.delete_backup(a.delete_backup))
+        if a.delete_takes:
+            _print(storage.delete_takes(_job(a.delete_takes)))
+        return
+    u = storage.usage()
+    mb = lambda b: f"{b / 1e6:8.1f} MB"
+    print(f"total {mb(u['total_bytes'])}")
+    for k in ("jobs", "archived", "backups"):
+        print(f"\n{k}:")
+        for e in u[k]:
+            extra = f"  (takes {mb(e['takes_bytes'])})" if e.get("takes_bytes") else ""
+            print(f"  {mb(e['bytes'])}  {e['id']}{extra}")
+    if u["queue"]:
+        print(f"\nqueue: {u['queue']['files']} task files")
+
+
 def cmd_maps(a):
     from .core import depthmaps
     job = _job(a.job)
@@ -1041,6 +1070,11 @@ def build() -> argparse.ArgumentParser:
         (("--note",), {"help": "extra words for the 3D steps, e.g. 'six legs'"}),
         (("--only",), {"metavar": "YAW,YAW", "help": "re-roll these views"}),
         (("--seed",), {"type": int}))
+    cmd("describe", cmd_describe, "write the job's description from its anchor image (local vision model)", JOB,
+        (("--seed",), {"type": int}))
+    cmd("storage", cmd_storage, "disk use of the jobs folder; --delete-archived / --delete-backup / --delete-takes (permanent, needs --yes)",
+        (("--delete-archived",), {"metavar": "CHAR/JOB"}), (("--delete-backup",), {"metavar": "NAME"}),
+        (("--delete-takes",), {"metavar": "CHAR/JOB"}), (("--yes",), {"action": "store_true"}))
     cmd("maps", cmd_maps, "depth + normal maps for processed frames (Depth Anything V2 small, GPU)", JOB, OPT_FACING, OPT_ACTION)
     cmd("align-feet", cmd_align_feet, "build foot-aligned copies of the processed frames", JOB, PROFILE, OPT_FACING, OPT_ACTION)
     cmd("qa", cmd_qa, "check the pixel art and write report.json", JOB, PROFILE, OPT_FACING, OPT_ACTION)

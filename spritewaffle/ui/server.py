@@ -7,6 +7,7 @@ The queue worker runs in-process while the server is up.
 from __future__ import annotations
 
 import json
+import re
 import time
 from base64 import b64decode
 from binascii import Error as Base64Error
@@ -62,6 +63,15 @@ def _anchor_upload(job: Job, encoded: str) -> Path:
     source = folder / (sha256(data).hexdigest() + suffix)
     fsutil.write_bytes(source, data)
     return source
+
+
+def plain_facing_warning(w: str) -> str:
+    """Facing reports written before 2026-11-27 put a raw dict in the asymmetry warning
+    ("anchor is asymmetric ({'silhouette': 0.167..., 'color': 0.157..., 'asymmetric': True}); ...")."""
+    def repl(m):
+        d = dict(re.findall(r"'(\w+)': ([\d.]+)", m.group(0)))
+        return f"(silhouette {float(d.get('silhouette', 0)):.2f}, colour {float(d.get('color', 0)):.2f})"
+    return re.sub(r"\(\{'silhouette'.*?\}\)", repl, str(w))
 
 
 def create_app(base: str | Path | None = None, worker: bool = True, limits: dict | None = None,
@@ -383,7 +393,8 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 "stages": meta["stages"], "anchor": crop(j.root / "01_anchor" / "anchor.png"),
                 "anchor_full": url(j.root / "01_anchor" / "anchor.png"),
                 "anchor_takes": takes_of("01_anchor/anchor.png"),
-                "facings": facings, "facings_report": {k: fr.get(k) for k in ("warnings", "mirrored", "diagonals", "turned")},
+                "facings": facings, "facings_report": {k: fr.get(k) for k in ("warnings", "mirrored", "diagonals", "turned")}
+                | {"warnings": [plain_facing_warning(w) for w in fr.get("warnings") or []]},
                 "views3d": views3d_info(j),
                 "directions": profile_directions(j),
                 "effect_jobs": effect_jobs() if meta["inputs"].get("asset_type") != "effect" else [],
@@ -1289,6 +1300,28 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         try:
             return queue.retry(tid)
         except (FileNotFoundError, ValueError) as e:
+            bad(e)
+
+    @app.get("/api/storage")
+    def storage_usage():
+        from ..core import storage
+        return storage.usage(base)
+
+    @app.post("/api/storage/delete")
+    def storage_delete(body: dict = Body(...)):
+        """Permanent. kind: archived ('character/job') | backup (folder name) | takes ('character/job')."""
+        from ..core import storage
+        kind, ident = body.get("kind"), str(body.get("id") or "")
+        try:
+            if kind == "archived":
+                return storage.delete_archived(ident, base)
+            if kind == "backup":
+                return storage.delete_backup(ident, base)
+            if kind == "takes":
+                char, _, jid = ident.partition("/")
+                return storage.delete_takes(job_or_404(char, jid))
+            raise ValueError("kind must be archived, backup or takes")
+        except (ValueError, FileNotFoundError) as e:
             bad(e)
 
     @app.post("/api/queue/clear")
