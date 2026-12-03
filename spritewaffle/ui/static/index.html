@@ -61,6 +61,9 @@
   .wordmark img { display: block; width: 2rem; height: 2rem; }
   .app-title { margin: 0; font-size: inherit; }
   .wordmark { text-decoration: none; }
+  .guide-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; padding: 10px 12px;
+    border: 1px solid var(--accent, #f5c84b); border-radius: 8px; background: var(--panel2); }
+  .guide-strip.done { border-color: var(--line); }
   .project-menu { position: relative; }
   .project-menu summary { list-style: none; }
   .project-menu summary::-webkit-details-marker { display: none; }
@@ -998,6 +1001,67 @@ async function showProjectStyle() {
 }
 
 // --- sidebar -----------------------------------------------------------------------------
+// Quick character: a name, a description and the moves; the guide strip on the job shows each next step
+async function showQuickCharacter() {
+  const d = $("#dlg"), {styles: art} = await api(projectStylePath);
+  if (d.open) return;
+  const moves = ["idle", "walk", "run", "attack", "jump"];
+  d.innerHTML = `<h2>Quick character <span class="spacer"></span><button class="ghost" id="qcClose">Close</button></h2>
+    <p class="hint" style="margin-top:0">Four steps: a starting picture, the 8 directions, the moves, then export. You check and approve each picture; the next step starts when you approve.</p>
+    <label class="field"><span>Name</span><input id="qcName" placeholder="e.g. knight"></label>
+    <label class="field"><span>What does it look like?</span><textarea id="qcDesc" placeholder="e.g. a small knight in blue with a silver helmet and a red plume"></textarea></label>
+    <div class="row"><label>Style <select id="qcStyle">${artOptions(art)}</select></label>
+      <span class="field"><span>Moves</span><span>${moves.map(m => `<label><input type="checkbox" data-qcm="${m}" ${["idle", "walk"].includes(m) ? "checked" : ""}> ${m}</label>`).join(" ")}</span></span></div>
+    <p id="qcError" class="warn" hidden></p>
+    <div class="row"><button class="primary" id="qcGo" ${status.comfy?.ok === false ? "disabled title=\"Start ComfyUI first\"" : ""}>Create and draw the starting picture</button></div>`;
+  openWorkspaceDialog(d);
+  $("#qcClose").onclick = () => d.close();
+  $("#qcGo").onclick = async () => {
+    const name = $("#qcName").value.trim(), desc = $("#qcDesc").value.trim(), err = $("#qcError");
+    if (!name || !desc) { err.textContent = "Give it a name and a description."; err.hidden = false; return; }
+    const actions = $$("[data-qcm]").filter(c => c.checked).map(c => c.dataset.qcm);
+    try {
+      const r = await api("/api/jobs", {character: name, asset_type: "character", style: $("#qcStyle").value, description: desc, guide: {actions}}, {announceErrors: false});
+      await api(`/api/jobs/${encodeURIComponent(r.character)}/${encodeURIComponent(r.job_id)}/run`, {stage: "anchor", args: {describe: desc}});
+      d.close();
+      location.hash = `${r.character}/${r.job_id}/anchor`;
+      toast("Drawing the starting picture");
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+  };
+  $("#qcName").focus();
+}
+
+// The guide strip: one next step for jobs made with Quick character (core/guide.py)
+function guideStrip(j) {
+  const g = j.guide;
+  if (!g) return "";
+  if (g.done) return `<div class="guide-strip done"><b>✓ ${esc(g.title)}</b> <span class="muted">${esc(g.text)}</span>
+    <button class="ghost" id="gHide">Hide the guide</button></div>`;
+  const a = g.action || {};
+  const btn = a.kind === "approve_and_run" || a.kind === "run" || a.kind === "export"
+    ? `<button class="primary" id="gGo">${esc(a.label || "Continue")}</button>` : a.kind === "wait" ? `<span class="muted">working…</span>` : "";
+  return `<div class="guide-strip" role="status"><span class="badge">Step ${g.step} of ${g.of}</span> <b>${esc(g.title)}</b>
+    <span class="muted">${esc(g.text)}</span> ${tab !== g.tab ? `<button class="ghost" id="gTab">Go to ${esc(g.tab)}</button>` : ""} ${btn}
+    <button class="ghost" id="gHide" title="Hide the guide for this job">Hide</button></div>`;
+}
+
+function bindGuide(j) {
+  const g = j.guide;
+  if (!g) return;
+  if ($("#gHide")) $("#gHide").onclick = async () => { await api(jobPath() + "/settings", {guide: null}); lastSig = ""; refreshAll(); };
+  if ($("#gTab")) $("#gTab").onclick = () => goToStage(g.tab);
+  if (!$("#gGo")) return;
+  const a = g.action;
+  $("#gGo").onclick = async () => {
+    $("#gGo").disabled = true;
+    try {
+      if (a.kind === "approve_and_run") { await api(jobPath() + "/approve", {stage: a.approve}); }
+      if (a.kind === "export") { await api(jobPath() + "/export_character", {}); toast("Exported"); goToStage("export"); }
+      else { await run(a.stage, a.args || {}, a.kind === "approve_and_run" ? "Approved; next step queued" : "Queued"); goToStage(a.stage === "animate" ? "animations" : a.stage); }
+    } finally { lastSig = ""; refreshAll(); }
+  };
+}
+
 async function showNew(type = "character") {
   const d = $("#dlg");
   const {style: guide, styles: art, profiles} = await api(projectStylePath);
@@ -1347,6 +1411,7 @@ function renderJob() {
     </div>
     <nav class="tabs" aria-label="Job stages">${steps.map((s, i) => `<button class="tab ${s === tab ? "on" : ""}" data-tab="${s}" ${s === tab ? 'aria-current="step"' : ""}>
       <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? "✓" : i + 1}</span>${TITLES[s]}</button>`).join("")}</nav>
+    ${guideStrip(j)}
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
       <summary>Job settings</summary>
       ${["tileset", "texture"].includes(j.asset_type) ? "" : `<div class="jobsettings-fields" style="margin-top:.65rem">
@@ -1367,6 +1432,7 @@ function renderJob() {
     </details>
     <div id="pane"></div>`;
   ({effect: paneEffect, anchor: paneAnchor, facings: paneFacings, animations: paneAnimations, export: paneExport, stack: paneStack, tileset: paneTileset, texture: paneTexture})[tab](j, st);
+  bindGuide(j);
   for (const [id, value] of drafts) {
     const field = document.getElementById(id);
     if (field && value !== undefined) field.value = value;
@@ -2371,9 +2437,12 @@ function renderHome() {
     <p>Open a job from the job browser, or start a new asset.</p>
     <div class="row" style="justify-content:center;margin:14px 0">${kinds.map((t, i) =>
       `<button ${i === 0 ? 'class="primary"' : ""} data-new="${t}" title="${esc(TYPES[t]?.help || "")}">New ${esc(typeLabel(t))}</button>`).join("")}</div>
+    <p style="margin-top:14px"><button class="primary" id="quickChar" title="Name it, describe it, pick the moves: SpriteWaffle shows you each next step">Quick character…</button>
+      <span class="muted">New here? A guided path from one description to an exported, animated character.</span></p>
     <p>Import artwork you already have, or generate a starting image with local ComfyUI.</p>
     ${!status.comfy || status.comfy.ok ? "" : '<p class="warn">ComfyUI is offline. You can still edit and export existing assets.</p>'}</div>`;
   $$("[data-new]").forEach(b => b.onclick = () => showNew(b.dataset.new));
+  if ($("#quickChar")) $("#quickChar").onclick = showQuickCharacter;
 }
 
 // --- queue + library ---------------------------------------------------------------------

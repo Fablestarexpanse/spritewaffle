@@ -288,6 +288,11 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 inputs["profile"] = body["profile"] or None
             if "style" in body:
                 inputs["style"] = styles.get(body["style"] or "pixel")["name"]
+            if body.get("description"):
+                inputs["description"] = str(body["description"]).strip()[:600]
+            if body.get("guide"):                         # Quick character: the guide strip and the moves picked
+                acts = [str(a) for a in (body["guide"].get("actions") or []) if str(a) in builder.actions_for(asset_type)]
+                inputs["guide"] = {"actions": acts or ["idle", "walk"]}
             j = Job.create(char, jid, base=base, **inputs)
         except (ValueError, TypeError, OSError) as e:
             bad(e)
@@ -307,6 +312,12 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 raise ValueError("prompt_writer must be 'template' or 'ai'")
             j.update_inputs(profile=body.get("profile"), asset_type=body.get("asset_type"),
                             prompt_writer=body.get("prompt_writer"), style=body.get("style"))
+            if "guide" in body:                           # hide (null) or change the guide strip
+                with j.mutate() as meta:
+                    if body["guide"]:
+                        meta["inputs"]["guide"] = {"actions": [str(a) for a in body["guide"].get("actions") or []]}
+                    else:
+                        meta["inputs"].pop("guide", None)
             if "profile" in body and not body["profile"]:        # back to the built-in default
                 with j.mutate() as meta:
                     meta["inputs"].pop("profile", None)
@@ -398,6 +409,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 "facings": facings, "facings_report": {k: fr.get(k) for k in ("warnings", "mirrored", "diagonals", "turned")}
                 | {"warnings": [plain_facing_warning(w) for w in fr.get("warnings") or []]},
                 "views3d": views3d_info(j),
+                "guide": guide_step(j),
                 "directions": profile_directions(j),
                 "effect_jobs": effect_jobs() if meta["inputs"].get("asset_type") != "effect" else [],
                 "items": item_jobs() if meta["inputs"].get("asset_type") not in ("item", "effect") else [],
@@ -686,6 +698,13 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (KeyError, ValueError) as e:
             bad(e)
         return {"ok": True}
+
+    def guide_step(j: Job) -> dict | None:
+        """The next step for jobs made with Quick character (core/guide.py); None for the others."""
+        if not j.read_meta()["inputs"].get("guide"):
+            return None
+        from ..core import guide
+        return guide.next_step(j, queue.list())
 
     def views3d_info(j: Job) -> dict:
         """Extra views from a 3D model (core/views3d): plan, model, drawn views and the report's warnings."""

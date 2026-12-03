@@ -13,6 +13,7 @@ Use `spritewaffle --help` to list the 51 top-level commands and
 | Jobs and preferences | `studio jobs`, `studio job`, `studio create-job`, `studio update-job`, `archive` | `status`, `studio` |
 | Anchor, sheet import, facings, and actions | `anchor`, `sheet-import`, `facings`, `action`, `animate`, `approve` | `generate`, `animate`, `animate_all`, `approve`, `studio` with `run-stage` |
 | Time estimate before an animate batch; queue time left (Animations panel, Queue pill) | `animate --estimate` | `estimate_animate`, `queue_eta` |
+| Quick character and the next step (home → Quick character…, guide strip) | `next --job` | `next_step` |
 | 3D mannequin driving clips for the motion library (Motion library → Make 3D driving clips…) | `motion mannequin --action walk --facings S,SE` | `mannequin_motions` |
 | Floor shadows per frame (Animations → Shadows…) | `shadows --squash --slant --opacity` | `floor_shadows` |
 | Cast heights: everyone at game size on one floor (Project → Cast heights…) | `cast --out chart.png` | `cast_heights` |

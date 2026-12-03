@@ -250,6 +250,13 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return q.eta()
 
     @mcp.tool()
+    def next_step(character: str, job_id: str) -> dict:
+        """The one next step for a character in plain words, and the call that does it (core/guide.py). An
+        'approve_and_run' step needs the human's approval first: show them the picture, then approve and run."""
+        from .core import guide
+        return guide.next_step(job_for(character, job_id), q.list())
+
+    @mcp.tool()
     def mannequin_motions(action: str, facings: list[str], body: str = "adult", elevation: float = 0.0) -> dict:
         """Render 3D mannequin driving clips (CPU, ~8 s each) into the motion library, in review for the human.
         action: idle | walk | run | jump | attack; facings: S SE E NE N NW W SW; body: adult | chibi;
