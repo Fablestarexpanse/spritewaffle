@@ -533,6 +533,7 @@
   <h2 id="projectPaletteTitle">Project palette</h2>
   <p class="muted">New jobs save a copy of this palette for pixel art. A game profile with fixed colours or an imported job palette takes priority.</p>
   <form id="projectPaletteForm">
+    <label class="field">Start from a preset <select id="projectPalettePreset"></select></label>
     <label class="field">Hex colours, one per line
       <textarea id="projectPaletteColours" spellcheck="false" autofocus></textarea>
     </label>
@@ -921,6 +922,13 @@ const projectStylePath = "/api/project/style";
 const artOptions = entries => entries.map(s => `<option value="${esc(s.name)}">${esc(s.label)}</option>`).join("");
 const profileOptions = names => names.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
 
+// palette presets (pixel/presets.py): classic hardware / community palettes and SpriteWaffle's own ramps
+let palettePresets = null;
+async function paletteOptions(select) {
+  palettePresets ??= await api("/api/palette_presets");
+  select.innerHTML = `<option value="">Preset…</option>` + palettePresets.map(p => `<option value="${esc(p.id)}" title="${esc(p.source)}">${esc(p.label)}</option>`).join("");
+}
+
 async function showProjectPalette() {
   const route = "/api/project/palette";
   const state = await api(route);
@@ -934,6 +942,9 @@ async function showProjectPalette() {
   };
   input.value = (state.colours || []).join("\n");
   error.hidden = true;
+  const pre = $("#projectPalettePreset");
+  await paletteOptions(pre);
+  pre.onchange = () => { const p = palettePresets.find(x => x.id === pre.value); if (p) { input.value = p.hex.join("\n"); preview(); } };
   input.oninput = () => { error.hidden = true; preview(); };
   preview();
   $("#projectPaletteCancel").onclick = () => dialog.close();
@@ -1862,6 +1873,7 @@ function paneAnimations(j, st) {
         ${j.palette.stale.length ? `<p class="warn">${j.palette.stale.length} clip${j.palette.stale.length === 1 ? " uses" : "s use"} other colours: ${esc(j.palette.stale.slice(0, 6).join(", "))}${j.palette.stale.length > 6 ? "…" : ""}</p>` : ""}`
       : `<p class="muted">Not set yet: the first pixelize builds it from the anchor + every facing, so colours only seen from the back are in it.</p>`}
       ${j.palette?.origin === "profile" ? '<p class="hint">The selected game profile locks these colours.</p>' : `<div class="row"><button id="palRebuild">Rebuild from facings</button>
+        <select id="palPreset" aria-label="Palette preset"><option value="">Preset…</option></select>
         <input id="palFile" aria-label="Full path to a palette file" placeholder="Full path to .gpl, .hex, or .png" style="flex:1;min-width:0"><button id="palLoad">Load palette</button>
         ${j.inputs.project_palette && j.palette?.origin === "job" ? '<button id="palUnlock">Use saved project palette</button>' : ""}</div>`}
       ${j.palette?.stale.length ? `<div class="row"><button class="primary" id="palApply">Apply to ${j.palette.stale.length} clip${j.palette.stale.length === 1 ? "" : "s"}</button></div>` : ""}
@@ -1894,6 +1906,10 @@ function paneAnimations(j, st) {
   $$("[data-timeline]").forEach(c => c.onclick = () => { const [f, a] = c.dataset.timeline.split("|"); showTimeline(byAction[a][f]); });
   const pal = async body => { try { await api(jobPath() + "/palette", body); toast("Palette updated"); } finally { lastSig = ""; refreshAll(); } };
   if ($("#palRebuild")) $("#palRebuild").onclick = () => pal({op: "rebuild"});
+  if ($("#palPreset")) {
+    paletteOptions($("#palPreset"));
+    $("#palPreset").onchange = e => { const n = e.target.value; if (n && confirm("Make this preset the job's palette? Existing clips keep their colours until you press Apply to clips.")) pal({op: "preset", name: n}); };
+  }
   if ($("#palLoad")) $("#palLoad").onclick = () => { const f = $("#palFile").value.trim(); if (!f) return toast("Give the path to a .gpl, .hex or .png", true); pal({op: "file", file: f}); };
   if ($("#palUnlock")) $("#palUnlock").onclick = () => pal({op: "unlock"});
   if ($("#palApply")) $("#palApply").onclick = () => run("reprocess", {}, "Clips queued for the new palette");

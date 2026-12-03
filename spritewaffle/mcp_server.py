@@ -455,16 +455,22 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         raise ValueError("Use get, set with colours, import with file, or clear")
 
     @mcp.tool()
-    def palette(character: str, job_id: str, action: str = "get", colours: list[str] | None = None) -> dict:
+    def palette(character: str, job_id: str, action: str = "get", colours: list[str] | None = None,
+                preset: str | None = None) -> dict:
         """Read the effective asset palette. Set provides an asset override as #RRGGBB colours.
-        Unlock clears that override, revealing the saved project palette or automatic fitting."""
+        Preset uses a named palette (pico8, gameboy, db16, sweetie16, endesga32, c64, zx, cga,
+        waffle_fantasy, waffle_dungeon). Unlock clears the override, revealing the saved project
+        palette or automatic fitting. Re-pixelize the clips afterwards (reprocess) to apply it."""
         job = job_for(character, job_id)
-        if action == "set" and colours is not None:
+        if action == "preset" and preset:
+            from .pixel import presets
+            job_palette.save(job, presets.get(preset), f"preset {presets.label(preset)}")
+        elif action == "set" and colours is not None:
             job_palette.save(job, colours, "job override")
         elif action == "unlock":
             job_palette.clear(job)
         elif action != "get":
-            raise ValueError("Use get, set with colours, or unlock")
+            raise ValueError("Use get, set with colours, preset with a preset name, or unlock")
         return job_palette.current(job, resolve(job.read_meta()["inputs"].get("profile"))) or {}
 
     @mcp.tool()

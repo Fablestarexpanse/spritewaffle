@@ -362,6 +362,9 @@ def cmd_palette(a):
     prof = _profile(a, job)
     if a.file:
         job_palette.save(job, job_palette.load_file(a.file), f"file {Path(a.file).name}")
+    elif a.preset:
+        from .pixel import presets
+        job_palette.save(job, presets.get(a.preset), f"preset {presets.label(a.preset)}")
     elif a.rebuild:
         job_palette.rebuild(job, prof)
     elif a.unlock:
@@ -985,6 +988,7 @@ def build() -> argparse.ArgumentParser:
         JOB, PROFILE,
         (("--file",), {"help": "load colours from .gpl (Aseprite/GIMP/Lospec), .hex/.txt or an image"}),
         (("--rebuild",), {"action": "store_true", "help": "build it again from the anchor + facing stills"}),
+        (("--preset",), {"help": "a named palette: pico8, gameboy, db16, sweetie16, endesga32, c64, zx, cga, waffle_fantasy, waffle_dungeon"}),
         (("--unlock",), {"action": "store_true", "help": "forget it; the next pixelize builds a new one"}),
         (("--apply",), {"action": "store_true", "help": "queue every existing clip to be re-pixelized with it (no rendering)"}))
     cmd("writer", cmd_writer, "who writes the creative prompt text for this job: template (default) or ai (Qwen3-VL 4B)",

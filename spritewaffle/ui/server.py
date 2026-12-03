@@ -729,6 +729,10 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             if op == "file":
                 f = str(body.get("file", "")).strip().strip('"')
                 job_palette.save(j, job_palette.load_file(f), f"file {Path(f).name}")
+            elif op == "preset":
+                from ..pixel import presets
+                name = str(body.get("name", ""))
+                job_palette.save(j, presets.get(name), f"preset {presets.label(name)}")
             elif op == "rebuild":
                 job_palette.rebuild(j, resolve(job_profile(j)))
             elif op == "set":
@@ -736,7 +740,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             elif op == "unlock":
                 job_palette.clear(j)
             else:
-                raise ValueError("op must be rebuild, file, set, or unlock")
+                raise ValueError("op must be rebuild, file, preset, set, or unlock")
         except (ValueError, FileNotFoundError, OSError) as e:
             bad(e)
         return palette_info(j) or {}
@@ -1107,6 +1111,11 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             return project_references.list_all(base, include_archived)
         except (ValueError, OSError) as error:
             bad(error)
+
+    @app.get("/api/palette_presets")
+    def palette_presets():
+        from ..pixel import presets
+        return [p | {"hex": presets.get(p["id"])} for p in presets.names()]
 
     @app.get("/api/project/palette")
     def get_project_palette():
