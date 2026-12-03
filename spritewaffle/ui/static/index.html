@@ -428,6 +428,7 @@
       <button id="btnProjectPalette" type="button" aria-haspopup="dialog">Master palette…</button>
       <button id="btnProjectReferences" type="button" aria-haspopup="dialog">Reference library…</button>
       <button id="btnLib" type="button" aria-haspopup="dialog">Motion library…</button>
+      <button id="btnCast" type="button" aria-haspopup="dialog">Cast heights…</button>
       <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
     </nav>
   </details>
@@ -2419,6 +2420,23 @@ async function showLibrary() {
   $$("[data-mapprove]").forEach(b => b.onclick = async () => { await api(`/api/motions/${encodeURIComponent(b.dataset.mapprove)}/approve`, {}); toast("Motion approved"); showLibrary(); lastSig = ""; });
 }
 
+// Cast heights: every character, creature and animal at its game size on one floor (core/cast.py)
+async function showCast() {
+  const d = $("#dlg"), c = await api("/api/cast");
+  d.innerHTML = `<h2>Cast heights <span class="muted">in game pixels</span><span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
+    <p class="hint" style="margin-top:0">Everyone side by side on one floor at the size they will have in the game, so you can see if a cat is as tall as a knight.
+      Shown from the first finished frame, or the anchor scaled to its profile before any animation exists.</p>
+    ${(c.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
+    ${c.entries.length ? `<div style="overflow-x:auto"><img src="/api/cast.png?t=${Date.now()}" alt="Cast height chart" style="image-rendering:pixelated;max-width:none"></div>
+      <table class="disk"><tbody>${c.entries.map(e => `<tr><td>${esc(e.id)}</td><td>${esc(e.type)}</td><td style="text-align:right">${e.height_px} px</td>
+        <td class="muted">profile ${esc(e.profile)} (${e.profile_height_px} px)</td><td class="muted">${esc(e.source)}</td>
+        <td><a href="#${esc(e.id)}" data-close>Open</a></td></tr>`).join("")}</tbody></table>`
+      : `<p class="muted">No characters, creatures or animals with an anchor yet.</p>`}`;
+  openWorkspaceDialog(d);
+  $("#dClose").onclick = () => d.close();
+  $$("[data-close]").forEach(a => a.onclick = () => d.close());
+}
+
 // Disk use: what takes the space and the three permanent deletes (archived job, backup, takes).
 async function showDiskUse() {
   const d = $("#dlg");
@@ -2529,6 +2547,7 @@ document.addEventListener("keydown", event => {
 });
 $("#btnLib").onclick = showLibrary;
 $("#btnDisk").onclick = showDiskUse;
+$("#btnCast").onclick = showCast;
 $("#search").oninput = loadJobs;
 $("#jfSort").value = jf.sort || "recent"; $("#jfNeeds").checked = !!jf.needs; $("#jfGroup").checked = !!jf.group;
 $("#jfSort").onchange = e => { jf.sort = e.target.value; saveJf(); };

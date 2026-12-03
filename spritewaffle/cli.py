@@ -624,6 +624,17 @@ def cmd_views3d(a):
         _print(views3d.views(job, count=a.count, seed=a.seed, only=only))
 
 
+def cmd_cast(a):
+    from .core import cast
+    es = cast.entries()
+    for e in es:
+        print(f"{e['height_px']:4d} px  {e['id']:<36} {e['type']:<10} profile {e['profile']} ({e['profile_height_px']} px)  {e['source']}")
+    for w in cast.warnings(es):
+        print("! " + w)
+    if a.out and es:
+        print(cast.render(dest=a.out))
+
+
 def cmd_describe(a):
     from .core import generate
     print(generate.describe_anchor(_job(a.job), seed=a.seed))
@@ -1081,6 +1092,8 @@ def build() -> argparse.ArgumentParser:
         (("--note",), {"help": "extra words for the 3D steps, e.g. 'six legs'"}),
         (("--only",), {"metavar": "YAW,YAW", "help": "re-roll these views"}),
         (("--seed",), {"type": int}))
+    cmd("cast", cmd_cast, "every character, creature and animal at its game height; --out writes the chart PNG",
+        (("--out",), {"help": "chart PNG path"}))
     cmd("describe", cmd_describe, "write the job's description from its anchor image (local vision model)", JOB,
         (("--seed",), {"type": int}))
     cmd("storage", cmd_storage, "disk use of the jobs folder; --delete-archived / --delete-backup / --delete-takes (permanent, needs --yes)",

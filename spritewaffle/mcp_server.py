@@ -250,6 +250,17 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return q.eta()
 
     @mcp.tool()
+    def cast_heights(image: bool = False) -> dict:
+        """Every character, creature and animal at its in-game height in pixels, with warnings (e.g. a cat as
+        tall as a knight). image=True also writes the chart PNG and returns its path."""
+        from .core import cast
+        es = cast.entries(base)
+        out = {"entries": es, "warnings": cast.warnings(es)}
+        if image and es:
+            out["chart"] = str(cast.render(base, base / "_cast_chart.png"))
+        return out
+
+    @mcp.tool()
     def disk_use() -> dict:
         """Sizes of active jobs (with their kept takes), archived jobs, backups and the queue, biggest first."""
         from .core import storage

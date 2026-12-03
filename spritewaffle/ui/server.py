@@ -1321,6 +1321,22 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (FileNotFoundError, ValueError) as e:
             bad(e)
 
+    @app.get("/api/cast")
+    def cast_chart():
+        """Every character / creature / animal at its game height, plus plain warnings."""
+        from ..core import cast
+        es = cast.entries(base)
+        return {"entries": es, "warnings": cast.warnings(es)}
+
+    @app.get("/api/cast.png")
+    def cast_png():
+        from ..core import cast
+        try:
+            p = cast.render(base, base / "_cast_chart.png")
+        except FileNotFoundError as e:
+            bad(e)
+        return FileResponse(p, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/storage")
     def storage_usage():
         from ..core import storage
