@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) ComfyUI node pack built (comfyui/nodes/spritewaffle_pixel, installer `spritewaffle comfy-nodes`); tested on plain tensors and under ComfyUI's own Python with real torch; installed in Ronan's ComfyUI 2026-12-03 and run live (Load Image -> Pixelize -> Save Sprite: 49x67 RGBA, 10 colours, 38% transparent). Earlier: SpriteCast borrows built; unverified TARA with 3D mannequin clips, Unity component compile. Open ideas: docs/COMPARE_SPRITECAST.md.
+NEXT: (2026-12-03) All four open checks done (see 2026-12-03 Verification entry): TARA with a 3D mannequin clip, walk-through prop, Unity component compile, Phaser helper in real Phaser (bug fixed in 3b31fcc). ComfyUI node pack installed in Ronan's ComfyUI and run live. Open ideas: docs/COMPARE_SPRITECAST.md.
 
 # SpriteWaffle decisions log
 
@@ -530,6 +530,24 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
 - 2026-12-03 3D-guided animation, our own way (SpriteCast redraws every 3D frame with a paid image model; we use 3D only for the DRIVING clip): core/mannequin.py builds a mannequin from ellipsoids on a 13-bone skeleton, adult (~7 heads) or chibi (~3 heads), with joint-angle curves for idle/walk/run/jump/attack; mesh3d.view got origin/height so frames keep root and scale (first try re-fitted each frame: the jump shrank in the air; a floor-anchor trick drew a line). Sign check from the side: + pitch swings a hanging limb back and tilts an upright bone forward (knees first bent forward; fixed). render_clip ~8 s for 56 frames (CPU). motion.add_clip / make_mannequin put clips in the library in review, named <action>_<facing>_3d[_chibi], recommended TARA. Motion library -> Make 3D driving clips…, POST /api/motions/mannequin, MCP mannequin_motions, CLI motion mannequin. Measured with optical flow (CPU) on the scratch knight: SE walk clean steps, E walk steps with a few torn pixels mid-stride, S walk barely moves (motion toward the camera has little 2D displacement). TARA with these clips NOT yet measured: ComfyUI was not running. Also docs/COMPARE_SPRITECAST.md: UI/flow comparison and open ideas (guided new-character path, restore brush, sample project, prop front piece).
 - 2026-12-03 Open ideas from the SpriteCast comparison built (Ronan: "build the open ideas"): (1) pixel editor Restore brush: describe_pixels sends the pipeline frame (source_rgba), the brush paints those pixels back, redo-safe; (2) Quick character (name, description, moves; works with ComfyUI off: creates the job, the guide says to draw when it is up) + guide strip from core/guide.py: one next step in plain words, 'approve_and_run' = the human's approval click also queues the next stage; MCP next_step, CLI next; (3) sample project examples/sample/knight/sample (half-size masters, 12f clips, no absolute paths, dot-file caches removed; 1.1 MB), home -> Open the sample, CLI sample, MCP install_sample, never overwrites; (4) walk-through props: carve.render_split gives back/front layers per rotation from the stack by the stand point's rotated row (back+front = full render, checked), stack export writes <name>_rotations_back/front.png + walk_through in the json; Stack tab -> Walk-through prop, settings stack_front, CLI stack --walk-through X,Z, MCP stack(front=). Browser-checked on a throwaway app. 450 tests pass.
 
+
+
+## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
+
+All run in scratch copies (jobs untouched; scratch-only approvals to exercise code paths, never Ronan's content).
+- TARA + 3D mannequin clip: walk_S_3d (core/mannequin.py) onto human/body1 S, 768 px, 8 steps, 56 frames:
+  1672 s, identity drift mean 0.237 / max 0.248 (< TRANSFER_MAX_DRIFT, no warning). Legs take alternating steps;
+  leg-silhouette change vs frame 0 max 0.099. Works as a driver; motion is modest (walk in place).
+- Walk-through prop: H3 anchor "stone archway" -> TRELLIS model (102 s) -> stack 32 layers, 26x8 slices, stand
+  point (0.5, 0.5). Back/front layers are right at all 8 angles: edge-on (0/180) the near pillar hides the
+  character, at 45/135/225/315 the near leg overlaps him, front-on the arch top passes in front. Naive overlay
+  (character over the whole sprite) is wrong at every angle.
+- Unity component: Unity editor was closed, so compiled SpriteWaffleDirection.cs with Unity 6000.6.7f1's own
+  Roslyn against its UnityEngine.*Module.dll + netstandard 2.1: 0 errors (CS0649 on JsonUtility-filled fields is
+  expected). Not yet run in play mode; Ronan's project was not touched.
+- Phaser helper: sample knight export in real Phaser 3.80.1 (browser): all animations created, no errors.
+  Found a bug: a facing the action lacks (knight walk NW/SW) fell back to the first animation unflipped
+  (Unity: played nothing). Fixed both to pick the nearest facing (SW -> W mirrored, NW -> N); test added.
 
 ## 2026-12-03 Our own ComfyUI pixel nodes (Ronan: "make our own version of" PixelArt-Unfaker)
 
