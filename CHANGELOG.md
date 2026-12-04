@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Review stage (pixels as hero):** Facings shows the selected view big beside S, the anchor, at the same size; each action on Animations plays its selected clip big at whole-number zoom (a 64 px clip at 7x); the wind sway preview is 256 px. Click a facing or clip card to put it on the stage; under 900 px of pane the stage hides and clicks open the viewer or clip details as before.
 - **UI polish (pixels first):** pixel-art previews on cards, the anchor and the wind sway show at whole-number zoom only (a 64 px sprite was stretched to ~100 or ~160 px, so pixels came out uneven widths; clip cards are wider so they reach 2x). The Sprite stack tab no longer shows the outline-carve note under the 3D method, export options and buttons sit on separate rows, field captions line up, tabs scroll instead of wrapping on narrow windows, item names read as words, and text selection and scrollbars follow the theme.
 - **Unity import settings:** the character export also writes `SpriteWaffleImport.cs`, an editor script that imports the atlas pages, depth/normal maps and shadow sheet as pixel art at full size (Unity's defaults halved and blurred a 4093 px page). Once per page; later Inspector changes are kept.
 - **Wind sway for props:** a looping sway made in code from the approved anchor, or the facings when a prop has them (Sprite stack → *Wind sway…*, CLI `sway`, MCP `wind_sway`; the clip goes out through Export → Export character): the base stays still, the top moves most; pixel art moves whole pixels and keeps its colours.

@@ -128,7 +128,20 @@
   img.pix { image-rendering: pixelated; max-width: 100%; height: auto; display: block; border-radius: 4px; }
   /* fitPix() sets whole-number zoom on these; centred in the space they had */
   .card img.pix, .anchor-preview img.pix, img.pix.swayPlay { margin-inline: auto; }
-  img.pix.swayPlay { width: 128px; height: 128px; object-fit: contain; }
+  img.pix.swayPlay { width: 256px; height: 256px; object-fit: contain; }
+  /* Review screens: the strip of views or clips stays small, and the selected one plays big beside it on the
+     stage, at whole-number zoom. Below 900 px of pane the stage goes and a click opens the viewer instead. */
+  #pane { container: pane / inline-size; }
+  .review { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .stage { position: sticky; top: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+  .stage .pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; align-items: end; }
+  .stage img.pix { width: 100%; height: min(calc(100dvh - 260px), 640px); object-fit: contain; margin-inline: auto; }
+  .stage figcaption { color: var(--muted); font-size: .86rem; text-align: center; }
+  .stage figcaption b { color: var(--text); font-weight: 600; }
+  @container pane (max-width: 900px) { .review { grid-template-columns: minmax(0, 1fr); } .stage { display: none; } }
+  .card.sel { border-color: var(--link); }
+  .thumb { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
+  .thumb:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   img.pix, .tt canvas, .stackview canvas, .fxattach canvas, #viewer img {
     background: var(--preview-color) var(--preview-pattern) 0 0 / 16px 16px;
   }
@@ -646,7 +659,7 @@ let status = {profiles: [], actions: [], asset_types: []};
 let jobsCache = [];
 let current = null, tab = null, job = null, lastSig = "", qFilter = "all";
 const form = {facings: new Set(["S", "E", "N", "W", "SE", "NE", "NW", "SW"]), actions: new Set(["idle", "walk"]),
-              seconds: 2, source: "", mirror: true, set: "12f", includeFailed: false, stackH: 24, maxSize: 4096, flip: false, pot: false, extrude: 0};
+              seconds: 2, source: "", mirror: true, set: "12f", facingSel: "", clipSel: {}, includeFailed: false, stackH: 24, maxSize: 4096, flip: false, pot: false, extrude: 0};
 
 function openWorkspaceDialog(dialog) {
   const heading = $("h2", dialog);
@@ -906,7 +919,7 @@ async function approve(stage) { await api(jobPath() + "/approve", {stage}); toas
 const badge = (s, label) => s ? `<span class="badge ${esc(s)}">${esc(label || s)}</span>` : "";
 // Pixel art only at whole-number zoom: a 64 px sprite stretched into a 100 px box draws some pixels one screen
 // pixel wide and some two. Each fitted image gets the largest whole zoom that fits the box CSS gave it.
-const FIT_PIX = ".card img.pix, .anchor-preview img.pix, img.pix.swayPlay";
+const FIT_PIX = ".card img.pix, .anchor-preview img.pix, img.pix.swayPlay, .stage img.pix";
 function fitPix(im, force) {
   const key = im.naturalWidth + "x" + im.naturalHeight;
   if (!im.naturalWidth || im.closest(".smooth") || (!force && im.dataset.fit === key)) return;
@@ -916,6 +929,17 @@ function fitPix(im, force) {
   im.dataset.fit = key;
 }
 document.addEventListener("load", e => { if (e.target.matches?.(FIT_PIX)) fitPix(e.target); }, true);
+// Plays every img.play[data-frames] in place until it leaves the page. Each image starts once.
+function playFrames(fps = 12) {
+  $$("img.play[data-frames]").forEach(el => {
+    if (el.dataset.playing) return;
+    el.dataset.playing = "1";
+    const fr = JSON.parse(el.dataset.frames); let i = 0;
+    const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); el.src = fr[i = (i + 1) % fr.length]; }, 1000 / fps);
+  });
+}
+// The stage is shown only when the pane is wide enough for it (see .review in the CSS).
+const stageShown = () => !!$(".stage")?.offsetParent;
 const img = (src, alt = "") => src ? `<img class="pix" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : `<div class="ph">not yet</div>`;
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const driftCls = d => !d ? "" : (d.color > 0.35 || Math.abs(d.height_ratio - 1) > 0.12) ? "drift-bad" : d.color > 0.25 ? "drift-warn" : "drift-ok";
@@ -1770,11 +1794,23 @@ function paneAnchor(j, st) {
   $("#importPath").onkeydown = event => { if (event.key === "Enter" && !pathButton.disabled) pathButton.click(); };
 }
 
+// The selected facing big, next to the anchor (S) at the same box size, so drift can be judged by eye.
+function facingStage(j, f) {
+  const x = j.facings.find(y => y.facing === f), s = j.facings.find(y => y.facing === "S");
+  if (!x?.image) return "";
+  const big = (v, label) => `<a href="${esc(v.full)}" data-view="${label}" title="enlarge">${img(v.image, label)}</a>`;
+  return `<figure class="stage" aria-live="polite">
+    <div class="pair">${big(x, "Facing " + f)}${f !== "S" && s?.image ? big(s, "Facing S") : ""}</div>
+    <figcaption><b>${f}</b>${x.drift ? ` · drift ${esc(x.drift.color)}` : ""}${x.mirrored ? " · mirrored" : ""}${f !== "S" && s?.image ? " · beside S, the anchor" : " · the anchor"}</figcaption></figure>`;
+}
+
 function paneFacings(j, st) {
   const want = j.asset_type === "item" ? ["S", "N"] : j.directions === 4 ? ["S", "E", "N", "W"] : COMPASS.filter(Boolean);
   const sheet = SHEET_TYPES.includes(j.asset_type), isItem = j.asset_type === "item";
   const done = j.facings.filter(f => f.image && want.includes(f.facing)).length, fr = j.facings_report || {};
   const approved = st("facings") === "approved", canGenerate = status.comfy?.ok !== false;
+  const drawn = want.filter(f => j.facings.find(x => x.facing === f)?.image);
+  const sel = drawn.includes(form.facingSel) ? form.facingSel : drawn.find(f => f !== "S") || drawn[0];
   $("#pane").innerHTML = `<section>
     <h2>Facings ${badge(st("facings"))} <span class="muted">${done}/${want.length}${isItem ? " · front and back" : sheet ? " · from one turnaround sheet" : want.length === 8 ? " · diagonals from the nearest cardinal" : " · 4-direction profile"}</span>
       <span class="spacer"></span>
@@ -1791,16 +1827,16 @@ function paneFacings(j, st) {
       return `<div class="card">${x.image ? `<a href="${esc(x.full)}" data-view="${label}" title="enlarge">${img(x.image, label)}</a>` : img(null)}
         <b>${label}</b>${f === "N" && x.image && st("anchor") === "approved" ? `<button data-reroll="N">Re-roll</button>${promptButton(j, "02_facings/N.png", label, "N")}` : ""}
         ${takesHtml(x.takes, `02_facings/${f}.png`, label)}</div>`; }).join("")}</div>` : `
-    <div class="compass">${COMPASS.map(f => {
+    <div class="review"><div class="compass">${COMPASS.map(f => {
       if (!f) return `<div class="center">compass<br>view</div>`;
       const x = j.facings.find(y => y.facing === f);
       if (!want.includes(f)) return `<div class="ph" title="${j.asset_type === "item" ? "items have a front and a back" : "this profile uses 4 directions"}">${f}<br><span class="muted">not used</span></div>`;
-      return `<div class="card">${x.image ? `<a href="${esc(x.full)}" data-view="Facing ${esc(f)}" title="enlarge">${img(x.image, f)}</a>` : img(null)}
+      return `<div class="card${f === sel ? " sel" : ""}">${x.image ? `<a href="${esc(x.full)}" id="fz-${f}" data-view="Facing ${esc(f)}" data-facing="${f}" title="Show on the stage" ${f === sel ? 'aria-current="true"' : ""}>${img(x.image, f)}</a>` : img(null)}
         <div class="row" style="margin:0;justify-content:space-between"><b>${f}</b>
           <span class="muted ${driftCls(x.drift)}">${x.drift ? `drift ${x.drift.color}` : ""}${x.mirrored ? " · mirrored" : ""}</span></div>
         ${f !== "S" && st("anchor") === "approved" ? `<div class="row" style="margin:0"><button data-reroll="${f}">Re-roll</button>${promptButton(j, `02_facings/${f}.png`, "Facing " + f, f)}</div>` : ""}
         ${takesHtml(x.takes, `02_facings/${f}.png`, "Facing " + f)}</div>`;
-    }).join("")}</div>`}
+    }).join("")}</div>${facingStage(j, sel)}</div>`}
     ${(fr.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
     ${views3dHtml(j, st, approved, canGenerate)}
     <p class="hint">${isItem ? "The front is the anchor; the back is drawn from it." : sheet
@@ -1812,6 +1848,11 @@ function paneFacings(j, st) {
     if (!confirm("Draw a new turnaround sheet? The anchor and every facing are replaced (the current ones are kept as takes) and both approvals reset.")) return;
     run("anchor", {describe: j.inputs.description, asset_type: j.asset_type}, "New sheet queued");
   };
+  $$(".compass a[data-facing]").forEach(a => a.onclick = e => {
+    if (!stageShown() || e.ctrlKey || e.metaKey || e.shiftKey) return;   // narrow pane: the viewer opens as before
+    e.preventDefault(); e.stopPropagation();
+    form.facingSel = a.dataset.facing; renderJob();
+  });
   if ($("#apFacings")) $("#apFacings").onclick = () => approve("facings");
   if ($("#facingsNext")) $("#facingsNext").onclick = () => goToStage(isItem ? "export" : "animations");
   if ($('[data-step="anchor"]')) $('[data-step="anchor"]').onclick = () => goToStage("anchor");
@@ -1932,18 +1973,21 @@ function paneAnimations(j, st) {
         ${n ? `<span class="muted" id="animEta" title="From this machine's recent task times (or typical ones until it has some)">${animEta(n - mirrored, mirrored, source)}</span>` : ""}
       </div>
     </div></details></section>`;
+  const playable = action => COMPASS.filter(f => f && byAction[action][f] && clipSet(byAction[action][f]).has_frames);
+  const pick = action => { const ok = playable(action); return ok.includes(form.clipSel[action]) ? form.clipSel[action] : ok[0]; };
   const clips = Object.keys(byAction).sort().map(action => `<section>
       <h2>${esc(action)} <span class="muted">${directions.filter(f => byAction[action][f]).length} of ${directions.length} configured facings${
         Object.keys(waiting[action] || {}).filter(f => !byAction[action][f]).length ? ` · ${Object.keys(waiting[action]).filter(f => !byAction[action][f]).length} queued` : ""}</span></h2>
-      <div class="animrow">${COMPASS.filter(f => f && (byAction[action][f] || waiting[action]?.[f])).map(f => {
+      <div class="review"><div class="animrow">${COMPASS.filter(f => f && (byAction[action][f] || waiting[action]?.[f])).map(f => {
         const a = byAction[action][f];
         if (!a) return `<div class="card anim"><span class="ph">${waiting[action][f].stage === "mirror" ? "Queued (mirror)" : "Queued"}</span>
           <span class="row" style="margin:0"><b>${f}</b></span></div>`;
-        const set = Object.values(a.sets).find(entry => entry.has_frames) || a.sets["12f"];
+        const set = clipSet(a);
         const qa = set.qa, mode = a.report?.mode_used || "", key = esc(f + "|" + action), label = esc(action + " · " + f);
-        const preview = set.preview || set.frames?.[0];
-        return `<div class="card anim">
-          ${preview ? img(preview, f + " " + action) : `<span class="ph">${set.has_frames ? "Frames ready" : a.has_clip ? "Processing" : "Rendering"}</span>`}
+        const preview = set.preview || set.frames?.[0], on = set.has_frames && f === pick(action);
+        return `<div class="card anim${on ? " sel" : ""}">
+          ${preview ? (set.has_frames ? `<button type="button" class="thumb" id="${esc(`clip-${action}-${f}`.replace(/\W+/g, "_"))}" data-clip="${key}" aria-label="Play ${label} on the stage" aria-pressed="${on}">${img(preview, f + " " + action)}</button>`
+            : img(preview, f + " " + action)) : `<span class="ph">${set.has_frames ? "Frames ready" : a.has_clip ? "Processing" : "Rendering"}</span>`}
           <span class="row" style="margin:0;justify-content:space-between"><b>${f}</b>
             <span>${mode && mode !== "fl2va" && mode !== "i2v" ? `<span class="chip">${esc(mode)}</span>` : ""} ${qaBadge(qa, set.has_frames)}</span></span>
           ${qa && qa.classification !== "pass" ? qaReason(qa) : ""}
@@ -1951,7 +1995,7 @@ function paneAnimations(j, st) {
             ${set.has_frames ? `<button type="button" data-timeline="${key}" aria-label="Edit timeline for ${label}" aria-haspopup="dialog">Edit timeline</button>` : ""}
             <button class="ghost" type="button" data-detail="${key}" aria-label="Details for ${label}" aria-haspopup="dialog">Details</button>
           </div></div>`;
-      }).join("")}</div></section>`).join("");
+      }).join("")}</div>${clipStage(action, pick(action) && byAction[action][pick(action)])}</div></section>`).join("");
   $("#pane").innerHTML = `
     ${clips ? `<div class="row"><h2 style="margin:0">Animation clips</h2><span class="spacer"></span>
       <button class="ghost" id="ttAnims">Turntable…</button>
@@ -1997,6 +2041,12 @@ function paneAnimations(j, st) {
     run("animate", args, "Animations queued");
   };
   $$("[data-detail]").forEach(c => c.onclick = () => { const [f, a] = c.dataset.detail.split("|"); showAnim(byAction[a][f]); });
+  $$("[data-clip]").forEach(c => c.onclick = () => {
+    const [f, a] = c.dataset.clip.split("|");
+    if (!stageShown()) return showAnim(byAction[a][f]);                    // narrow pane: no stage, open the details
+    form.clipSel[a] = f; renderJob();
+  });
+  playFrames(8);
   $$("[data-timeline]").forEach(c => c.onclick = () => { const [f, a] = c.dataset.timeline.split("|"); showTimeline(byAction[a][f]); });
   const pal = async body => { try { await api(jobPath() + "/palette", body); toast("Palette updated"); } finally { lastSig = ""; refreshAll(); } };
   if ($("#palRebuild")) $("#palRebuild").onclick = () => pal({op: "rebuild"});
@@ -2046,6 +2096,17 @@ function qaFrameDetails(set) {
           <img class="pix" src="${esc(f.preview)}" loading="lazy" alt="${label}"></a>` : `<span class="muted">Preview unavailable</span>`}
         ${f.issues.map(issue => `<span class="${issue.severity === "fail" ? "err" : "warn"}">${esc(issue.message)}</span>`).join("")}</article>`;
     }).join("")}</div></details>`;
+}
+
+// The frame set a clip card shows: the first one with frames, else the 12-frame set.
+const clipSet = a => Object.values(a.sets).find(entry => entry.has_frames) || a.sets["12f"];
+// The selected clip of one action, playing big at whole-number zoom.
+function clipStage(action, a) {
+  if (!a) return "";
+  const set = clipSet(a);
+  return `<figure class="stage" aria-live="polite">
+    <img class="pix play" data-frames="${esc(JSON.stringify(set.frames))}" src="${esc(set.frames[0])}" alt="${esc(action + " " + a.facing)}, playing">
+    <figcaption><b>${esc(action)} · ${esc(a.facing)}</b> · ${set.frames.length} frames</figcaption></figure>`;
 }
 
 function showAnim(a) {
@@ -2400,13 +2461,12 @@ function paneStack(j, st) {
     <section><h2>Wind sway ${swayClips(j).length ? badge(j.stages[`action:${swayClips(j)[0].facing}/sway`]?.status || "done") : ""}</h2>
       <p class="hint" style="margin-top:0">A looping sway in the wind for trees, banners and grass, made in code from the approved anchor (or facings), no render.
         The clip goes into the Export tab's animation export as "sway".</p>
-      <div class="row" style="align-items:flex-end">${swayClips(j).map(a => `<figure><img class="pix swayPlay" data-frames="${esc(JSON.stringify(a.sets["12f"].frames))}" src="${esc(a.sets["12f"].frames[0])}" alt="Wind sway, ${esc(a.facing)}">
+      <div class="row" style="align-items:flex-end">${swayClips(j).map(a => `<figure><img class="pix swayPlay play" data-frames="${esc(JSON.stringify(a.sets["12f"].frames))}" src="${esc(a.sets["12f"].frames[0])}" alt="Wind sway, ${esc(a.facing)}">
           <figcaption>${esc(a.facing)} · 12 frames</figcaption></figure>`).join("")}
         <button id="windSway" ${st("anchor") === "approved" ? "" : "disabled"}>${swayClips(j).length ? "Change wind sway…" : "Wind sway…"}</button>
         ${st("anchor") === "approved" ? "" : `<span class="muted">Approve the anchor first.</span>`}</div></section>`;
   $("#windSway").onclick = () => showSway(j);
-  $$(".swayPlay").forEach(el => { const fr = JSON.parse(el.dataset.frames); let i = 0;
-    const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); el.src = fr[i = (i + 1) % fr.length]; }, 1000 / 12); });
+  playFrames(12);
   const h = () => parseInt($("#stH").value) || 24;
   const meth = () => form.stMethod === "carve" ? "carve" : "3d";
   $("#stMethod").onchange = e => { form.stMethod = e.target.value; renderJob(); };
