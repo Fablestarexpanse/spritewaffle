@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) Unity engine check done (see entry): .aseprite route fine; atlas PNG route needs Unity import settings (2048 cap halves a 4093 px atlas, bilinear, compressed): proposed fix = ship an AssetPostprocessor with the Unity helper, waiting on Ronan. 3D clips (25) await review. Open: E drift on TARA.
+NEXT: (2026-12-03) Unity import settings fixed: exports now write SpriteWaffleImport.cs (checked in Unity). 3D clips (25) await review. Open: lit normal-map render in Unity, 16-way direction helper, E drift on TARA.
 
 # SpriteWaffle decisions log
 
@@ -554,6 +554,16 @@ Assets/_SpriteWaffleCheck (Unity 6000.6.7f1, URP, com.unity.2d.aseprite), checke
   size 8192 on *_atlas_*.png, and linear (non-sRGB) on *_normal_*.png and *_depth_*.png.
 - Not checked: lit rendering with the normal map (a URP camera render of temp-scene sprites came out empty;
   the shadow layout was composed from the same files in Python instead).
+- Fix built (Ronan: "Yes, build it"): the character export writes SpriteWaffleImport.cs next to
+  SpriteWaffleDirection.cs, an editor-only AssetPostprocessor for <name>_atlas_N / _atlas_depth_N /
+  _atlas_normal_N / _atlas_shadows.png that have a <name>_atlas.json beside them: point filter, uncompressed,
+  no mip maps, max size 16384, depth/normal as Default type with sRGB off. A first try that only acted on a
+  page's first import (importSettingsMissing) did nothing when the export folder was copied in at once: Unity
+  imported the PNGs before compiling the script. Now each page is marked in its importer userData, and an
+  [InitializeOnLoad] pass after compiling reimports SpriteWaffle pages that have no mark. Checked in Unity with
+  the whole folder copied in at once: all four pages 4093x207 / 1248x832 at full size, Point, Uncompressed,
+  maps sRGB off, marked; a later Inspector change (Bilinear) survived a reimport; 0 of the project's 25 other
+  textures touched; console clean. Temp folder deleted.
 
 ## 2026-12-03 ComfyUI queue time no longer counts against the one-hour wait
 

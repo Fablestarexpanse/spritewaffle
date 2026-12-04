@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Unity import settings:** the character export also writes `SpriteWaffleImport.cs`, an editor script that imports the atlas pages, depth/normal maps and shadow sheet as pixel art at full size (Unity's defaults halved and blurred a 4093 px page). Once per page; later Inspector changes are kept.
 - **Wind sway for props:** a looping sway made in code from the approved anchor, or the facings when a prop has them (Sprite stack → *Wind sway…*, CLI `sway`, MCP `wind_sway`; the clip goes out through Export → Export character): the base stays still, the top moves most; pixel art moves whole pixels and keeps its colours.
 - **Long shadows are no longer cut** at the frame edge in the export: the shadow sheet's cells grow to fit (morning/evening/lamp lost 33-41% in a 64 px frame) and `<name>_shadows.json` gives `origin`, where the sprite cell sits inside a shadow cell.
 - **Light presets for floor shadows:** afternoon (the old default), midday, morning, evening, grey day, lamp left / right fill the shadow settings, plus a new *Softness* (non-pixel styles; pixel art stays hard). Shadows dialog *Light*, CLI `shadows --light`, MCP `floor_shadows(light=...)`.

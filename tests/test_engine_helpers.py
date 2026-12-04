@@ -51,3 +51,21 @@ console.log(JSON.stringify({{pages: loaded.length, anims: Object.keys(anims).sor
     assert r["r1"] == "W" and r["flip"] is True and r["played"] == "knight_walk_E"
     assert r["r2"] == "S"
     assert r["r3"] in ("S", "W") and r["r4"] == "E"         # a facing the export lacks: the nearest it has
+
+
+def test_unity_import_settings_script_targets_only_spritewaffle_pages(exported):
+    import re
+    out, res = exported
+    cs = (out / "SpriteWaffleImport.cs").read_text(encoding="utf-8")
+    assert any(p.endswith("SpriteWaffleImport.cs") for p in res["engines"])
+    assert "#if UNITY_EDITOR" in cs and "userData.Contains(Mark)" in cs and "[InitializeOnLoad]" in cs and "FilterMode.Point" in cs
+    assert "TextureImporterCompression.Uncompressed" in cs and "sRGBTexture = !map" in cs
+    pattern = re.search(r'new Regex\(@"(.+?)"\)', cs).group(1)              # the C# verbatim regex, as Python
+    page = re.compile(pattern)
+    for name in ("knight_atlas_0.png", "knight_atlas_12.png", "knight_atlas_depth_0.png",
+                 "knight_atlas_normal_1.png", "knight_atlas_shadows.png", "my_hero_atlas_0.png"):
+        assert page.match(name), name
+    for name in ("knight_atlas.json", "knight_atlas_0.json", "grass.png", "knight_atlas_0.png.meta"):
+        assert not page.match(name), name
+    assert page.match("knight_atlas_depth_0.png").group(2) == "_depth"
+    assert page.match("my_hero_atlas_0.png").group(1) == "my_hero"

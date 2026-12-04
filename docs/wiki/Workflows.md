@@ -58,6 +58,12 @@ SpriteWaffle" wordmark, the icon in each grid's centre, and the horizontal logo 
 
 ### Unity import
 
+The export also writes `SpriteWaffleImport.cs` (editor only; one copy per project is enough). With it in
+`Assets/`, the atlas pages (`<name>_atlas_0.png`, the depth/normal pages and the shadow sheet) import as
+pixel art, once per page (later Inspector changes are kept): Point filter, no compression, no mip maps, max size big enough (Unity's
+2048 default halves a wide page and the JSON rects stop matching), linear colour for depth/normal maps.
+Copying the whole export folder in at once works: pages imported before the script compiled are set up right after.
+
 With the 2D Aseprite Importer package, select the `.aseprite` and set:
 Filter Mode **Point**, Compression **None**, Max Size **at least the atlas size**, Pixels Per Unit =
 **one number for the whole project**, usually your tile size (16 or 32), never each sprite's cell
