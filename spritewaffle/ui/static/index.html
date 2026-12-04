@@ -2190,7 +2190,7 @@ function paneExport(j) {
     bindBundleCheck("/export_item", "item", "Export the item again.");
     return;
   }
-  $("#pane").innerHTML = `${j.asset_type !== "prop" ? `<section>
+  $("#pane").innerHTML = `${j.asset_type !== "prop" || swayClips(j).length ? `<section>
     <h2>Export character <span id="exportFreshnessBadge" class="badge" ${ch ? "" : "hidden"}>Built</span></h2>
     <p class="muted" style="margin-top:0">One .aseprite with a tag per animation (Unity's Aseprite Importer turns each tag into a clip), plus atlas pages:
       trimmed frames packed into PNGs no bigger than the page limit, each with a TexturePacker JSON (Phaser, PixiJS, Godot importers…) and one SpriteWaffle JSON for the whole character.
@@ -2373,7 +2373,17 @@ function paneStack(j, st) {
         ${s.build_gif ? `<figure><img class="pix" src="${esc(s.build_gif)}" style="max-width:220px"><figcaption><a href="${esc(s.build_gif)}&download=1">build-up GIF</a></figcaption></figure>` : ""}
         <figure><img class="pix" src="${esc(s.rotations)}" style="max-width:min(100%,520px)"><figcaption>8 angles (rotation sheet)</figcaption></figure>
       </div>` : ""}
-    <p class="hint">Rigid props only: the shape is carved from the front, side and top outlines, so hollows come out solid and the left side mirrors the right.</p></section>`;
+    <p class="hint">Rigid props only: the shape is carved from the front, side and top outlines, so hollows come out solid and the left side mirrors the right.</p></section>
+    <section><h2>Wind sway ${swayClips(j).length ? badge(j.stages[`action:${swayClips(j)[0].facing}/sway`]?.status || "done") : ""}</h2>
+      <p class="hint" style="margin-top:0">A looping sway in the wind for trees, banners and grass, made in code from the approved anchor (or facings), no render.
+        The clip goes into the Export tab's animation export as "sway".</p>
+      <div class="row" style="align-items:flex-end">${swayClips(j).map(a => `<figure><img class="pix swayPlay" data-frames="${esc(JSON.stringify(a.sets["12f"].frames))}" src="${esc(a.sets["12f"].frames[0])}" style="height:96px">
+          <figcaption>${esc(a.facing)} · 12 frames</figcaption></figure>`).join("")}
+        <button id="windSway" ${st("anchor") === "approved" ? "" : "disabled"}>${swayClips(j).length ? "Change wind sway…" : "Wind sway…"}</button>
+        ${st("anchor") === "approved" ? "" : `<span class="muted">Approve the anchor first.</span>`}</div></section>`;
+  $("#windSway").onclick = () => showSway(j);
+  $$(".swayPlay").forEach(el => { const fr = JSON.parse(el.dataset.frames); let i = 0;
+    const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); el.src = fr[i = (i + 1) % fr.length]; }, 1000 / 12); });
   const h = () => parseInt($("#stH").value) || 24;
   const meth = () => form.stMethod === "carve" ? "carve" : "3d";
   $("#stMethod").onchange = e => { form.stMethod = e.target.value; renderJob(); };
@@ -2592,6 +2602,39 @@ async function showShadows(j) {
     run("shadows", light ? {light} : {squash: +$("#shSquash").value, slant: +$("#shSlant").value, opacity: +$("#shOpacity").value,
       blur: +$("#shBlur").value}, "Shadows queued"); d.close();
   };
+}
+
+// Wind sway (core/sway.py): a looping bend of the approved facings, made in code; live preview on one facing
+const swayClips = j => (j.actions || []).filter(a => a.action === "sway" && a.sets?.["12f"]?.frames?.length);
+
+function showSway(j) {
+  const s = {strength: 0.5, stiffness: 0.3, ...(j.inputs.sway || {})}, d = $("#dlg");
+  const face = (j.facings || []).find(f => f.full && f.facing === "S") || (j.facings || []).find(f => f.full) || (j.anchor_full ? {full: j.anchor_full} : null);
+  d.innerHTML = `<h2>Wind sway <span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
+    <p class="hint" style="margin-top:0">Bends the prop side to side in a seamless loop: the base stays still, the top moves most and a
+      little later. Made from the approved facings (or the anchor) in code, no render. Pixel art moves whole pixels and keeps its colours.</p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+      <canvas id="swPrev" width="1" height="1" style="background:#8a8f7a;border-radius:6px;max-width:260px"></canvas>
+      <div class="field" style="min-width:240px">
+        <label>Strength <input type="range" id="swStrength" min="0" max="1" step="0.05" value="${s.strength}"></label>
+        <label title="The bottom part that does not move, e.g. a trunk or a pole">Stiff base <input type="range" id="swStiff" min="0" max="0.9" step="0.05" value="${s.stiffness}"></label>
+        <button class="primary" id="swGo">Make wind sway</button>
+      </div></div>`;
+  openWorkspaceDialog(d);
+  $("#dClose").onclick = () => d.close();
+  const img = new Image(); let t = 0, timer;
+  const draw = () => {
+    if (!img.naturalWidth || !d.open) return clearInterval(timer);
+    const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 260 / Math.max(w, h)), cv = $("#swPrev"), x = cv.getContext("2d");
+    cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    const amp = +$("#swStrength").value * 0.08 * h * k, stiff = +$("#swStiff").value, ph = 2 * Math.PI * (t++ % 24) / 24;
+    for (let y = 0; y < cv.height; y++) {
+      const u = Math.max(0, (1 - y / cv.height - stiff) / Math.max(1e-6, 1 - stiff));
+      x.drawImage(img, 0, y / k, w, 1 / k, amp * u * u * Math.sin(ph - 0.9 * u), y, cv.width, 1);
+    }
+  };
+  if (face) { img.onload = () => { timer = setInterval(draw, 60); }; img.src = face.full; }
+  $("#swGo").onclick = () => { run("sway", {strength: +$("#swStrength").value, stiffness: +$("#swStiff").value}, "Wind sway queued"); d.close(); };
 }
 
 // Cast heights: every character, creature and animal at its game size on one floor (core/cast.py)

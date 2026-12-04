@@ -181,6 +181,17 @@ def _stages():
             shadowmod.set_settings(job, a.get("squash"), a.get("slant"), a.get("opacity"), a.get("blur"), a.get("light"))
         return shadowmod.make(job, a.get("facing"), a.get("action"))
 
+    def sway(job, prof, a):
+        from . import sway as swaymod
+        facings = [a["facing"]] if a.get("facing") else swaymod.facings(job)
+        if not facings:
+            raise FileNotFoundError("nothing to sway: approve the anchor (or generate facings) first")
+        for f in facings:                                # CPU, a second each: QA + the clip's preview right away,
+            swaymod.make(job, prof, f, a.get("strength"), a.get("stiffness"))      # so the export takes it
+            stages.qa(job, prof, f, swaymod.ACTION)
+            stages.export(job, prof, f, swaymod.ACTION, "both")
+        return {"facings": facings}
+
     def describe(job, prof, a):
         return {"description": generate.describe_anchor(job, seed=a.get("seed"))}
 
@@ -209,12 +220,12 @@ def _stages():
     gpu = {"texture": texture_gen, "model3d": model3d, "effect_render": effect_render, "sheet": sheet, "anchor": anchor, "facings": facings, "action": action, "transfer": transfer, "bridge": bridge,
            "ortho": ortho, "maps": maps,
            "views_model": views_model, "views": views, "describe": describe}
-    cpu = {"shadows": shadows, "effect_process": effect_process, "mirror": mirror, "stack": stack, "flow": flow, "extract": extract, "select": select, "pixelize": pixelize, "qa": qa, "export": export, "align": align,
+    cpu = {"sway": sway, "shadows": shadows, "effect_process": effect_process, "mirror": mirror, "stack": stack, "flow": flow, "extract": extract, "select": select, "pixelize": pixelize, "qa": qa, "export": export, "align": align,
            "texture_retile": texture_retile}
     return {**{k: ("gpu", f) for k, f in gpu.items()}, **{k: ("cpu", f) for k, f in cpu.items()}}
 
 
-STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views", "describe", "shadows")
+STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views", "describe", "shadows", "sway")
 POST_ACTION = ("select", "pixelize", "qa", "export")
 # stages after which the asset manifest (core/manifest.py) is rebuilt
 MANIFEST_STAGES = ("anchor", "facings", "sheet", "pixelize", "mirror", "flow", "transfer", "export", "align", "maps", "views")
@@ -314,6 +325,9 @@ class Queue:
                 processing.require_current(result, f"{source}/{action}")
                 tasks.append(self.submit(job, "mirror", {**base, "source": source}, profile))
                 post = ("qa", "export")
+            elif report.get("method") == "sway":          # code-made: the sway task re-does QA + export too
+                tasks.append(self.submit(job, "sway", {"facing": facing}, profile))
+                post = ()
             elif report.get("method") == "flow":
                 saved = report.get("processing") or {}
                 options = {key: saved[key] for key in ("counts", "loop") if key in saved}

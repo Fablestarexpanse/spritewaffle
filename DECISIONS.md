@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) Long shadows fixed in the export (entry below). 3D clips (25) in Ronan's library await review; re-roll any that face the wrong way. Open: E drift runs high, wind sway.
+NEXT: (2026-12-03) SpriteCast lighting/props idea finished (light presets, uncut long shadows, wind sway). 3D clips (25) in Ronan's library await review; re-roll any that face the wrong way. Open: E drift runs high on every TARA action.
 
 # SpriteWaffle decisions log
 
@@ -610,6 +610,19 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   on a cell big enough to hold it, and the shadow JSON gains "origin" (sprite cell's top-left inside a shadow
   cell; [0, 0] when nothing is cut, as before). Sample, morning: shadow cell 98x64, origin [0, 0]; the E walk's
   per-frame files held 64% of the exported shadow.
+- Wind sway for props (last piece of SpriteCast's "wind sway on trees"; code only, no render): core/sway.py
+  pixelizes the approved facing once at the profile's sprite height (as the flow transfer does) and shifts each
+  row by strength*0.08*height * u^2 * sin(phase - 0.9u), u = 0 at the stiff base .. 1 at the top. Pixel art
+  moves whole pixels (no new colours), other styles move smoothly. Writes action 'sway' (12f + 24f, looping,
+  method 'sway', tracked: stale when the facing or settings change). Defaults strength 0.5, stiffness 0.3.
+  Checked on a scratch copy of the archived pine (48 px, its anchor as the S facing, scratch-only approval):
+  the tip swings about 1/2/4 px at strength 0.3/0.6/1.0, the trunk stays still.
+  UI check found props have no Animations tab (prop steps: anchor, stack, export) and no facings, so the first
+  button was unreachable. Now: the source is the facing if one exists, else the approved anchor as S; the button
+  and a looping preview sit on the Sprite stack tab; the sway task runs QA + the clip export itself (export
+  refused "no QA report" without it); Export shows the animation export for a prop once it has a sway clip.
+  Checked in the UI on the scratch pine with its facings moved aside: receipt input 01_anchor/anchor.png,
+  export wrote pine.aseprite with the sway tag (1 animation, 9 colours).
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 

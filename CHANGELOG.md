@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Wind sway for props:** a looping sway made in code from the approved anchor, or the facings when a prop has them (Sprite stack → *Wind sway…*, CLI `sway`, MCP `wind_sway`; the clip goes out through Export → Export character): the base stays still, the top moves most; pixel art moves whole pixels and keeps its colours.
 - **Long shadows are no longer cut** at the frame edge in the export: the shadow sheet's cells grow to fit (morning/evening/lamp lost 33-41% in a 64 px frame) and `<name>_shadows.json` gives `origin`, where the sprite cell sits inside a shadow cell.
 - **Light presets for floor shadows:** afternoon (the old default), midday, morning, evening, grey day, lamp left / right fill the shadow settings, plus a new *Softness* (non-pixel styles; pixel art stays hard). Shadows dialog *Light*, CLI `shadows --light`, MCP `floor_shadows(light=...)`.
 - **Textures match a character:** *Match character* snaps a texture's tiles to a copy of that character's palette (`--match knight/k1`, MCP `texture(match=...)`); *Character as style reference* also shows its anchor to the image model (off by default); *Extra colours* (default 4, 0 = strict) lets the tiles add colours the character's palette lacks, one set shared by all variants.

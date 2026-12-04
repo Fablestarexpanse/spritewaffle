@@ -154,7 +154,7 @@ def status(job, profile: GameProfile | None, facing: str, action: str, *, _seen=
     if not isinstance(record, dict) or record.get("version") != 1:
         return {"status": "untracked"}
     method = report.get("method")
-    step = method if method in ("mirror", "flow") else "pixelize"
+    step = method if method in ("mirror", "flow", "sway") else "pixelize"
     result = {"step": step}
     if step == "mirror":
         result["source_facing"] = report.get("source")
@@ -174,6 +174,9 @@ def status(job, profile: GameProfile | None, facing: str, action: str, *, _seen=
         elif step == "flow":
             guide = motion.get(report.get("motion"), job.root.parent.parent)
             current = flow_snapshot(job, profile or resolve(None), facing, guide, palette)
+        elif step == "sway":
+            from . import sway
+            current = sway.snapshot(job, facing, sway.settings(job), previous["settings"].get("palette"))
         else:
             if raw := changed_clip(directory):
                 return {"status": "stale", "step": "extract", "changed_inputs": [raw.relative_to(job.root).as_posix()],
@@ -192,6 +195,8 @@ def require_current(result: dict, clip: str) -> None:
         if result.get("step") == "mirror" and result.get("source_facing"):
             source = result["source_facing"] + "/" + clip.split("/", 1)[1]
             raise RuntimeError(f"Re-process {clip} from its mirrored source {source}. Update {source} first if needed.")
+        if result.get("step") == "sway":
+            raise RuntimeError(f"Make the wind sway for {clip} again: its facing or settings changed.")
         if result.get("step") == "flow":
             raise RuntimeError(f"Re-process {clip} using its approved facing and motion-library clip before exporting.")
         raise RuntimeError(f"Processed frames for {clip} need updating. Re-process frames from the saved clip before exporting.")

@@ -282,6 +282,18 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return {"motions": motion_lib.make_mannequin(action, facings, body, elevation, base)}
 
     @mcp.tool()
+    def wind_sway(character: str, job_id: str, facing: str | None = None, strength: float | None = None,
+                  stiffness: float | None = None) -> dict:
+        """Queue a looping wind sway for a prop (trees, banners, grass; CPU, no render): the approved facing
+        bends side to side, most at the top. Writes the 'sway' action (12f and 24f, looping) for `facing`, or
+        every generated facing. strength 0-1 (default 0.5; the top moves up to 8% of the height), stiffness
+        0-0.9 (default 0.3; the bottom part that stays still, e.g. a trunk). Left in review for the human."""
+        job = job_for(character, job_id)
+        args = {k: v for k, v in (("facing", facing), ("strength", strength), ("stiffness", stiffness)) if v is not None}
+        task = q.submit(job.root, "sway", args, profile=job.read_meta()["inputs"].get("profile"))
+        return {"tasks": [task["id"]]}
+
+    @mcp.tool()
     def floor_shadows(character: str, job_id: str, squash: float | None = None, slant: float | None = None,
                       opacity: float | None = None, facing: str | None = None, action: str | None = None,
                       light: str | None = None, blur: float | None = None) -> dict:

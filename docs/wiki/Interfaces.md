@@ -18,7 +18,8 @@ Use `spritewaffle --help` to list the 51 top-level commands and
 | Sample project (home → Open the sample) | `sample` | `install_sample` |
 | Quick character and the next step (home → Quick character…, guide strip) | `next --job` | `next_step` |
 | 3D mannequin driving clips for the motion library (Motion library → Make 3D driving clips…) | `motion mannequin --action walk --facings S,SE` | `mannequin_motions` |
-| Floor shadows per frame (Animations → Shadows…) | `shadows --squash --slant --opacity` | `floor_shadows` |
+| Floor shadows per frame (Animations → Shadows…) | `shadows --light --squash --slant --opacity --blur` | `floor_shadows` |
+| Wind sway for props (Sprite stack → Wind sway…) | `sway --strength --stiffness` | `wind_sway` |
 | Cast heights: everyone at game size on one floor (Project → Cast heights…) | `cast --out chart.png` | `cast_heights` |
 | Describe an anchor from its image (Anchor → Describe it for me) | `describe` | `describe_anchor` |
 | Disk use and permanent deletes of archived jobs, backups, kept takes (Project → Disk use…) | `storage`, `storage --delete-archived … --yes` | `disk_use`, `delete_storage`, `studio` with `disk-use` / `delete-storage` |

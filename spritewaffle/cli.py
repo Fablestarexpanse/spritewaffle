@@ -631,6 +631,15 @@ def cmd_views3d(a):
         _print(views3d.views(job, count=a.count, seed=a.seed, only=only))
 
 
+def cmd_sway(a):
+    from .core import sway
+    from .core.profile import resolve
+    job = _job(a.job)
+    prof = resolve(job.read_meta().get("profile"))
+    facings = [a.facing] if a.facing else sorted(p.stem for p in (job.root / "02_facings").glob("*.png"))
+    _print([sway.make(job, prof, f, a.strength, a.stiffness) for f in facings])
+
+
 def cmd_shadows(a):
     from .core import shadows
     job = _job(a.job)
@@ -1135,6 +1144,10 @@ def build() -> argparse.ArgumentParser:
         (("--note",), {"help": "extra words for the 3D steps, e.g. 'six legs'"}),
         (("--only",), {"metavar": "YAW,YAW", "help": "re-roll these views"}),
         (("--seed",), {"type": int}))
+    cmd("sway", cmd_sway, "a looping wind sway for a prop (trees, banners; CPU, no render)", JOB,
+        (("--facing",), {"choices": FACINGS, "help": "default: every generated facing"}),
+        (("--strength",), {"type": float, "help": "0-1, how far the top moves (default 0.5)"}),
+        (("--stiffness",), {"type": float, "help": "0-0.9, the bottom part that stays still (default 0.3)"}))
     cmd("shadows", cmd_shadows, "a floor shadow for every frame, cast from the sprite (CPU)", JOB, OPT_FACING, OPT_ACTION,
         (("--squash",), {"type": float, "help": "0.05-1, how flat (default 0.3)"}),
         (("--slant",), {"type": float, "help": "-2..2, lean; + to screen right (default 0.45)"}),
