@@ -553,6 +553,13 @@ All run in scratch copies (jobs untouched; scratch-only approvals to exercise co
 - Phaser helper: sample knight export in real Phaser 3.80.1 (browser): all animations created, no errors.
   Found a bug: a facing the action lacks (knight walk NW/SW) fell back to the first animation unflipped
   (Unity: played nothing). Fixed both to pick the nearest facing (SW -> W mirrored, NW -> N); test added.
+- Unity component in the editor (2026-12-03, Ronan opened Just One More Tank; temp Assets/_SpriteWaffleCheck,
+  deleted after): sample knight .aseprite imported with an Animator; SpriteWaffleDirection.Play("walk", f) for all
+  8 facings: S/SE/NE -> walk_E, N/NW -> walk_N, W/SW -> walk_E with flipX; vector (-1,-1) -> W flipped; 12
+  distinct sprites over 1 s (12 fps). Run in edit mode (Awake via SendMessage, Animator.Update), not Play mode.
+- Stand-point picker (edf9a04): the stack build writes <name>_top.png (ground footprint solid, upper parts
+  faded); the app places the stand point by clicking it. On the arch the two pillar bases show at top and
+  bottom with the opening between, which is why x (left-right) is the walk-through axis there.
 
 ## 2026-12-03 Our own ComfyUI pixel nodes (Ronan: "make our own version of" PixelArt-Unfaker)
 
