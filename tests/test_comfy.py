@@ -25,6 +25,7 @@ MAP = {"slot": "h3_action_i2v", "output_node": "9", "params": {
 
 class Fake(BaseHTTPRequestHandler):
     queued: dict = {}
+    pending_polls = 0                           # /queue reports p1 pending this many more times
 
     def log_message(self, *a):
         pass
@@ -48,6 +49,10 @@ class Fake(BaseHTTPRequestHandler):
             self._send({pid: {"status": {"status_str": "success", "completed": True},
                               "outputs": {"9": {"images": [{"filename": "sw_0001.mp4", "subfolder": "", "type": "output"}]}}}}
                        if pid in Fake.queued else {})
+        elif u.path == "/queue":
+            pend = [[0, "p1", {}]] if Fake.pending_polls > 0 else []
+            Fake.pending_polls -= 1
+            self._send({"queue_running": [], "queue_pending": pend})
         elif u.path == "/view":
             self._send(b"VIDEO:" + parse_qs(u.query)["filename"][0].encode(), "video/mp4")
         else:
@@ -137,3 +142,16 @@ def test_optional_ref_slots_are_pruned():
     out = templates.inject(wf, m, {"ref_images": ["anchor.png"]})
     assert "2" not in out and out["3"]["inputs"] == {"images.image_1": ["1", 0]}
     assert out["1"]["inputs"]["image"] == "anchor.png" and "2" in wf
+
+
+def test_time_in_comfyui_queue_does_not_count_against_the_timeout(server, monkeypatch):
+    """Measured 2026-12-03: a texture prompt queued behind a 70-min TARA video timed out before it started."""
+    import time
+    from spritewaffle.comfy import client as cl
+    monkeypatch.setattr(cl, "QUEUE_POLL", 0.2)
+    Fake.queued["p1"] = {}
+    Fake.pending_polls = 4                      # ~0.8 s pending, longer than the 0.3 s timeout
+    c = ComfyClient(server)
+    t = time.time()
+    h = c.wait("p1", timeout=0.3)
+    assert h["status"]["status_str"] == "success" and time.time() - t >= 0.6

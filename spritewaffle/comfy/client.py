@@ -20,6 +20,8 @@ class ComfyError(RuntimeError):
     pass
 
 
+QUEUE_POLL = 5.0                                 # seconds between checks while a prompt waits in ComfyUI's queue
+
 class ComfyClient:
     def __init__(self, base: str = DEFAULT_URL, timeout: float = 30):
         self.base = base.rstrip("/")
@@ -97,9 +99,25 @@ class ComfyClient:
     def history(self, prompt_id: str) -> dict | None:
         return self._json(f"/history/{prompt_id}").get(prompt_id)
 
+    def _wait_started(self, prompt_id: str, queued_limit: float = 12 * 3600, poll: float | None = None) -> None:
+        """Return once the prompt is no longer pending in ComfyUI's queue (running or finished)."""
+        end = time.time() + queued_limit
+        while time.time() < end:
+            try:
+                pending = self._json("/queue").get("queue_pending", [])
+            except Exception:                    # noqa: BLE001 - no /queue (mock, proxy): don't wait
+                return
+            if not any(len(p) > 1 and p[1] == prompt_id for p in pending):
+                return
+            time.sleep(QUEUE_POLL if poll is None else poll)
+        raise ComfyError(f"prompt {prompt_id} still queued after {queued_limit / 3600:g} h")
+
     def wait(self, prompt_id: str, timeout: float = 3600, poll: float = 1.0, on_progress=None) -> dict:
         """Block until the prompt finishes. Listens on /ws for progress when available,
-        always confirms completion via /history."""
+        always confirms completion via /history. The timeout counts from when ComfyUI starts the prompt:
+        time spent waiting behind other work in ComfyUI's queue (a long video, the user's own runs) does
+        not count, up to `queued_limit` seconds."""
+        self._wait_started(prompt_id)
         deadline = time.time() + timeout
         try:
             self._ws_wait(prompt_id, deadline, on_progress)

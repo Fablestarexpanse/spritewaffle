@@ -532,6 +532,14 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
 
 
 
+
+## 2026-12-03 ComfyUI queue time no longer counts against the one-hour wait
+
+- Measured: with Unity open, VRAM at 23.6/24.5 GB and the TARA E walk ran 70+ min (S took 28 min alone). The
+  client's one-hour limit started at submit, so the E walk and a texture prompt queued behind it both "timed
+  out" while ComfyUI kept working on them. ComfyClient.wait now first waits (up to 12 h) while the prompt is
+  still pending in /queue, then starts the hour. Timed-out prompts were collected from /history, not re-run.
+
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
 All run in scratch copies (jobs untouched; scratch-only approvals to exercise code paths, never Ronan's content).
