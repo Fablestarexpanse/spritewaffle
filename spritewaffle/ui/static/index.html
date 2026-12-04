@@ -655,7 +655,7 @@ const TYPES = {
 const typeLabel = t => (TYPES[t] || {}).label || String(t || "").replace(/_/g, " ");
 const assetTypes = () => Object.keys(TYPES).filter(type => !status.asset_types.length || status.asset_types.includes(type));
 const SHEET_TYPES = ["animal", "base_body"];        // facings come from one turnaround sheet
-const TITLES = {effect: "Effect", anchor: "Anchor", facings: "Facings", animations: "Animations", export: "Export", stack: "Sprite stack", tileset: "Tileset", texture: "Texture"};
+const TITLES = {ortho: "Outline views", effect: "Effect", anchor: "Anchor", facings: "Facings", animations: "Animations", export: "Export", stack: "Sprite stack", tileset: "Tileset", texture: "Texture"};
 
 let status = {profiles: [], actions: [], asset_types: []};
 let jobsCache = [];
@@ -957,6 +957,8 @@ const stageShown = () => !!$(".stage")?.offsetParent;
 const img = (src, alt = "") => src ? `<img class="pix" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : `<div class="ph">not yet</div>`;
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const driftCls = d => !d ? "" : (d.color > 0.35 || Math.abs(d.height_ratio - 1) > 0.12) ? "drift-bad" : d.color > 0.25 ? "drift-warn" : "drift-ok";
+const DRIFT_WORD = {"drift-ok": "ok", "drift-warn": "check", "drift-bad": "re-roll"};
+const driftText = d => d ? `drift ${(+d.color).toFixed(2)} · ${DRIFT_WORD[driftCls(d)]}` : "";
 
 // --- header ------------------------------------------------------------------------------
 async function loadStatus() {
@@ -1209,12 +1211,14 @@ async function loadJobs() {
   jobsSig = sig;
   const row = (j, sub = false) => {
     const on = current && current.character === j.character && current.job_id === j.job_id, i = j.info;
-    const needs = [i.review.length ? `review: ${i.review.join(", ")}` : "", i.failed ? `${i.failed} QA fail` : ""].filter(Boolean).join(" · ");
+    const REVIEW_NAME = {anchor: "anchor", facings: "facings", ortho: "stack views"};
+    const needs = [i.review.length ? `needs review: ${i.review.map(k => REVIEW_NAME[k] || k).join(", ")}` : "",
+      i.failed ? `${i.failed} clip${i.failed === 1 ? "" : "s"} failed QA` : ""].filter(Boolean).join(" · ");
     const kind = j.base ? (j.item ? `wearing ${j.item.split("/")[0].replace(/_/g, " ")}` : "variant") : typeLabel(j.asset_type);
     return `<a href="#${esc(j.character)}/${esc(j.job_id)}" class="job ${on ? "on" : ""} ${sub ? "sub" : ""}" ${on ? 'aria-current="page"' : ""}>
       ${j.thumb ? `<img src="${esc(j.thumb)}" alt="${esc(j.character)}">` : `<div class="noimg"></div>`}
       <div><div class="name">${esc(sub ? j.job_id : j.character)} <span class="chip">${esc(kind)}</span>${j.style !== "pixel" ? ` <span class="chip">${esc(j.style)}</span>` : ""}</div>
-      <small>${sub ? "" : esc(j.job_id) + " · "}step ${i.done}/${i.total}</small>${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</div></a>`;
+      <small>${sub ? "" : esc(j.job_id) + " · "}${i.done} of ${i.total} steps done</small>${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</div></a>`;
   };
   // variants sit under their base job when the base is in the list (fitted items, one-change variants)
   const key = j => `${j.character}/${j.job_id}`, shown = new Set(list.map(key));
@@ -1815,7 +1819,7 @@ function facingStage(j, f) {
   const big = (v, label) => `<a href="${esc(v.full)}" data-view="${label}" title="enlarge">${img(v.image, label)}</a>`;
   return `<figure class="stage" aria-live="polite">
     <div class="pair">${big(x, "Facing " + f)}${f !== "S" && s?.image ? big(s, "Facing S") : ""}</div>
-    <figcaption><b>${f}</b>${x.drift ? ` · drift ${esc(x.drift.color)}` : ""}${x.mirrored ? " · mirrored" : ""}${f !== "S" && s?.image ? " · beside S, the anchor" : " · the anchor"}</figcaption></figure>`;
+    <figcaption><b>${f}</b>${x.drift ? ` · ${driftText(x.drift)}` : ""}${x.mirrored ? " · mirrored" : ""}${f !== "S" && s?.image ? " · beside S, the anchor" : " · the anchor"}</figcaption></figure>`;
 }
 
 function paneFacings(j, st) {
@@ -1847,7 +1851,7 @@ function paneFacings(j, st) {
       if (!want.includes(f)) return `<div class="ph" title="${j.asset_type === "item" ? "items have a front and a back" : "this profile uses 4 directions"}">${f}<br><span class="muted">not used</span></div>`;
       return `<div class="card${f === sel ? " sel" : ""}">${x.image ? `<a href="${esc(x.full)}" id="fz-${f}" data-view="Facing ${esc(f)}" data-facing="${f}" title="Show on the stage" ${f === sel ? 'aria-current="true"' : ""}>${img(x.image, f)}</a>` : img(null)}
         <div class="row" style="margin:0;justify-content:space-between"><b>${f}</b>
-          <span class="muted ${driftCls(x.drift)}">${x.drift ? `drift ${x.drift.color}` : ""}${x.mirrored ? " · mirrored" : ""}</span></div>
+          <span class="muted ${driftCls(x.drift)}">${driftText(x.drift)}${x.mirrored ? " · mirrored" : ""}</span></div>
         ${f !== "S" && st("anchor") === "approved" ? `<div class="row" style="margin:0"><button data-reroll="${f}">Re-roll</button>${promptButton(j, `02_facings/${f}.png`, "Facing " + f, f)}</div>` : ""}
         ${takesHtml(x.takes, `02_facings/${f}.png`, "Facing " + f)}</div>`;
     }).join("")}</div>${facingStage(j, sel)}</div>`}
@@ -1855,7 +1859,7 @@ function paneFacings(j, st) {
     ${views3dHtml(j, st, approved, canGenerate)}
     <p class="hint">${isItem ? "The front is the anchor; the back is drawn from it." : sheet
       ? "All views come from one turnaround sheet (W/NW/SW mirrored). Re-roll a single view, or re-draw the whole sheet."
-      : "S is the anchor. Drift compares colours and height with it: green is fine, amber borderline, red re-roll."}</p></section>`;
+      : "S is the anchor. Drift compares each view's colours and height with it: ok, check (borderline), or re-roll."}</p></section>`;
   $("#genFacings").onclick = () => {
     if (!sheet) {
       if (done > 1 && !confirm(`Re-generate all ${want.length - 1} views? Each is a new render on the GPU; the current views are kept as earlier takes.`)) return;
@@ -2295,16 +2299,16 @@ function paneExport(j) {
       trimmed frames packed into PNGs no bigger than the page limit, each with a TexturePacker JSON (Phaser, PixiJS, Godot importers…) and one SpriteWaffle JSON for the whole character.
       Animations that failed QA are left out unless you include them.</p>
     <div class="row">
-      <label>Frames <select id="eSet"><option ${form.set === "12f" ? "selected" : ""}>12f</option><option ${form.set === "24f" ? "selected" : ""}>24f</option></select></label>
+      <label>Frames <select id="eSet"><option value="12f" ${form.set === "12f" ? "selected" : ""}>12 per clip</option><option value="24f" ${form.set === "24f" ? "selected" : ""}>24 per clip</option></select></label>
       <label><input type="checkbox" id="eFailed" ${form.includeFailed ? "checked" : ""}> include QA failures</label>
       <label title="Largest atlas PNG. Unity's default import limit is 2048, its maximum 8192; many phones 4096">Page limit
         <select id="eMax">${[2048, 4096, 8192].map(v => `<option ${v === form.maxSize ? "selected" : ""}>${v}</option>`).join("")}</select></label>
       <label title="Leave exact colour-only mirrors of E/NE/SE out of the atlas. Facings with depth or normal maps are packed separately.">
-        <input type="checkbox" id="eFlip" ${form.flip ? "checked" : ""}> engine flips W/NW/SW</label>
+        <input type="checkbox" id="eFlip" ${form.flip ? "checked" : ""}> mirror W, NW, SW in the engine</label>
       <label title="Round atlas pages up to power-of-two sizes (older GPUs, mip maps)">
         <input type="checkbox" id="ePot" ${form.pot ? "checked" : ""}> power-of-two pages</label>
-      <label title="Repeat each sprite's edge pixels outward so bilinear filtering or mip maps don't bleed in the neighbour. Pixel art with Point filtering doesn't need it.">Extrude
-        <select id="eExtrude">${[0, 1, 2].map(v => `<option ${v === form.extrude ? "selected" : ""}>${v}</option>`).join("")}</select> px</label>
+      <label title="Repeat each sprite's edge pixels outward so bilinear filtering or mip maps don't bleed in the neighbour. Pixel art with Point filtering doesn't need it.">
+        <select id="eExtrude">${[0, 1, 2].map(v => `<option ${v === form.extrude ? "selected" : ""}>${v}</option>`).join("")}</select> px of edge padding</label>
     </div>
     <div class="row">
       <button class="primary" id="eGo" aria-describedby="eReadiness">Export character</button>
@@ -2434,6 +2438,8 @@ function paneStack(j, st) {
     <div class="row" style="margin-bottom:8px"><label title="3D model: TRELLIS.2 builds a real 3D model from the anchor (overhangs, gaps, uneven sides). Outline carve: front/back/side/top outlines intersected (boxy rigid props)">Method
       <select id="stMethod"><option value="3d" ${form.stMethod !== "carve" ? "selected" : ""}>3D model (TRELLIS.2)</option>
         <option value="carve" ${form.stMethod === "carve" ? "selected" : ""}>outline carve</option></select></label></div>
+    ${st("ortho") === "review" ? `<div class="row"><p class="warn" style="margin:0">The outline views (front, back, side, top) are waiting for your review.</p>
+      ${form.stMethod === "carve" ? "" : `<button class="ghost" id="showViews">Show the views</button>`}<button id="apViews">Approve views</button></div>` : ""}
     ${form.stMethod === "carve" ? `<div class="grid4">${["front", "back", "right", "top"].map(v => `<div class="card">${img(s.views[v], v)}<b>${v}</b></div>`).join("")}</div>`
       : `<div class="row" style="align-items:flex-start">${s.render3d ? `<figure>${img(s.render3d, "3D render")}<figcaption>3D-look render fed to TRELLIS.2</figcaption></figure>` : ""}
           ${s.model3d ? `<p class="muted"><a href="${esc(s.model3d)}&download=1">model.glb</a> (vertex colours)</p>` : `<p class="muted">No 3D model yet${info ? "; the current stack was not built from one" : ""}.</p>`}</div>`}
@@ -2489,6 +2495,8 @@ function paneStack(j, st) {
   $("#stMethod").onchange = e => { form.stMethod = e.target.value; renderJob(); };
   $("#genOrtho").onclick = () => run("stack_pipeline", {views: true, height: h(), method: meth()}, meth() === "3d" ? "3D model + stack queued" : "Views + stack queued");
   $("#buildStack").onclick = () => run("stack_pipeline", {views: false, height: h(), method: meth()}, "Stack rebuild queued");
+  if ($("#apViews")) $("#apViews").onclick = () => approve("ortho");
+  if ($("#showViews")) $("#showViews").onclick = () => { form.stMethod = "carve"; renderJob(); };
   const wtSave = async () => { await api(jobPath() + "/settings", {stack_front: $("#wtOn").checked ? {x: +$("#wtX").value, z: +$("#wtZ").value} : null}); toast("Saved: rebuild the stack to apply"); };
   ["#wtOn", "#wtX", "#wtZ"].forEach(id => { if ($(id)) $(id).onchange = () => { wtDot(); wtSave(); }; });
   const wtDot = () => { const d = $("#wtDot"); if (d) { d.style.left = (+$("#wtX").value * 100) + "%"; d.style.top = (+$("#wtZ").value * 100) + "%"; } };
