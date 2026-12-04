@@ -217,7 +217,7 @@
   .pick label { justify-content: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; height: 32px; color: var(--text); cursor: pointer; }
   .pick label:has(input:checked) { border-color: var(--link); color: var(--link); }
   .actrow { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
-  .anim { cursor: pointer; text-align: start; } .anim:hover { border-color: var(--muted); }
+  .anim { text-align: start; }
   .qa-sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space); }
   .qa-sets > div { min-width: 0; }
   .qa-findings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: .6rem; margin-top: .6rem; }
@@ -1398,6 +1398,7 @@ async function showTurntable(j, action) {
       return {yaw: +y, url: fileUrl(f.color), mirrored: f.mirrored, foot: f.foot_point, label: m.views[f.view_index]?.label || `${y}°`, n: fs.length}; });
   };
   const draw = () => {
+    if (!cv.isConnected) return;    // closed (or the dialog reused) before a late image load
     let vs = views().filter(v => st.mirrored || !v.mirrored).sort((a, b) => a.yaw - b.yaw);
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = false;
     $("#tYawV").textContent = `${st.yaw.toFixed(1)}°`; $("#tYaw").value = st.yaw;
@@ -1423,7 +1424,7 @@ async function showTurntable(j, action) {
   };
   let last = performance.now(), frameT = 0;
   const tick = now => {
-    if (!d.open) return;
+    if (!d.open || !cv.isConnected) return;
     const dt = (now - last) / 1000; last = now;
     if (st.playing) st.yaw = (st.yaw + st.speed * dt) % 360;
     if (st.src !== "facings") { frameT += dt; if (frameT > 1 / st.fps) { st.frame++; frameT = 0; } }
@@ -1881,7 +1882,8 @@ function paneFacings(j, st) {
       return `<div class="card${f === sel ? " sel" : ""}">${x.image ? `<a href="${esc(x.full)}" id="fz-${f}" data-view="Facing ${esc(f)}" data-facing="${f}" title="Show on the stage" ${f === sel ? 'aria-current="true"' : ""}>${img(x.image, f)}</a>` : img(null)}
         <div class="row" style="margin:0;justify-content:space-between"><b>${f}</b>
           <span class="muted ${driftCls(x.drift)}">${driftText(x.drift)}${x.mirrored ? " · mirrored" : ""}</span></div>
-        ${f !== "S" && st("anchor") === "approved" ? `<div class="row" style="margin:0"><button data-reroll="${f}">Re-roll</button>${promptButton(j, `02_facings/${f}.png`, "Facing " + f, f)}</div>` : ""}
+        ${f !== "S" && st("anchor") === "approved" ? `<div class="row" style="margin:0"><button data-reroll="${f}">Re-roll</button>${promptButton(j, `02_facings/${f}.png`, "Facing " + f, f)}</div>`
+          : f === "S" && !sheet ? `<span class="muted">The anchor: change it on Anchor.</span>` : ""}
         ${takesHtml(x.takes, `02_facings/${f}.png`, "Facing " + f)}</div>`;
     }).join("")}</div>${facingStage(j, sel)}</div>`}
     ${(fr.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
@@ -2324,9 +2326,10 @@ function paneExport(j) {
   }
   $("#pane").innerHTML = `${j.asset_type !== "prop" || swayClips(j).length ? `<section>
     <h2>Export character <span id="exportFreshnessBadge" class="badge" ${ch ? "" : "hidden"}>Built</span></h2>
-    <p class="muted" style="margin-top:0">One .aseprite with a tag per animation (Unity's Aseprite Importer turns each tag into a clip), plus atlas pages:
-      trimmed frames packed into PNGs no bigger than the page limit, each with a TexturePacker JSON (Phaser, PixiJS, Godot importers…) and one SpriteWaffle JSON for the whole character.
-      Animations that failed QA are left out unless you include them.</p>
+    <p class="muted" style="margin-top:0;max-width:75ch">Every animation in one .aseprite and atlas pages for your engine. Animations that failed QA are left out unless you include them.</p>
+    <details class="export-what"><summary class="muted">What's in the export?</summary>
+      <p class="muted" style="max-width:75ch">One .aseprite with a tag per animation (Unity's Aseprite Importer turns each tag into a clip), plus atlas pages:
+      trimmed frames packed into PNGs no bigger than the page limit, each with a TexturePacker JSON (Phaser, PixiJS, Godot importers…) and one SpriteWaffle JSON for the whole character.</p></details>
     <div class="row">
       <label>Frames <select id="eSet"><option value="12f" ${form.set === "12f" ? "selected" : ""}>12 per clip</option><option value="24f" ${form.set === "24f" ? "selected" : ""}>24 per clip</option></select></label>
       <label><input type="checkbox" id="eFailed" ${form.includeFailed ? "checked" : ""}> include QA failures</label>
@@ -2764,7 +2767,7 @@ function showSway(j) {
   $("#dClose").onclick = () => d.close();
   const img = new Image(); let t = 0, timer;
   const draw = () => {
-    if (!img.naturalWidth || !d.open) return clearInterval(timer);
+    if (!img.naturalWidth || !d.open || !$("#swPrev")) return clearInterval(timer);   // closed, or #dlg reused
     const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 260 / Math.max(w, h)), cv = $("#swPrev"), x = cv.getContext("2d");
     cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     const amp = +$("#swStrength").value * 0.08 * h * k, stiff = +$("#swStiff").value, ph = 2 * Math.PI * (t++ % 24) / 24;
