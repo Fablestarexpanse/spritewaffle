@@ -634,8 +634,8 @@ def cmd_views3d(a):
 def cmd_shadows(a):
     from .core import shadows
     job = _job(a.job)
-    if a.squash is not None or a.slant is not None or a.opacity is not None:
-        shadows.set_settings(job, a.squash, a.slant, a.opacity)
+    if any(v is not None for v in (a.squash, a.slant, a.opacity, a.blur, a.light)):
+        shadows.set_settings(job, a.squash, a.slant, a.opacity, a.blur, a.light)
     _print(shadows.make(job, a.facing, a.action))
 
 
@@ -1138,7 +1138,10 @@ def build() -> argparse.ArgumentParser:
     cmd("shadows", cmd_shadows, "a floor shadow for every frame, cast from the sprite (CPU)", JOB, OPT_FACING, OPT_ACTION,
         (("--squash",), {"type": float, "help": "0.05-1, how flat (default 0.3)"}),
         (("--slant",), {"type": float, "help": "-2..2, lean; + to screen right (default 0.45)"}),
-        (("--opacity",), {"type": float, "help": "0.05-1 (default 0.45)"}))
+        (("--opacity",), {"type": float, "help": "0.05-1 (default 0.45)"}),
+        (("--blur",), {"type": float, "help": "0-6 edge softness for non-pixel styles (default 1.2)"}),
+        (("--light",), {"choices": ("afternoon", "midday", "morning", "evening", "grey_day", "lamp_left", "lamp_right"),
+                        "help": "a light preset that sets all four; use the same one for a whole scene"}))
     cmd("comfy-nodes", cmd_comfy_nodes, "our pixel nodes for ComfyUI: install them or check what is installed",
         (("sub",), {"choices": ["install", "status"]}),
         (("--comfy",), {"help": "ComfyUI folder or its custom_nodes folder (default: SPRITEWAFFLE_COMFY_DIR)"}))

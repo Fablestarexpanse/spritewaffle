@@ -2538,8 +2538,11 @@ async function showLibrary() {
 }
 
 // Floor shadows (core/shadows.py): settings, a live preview on the first frame, then a CPU task for all frames
-function showShadows(j) {
-  const s = {squash: 0.3, slant: 0.45, opacity: 0.45, ...(j.inputs.shadow || {})}, d = $("#dlg");
+const LIGHT_NAMES = {afternoon: "Afternoon sun", midday: "Midday sun", morning: "Morning sun (from the left)",
+  evening: "Evening sun (from the right)", grey_day: "Grey day", lamp_left: "Lamp on the left", lamp_right: "Lamp on the right"};
+async function showShadows(j) {
+  const s = {squash: 0.3, slant: 0.45, opacity: 0.45, blur: 1.2, light: "", ...(j.inputs.shadow || {})}, d = $("#dlg");
+  const lights = await api("/api/shadow_lights");
   const first = j.actions.map(a => Object.values(a.sets || {}).find(x => x.frames?.length)?.frames?.[0]).find(Boolean);
   d.innerHTML = `<h2>Floor shadows <span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
     <p class="hint" style="margin-top:0">Each frame's shadow is cast from the sprite itself onto the floor at its feet, saved beside the frame
@@ -2547,9 +2550,12 @@ function showShadows(j) {
     <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
       <canvas id="shPrev" width="1" height="1" style="image-rendering:pixelated;background:#8a8f7a;border-radius:6px"></canvas>
       <div class="field" style="min-width:240px">
+        <label title="Fills the sliders below. Use the same light for every character of a scene.">Light
+          <select id="shLight"><option value="">Custom</option>${Object.keys(lights).map(k => `<option value="${k}" ${k === s.light ? "selected" : ""}>${esc(LIGHT_NAMES[k] || k)}</option>`).join("")}</select></label>
         <label>How flat <input type="range" id="shSquash" min="0.05" max="1" step="0.05" value="${s.squash}"></label>
         <label>Lean (left ↔ right) <input type="range" id="shSlant" min="-2" max="2" step="0.05" value="${s.slant}"></label>
         <label>Darkness <input type="range" id="shOpacity" min="0.05" max="1" step="0.05" value="${s.opacity}"></label>
+        <label title="Edge softness for painted, anime and comic styles; pixel art stays hard">Softness <input type="range" id="shBlur" min="0" max="6" step="0.1" value="${s.blur}"></label>
         <button class="primary" id="shGo">Make shadows for every clip</button>
       </div></div>`;
   openWorkspaceDialog(d);
@@ -2569,11 +2575,22 @@ function showShadows(j) {
       for (const [ax, ay] of [[sx, sy], [sx, sy - 1], [sx - 1, sy]]) if (ax >= 0 && ax < w && ay >= 0 && ay < h) out.data[(ay * w + ax) * 4 + 3] = op * 255;
     }
     x.clearRect(0, 0, cv.width, cv.height);
-    tx.putImageData(out, 0, 0); x.drawImage(t, 0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
+    tx.putImageData(out, 0, 0);
+    x.filter = `blur(${+$("#shBlur").value * k}px)`; x.drawImage(t, 0, 0, cv.width, cv.height);
+    x.filter = "none"; x.drawImage(img, 0, 0, cv.width, cv.height);
   };
   if (first) { img.onload = draw; img.src = first; } else $("#shPrev").replaceWith(Object.assign(document.createElement("p"), {className: "muted", textContent: "No finished frames yet."}));
-  ["#shSquash", "#shSlant", "#shOpacity"].forEach(id => $(id).oninput = draw);
-  $("#shGo").onclick = () => { run("shadows", {squash: +$("#shSquash").value, slant: +$("#shSlant").value, opacity: +$("#shOpacity").value}, "Shadows queued"); d.close(); };
+  ["#shSquash", "#shSlant", "#shOpacity", "#shBlur"].forEach(id => $(id).oninput = () => { $("#shLight").value = ""; draw(); });
+  $("#shLight").onchange = () => {
+    const L = lights[$("#shLight").value];
+    if (L) { $("#shSquash").value = L.squash; $("#shSlant").value = L.slant; $("#shOpacity").value = L.opacity; $("#shBlur").value = L.blur; }
+    draw();
+  };
+  $("#shGo").onclick = () => {
+    const light = $("#shLight").value;
+    run("shadows", light ? {light} : {squash: +$("#shSquash").value, slant: +$("#shSlant").value, opacity: +$("#shOpacity").value,
+      blur: +$("#shBlur").value}, "Shadows queued"); d.close();
+  };
 }
 
 // Cast heights: every character, creature and animal at its game size on one floor (core/cast.py)

@@ -1360,6 +1360,12 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (FileNotFoundError, ValueError) as e:
             bad(e)
 
+    @app.get("/api/shadow_lights")
+    def shadow_lights():
+        """Light presets for floor shadows (core/shadows.LIGHTS): name -> squash, slant, opacity, blur."""
+        from ..core import shadows
+        return shadows.LIGHTS
+
     @app.get("/api/comfy_nodes")
     def comfy_nodes_status(comfy: str | None = None):
         from .. import comfy_nodes

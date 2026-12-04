@@ -22,17 +22,30 @@ from ..frames.video import colour_frames
 from . import alignment
 from .job import Job
 
-DEFAULTS = {"squash": 0.3, "slant": 0.45, "opacity": 0.45}
+DEFAULTS = {"squash": 0.3, "slant": 0.45, "opacity": 0.45, "blur": 1.2}
+# Light presets: a named light fills the settings, so every job in a scene can use the same one. slant + = the
+# shadow falls to screen right (light on the left). blur only softens non-pixel styles (pixel art stays hard).
+LIGHTS = {
+    "afternoon": dict(DEFAULTS),                                                   # the old default
+    "midday": {"squash": 0.12, "slant": 0.1, "opacity": 0.5, "blur": 1.0},         # sun overhead: short, under the feet
+    "morning": {"squash": 0.55, "slant": 1.1, "opacity": 0.4, "blur": 1.5},        # low sun on the left: long, to the right
+    "evening": {"squash": 0.55, "slant": -1.1, "opacity": 0.4, "blur": 1.5},       # low sun on the right: long, to the left
+    "grey_day": {"squash": 0.08, "slant": 0.0, "opacity": 0.3, "blur": 3.0},       # overcast: a faint soft pool
+    "lamp_left": {"squash": 0.6, "slant": 1.0, "opacity": 0.6, "blur": 0.8},       # a near lamp: long, dark, sharp
+    "lamp_right": {"squash": 0.6, "slant": -1.0, "opacity": 0.6, "blur": 0.8},
+}
 
 
 def settings(job: Job) -> dict:
+    saved = job.read_meta()["inputs"].get("shadow") or {}
     s = dict(DEFAULTS)
-    s.update({k: float(v) for k, v in (job.read_meta()["inputs"].get("shadow") or {}).items() if k in DEFAULTS})
+    s.update({k: float(v) for k, v in saved.items() if k in DEFAULTS})
+    s["light"] = saved.get("light") or ""
     return s
 
 
 def cast(rgba: np.ndarray, squash: float = 0.3, slant: float = 0.45, opacity: float = 0.45, soft: bool = False,
-         foot: list[float] | None = None) -> np.ndarray:
+         foot: list[float] | None = None, blur: float = 1.2) -> np.ndarray:
     """The frame's floor shadow as RGBA (black, alpha = opacity), same size as the frame."""
     h, w = rgba.shape[:2]
     out = np.zeros((h, w, 4), np.uint8)
@@ -52,8 +65,8 @@ def cast(rgba: np.ndarray, squash: float = 0.3, slant: float = 0.45, opacity: fl
     grow[1:] |= mask[:-1]
     grow[:, 1:] |= mask[:, :-1]
     a = grow.astype(np.float32) * opacity
-    if soft:
-        a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
+    if soft and blur > 0:
+        a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), np.float32) / 255
     out[..., 3] = np.clip(a * 255, 0, 255).astype(np.uint8)
     return out
 
@@ -70,7 +83,8 @@ def make(job: Job, facing: str | None = None, action: str | None = None) -> dict
             continue
         for frame in colour_frames(sd / "frames"):
             rgba = np.array(Image.open(frame).convert("RGBA"))
-            Image.fromarray(cast(rgba, s["squash"], s["slant"], s["opacity"], soft)).save(alignment.map_path(frame, "shadow"))
+            Image.fromarray(cast(rgba, s["squash"], s["slant"], s["opacity"], soft, blur=s["blur"])).save(
+                alignment.map_path(frame, "shadow"))
             done += 1
     if done:
         from . import manifest
@@ -78,9 +92,19 @@ def make(job: Job, facing: str | None = None, action: str | None = None) -> dict
     return {"frames": done, "settings": s, "soft": soft}
 
 
-def set_settings(job: Job, squash: float | None = None, slant: float | None = None, opacity: float | None = None) -> dict:
+def set_settings(job: Job, squash: float | None = None, slant: float | None = None, opacity: float | None = None,
+                 blur: float | None = None, light: str | None = None) -> dict:
+    """Save the shadow settings. light: a LIGHTS name fills all four first; numbers given with it override it
+    (then the light is kept as the starting point). Numbers alone mark the light as custom."""
     s = settings(job)
-    for k, v, lo, hi in (("squash", squash, 0.05, 1.0), ("slant", slant, -2.0, 2.0), ("opacity", opacity, 0.05, 1.0)):
+    if light:
+        if light not in LIGHTS:
+            raise ValueError(f"light must be one of {', '.join(LIGHTS)}")
+        s.update(LIGHTS[light], light=light)
+    elif any(v is not None for v in (squash, slant, opacity, blur)):
+        s["light"] = ""
+    for k, v, lo, hi in (("squash", squash, 0.05, 1.0), ("slant", slant, -2.0, 2.0), ("opacity", opacity, 0.05, 1.0),
+                         ("blur", blur, 0.0, 6.0)):
         if v is not None:
             if not lo <= float(v) <= hi:
                 raise ValueError(f"{k} must be between {lo} and {hi}")

@@ -49,3 +49,53 @@ def test_make_writes_a_shadow_per_frame_into_manifest_and_export(tmp_path):
     assert res["shadows"]["image"] == "knight_atlas_shadows.png" and (out / "knight_atlas_shadows.json").exists()
     sheet = Image.open(out / "knight_atlas_shadows.png")
     assert sheet.height % 64 == 0
+
+
+class _Meta:
+    def __init__(self): self.i = {}
+    def read_meta(self): return {"inputs": self.i}
+    def update_inputs(self, **k): self.i.update(k)
+
+
+def test_light_preset_fills_every_setting_and_numbers_mark_it_custom():
+    j = _Meta()
+    s = shadows.set_settings(j, light="evening")
+    assert s["light"] == "evening" and {k: s[k] for k in shadows.DEFAULTS} == shadows.LIGHTS["evening"]
+    assert shadows.settings(j)["slant"] < 0                    # evening sun on the right: shadow to the left
+    assert shadows.set_settings(j, opacity=0.2)["light"] == ""  # hand-tuned now
+    with pytest.raises(ValueError):
+        shadows.set_settings(j, light="moonlight")
+    with pytest.raises(ValueError):
+        shadows.set_settings(j, blur=9)
+    assert shadows.settings(_Meta())["light"] == "" and shadows.settings(_Meta())["blur"] == 1.2   # old jobs unchanged
+
+
+def test_lights_differ_in_length_side_and_softness():
+    f = np.zeros((60, 140, 4), np.uint8)                        # wide: a lamp shadow reaches ~50 px sideways
+    f[20:50, 68:72, 3] = 255
+    shape = {k: shadows.cast(f, soft=True, **v) for k, v in shadows.LIGHTS.items()}
+    span = {k: np.ptp(np.nonzero(a[..., 3])[0]) for k, a in shape.items()}
+    assert span["midday"] < span["afternoon"] < span["morning"] and span["afternoon"] < span["lamp_left"]
+    assert np.nonzero(shape["morning"][..., 3])[1].max() > 90 and np.nonzero(shape["evening"][..., 3])[1].min() < 50
+    soft_grey = shape["grey_day"][..., 3]
+    assert len(np.unique(soft_grey)) > 3                       # blurred edge
+    hard = shadows.cast(f, soft=False, **shadows.LIGHTS["grey_day"])
+    assert len(np.unique(hard[..., 3])) == 2                   # pixel art stays hard whatever the blur
+
+
+def test_light_reaches_the_task_from_mcp_and_http(tmp_path):
+    import asyncio
+    import json
+    from fastapi.testclient import TestClient
+    from spritewaffle.mcp_server import build
+    from spritewaffle.ui.server import create_app
+    j, _ = _pixel_job(tmp_path)
+    m, q = build(tmp_path)
+    ch, jid = j.root.parent.name, j.root.name
+    out = asyncio.run(m.call_tool("floor_shadows", {"character": ch, "job_id": jid, "light": "lamp_left"}))
+    t = json.loads((out[0] if isinstance(out, tuple) else out)[0].text)["tasks"][0]
+    assert q.get(t)["args"] == {"light": "lamp_left"}
+    with pytest.raises(Exception):
+        asyncio.run(m.call_tool("floor_shadows", {"character": ch, "job_id": jid, "light": "disco"}))
+    with TestClient(create_app(tmp_path, worker=False)) as c:
+        assert set(c.get("/api/shadow_lights").json()) == set(shadows.LIGHTS)

@@ -177,8 +177,8 @@ def _stages():
 
     def shadows(job, prof, a):
         from . import shadows as shadowmod
-        if any(k in a for k in ("squash", "slant", "opacity")):
-            shadowmod.set_settings(job, a.get("squash"), a.get("slant"), a.get("opacity"))
+        if any(k in a for k in ("squash", "slant", "opacity", "blur", "light")):
+            shadowmod.set_settings(job, a.get("squash"), a.get("slant"), a.get("opacity"), a.get("blur"), a.get("light"))
         return shadowmod.make(job, a.get("facing"), a.get("action"))
 
     def describe(job, prof, a):

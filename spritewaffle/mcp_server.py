@@ -283,13 +283,20 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
 
     @mcp.tool()
     def floor_shadows(character: str, job_id: str, squash: float | None = None, slant: float | None = None,
-                      opacity: float | None = None, facing: str | None = None, action: str | None = None) -> dict:
+                      opacity: float | None = None, facing: str | None = None, action: str | None = None,
+                      light: str | None = None, blur: float | None = None) -> dict:
         """Queue a floor shadow for every frame (CPU), cast from the sprite onto the floor at its feet.
         squash 0.05-1 (how flat), slant -2..2 (lean; + to screen right), opacity 0.05-1. Saved as NNN_shadow.png
-        next to each frame; the character export writes a full-cell <name>_shadows.png sheet."""
+        next to each frame; the character export writes a full-cell <name>_shadows.png sheet.
+        light: a preset that sets all of them (afternoon, midday, morning, evening, grey_day, lamp_left,
+        lamp_right); use the same light on every job of a scene. blur 0-6: edge softness (pixel art stays hard)."""
         job = job_for(character, job_id)
+        if light is not None:
+            from .core import shadows as shadowmod
+            if light not in shadowmod.LIGHTS:
+                raise ValueError(f"light must be one of {', '.join(shadowmod.LIGHTS)}")
         args = {k: v for k, v in (("squash", squash), ("slant", slant), ("opacity", opacity), ("facing", facing),
-                                  ("action", action)) if v is not None}
+                                  ("action", action), ("light", light), ("blur", blur)) if v is not None}
         task = q.submit(job.root, "shadows", args, profile=job.read_meta()["inputs"].get("profile"))
         return {"tasks": [task["id"]]}
 

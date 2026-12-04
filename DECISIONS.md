@@ -572,6 +572,12 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   (pixel/palette.extend) for what it cannot draw, fitted once over all variants' blocks so the variants share one
   palette. Same live renders re-cut: +0 grey stone, +2 adds two greens (moss back), +4 / +8 more shades of green;
   wrap 0.82-1.35. Ronan picked 4 as the default (0 = strict, max 8).
+- Light presets for floor shadows (rest of SpriteCast's "props lit by sun / grey day / lamp"; Ronan chose these over
+  more 3D clips). A light is a named set of the existing numbers (squash, slant, opacity) plus a new blur (0-6,
+  soft styles only; pixel art stays hard): afternoon = old default, midday 0.12/0.1, morning 0.55/+1.1, evening
+  0.55/-1.1, grey_day 0.08/0/0.3 opacity/blur 3, lamp_left/right 0.6/+-1.0/0.6. Lamps first tried at 0.8/1.6:
+  on the SE walk the shadow ran out of the frame (the shadow image is frame-sized), so halved the lean. Same light on
+  every job = one scene. Old jobs keep their numbers (light '' = custom).
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
