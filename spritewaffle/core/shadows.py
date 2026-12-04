@@ -113,11 +113,44 @@ def set_settings(job: Job, squash: float | None = None, slant: float | None = No
     return s
 
 
-def sheet(anims: list[dict], out_dir: Path, base: str) -> dict | None:
-    """Full-cell shadow sheet for the character export: one row per animation, frames left to right."""
+def recast_cells(cells: list[np.ndarray], s: dict, soft: bool) -> tuple[list[np.ndarray], tuple[int, int]]:
+    """Each sprite cell's shadow on a canvas big enough to hold it (a long morning / evening / lamp shadow lost
+    about 40% of itself inside a 64 px frame). Returns the shadow cells, all one size, and `origin`: where the
+    sprite cell's top-left sits inside a shadow cell. Shadows only depend on the sprite's alpha and the settings,
+    so this equals the per-frame NNN_shadow.png wherever that one was not cut off."""
+    h, w = cells[0].shape[:2]
+    px, top = int(np.ceil(h * 2.0)) + 2, h + 2              # |slant| <= 2 and squash <= 1 bound the shadow
+    big = []
+    for c in cells:
+        canvas = np.zeros((h + top + 2, w + 2 * px, 4), np.uint8)
+        canvas[top:top + h, px:px + w] = c
+        big.append(cast(canvas, s["squash"], s["slant"], s["opacity"], soft, blur=s.get("blur", 1.2)))
+    ys, xs = [top, top + h], [px, px + w]                   # always keep the sprite cell itself
+    for b in big:
+        yy, xx = np.nonzero(b[..., 3])
+        if len(yy):
+            ys += [int(yy.min()), int(yy.max()) + 1]
+            xs += [int(xx.min()), int(xx.max()) + 1]
+    y0, y1, x0, x1 = min(ys), max(ys), min(xs), max(xs)
+    return [b[y0:y1, x0:x1] for b in big], (px - x0, top - y0)
+
+
+def sheet(anims: list[dict], out_dir: Path, base: str, recast: tuple[dict, bool] | None = None) -> dict | None:
+    """Full-cell shadow sheet for the character export: one row per animation, frames left to right.
+    recast=(settings, soft): cast each shadow again from the exported sprite cells on a larger cell so long
+    shadows are not cut at the frame edge; the JSON's origin says where the sprite cell sits in a shadow cell."""
     rows = [a for a in anims if a.get("shadow") is not None]
     if not rows:
         return None
+    origin = (0, 0)
+    if recast:
+        allcells = [c for a in rows for c in a["cells"]]
+        shadows_all, origin = recast_cells(allcells, *recast)
+        k = 0
+        for a in rows:
+            n = len(a["cells"])
+            a["shadow"] = np.stack(shadows_all[k:k + n])
+            k += n
     ch, cw = rows[0]["shadow"].shape[1:3]
     n = max(len(a["shadow"]) for a in rows)
     img = np.zeros((ch * len(rows), cw * n, 4), np.uint8)
@@ -129,6 +162,8 @@ def sheet(anims: list[dict], out_dir: Path, base: str) -> dict | None:
     p = out_dir / f"{base}_shadows.png"
     Image.fromarray(img).save(p)
     j = out_dir / f"{base}_shadows.json"
-    j.write_text(json.dumps({"image": p.name, "cell": [int(cw), int(ch)], "animations": index,
-                             "note": "draw each frame's shadow cell under its sprite at the same cell origin"}, indent=2))
-    return {"image": p.name, "json": j.name}
+    j.write_text(json.dumps({"image": p.name, "cell": [int(cw), int(ch)], "origin": [int(origin[0]), int(origin[1])],
+                             "animations": index,
+                             "note": "draw each frame's shadow cell under its sprite, with the shadow cell's top-left "
+                                     "at the sprite cell's top-left minus origin"}, indent=2))
+    return {"image": p.name, "json": j.name, "cell": [int(cw), int(ch)], "origin": [int(origin[0]), int(origin[1])]}

@@ -99,3 +99,37 @@ def test_light_reaches_the_task_from_mcp_and_http(tmp_path):
         asyncio.run(m.call_tool("floor_shadows", {"character": ch, "job_id": jid, "light": "disco"}))
     with TestClient(create_app(tmp_path, worker=False)) as c:
         assert set(c.get("/api/shadow_lights").json()) == set(shadows.LIGHTS)
+
+
+def test_export_keeps_long_shadows_whole_with_an_origin(tmp_path):
+    """A morning-sun shadow lost ~40% inside a 64 px frame; the export re-casts it on a larger cell."""
+    import json
+    j, prof = _pixel_job(tmp_path)
+    shadows.set_settings(j, light="morning", slant=2.0, squash=1.0)   # the test sprite is small: lean it all the way
+    shadows.make(j)
+    from spritewaffle.core import stages
+    for f in ("S", "E", "W"):
+        stages.qa(j, prof, f, "walk")
+    out = tmp_path / "exp"
+    out.mkdir()
+    res = char_export.export(j.root, out, "knight", prof.fps)
+    meta = json.loads((out / "knight_atlas_shadows.json").read_text())
+    ox, oy = meta["origin"]
+    cw, ch = meta["cell"]
+    assert ox >= 0 and oy >= 0 and (cw > 64 or ch > 64) and res["shadows"]["origin"] == [ox, oy]
+    sheet = np.array(Image.open(out / "knight_atlas_shadows.png"))
+    cell = sheet[:ch, :cw]
+    inside = cell[oy:oy + 64, ox:ox + 64, 3]
+    assert (cell[..., 3] > 0).sum() > (inside > 0).sum()          # part of the shadow lies outside the frame
+    first = sorted((j.root / "04_pixel" / "S" / "walk" / "12f" / "frames").glob("[0-9][0-9][0-9].png"))[0]
+    per_frame = np.array(Image.open(alignment.map_path(first, "shadow")))[..., 3]
+    assert (cell[..., 3] > 0).sum() >= (per_frame > 0).sum()      # never less than the cut per-frame file
+
+
+def test_recast_matches_the_frame_file_when_nothing_is_cut():
+    f = np.zeros((64, 64, 4), np.uint8)
+    f[30:60, 30:34, 3] = 255
+    s = dict(shadows.LIGHTS["midday"])
+    cells, (ox, oy) = shadows.recast_cells([f], s, soft=False)
+    small = shadows.cast(f, s["squash"], s["slant"], s["opacity"])
+    assert np.array_equal(cells[0][oy:oy + 64, ox:ox + 64], small)

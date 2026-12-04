@@ -338,7 +338,13 @@ def _write_bundle(job_root: Path, out_dir: Path, character: str, fps_for, frame_
     from ..core import shadows as shadowmod
     for old in out_dir.glob(f"{base}_shadows.*"):
         old.unlink()
-    shadow_sheet = shadowmod.sheet(anims, out_dir, base)
+    recast = None
+    if any(a.get("shadow") is not None for a in anims):
+        from ..core.job import Job as _Job
+        from ..prompts import styles
+        sj = _Job.open(job_root)
+        recast = (shadowmod.settings(sj), styles.get(styles.of_job(sj))["post"] != "pixel")
+    shadow_sheet = shadowmod.sheet(anims, out_dir, base, recast=recast)
     for ma in meta_anims:
         ma.pop("row", None)
         ma["frames_atlas"] = layout[ma["name"]]["frames"]

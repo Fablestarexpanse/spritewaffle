@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) 3D clips: walk/idle/run/jump/attack x S,SE,E,NE,N in Ronan's library (25, review, plain head). TARA sometimes turns an N clip to face the camera (seed-dependent, ~1 in 4): re-roll by eye. Open: E drift runs high, long shadows clipped at the frame edge, wind sway.
+NEXT: (2026-12-03) Long shadows fixed in the export (entry below). 3D clips (25) in Ronan's library await review; re-roll any that face the wrong way. Open: E drift runs high, wind sway.
 
 # SpriteWaffle decisions log
 
@@ -603,6 +603,13 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   attack s1, jump s3, in BOTH (3/12 each); run never. Drift pairs within 0.011. So the turn-around follows the
   seed, not the mannequin's head: marking REVERTED (no measured gain), library clips rebuilt plain. Fix for a
   turned clip: re-roll the seed, judged by eye (the colour drift cannot see it: 0.25 either way).
+- Long shadows cut at the frame edge, measured on the sample knight (48 frames, 64 px): shadow pixels lost
+  inside the frame: afternoon 2%, midday 0, grey day 0, morning 41%, evening 39%, lamps 33-34%. The per-frame
+  NNN_shadow.png stays frame-sized (alignment, manifest and export assume it); the character export now
+  re-casts every shadow from the exported sprite cell (shadows depend only on its alpha + the job's settings)
+  on a cell big enough to hold it, and the shadow JSON gains "origin" (sprite cell's top-left inside a shadow
+  cell; [0, 0] when nothing is cut, as before). Sample, morning: shadow cell 98x64, origin [0, 0]; the E walk's
+  per-frame files held 64% of the exported shadow.
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 

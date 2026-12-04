@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Long shadows are no longer cut** at the frame edge in the export: the shadow sheet's cells grow to fit (morning/evening/lamp lost 33-41% in a 64 px frame) and `<name>_shadows.json` gives `origin`, where the sprite cell sits inside a shadow cell.
 - **Light presets for floor shadows:** afternoon (the old default), midday, morning, evening, grey day, lamp left / right fill the shadow settings, plus a new *Softness* (non-pixel styles; pixel art stays hard). Shadows dialog *Light*, CLI `shadows --light`, MCP `floor_shadows(light=...)`.
 - **Textures match a character:** *Match character* snaps a texture's tiles to a copy of that character's palette (`--match knight/k1`, MCP `texture(match=...)`); *Character as style reference* also shows its anchor to the image model (off by default); *Extra colours* (default 4, 0 = strict) lets the tiles add colours the character's palette lacks, one set shared by all variants.
 - **ComfyUI nodes:** our pixelizer as a ComfyUI node pack (*SpriteWaffle Pixelize*, *Remove Background*, *Save Sprite* with alpha) for running our workflows inside ComfyUI. Install from Project → ComfyUI nodes…, `spritewaffle comfy-nodes install --comfy <folder>` or MCP `comfy_nodes`; `doctor` says whether ComfyUI has them loaded.
