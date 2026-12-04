@@ -140,6 +140,7 @@ def _export(job: Job, sl: np.ndarray, occ: np.ndarray, palette, layer_px: int, s
         "rects": [[z * W, 0, W, D] for z in range(H)],
         "method": method,
         "palette": [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in np.asarray(palette).tolist()]}, indent=2))
+    Image.fromarray(carve.top_view(sl), "RGBA").save(out / f"{name}_top.png")   # where the stand point goes
     frames = carve.turntable(sl, steps, layer_px)
     big = [Image.fromarray(f, "RGBA").resize((f.shape[1] * 4, f.shape[0] * 4), Image.NEAREST) for f in frames]
     big[0].save(out / f"{name}_turntable.gif", save_all=True, append_images=big[1:], duration=90, loop=0,
@@ -169,8 +170,10 @@ def _export(job: Job, sl: np.ndarray, occ: np.ndarray, palette, layer_px: int, s
 
 
 def set_front(job: Job, x: float | None, z: float | None) -> dict | None:
-    """Where a character stands inside the prop (fractions across and in depth of the top view), or None
-    to turn the walk-through layers off. Applied on the next stack build."""
+    """Where a character stands inside the prop, or None to turn the walk-through layers off. x, z are
+    fractions of the top view (<name>_top.png from the build): x left to right, z top (back) to bottom
+    (front). Which way the prop runs in that picture follows the model, so look at it first: an arch's
+    opening can run either way. Applied on the next stack build."""
     if x is None or z is None:
         with job.mutate() as meta:
             meta["inputs"].pop("stack_front", None)

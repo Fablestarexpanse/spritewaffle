@@ -159,6 +159,27 @@ def render_split(sl: np.ndarray, angle_deg: float, stand: tuple[float, float] = 
     return back, front
 
 
+def top_view(sl: np.ndarray, ground: float = 0.25) -> np.ndarray:
+    """The stack seen from above, (D, W) RGBA: rows back (top) to front (bottom), columns left to right, the
+    picture the walk-through stand point (x, z) is placed on. What stands on the ground (the lowest `ground`
+    share of layers: an arch's pillar bases) is solid; what is only higher up (the arch's top) is faded, so
+    an opening under it still shows."""
+    H, D, W = sl.shape[:3]
+    out = np.zeros((D, W, 4), np.uint8)
+    low = max(1, int(round(H * ground)))
+    for z in range(H):                                   # bottom to top: higher layers overwrite
+        m = sl[z][..., 3] > 0
+        out[m] = sl[z][m]
+    out[..., 3] = np.where(out[..., 3] > 0, 90, 0)
+    foot = np.zeros((D, W), bool)
+    for z in range(low):
+        m = sl[z][..., 3] > 0
+        out[m] = sl[z][m]
+        foot |= m
+    out[foot, 3] = 255
+    return out
+
+
 def stand_px(sl: np.ndarray, angle_deg: float, stand: tuple[float, float] = (0.5, 0.5),
              layer_px: int = 1) -> list[int]:
     """Where the stand point's floor lands in render()/render_split()'s canvas at a rotation: [x, y] pixels,

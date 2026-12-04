@@ -469,7 +469,9 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         8-angle rotation sheet. regenerate_views=False rebuilds from existing views (CPU only, seconds).
         Hollow shapes come out solid; the left side mirrors the right.
         front: {"x": 0..1, "z": 0..1}, where a character stands inside the prop (an arch, a chair): the export
-        also writes back and front layers per rotation (draw back, the character, then front). {} turns it off."""
+        also writes back and front layers per rotation (draw back, the character, then front) and feet_px, the
+        pixel to put the feet at per angle. x, z are fractions of the top view <name>_top.png (x left to
+        right, z top to bottom = back to front); look at it first, the prop can run either way. {} turns it off."""
         job = job_for(character, job_id)
         if front is not None:
             from .stack import stage as stack_stage

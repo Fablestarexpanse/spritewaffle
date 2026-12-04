@@ -50,3 +50,13 @@ def test_feet_point_sits_on_the_floor_inside_the_prop():
     x0, _ = carve.stand_px(sl, 0, (0.2, 0.5))
     x1, _ = carve.stand_px(sl, 0, (0.8, 0.5))
     assert x1 > x0                                           # across the prop moves the feet across the screen
+
+
+def test_top_view_shows_the_highest_voxel_and_matches_the_stand_axes():
+    sl = _arch()
+    top = carve.top_view(sl)
+    assert top.shape == (sl.shape[1], sl.shape[2], 4)        # rows = depth (z), columns = across (x)
+    assert (top[..., 3] > 0).all()                            # the lintel shows from above...
+    solid = np.nonzero((top[..., 3] == 255).any(0))[0]
+    assert set(solid) == {1, 2, 9, 10}                        # ...faded; only the posts stand on the ground
+    assert top[0, 6, 3] < 255                                 # x = 0.5 is in the opening

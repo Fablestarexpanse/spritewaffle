@@ -433,6 +433,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                           "rotations": next((url(p) for p in st.glob("*_rotations.png")), None) if st.is_dir() else None,
                           "info": read_json(next(st.glob("*_slices.json"), Path("_none"))) if st.is_dir() else None,
                           "slices": next((url(p) for p in st.glob("*_slices.png")), None) if st.is_dir() else None,
+                          "top": next((url(p) for p in st.glob("*_top.png")), None) if st.is_dir() else None,
                           "render3d": crop(j.root / "02_ortho" / "render3d.png"),
                           "model3d": url(j.root / "02_ortho" / "model.glb"),
                           "spin_gif": next((url(p) for p in st.glob("*_spin.gif")), None) if st.is_dir() else None,
