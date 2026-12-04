@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) 3D clips for idle/run/jump/attack x S,SE,E,NE,N added to Ronan's library (review) and TARA-tested in scratch (entry below). All 25 *_3d library clips await Ronan's review. Open: E drift runs high on every action (metric or real?), long shadows clipped at the frame edge, wind sway.
+NEXT: (2026-12-03) 3D clips: walk/idle/run/jump/attack x S,SE,E,NE,N in Ronan's library (25, review, plain head). TARA sometimes turns an N clip to face the camera (seed-dependent, ~1 in 4): re-roll by eye. Open: E drift runs high, long shadows clipped at the frame edge, wind sway.
 
 # SpriteWaffle decisions log
 
@@ -594,6 +594,15 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   the N facing and the N mannequin clip are back views; run N and jump N kept the back. Their drift (0.255, 0.254)
   looks fine: the colour metric cannot see a turned-around figure. (The faceless mannequin looks the same from
   front and back, which may be why TARA picks front; not tested.)
+- Ronan: "mark the mannequin's back". Head now dark hair at the back/top, light face at the front
+  (mannequin._part_colours). One run each with random seeds: idle N, attack N, run N now back views; jump N
+  flipped to front (was back before); idle S fine. One run per clip cannot separate the marking from seed luck,
+  so A/B running with fixed seeds.
+- A/B result (scratch body1, N facing, idle/attack/run/jump x seeds 1-3, plain vs marked head, 24 TARA runs
+  ~80 s each): every plain/marked pair with the same seed came out the same way round. Faced the camera: idle s1,
+  attack s1, jump s3, in BOTH (3/12 each); run never. Drift pairs within 0.011. So the turn-around follows the
+  seed, not the mannequin's head: marking REVERTED (no measured gain), library clips rebuilt plain. Fix for a
+  turned clip: re-roll the seed, judged by eye (the colour drift cannot see it: 0.25 either way).
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
