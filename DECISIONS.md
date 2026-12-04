@@ -544,6 +544,11 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   Ronan closed Unity. Two more client fixes: an interrupted prompt ("execution_interrupted") now ends the wait
   instead of running out the hour, and the websocket wait checks /history every 30 s (ComfyUI only sends
   progress to the client that queued the prompt, so any other waiter heard nothing until its deadline).
+- Root cause found after Ronan restarted ComfyUI: GPU still 8.2 GB / 66% busy with ComfyUI idle. Per-process
+  counters: Fizgig's caption worker (Stability Matrix, fizgig.scripts.batch_caption --serve) 5.9 GB and 67% of
+  the GPU. H3 video stages ~20 GB of the 24 GB card; while another tool is actively using the GPU it stalls
+  before its first step. The S walk at 17:36 ran in 28 min with Fizgig loaded but idle. Ronan: let Fizgig
+  finish; runs wait for the GPU to be under 10% for 2 min.
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
