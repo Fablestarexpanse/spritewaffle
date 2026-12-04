@@ -1,0 +1,51 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "your_render.png"
+    }
+  },
+  "2": {
+    "class_type": "SpriteWafflePixelize",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "background": "green",
+      "target_height": 64,
+      "pixel_size": 0,
+      "palette_size": 16,
+      "palette_preset": "none",
+      "outline": "dark_1px",
+      "cleanup": true,
+      "preview_scale": 6,
+      "border_tolerance": 24,
+      "trim": true
+    }
+  },
+  "3": {
+    "class_type": "SpriteWaffleSaveSprite",
+    "inputs": {
+      "pixels": [
+        "2",
+        0
+      ],
+      "mask": [
+        "2",
+        1
+      ],
+      "filename_prefix": "spritewaffle/sprite",
+      "strip": true
+    }
+  },
+  "4": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "2",
+        2
+      ]
+    }
+  }
+}

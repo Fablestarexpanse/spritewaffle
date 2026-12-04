@@ -14,3 +14,6 @@ Install from SpriteWaffle (it copies this folder and the pixelizer into custom_n
     spritewaffle comfy-nodes install --comfy "<your ComfyUI folder>"
 
 Needs only what ComfyUI already has (numpy, OpenCV, Pillow, torch).
+
+`example_workflow_api.json`: Load Image → Pixelize → Save Sprite + preview (API format; queue it or load it
+with a node that reads API JSON). Change `your_render.png` to an image in ComfyUI's input folder.

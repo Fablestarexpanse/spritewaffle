@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) ComfyUI node pack built (comfyui/nodes/spritewaffle_pixel, installer `spritewaffle comfy-nodes`); tested on plain tensors and under ComfyUI's own Python with real torch; NOT yet installed in Ronan's ComfyUI (needs his OK + restart). Earlier: SpriteCast borrows built; unverified TARA with 3D mannequin clips, Unity component compile. Open ideas: docs/COMPARE_SPRITECAST.md.
+NEXT: (2026-12-03) ComfyUI node pack built (comfyui/nodes/spritewaffle_pixel, installer `spritewaffle comfy-nodes`); tested on plain tensors and under ComfyUI's own Python with real torch; installed in Ronan's ComfyUI 2026-12-03 and run live (Load Image -> Pixelize -> Save Sprite: 49x67 RGBA, 10 colours, 38% transparent). Earlier: SpriteCast borrows built; unverified TARA with 3D mannequin clips, Unity component compile. Open ideas: docs/COMPARE_SPRITECAST.md.
 
 # SpriteWaffle decisions log
 
@@ -543,3 +543,5 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   pip step. The installer only replaces a folder carrying our marker file.
 - Measured: blue_cloak anchor (2048 px, green) -> 67x49 px trimmed, grid 17 (fallback), in ComfyUI's venv
   (torch tensors in and out). 7 tests with a numpy stand-in for torch (our venv has none).
+- Ronan approved installing into his ComfyUI (2026-12-03). Live run in ComfyUI 0.46.0: nodes registered, the
+  graph in example_workflow_api.json saved a 49x67 RGBA PNG with alpha, 10 colours; doctor shows them loaded.
