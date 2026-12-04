@@ -64,7 +64,7 @@
   .app-title { margin: 0; font-size: inherit; }
   .wordmark { text-decoration: none; }
   .guide-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; padding: 10px 12px;
-    border: 1px solid var(--accent, #f5c84b); border-radius: 8px; background: var(--panel2); }
+    border: 1px solid var(--accent); border-radius: 8px; background: var(--panel2); }
   .guide-strip.done { border-color: var(--line); }
   .project-menu { position: relative; }
   .project-menu summary { list-style: none; }
@@ -159,7 +159,7 @@
   .jf-more { flex-basis: 100%; } .jf-more summary { cursor: pointer; width: fit-content; min-height: 24px; }
   .jf-more > .jfilters { margin: 6px 0 0; }
   .jgroup > summary { cursor: pointer; font-weight: 600; padding: 6px 4px 2px; color: var(--muted); font-size: .86rem; }
-  .job .needs { color: var(--warn, #c80); font-size: .79rem; }
+  .job .needs { color: var(--warn); font-size: .79rem; }
   .job .name { font-weight: 600; } .job small { color: var(--muted); display: block; font-size: .79rem; }
   /* job header + tabs */
   .jobhead { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -208,7 +208,7 @@
   .card { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .card img, .card .ph { aspect-ratio: 1; object-fit: contain; width: 100%; }
   .swatches { display: flex; flex-wrap: wrap; gap: 3px; }
-.swatches span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--line, #0003); }
+.swatches span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--line); }
 .compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
   .compass .center { display: grid; place-items: center; text-align: center; color: var(--muted); font-size: .86rem; }
   .compass.small { max-width: 420px; gap: 8px; } .compass.small .card { padding: 6px; gap: 4px; }
@@ -396,7 +396,7 @@
   .pgroup > summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
   .pgroup textarea { width: 100%; min-height: 54px; }
   #dlg .field { align-items: stretch; }
-  .ok-note { color: var(--ok, #3a3); margin: 0 0 8px; }
+  .ok-note { color: var(--ok); margin: 0 0 8px; }
   .pgroup .field { align-items: stretch; margin: 6px 0; }      /* labels left, inputs full width */
   .fxpane .field { align-items: stretch; }
   .fxpane figure img, .fxpane figure .ph { max-width: 220px; max-height: 220px; }
@@ -2981,7 +2981,8 @@ async function poll(fns) {
     }
   }
 }
-new ResizeObserver(() => $$(FIT_PIX).forEach(im => fitPix(im, true))).observe($("#main"));   // window or sidebar resized
+// window or sidebar resized; refit on the next frame so resizing inside the callback does not loop the observer
+new ResizeObserver(() => requestAnimationFrame(() => $$(FIT_PIX).forEach(im => fitPix(im, true)))).observe($("#main"));
 setInterval(() => poll([loadStatus, loadQueue, loadJob]), 2500);
 setInterval(() => poll([loadJobs]), 10000);
 </script>

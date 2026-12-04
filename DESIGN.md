@@ -12,6 +12,10 @@ colors:
   pale-orchid-text: "#fbf4ff"
   dusk-muted: "#c1b2cc"
   brand-purple: "#542073"
+  brand-deep: "#280b39"
+  brand-cream: "#fff1d0"
+  checker: "#8884"
+  ground-grey: "#8a8f7a"
   ok-green: "#73d997"
   warn-amber: "#ffd077"
   bad-coral: "#ff938b"
@@ -37,6 +41,16 @@ typography:
     fontSize: ".86rem"
     fontWeight: 400
     lineHeight: 1.45
+  wordmark:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 750
+  welcome:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.43rem"
+  table:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: ".93rem"
   micro:
     fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: ".79rem"
@@ -44,6 +58,7 @@ typography:
 rounded:
   control: "6px"
   surface: "8px"
+  dialog: "12px"
   pill: "99px"
   sprite: "4px"
 spacing:
@@ -119,7 +134,11 @@ A restrained plum night palette with a single gold voice and four state colours.
 - **Plum Raised**: cards, buttons, pills, badges: anything that sits on a panel.
 - **Plum Line**: every 1 px border and divider.
 - **Pale Orchid Text** and **Dusk Muted**: body text and secondary text (hints, metadata, placeholders mixed toward the background).
-- **Brand Purple**: the wordmark frame only.
+- **Brand Purple**, **Brand Deep** and **Brand Cream**: the wordmark only (frame, fill and letters).
+- **Checker**: the transparency checkerboard behind sprites (16 px squares over the preview colour).
+- **Ground Grey**: the neutral floor under the shadow and wind-sway previews, so a shadow reads the same in every theme.
+
+The other four themes (slate, forest, light, OLED) and the preview backgrounds (dark, light, neutral) redefine the same token names; only the purple values are listed above.
 
 ### State
 - **OK Green** (approved, pass, done, drift ok), **Warn Amber** (review, queued, warning, drift check), **Bad Coral** (fail, errors, drift re-roll), **Run Blue** (running).
@@ -140,6 +159,7 @@ A restrained plum night palette with a single gold voice and four state colours.
 - **Headline** (650, 1.14rem / 16 px, balanced wrap): section headings, which often carry a badge, counts and the section's buttons on the same line.
 - **Body** (400, 1rem / 14 px, 1.45): controls and running text. The root is 87.5%, so 1rem is 14 px.
 - **Label** (400, .86rem / 12 px): hints, muted notes, field captions, QA reasons, pills. Hints wrap "pretty".
+- **Wordmark** (750, 1.25rem): the SpriteWaffle name in the header. **Welcome** (1.43rem): the home screen heading. **Table** (.93rem): rows in data tables.
 - **Micro** (400, .79rem / 11 px): badges, chips, sidebar metadata. Nothing smaller.
 - **Section caption** (h3: .86rem, uppercase, .6px tracking, muted): small group titles inside a section.
 
@@ -161,7 +181,7 @@ Flat, tonal layering: Night Plum page, Plum Panel sections, Plum Raised cards. T
 
 ## Shapes
 
-Gently rounded throughout: 6 px on controls and inputs, 8 px on sections, cards and dialogs, fully round pills and badges, and 4 px on sprite previews so the checkerboard keeps a crisp edge.
+Gently rounded throughout: 6 px on controls and inputs, 8 px on sections and cards, 12 px on dialogs, fully round pills and badges, and 4 px on sprite previews so the checkerboard keeps a crisp edge.
 
 ## Components
 
