@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) SpriteCast lighting/props idea finished (light presets, uncut long shadows, wind sway). 3D clips (25) in Ronan's library await review; re-roll any that face the wrong way. Open: E drift runs high on every TARA action.
+NEXT: (2026-12-03) Unity engine check done (see entry): .aseprite route fine; atlas PNG route needs Unity import settings (2048 cap halves a 4093 px atlas, bilinear, compressed): proposed fix = ship an AssetPostprocessor with the Unity helper, waiting on Ronan. 3D clips (25) await review. Open: E drift on TARA.
 
 # SpriteWaffle decisions log
 
@@ -532,6 +532,28 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
 
 
 
+
+## 2026-12-03 Unity engine check: 16 views, depth/normal maps, shadows, wind sway (Ronan: "continue with unity check")
+
+Scratch copy of human/body1_vest_cloak (16-view manifest, 40 clips; depth + normal maps and afternoon shadows
+made for walk in all 8 facings) and the scratch sway pine, copied into Just One More Tank's
+Assets/_SpriteWaffleCheck (Unity 6000.6.7f1, URP, com.unity.2d.aseprite), checked, then deleted.
+- .aseprite route: fine. human.aseprite -> 480 sprites, 40 clips, loop flags right (attack/jump play once,
+  idle/walk/run loop), point filter. pine.aseprite and sway_S_12f.aseprite -> one looping 'sway_S' clip.
+- SpriteWaffleDirection.cs compiles; FacingFor maps the 8 compass directions to E/NE/N/NW/W/SW/S/SE correctly.
+  It is 8-way: the 16-view manifest has stills for the in-between views but no clips, and nothing in Unity
+  reads the manifest yet.
+- Depth/normal atlases: same size and packing as the colour atlas; on walk frames every colour pixel has a map
+  pixel; 126 of 56,937 map pixels (0.2%) sit outside the sprite (hidden by the colour alpha).
+- Shadow sheet: placed by its JSON rule (cell top-left minus origin [0,0]) under the atlas frames' cell
+  positions, all 12 test frames (S/E/N/W x 3) put the shadow at the feet, leaning right (afternoon).
+- Problem: the atlas PNG route imports with Unity defaults: max size 2048 (the 4093x207 atlas and its maps are
+  halved), bilinear filter and compression, so pixel art blurs and the JSON rects no longer match the texture.
+  Normal maps also need non-sRGB import to light correctly. Proposed fix (not built): write a Unity editor
+  script (AssetPostprocessor) next to SpriteWaffleDirection.cs that sets point filter, no compression and max
+  size 8192 on *_atlas_*.png, and linear (non-sRGB) on *_normal_*.png and *_depth_*.png.
+- Not checked: lit rendering with the normal map (a URP camera render of temp-scene sprites came out empty;
+  the shadow layout was composed from the same files in Python instead).
 
 ## 2026-12-03 ComfyUI queue time no longer counts against the one-hour wait
 

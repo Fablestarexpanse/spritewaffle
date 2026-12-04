@@ -6,7 +6,9 @@ Everything else in [docs/BACKLOG.md](../BACKLOG.md) and the audits is done. Sugg
 
 1. ~~Directional test prep~~: 16/24/32 views from a 3D model built 2026-11-27 (Facings -> More views from a
    3D model; body plans person / animal / monster, extra words per job; props use sprite stacks). Depth/normal
-   maps done (Lighting maps). Open: engine checks of both.
+   maps done (Lighting maps). Unity check 2026-12-03: .aseprite clips, direction helper, maps and shadow layout
+   fine; open: Unity import settings for the atlas PNG route (2048 cap, bilinear), lit normal-map render, a
+   16-way direction helper.
 2. **Style sets** (backlog #13): the local library, palette inheritance, and style checks
    are available. Anchors take one saved image or, since 2026-11-27, a style set of 2-3 (Also match). Family
    palette rule done 2026-11-27 (a variant keeps its base's colours exactly).
