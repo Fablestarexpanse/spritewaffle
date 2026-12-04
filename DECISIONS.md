@@ -556,6 +556,10 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   core VAEDecodeTiled 512/64, temporal 64/8): whole prompt 69-85 s; decode (sampler end -> prompt done) 6.2-7.5 s
   plain vs 6.3-6.7 s tiled. Frames: seed 101 identical, seed 202 mean abs diff 0.09/255. No gain: template keeps
   VAEDecode. Decode is only slow when another tool holds the GPU.
+- TARA 3D walks on the other facings (scratch body1, 768 px, 8 steps, 56 frames), identity drift mean/max:
+  SE 0.251/0.280, NE 0.232/0.248, N 0.248/0.277, E 0.403/0.453 then re-roll 0.377/0.424. Ronan kept the E
+  re-roll by eye (looks like the same man; the walks run lighter than the facing). Library clips walk_*_3d still
+  await his review.
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
