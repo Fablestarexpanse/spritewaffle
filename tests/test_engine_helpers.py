@@ -44,9 +44,10 @@ k.preload(scene, "a/"); k.createAnimations(scene);
 const s = {{flip: null, played: null, setFlipX(v) {{ this.flip = v; }}, play(key) {{ this.played = key; }}}};
 const r1 = k.play(s, "walk", {{x: -1, y: 0}});
 console.log(JSON.stringify({{pages: loaded.length, anims: Object.keys(anims).sort(), r1, flip: s.flip, played: s.played,
-  r2: k.facingFor("walk", {{x: 0, y: 1}})}}));
+  r2: k.facingFor("walk", {{x: 0, y: 1}}), r3: k.facingFor("walk", "SW"), r4: k.facingFor("walk", "NE")}}));
 """, encoding="utf-8")
     r = json.loads(subprocess.run(["node", str(tmp_path / "t.mjs")], capture_output=True, text=True, check=True).stdout)
     assert r["pages"] >= 1 and "knight_walk_E" in r["anims"] and "knight_walk_W" not in r["anims"]
     assert r["r1"] == "W" and r["flip"] is True and r["played"] == "knight_walk_E"
     assert r["r2"] == "S"
+    assert r["r3"] in ("S", "W") and r["r4"] == "E"         # a facing the export lacks: the nearest it has

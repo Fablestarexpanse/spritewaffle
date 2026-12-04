@@ -39,8 +39,12 @@ export function createAnimations(scene) {{
 // the facing nearest to a direction: a name ("NE") or a vector ({{x, y}}, screen y pointing down)
 export function facingFor(action, direction) {{
   const have = DATA.animations.filter(a => a.action === action).map(a => a.facing);
-  if (typeof direction === "string") return have.includes(direction) ? direction : have[0];
-  const deg = (Math.atan2(-direction.y, direction.x) * 180 / Math.PI + 360) % 360;
+  if (typeof direction === "string") {{
+    if (have.includes(direction)) return direction;
+    if (!(direction in ANGLE)) return have[0];
+  }}
+  const deg = typeof direction === "string" ? ANGLE[direction]       // a facing this action lacks: nearest one
+    : (Math.atan2(-direction.y, direction.x) * 180 / Math.PI + 360) % 360;
   let best = have[0], bestD = 999;
   for (const f of have) {{ const d = Math.abs(((ANGLE[f] - deg + 540) % 360) - 180); if (d < bestD) {{ bestD = d; best = f; }} }}
   return best;
@@ -99,7 +103,14 @@ public class SpriteWaffleDirection : MonoBehaviour
     public string Play(string action, string facing)
     {{
         var a = Array.Find(atlas.animations, x => x.action == action && x.facing == facing);
-        if (a == null) return null;
+        if (a == null)                                    // a facing this action lacks: play the nearest one
+        {{
+            int i = Array.IndexOf(Facings, facing);
+            if (i < 0) return null;
+            float r = i * 45f * Mathf.Deg2Rad;
+            string near = FacingFor(action, new Vector2(Mathf.Cos(r), Mathf.Sin(r)));
+            return near == null || near == facing ? null : Play(action, near);
+        }}
         bool flip = !string.IsNullOrEmpty(a.flip_x_of);
         spriteRenderer.flipX = flip;
         animator.Play(flip ? a.flip_x_of : a.name);
