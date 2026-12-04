@@ -52,6 +52,8 @@
          display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: var(--sidebar-width) minmax(0, 1fr); grid-template-areas: "top top" "side main"; }
   a { color: var(--link); }
   :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--link) 38%, transparent); color: var(--text); }
+  html { scrollbar-color: var(--line) var(--panel); }
   input { accent-color: var(--link); }
   header { grid-area: top; display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .8rem; padding: .6rem var(--space); border-bottom: 1px solid var(--line); background: var(--panel); }
   .wordmark { display: inline-flex; align-items: center; gap: .42em; width: fit-content; font-size: 1.25rem; line-height: 1.3; font-weight: 750;
@@ -105,6 +107,9 @@
   textarea { width: 100%; min-height: 70px; resize: vertical; }
   label { color: var(--muted); font-size: .86rem; display: inline-flex; gap: 6px; align-items: center; }
   .field { display: flex; flex-direction: column; gap: 4px; } .field > span { color: var(--muted); font-size: .86rem; }
+  label.field { align-items: stretch; }      /* the caption sits left, over its control, like every other field */
+  .row:has(> label.field) { align-items: flex-end; }   /* inline labels line up with the fields' controls */
+  .walkthrough { margin-top: 10px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
   .spacer { flex: 1; }
   .muted { color: var(--muted); font-size: .86rem; } .warn { color: var(--warn); font-size: .86rem; } .err { color: var(--bad); font-size: .86rem; white-space: pre-wrap; }
@@ -121,6 +126,9 @@
   /* images */
   .smooth img.pix { image-rendering: auto; }
   img.pix { image-rendering: pixelated; max-width: 100%; height: auto; display: block; border-radius: 4px; }
+  /* fitPix() sets whole-number zoom on these; centred in the space they had */
+  .card img.pix, .anchor-preview img.pix, img.pix.swayPlay { margin-inline: auto; }
+  img.pix.swayPlay { width: 128px; height: 128px; object-fit: contain; }
   img.pix, .tt canvas, .stackview canvas, .fxattach canvas, #viewer img {
     background: var(--preview-color) var(--preview-pattern) 0 0 / 16px 16px;
   }
@@ -167,13 +175,14 @@
   .tt { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
   .tt canvas { border-radius: 8px; max-width: 100%; }
   .tt .ctl { display: grid; gap: 8px; min-width: min(240px, 100%); }
-  .animrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; max-width: 900px; }
+  .animrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; max-width: 900px; }
   .jobhead img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--panel); border-radius: 6px; border: 1px solid var(--line); }
   .jobhead h2 { margin: 0; font-size: 1.36rem; }
   #exportStatus { overflow-wrap: anywhere; }
   .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: var(--space); }
   .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: .65em 1em; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
   .tab.on { color: var(--text); border-bottom-color: var(--link); }
+  @media (max-width: 760px) { .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tab { flex: none; } }
   .tab .n { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: .79rem; background: var(--panel2); }
   .tab .n.ok { background: var(--panel2); color: var(--ok); }
   /* grids */
@@ -183,7 +192,7 @@
   .swatches { display: flex; flex-wrap: wrap; gap: 3px; }
 .swatches span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--line, #0003); }
 .compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
-  .compass .center { display: grid; place-items: center; color: var(--muted); font-size: .86rem; }
+  .compass .center { display: grid; place-items: center; text-align: center; color: var(--muted); font-size: .86rem; }
   .compass.small { max-width: 420px; gap: 8px; } .compass.small .card { padding: 6px; gap: 4px; }
   .compass.small .ph { font-size: .79rem; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
   .pick { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
@@ -895,6 +904,18 @@ async function run(stage, args = {}, ok = "Queued") {
 }
 async function approve(stage) { await api(jobPath() + "/approve", {stage}); toast(`${TITLES[stage] || stage} approved`); refreshAll(); }
 const badge = (s, label) => s ? `<span class="badge ${esc(s)}">${esc(label || s)}</span>` : "";
+// Pixel art only at whole-number zoom: a 64 px sprite stretched into a 100 px box draws some pixels one screen
+// pixel wide and some two. Each fitted image gets the largest whole zoom that fits the box CSS gave it.
+const FIT_PIX = ".card img.pix, .anchor-preview img.pix, img.pix.swayPlay";
+function fitPix(im, force) {
+  const key = im.naturalWidth + "x" + im.naturalHeight;
+  if (!im.naturalWidth || im.closest(".smooth") || (!force && im.dataset.fit === key)) return;
+  im.style.width = im.style.height = "";
+  const k = Math.floor(Math.min(im.clientWidth / im.naturalWidth, im.clientHeight / im.naturalHeight));
+  if (k >= 1) { im.style.width = im.naturalWidth * k + "px"; im.style.height = im.naturalHeight * k + "px"; }
+  im.dataset.fit = key;
+}
+document.addEventListener("load", e => { if (e.target.matches?.(FIT_PIX)) fitPix(e.target); }, true);
 const img = (src, alt = "") => src ? `<img class="pix" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : `<div class="ph">not yet</div>`;
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const driftCls = d => !d ? "" : (d.color > 0.35 || Math.abs(d.height_ratio - 1) > 0.12) ? "drift-bad" : d.color > 0.25 ? "drift-warn" : "drift-ok";
@@ -1151,7 +1172,7 @@ async function loadJobs() {
   const row = (j, sub = false) => {
     const on = current && current.character === j.character && current.job_id === j.job_id, i = j.info;
     const needs = [i.review.length ? `review: ${i.review.join(", ")}` : "", i.failed ? `${i.failed} QA fail` : ""].filter(Boolean).join(" · ");
-    const kind = j.base ? (j.item ? `wearing ${j.item.split("/")[0]}` : "variant") : typeLabel(j.asset_type);
+    const kind = j.base ? (j.item ? `wearing ${j.item.split("/")[0].replace(/_/g, " ")}` : "variant") : typeLabel(j.asset_type);
     return `<a href="#${esc(j.character)}/${esc(j.job_id)}" class="job ${on ? "on" : ""} ${sub ? "sub" : ""}" ${on ? 'aria-current="page"' : ""}>
       ${j.thumb ? `<img src="${esc(j.thumb)}" alt="${esc(j.character)}">` : `<div class="noimg"></div>`}
       <div><div class="name">${esc(sub ? j.job_id : j.character)} <span class="chip">${esc(kind)}</span>${j.style !== "pixel" ? ` <span class="chip">${esc(j.style)}</span>` : ""}</div>
@@ -1406,7 +1427,7 @@ function renderJob() {
   main.innerHTML = `
     <div class="jobhead">
       ${thumb ? `<img src="${esc(thumb)}" alt="">` : ""}
-      <div><h2>${esc(j.character)} <span class="chip">${esc(j.variant ? (j.variant.item_job ? "wearing " + j.variant.item_job.split("/")[0] : "variant") : typeLabel(j.asset_type))}</span></h2>
+      <div><h2>${esc(j.character)} <span class="chip">${esc(j.variant ? (j.variant.item_job ? "wearing " + j.variant.item_job.split("/")[0].replace(/_/g, " ") : "variant") : typeLabel(j.asset_type))}</span></h2>
         <div class="muted">${esc(j.job_id)}${j.variant ? ` · from <a href="#${esc(j.character)}/${esc(j.variant.base)}">${esc(j.variant.base)}</a>` : ""}</div></div>
       <span class="spacer"></span>
       ${canVary ? `<button id="jVariant" title="This character with one change: fit one of your items, add clothing, swap a weapon. Keeps every pose of this job">Make a variant…</button>` : ""}
@@ -2206,6 +2227,8 @@ function paneExport(j) {
         <input type="checkbox" id="ePot" ${form.pot ? "checked" : ""}> power-of-two pages</label>
       <label title="Repeat each sprite's edge pixels outward so bilinear filtering or mip maps don't bleed in the neighbour. Pixel art with Point filtering doesn't need it.">Extrude
         <select id="eExtrude">${[0, 1, 2].map(v => `<option ${v === form.extrude ? "selected" : ""}>${v}</option>`).join("")}</select> px</label>
+    </div>
+    <div class="row">
       <button class="primary" id="eGo" aria-describedby="eReadiness">Export character</button>
       <button id="eCheck">Check freshness</button>
       <button id="eRealign" hidden>Re-align feet</button>
@@ -2373,11 +2396,11 @@ function paneStack(j, st) {
         ${s.build_gif ? `<figure><img class="pix" src="${esc(s.build_gif)}" style="max-width:220px"><figcaption><a href="${esc(s.build_gif)}&download=1">build-up GIF</a></figcaption></figure>` : ""}
         <figure><img class="pix" src="${esc(s.rotations)}" style="max-width:min(100%,520px)"><figcaption>8 angles (rotation sheet)</figcaption></figure>
       </div>` : ""}
-    <p class="hint">Rigid props only: the shape is carved from the front, side and top outlines, so hollows come out solid and the left side mirrors the right.</p></section>
+    ${form.stMethod === "carve" ? `<p class="hint">Rigid props only: the shape is carved from the front, side and top outlines, so hollows come out solid and the left side mirrors the right.</p>` : ""}</section>
     <section><h2>Wind sway ${swayClips(j).length ? badge(j.stages[`action:${swayClips(j)[0].facing}/sway`]?.status || "done") : ""}</h2>
       <p class="hint" style="margin-top:0">A looping sway in the wind for trees, banners and grass, made in code from the approved anchor (or facings), no render.
         The clip goes into the Export tab's animation export as "sway".</p>
-      <div class="row" style="align-items:flex-end">${swayClips(j).map(a => `<figure><img class="pix swayPlay" data-frames="${esc(JSON.stringify(a.sets["12f"].frames))}" src="${esc(a.sets["12f"].frames[0])}" style="height:96px">
+      <div class="row" style="align-items:flex-end">${swayClips(j).map(a => `<figure><img class="pix swayPlay" data-frames="${esc(JSON.stringify(a.sets["12f"].frames))}" src="${esc(a.sets["12f"].frames[0])}" alt="Wind sway, ${esc(a.facing)}">
           <figcaption>${esc(a.facing)} · 12 frames</figcaption></figure>`).join("")}
         <button id="windSway" ${st("anchor") === "approved" ? "" : "disabled"}>${swayClips(j).length ? "Change wind sway…" : "Wind sway…"}</button>
         ${st("anchor") === "approved" ? "" : `<span class="muted">Approve the anchor first.</span>`}</div></section>`;
@@ -2835,6 +2858,7 @@ async function poll(fns) {
     }
   }
 }
+new ResizeObserver(() => $$(FIT_PIX).forEach(im => fitPix(im, true))).observe($("#main"));   // window or sidebar resized
 setInterval(() => poll([loadStatus, loadQueue, loadJob]), 2500);
 setInterval(() => poll([loadJobs]), 10000);
 </script>
