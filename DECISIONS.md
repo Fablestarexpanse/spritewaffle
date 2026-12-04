@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) Unity import settings fixed: exports now write SpriteWaffleImport.cs (checked in Unity). 3D clips (25) await review. Open: lit normal-map render in Unity, 16-way direction helper, E drift on TARA.
+NEXT: (2026-12-04, overnight) Ronan asked for the whole /impeccable suite run unattended, two passes, decisions made without asking. Order: audit, harden, clarify, typeset+adapt, distill+onboard, document+polish, critique again. One local commit per step; nothing pushed (650fd24 and later wait for Ronan). Log: the 2026-12-04 Impeccable section at the end.
 
 # SpriteWaffle decisions log
 
@@ -699,3 +699,12 @@ All run in scratch copies (jobs untouched; scratch-only approvals to exercise co
   (torch tensors in and out). 7 tests with a numpy stand-in for torch (our venv has none).
 - Ronan approved installing into his ComfyUI (2026-12-03). Live run in ComfyUI 0.46.0: nodes registered, the
   graph in example_workflow_api.json saved a 49x67 RGBA PNG with alpha, 10 colours; doctor shows them loaded.
+
+
+## 2026-12-04 Impeccable suite, overnight (Ronan: "run the entire /impeccable suite... make the best choice based on the project")
+
+- Critique pass 1: 23/40, 24 findings (P1: sprites not the hero, Re-generate all unconfirmed, review badge with nothing to approve, stack status contradicts itself). Snapshot in .impeccable/critique/.
+- Pixels as hero (Ronan picked it): review stage on Facings and Animations, sway 256 px (650fd24).
+- Skipped on purpose: bolder, overdrive, colorize, delight, animate (brand is binding: refine, don't replace; Operate surface wants restraint); live and generate (need Ronan to pick variants).
+- Audit: 15/20 (a11y 3, perf 3, theming 3, responsive 3, integrity 3). Probe over 10 routes at 375 px: 0 overflow, headings valid, all images have alt. Real: placeholder contrast ~4.1:1 (UA default), 2 unnamed enlarge links, drift colour-only, side stripe on .job.on, 3-row phone header.
+- Harden: Re-generate all confirm (verified: takes.stash keeps the old views; approval reset not claimed, unverified); error toasts persist with Close, max 4; run() drops a duplicate in-flight request (measured: 2 rapid calls -> 1 POST); stack 'No 3D model yet' gains 'the current stack was not built from one'; sidebar names wrap (overflow was 437 px for a 95-char name -> 0). Audit's 2 'unnamed links' were probe false positives (the inner img alt names them).
