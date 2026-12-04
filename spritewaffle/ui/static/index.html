@@ -93,7 +93,7 @@
   #queue { position: absolute; grid-area: main; top: 0; right: 0; bottom: 0; width: min(28rem, 100vw); border-left: 1px solid var(--line); overflow: auto;
            padding: var(--space); background: var(--panel); box-shadow: var(--shadow); z-index: 20; }
   button.pill { cursor: pointer; font: inherit; font-size: .86rem; color: var(--text); }
-  h2 { font-size: 1.07rem; margin: 0 0 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  h2 { font-size: 1.14rem; font-weight: 650; text-wrap: balance; margin: 0 0 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   h3 { font-size: .86rem; margin: 12px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
   section, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space); margin-bottom: var(--space); }
   button, .button-link { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: var(--control-pad) .85em; cursor: pointer; font: inherit; }
@@ -104,6 +104,8 @@
   button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
   button:disabled { opacity: .4; cursor: not-allowed; }
   input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: var(--control-pad) .6em; font: inherit; max-width: 100%; }
+  ::placeholder { color: color-mix(in srgb, var(--muted) 82%, var(--bg)); opacity: 1; }   /* the browser grey was ~4.1:1 */
+  :root[data-theme="light"] ::placeholder { color: var(--muted); }   /* the mix drops under 4.5:1 on light */
   textarea { width: 100%; min-height: 70px; resize: vertical; }
   label { color: var(--muted); font-size: .86rem; display: inline-flex; gap: 6px; align-items: center; }
   .field { display: flex; flex-direction: column; gap: 4px; } .field > span { color: var(--muted); font-size: .86rem; }
@@ -113,7 +115,7 @@
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
   .spacer { flex: 1; }
   .muted { color: var(--muted); font-size: .86rem; } .warn { color: var(--warn); font-size: .86rem; } .err { color: var(--bad); font-size: .86rem; white-space: pre-wrap; }
-  .hint { color: var(--muted); font-size: .86rem; margin: 10px 0 0; }
+  .hint { color: var(--muted); font-size: .86rem; margin: 10px 0 0; text-wrap: pretty; }
   /* pills & badges */
   .pill { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; padding: 3px 10px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); } .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.run { background: var(--run); }
@@ -433,6 +435,13 @@
     .tileset-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tileset-navigation button { overflow-wrap: anywhere; }
   }
+  /* Phones: the header fits on two rows. Appearance moves into the Project menu, and the queue pill drops
+     its "Queue:" label visually (screen readers still hear it). */
+  .phone-only { display: none; }
+  @media (max-width: 760px) {
+    #btnSettings { display: none; } .project-menu .phone-only { display: block; }
+    .q-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
   @media (max-width: 420px) {
     .project-menu nav { position: fixed; top: auto; right: var(--space); margin-top: .3rem; }
   }
@@ -461,6 +470,7 @@
       <button id="btnCast" type="button" aria-haspopup="dialog">Cast heights…</button>
       <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
       <button id="btnComfyNodes" type="button" aria-haspopup="dialog" title="Our pixel nodes for people who run SpriteWaffle workflows inside ComfyUI">ComfyUI nodes…</button>
+      <button id="btnSettingsMenu" class="phone-only" type="button" aria-haspopup="dialog">Appearance…</button>
     </nav>
   </details>
   <button id="btnSettings" aria-haspopup="dialog">Appearance…</button>
@@ -980,7 +990,7 @@ async function loadStatus() {
     : "Worker idle";
   $("#pWorker").title = (status.running || []).map(x => `${x.job} · ${x.stage} ${x.action || ""} ${x.facing || ""}${x.attempt > 1 ? ` (attempt ${x.attempt})` : ""}`).join("\n");
   const q = status.queue;
-  $("#pQueue").innerHTML = `Queue: ${q.running ? `${q.running} running · ` : ""}${q.queued} waiting${q.eta?.seconds && (q.running || q.queued) ? ` · about ${fmtDuration(q.eta.seconds)} left` : ""}${q.failed ? ` · <span style="color:var(--bad)">${q.failed} failed</span>` : ""}`;
+  $("#pQueue").innerHTML = `<span class="q-word">Queue: </span>${q.running ? `${q.running} running · ` : ""}${q.queued} waiting${q.eta?.seconds && (q.running || q.queued) ? ` · about ${fmtDuration(q.eta.seconds)} left` : ""}${q.failed ? ` · <span style="color:var(--bad)">${q.failed} failed</span>` : ""}`;
   if (q.failed > (loadStatus.failed ?? q.failed)) {
     toast("A task failed. Open Queue and select Failed to see details or retry.", true);
   }
@@ -2106,7 +2116,7 @@ function qaBadge(qa, hasFrames) {
 // the first reason a clip is flagged, in plain words, for the clip card
 function qaReason(qa) {
   const s = qa?.summary || [];
-  return s.length ? `<p class="muted qa-reason" style="margin:4px 0 0;font-size:.8rem">${esc(s[0])}${s.length > 1 ? ` <span title="${esc(s.slice(1).join("\n"))}">(+${s.length - 1} more)</span>` : ""}</p>` : "";
+  return s.length ? `<p class="muted qa-reason" style="margin:4px 0 0">${esc(s[0])}${s.length > 1 ? ` <span title="${esc(s.slice(1).join("\n"))}">(+${s.length - 1} more)</span>` : ""}</p>` : "";
 }
 
 function qaFrameDetails(set) {
