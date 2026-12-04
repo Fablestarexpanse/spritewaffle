@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) All four open checks done (see 2026-12-03 Verification entry): TARA with a 3D mannequin clip, walk-through prop, Unity component compile, Phaser helper in real Phaser (bug fixed in 3b31fcc). ComfyUI node pack installed in Ronan's ComfyUI and run live. Open ideas: docs/COMPARE_SPRITECAST.md.
+NEXT: (2026-12-03) Pushed 010c154. Done today: TARA 3D walks S/E/N/SE/NE (clips await Ronan's review), textures match a character (palette + 4 extra colours), TARA slowness was GPU contention (decode 6-8 s on a free GPU). Open: motion clips for other actions' facings, ideas in docs/COMPARE_SPRITECAST.md.
 
 # SpriteWaffle decisions log
 

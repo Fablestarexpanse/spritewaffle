@@ -10,10 +10,12 @@ Everything else in [docs/BACKLOG.md](../BACKLOG.md) and the audits is done. Sugg
 2. **Style sets** (backlog #13): the local library, palette inheritance, and style checks
    are available. Anchors take one saved image or, since 2026-11-27, a style set of 2-3 (Also match). Family
    palette rule done 2026-11-27 (a variant keeps its base's colours exactly).
-   Terrain and tiles that match a character's style and palette are still open (#8, items done).
+   Textures matching a character: done 2026-12-03 (Match character: its palette + up to 4 extra colours;
+   optional anchor style reference).
 3. **Motion library** (#2, #11): 2026-11-27 idle, run, attack (front-facing) and jump mannequin clips added
-   (in review), each with a recommended transfer (flow for idle; TARA for run, attack, jump). Open: other
-   facings, mannequin conversion of added clips.
+   (in review), each with a recommended transfer (flow for idle; TARA for run, attack, jump). 2026-12-03 walk
+   3D clips for S, E, N, SE, NE (in review; TARA ~1-2 min a walk on a free GPU). Open: other actions' facings,
+   mannequin conversion of added clips.
 4. ~~Effects: flat auras, slash~~: done 2026-11-26 (Lies flat on the ground, aura preset, slash reworded).
 5. **QA-fail auto re-roll** (optional, off by default; Ronan prefers human review).
 6. ~~Sprite stacks: spikes at thin tips~~: 2026-11-27 one-voxel strands trimmed (pine prongs 8.5 -> 6.7 a frame;
