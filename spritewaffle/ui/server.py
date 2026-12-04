@@ -362,10 +362,10 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                     "full": url(j.root / "02_facings" / f"{f}.png"),
                     "drift": fr.get("facings", {}).get(f), "mirrored": f in fr.get("mirrored", {})} for f in ORDER]
         actions = []
-        for d in sorted((j.root / "03_actions").glob("*/*")):
-            if not d.is_dir():
-                continue
-            facing, action = d.parent.name, d.name
+        # a clip shows when it has a raw render OR finished frames (the shipped sample has frames only)
+        for facing, action in sorted({(d.parent.name, d.name) for top in ("03_actions", "04_pixel")
+                                      for d in (j.root / top).glob("*/*") if d.is_dir()}):
+            d = j.root / "03_actions" / facing / action
             sets = {}
             pixel_dir = j.root / "04_pixel" / facing / action
             active = processing.active_sets(pixel_dir)

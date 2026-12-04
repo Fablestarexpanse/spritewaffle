@@ -2555,7 +2555,7 @@ async function showShadows(j) {
         <label>How flat <input type="range" id="shSquash" min="0.05" max="1" step="0.05" value="${s.squash}"></label>
         <label>Lean (left ↔ right) <input type="range" id="shSlant" min="-2" max="2" step="0.05" value="${s.slant}"></label>
         <label>Darkness <input type="range" id="shOpacity" min="0.05" max="1" step="0.05" value="${s.opacity}"></label>
-        <label title="Edge softness for painted, anime and comic styles; pixel art stays hard">Softness <input type="range" id="shBlur" min="0" max="6" step="0.1" value="${s.blur}"></label>
+        <label ${j.style === "pixel" ? "hidden" : ""} title="Edge softness for painted, anime and comic styles; pixel art stays hard">Softness <input type="range" id="shBlur" min="0" max="6" step="0.1" value="${s.blur}"></label>
         <button class="primary" id="shGo">Make shadows for every clip</button>
       </div></div>`;
   openWorkspaceDialog(d);
@@ -2576,7 +2576,8 @@ async function showShadows(j) {
     }
     x.clearRect(0, 0, cv.width, cv.height);
     tx.putImageData(out, 0, 0);
-    x.filter = `blur(${+$("#shBlur").value * k}px)`; x.drawImage(t, 0, 0, cv.width, cv.height);
+    x.filter = j.style === "pixel" ? "none" : `blur(${+$("#shBlur").value * k}px)`;   // pixel art stays hard, as exported
+    x.drawImage(t, 0, 0, cv.width, cv.height);
     x.filter = "none"; x.drawImage(img, 0, 0, cv.width, cv.height);
   };
   if (first) { img.onload = draw; img.src = first; } else $("#shPrev").replaceWith(Object.assign(document.createElement("p"), {className: "muted", textContent: "No finished frames yet."}));

@@ -578,6 +578,11 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   0.55/-1.1, grey_day 0.08/0/0.3 opacity/blur 3, lamp_left/right 0.6/+-1.0/0.6. Lamps first tried at 0.8/1.6:
   on the SE walk the shadow ran out of the frame (the shadow image is frame-sized), so halved the lean. Same light on
   every job = one scene. Old jobs keep their numbers (light '' = custom).
+- Sample fix (found while checking the Shadows dialog): the shipped knight has finished frames (04_pixel) but no raw
+  renders (03_actions), and the Animations tab listed clips from 03_actions only, so the sample showed no clips,
+  no Shadows button, no timeline. Clips are now listed from either folder. Checked in a scratch app: 4 clips, the
+  Shadows dialog previews on the knight, the queued task wrote 48 NNN_shadow.png with light 'morning' saved.
+  Also: the Shadows preview no longer blurs pixel art (the export never did), and Softness is hidden for pixel jobs.
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
