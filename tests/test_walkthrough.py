@@ -38,3 +38,15 @@ def test_stand_point_is_checked(tmp_path):
     with pytest.raises(ValueError):
         stage.set_front(j, 2, 0.5)
     assert stage.set_front(j, None, None) is None and "stack_front" not in j.read_meta()["inputs"]
+
+
+def test_feet_point_sits_on_the_floor_inside_the_prop():
+    sl = _arch()
+    full = carve.render(sl, 0)
+    for a in (0, 90):
+        x, y = carve.stand_px(sl, a)
+        floor = np.nonzero(carve.render(sl, a)[..., 3].any(1))[0].max()
+        assert abs(y - floor) <= sl.shape[1] and 0 <= x < full.shape[1]
+    x0, _ = carve.stand_px(sl, 0, (0.2, 0.5))
+    x1, _ = carve.stand_px(sl, 0, (0.8, 0.5))
+    assert x1 > x0                                           # across the prop moves the feet across the screen

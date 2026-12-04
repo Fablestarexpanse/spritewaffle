@@ -542,6 +542,11 @@ All run in scratch copies (jobs untouched; scratch-only approvals to exercise co
   point (0.5, 0.5). Back/front layers are right at all 8 angles: edge-on (0/180) the near pillar hides the
   character, at 45/135/225/315 the near leg overlaps him, front-on the arch top passes in front. Naive overlay
   (character over the whole sprite) is wrong at every angle.
+  Ronan's review: the first check picture put the head into the arch. Cause: my test scaled the character to half
+  the cell (taller than the 27 px opening) and guessed the feet position; the front layer then correctly drew
+  the arch top over a too-tall head. Fix: the export now writes walk_through.feet_px (per angle, [x, y] where
+  the stand point's floor lands, carve.stand_px) so games place the character exactly; re-check at 21 px tall
+  with feet_px: head clear under the arch, near leg in front at 45/135, hidden by the pillar edge-on.
 - Unity component: Unity editor was closed, so compiled SpriteWaffleDirection.cs with Unity 6000.6.7f1's own
   Roslyn against its UnityEngine.*Module.dll + netstandard 2.1: 0 errors (CS0649 on JsonUtility-filled fields is
   expected). Not yet run in play mode; Ronan's project was not touched.

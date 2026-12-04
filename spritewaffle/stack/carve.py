@@ -159,5 +159,18 @@ def render_split(sl: np.ndarray, angle_deg: float, stand: tuple[float, float] = 
     return back, front
 
 
+def stand_px(sl: np.ndarray, angle_deg: float, stand: tuple[float, float] = (0.5, 0.5),
+             layer_px: int = 1) -> list[int]:
+    """Where the stand point's floor lands in render()/render_split()'s canvas at a rotation: [x, y] pixels,
+    the spot to put a character's feet between the back and front layers."""
+    H, D, W = sl.shape[:3]
+    side = int(np.ceil(np.hypot(D, W))) + 2
+    canvas_h = side + H * layer_px + 2
+    M = cv2.getRotationMatrix2D((W / 2, D / 2), angle_deg, 1.0)
+    M[:, 2] += (side / 2 - W / 2, side / 2 - D / 2)
+    x, y = M @ np.array([stand[0] * W, stand[1] * D, 1.0])
+    return [int(round(x)), int(round(canvas_h - side - 1 + y))]
+
+
 def turntable(sl: np.ndarray, steps: int = 16, layer_px: int = 1) -> list[np.ndarray]:
     return [render(sl, 360 * i / steps, layer_px) for i in range(steps)]

@@ -160,7 +160,9 @@ def _export(job: Job, sl: np.ndarray, occ: np.ndarray, palette, layer_px: int, s
         Image.fromarray(np.concatenate([f for _, f in pairs], axis=1), "RGBA").save(out / f"{name}_rotations_front.png")
         meta = json.loads((out / f"{name}_rotations.json").read_text())
         meta["walk_through"] = {"back": f"{name}_rotations_back.png", "front": f"{name}_rotations_front.png",
-                                "stand": front, "draw": "back, then the character standing there, then front"}
+                                "stand": front, "draw": "back, then the character standing there, then front",
+                                "feet_px": [carve.stand_px(sl, a, (front["x"], front["z"]), layer_px)
+                                            for a in range(0, 360, 45)]}
         (out / f"{name}_rotations.json").write_text(json.dumps(meta, indent=2))
     job.set_stage("stack", "done", slices=H, size=[W, D], voxels=int(occ.sum()), method=method)
     return {"slices": H, "slice_size": [W, D], "voxels": int(occ.sum()), "dir": str(out), "method": method}
