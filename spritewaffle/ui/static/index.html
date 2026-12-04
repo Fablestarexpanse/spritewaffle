@@ -291,7 +291,10 @@
   #pxStage:not(:focus-within) #pxCursor { display: none; }
   @media (max-width: 620px) { .tl-workspace { grid-template-columns: minmax(0, 1fr); } }
   .drift-ok { color: var(--ok); } .drift-warn { color: var(--warn); } .drift-bad { color: var(--bad); }
-  table { width: 100%; border-collapse: collapse; } td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: .93rem; }
+  table { width: 100%; border-collapse: collapse; }
+  code.path { overflow-wrap: anywhere; }   /* long folder paths wrap instead of widening the pane */
+  @media (max-width: 600px) { table.disk { display: block; overflow-x: auto; } }   /* phones: the table scrolls, not the dialog */
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: .93rem; }
   th { color: var(--muted); font-weight: 500; font-size: .86rem; }
   /* queue */
   .task { border-bottom: 1px solid var(--line); padding: 8px 0; font-size: .86rem; }
@@ -559,7 +562,7 @@
   <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
 <dialog id="projectPaletteDialog" aria-labelledby="projectPaletteTitle">
-  <h2 id="projectPaletteTitle">Project palette</h2>
+  <h2 id="projectPaletteTitle">Master palette</h2>
   <p class="muted">New jobs save a copy of this palette for pixel art. A game profile with fixed colours or an imported job palette takes priority.</p>
   <form id="projectPaletteForm">
     <label class="field">Start from a preset <select id="projectPalettePreset"></select></label>
@@ -576,7 +579,7 @@
   </form>
 </dialog>
 <dialog id="projectStyleDialog" aria-labelledby="projectStyleTitle">
-  <h2 id="projectStyleTitle">Project style</h2>
+  <h2 id="projectStyleTitle">Style guide</h2>
   <p id="projectStyleHelp" class="muted">New jobs use these defaults unless you choose another style or profile. Each job saves a copy of the guide.</p>
   <form id="projectStyleForm" aria-describedby="projectStyleHelp">
     <div class="project-style-fields">
@@ -595,7 +598,7 @@
 </dialog>
 <dialog id="projectReferenceDialog" aria-labelledby="projectReferenceTitle">
   <div class="row">
-    <h2 id="projectReferenceTitle">Project references</h2>
+    <h2 id="projectReferenceTitle">Reference library</h2>
     <span class="spacer"></span>
     <button type="button" id="referenceClose" class="ghost">Close</button>
   </div>
@@ -1936,7 +1939,7 @@ async function showPromptEditor(file, label, reroll) {
     <p class="hint" style="margin-top:0">${p.custom ? "Your saved prompt for this view." : "The prompt this view was last generated with."}
       Change the wording (for example, take out a detail that belongs on the other side) and re-roll. The original
       prompt comes back with <i>Reset to built prompt</i>.</p>
-    <textarea id="pText" rows="14" style="width:100%;font:inherit">${esc(p.custom || p.used || "")}</textarea>
+    <textarea id="pText" aria-label="Prompt text" rows="14" style="width:100%;font:inherit">${esc(p.custom || p.used || "")}</textarea>
     <div class="row" style="margin-top:10px"><button class="primary" id="pGo">Save and re-roll</button>
       <button id="pSave">Save only</button>${p.custom ? `<button class="ghost" id="pReset">Reset to built prompt</button>` : ""}</div>`;
   $("#pClose").onclick = () => d.close();
@@ -2332,7 +2335,7 @@ function paneExport(j) {
     ${Object.keys(groups).length ? Object.entries(groups).map(([g, files]) => `<h3>${esc(g)}</h3>
       <table>${files.map(f => `<tr><td><a href="${esc(f.url)}">${esc(f.name)}</a></td><td class="muted" style="width:90px">${kb(f.size)}</td></tr>`).join("")}</table>`).join("")
       : `<p class="muted">Nothing exported yet.</p>`}
-    <p class="hint">Files live in ${esc(status.jobs)}/${esc(j.character)}/${esc(j.job_id)}/06_export.</p></section>`;
+    <p class="hint">Files live in <code class="path">${esc(status.jobs)}/${esc(j.character)}/${esc(j.job_id)}/06_export</code></p></section>`;
   $("#scSize").onchange = e => form.scSize = +e.target.value;
   $("#scGo").onclick = async () => {
     $("#scGo").disabled = true; $("#scGo").textContent = "Making…";
