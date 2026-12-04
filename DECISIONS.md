@@ -549,6 +549,13 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   the GPU. H3 video stages ~20 GB of the 24 GB card; while another tool is actively using the GPU it stalls
   before its first step. The S walk at 17:36 ran in 28 min with Fizgig loaded but idle. Ronan: let Fizgig
   finish; runs wait for the GPU to be under 10% for 2 min.
+- Correction to the 28 min TARA time (Ronan: "2 hours?"): with the GPU free after the restart, TARA 768 px,
+  8 steps, 56 frames ran E in 110 s (sampling 61 s, decode 23 s) and N in 342 s (sampling 110 s, decode 189 s)
+  (ComfyUI log). The S walk's 25 min decode was GPU contention, not the decode itself. Tiled decode test queued.
+- Tiled decode measured (scratch, TARA N walk, 768 px, 56 frames, seeds 101/202, each with VAEDecode and with
+  core VAEDecodeTiled 512/64, temporal 64/8): whole prompt 69-85 s; decode (sampler end -> prompt done) 6.2-7.5 s
+  plain vs 6.3-6.7 s tiled. Frames: seed 101 identical, seed 202 mean abs diff 0.09/255. No gain: template keeps
+  VAEDecode. Decode is only slow when another tool holds the GPU.
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
