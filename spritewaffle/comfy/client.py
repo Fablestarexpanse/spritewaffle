@@ -20,6 +20,7 @@ class ComfyError(RuntimeError):
     pass
 
 
+HISTORY_CHECK = 30.0                             # seconds between /history checks while waiting on the websocket
 QUEUE_POLL = 5.0                                 # seconds between checks while a prompt waits in ComfyUI's queue
 
 class ComfyClient:
@@ -139,7 +140,14 @@ class ComfyClient:
         url = self.base.replace("http", "ws", 1) + f"/ws?clientId={self.client_id}"
         with connect(url, open_timeout=3) as ws:
             while time.time() < deadline:
-                msg = ws.recv(timeout=max(1.0, deadline - time.time()))
+                try:
+                    msg = ws.recv(timeout=max(1.0, min(HISTORY_CHECK, deadline - time.time())))
+                except TimeoutError:
+                    # ComfyUI only sends progress to the client that queued the prompt; another waiter (or a
+                    # missed message) would hear nothing, so look at /history now and then
+                    if self.history(prompt_id):
+                        return
+                    continue
                 if isinstance(msg, bytes):
                     continue                     # preview images
                 m = json.loads(msg)
@@ -150,7 +158,7 @@ class ComfyClient:
                     on_progress(d.get("value"), d.get("max"))
                 if m["type"] == "executing" and d.get("node") is None and d.get("prompt_id") == prompt_id:
                     return
-                if m["type"] == "execution_error":
+                if m["type"] in ("execution_error", "execution_interrupted"):
                     return
 
     def download_outputs(self, hist: dict, node: str | None, out_dir: str | Path) -> list[Path]:

@@ -539,6 +539,11 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   client's one-hour limit started at submit, so the E walk and a texture prompt queued behind it both "timed
   out" while ComfyUI kept working on them. ComfyClient.wait now first waits (up to 12 h) while the prompt is
   still pending in /queue, then starts the hour. Timed-out prompts were collected from /history, not re-run.
+- Then: with Unity's two editors open the E walk sat in its first sampling step for 85 min (S: 24 s), and
+  after an interrupt the next H3 image also stalled; VRAM 23.6 GB. Interrupt + POST /free brought it to 8 GB.
+  Ronan closed Unity. Two more client fixes: an interrupted prompt ("execution_interrupted") now ends the wait
+  instead of running out the hour, and the websocket wait checks /history every 30 s (ComfyUI only sends
+  progress to the client that queued the prompt, so any other waiter heard nothing until its deadline).
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
