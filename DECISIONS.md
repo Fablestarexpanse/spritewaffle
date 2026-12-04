@@ -1,4 +1,4 @@
-NEXT: (2026-12-03) Pushed 010c154. Done today: TARA 3D walks S/E/N/SE/NE (clips await Ronan's review), textures match a character (palette + 4 extra colours), TARA slowness was GPU contention (decode 6-8 s on a free GPU). Open: motion clips for other actions' facings, ideas in docs/COMPARE_SPRITECAST.md.
+NEXT: (2026-12-03) 3D clips for idle/run/jump/attack x S,SE,E,NE,N added to Ronan's library (review) and TARA-tested in scratch (entry below). All 25 *_3d library clips await Ronan's review. Open: E drift runs high on every action (metric or real?), long shadows clipped at the frame edge, wind sway.
 
 # SpriteWaffle decisions log
 
@@ -583,6 +583,17 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   no Shadows button, no timeline. Clips are now listed from either folder. Checked in a scratch app: 4 clips, the
   Shadows dialog previews on the knight, the queued task wrote 48 NNN_shadow.png with light 'morning' saved.
   Also: the Shadows preview no longer blurs pixel art (the export never did), and Softness is hidden for pixel jobs.
+- 3D clips for the other actions (Ronan: "3D clips"): motion.make_mannequin idle/run/jump/attack x S, SE, E, NE, N
+  -> 20 library clips <action>_<facing>_3d (review, CPU 156 s total). TARA on scratch body1 (768 px, 8 steps,
+  56 frames, GPU free apart from idle Fizgig): 76-95 s each, 31 min for 20. Identity drift mean, S/SE/E/NE/N:
+  idle 0.230/0.227/0.359/0.210/0.255; run 0.242/0.289/0.311/0.250/0.245; jump 0.249/0.277/0.359/0.283/0.272;
+  attack 0.289/0.276/0.393/0.238/0.254. Over 0.35 only at E (idle, jump, attack; walk E 0.403/0.377 earlier):
+  every E is the highest of its row, so the side view itself scores high (not checked yet whether the metric
+  or the render).
+  Looked at the frames: idle N and attack N came out FACING THE CAMERA (front view) for the whole clip, though
+  the N facing and the N mannequin clip are back views; run N and jump N kept the back. Their drift (0.255, 0.254)
+  looks fine: the colour metric cannot see a turned-around figure. (The faceless mannequin looks the same from
+  front and back, which may be why TARA picks front; not tested.)
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 
