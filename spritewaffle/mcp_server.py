@@ -739,7 +739,7 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
                 style: str | None = None, only: list[int] | None = None, seed: int | None = None,
                 shared_edges: bool | None = None, surface_maps: bool | None = None,
                 surface_strength: float | None = None, match: str | None = None,
-                match_style: bool | None = None) -> dict:
+                match_style: bool | None = None, match_extra: int | None = None) -> dict:
         """Seamless tileable textures (ground, walls, water). action: 'setup' (creates the job, saves
         settings), 'generate' (queues every variant, or `only` = 1-based variant numbers to re-roll),
         'retile' (queues re-cutting tiles at a new tile_size/colours, no render), 'status',
@@ -750,7 +750,8 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         surface_maps: export also writes a height and a normal map (OpenGL, green up) per tile and as sheets,
         estimated from the colour and seamless like the tile; surface_strength (0.25-16, default 2) sets the slope.
         match: 'character/job_id' (approved anchor) whose palette the tiles snap to, copied now ('' clears);
-        match_style: also give the image model that character's anchor as a style reference (off by default)."""
+        match_style: also give the image model that character's anchor as a style reference (off by default);
+        match_extra (0-8, default 4): colours the tiles may add for what that palette cannot draw, 0 = strict."""
         from .core import texture as tx
         root = base / character / job_id
         job = Job.open(root) if (root / "job.json").exists() else Job.create(character, job_id, base=base,
@@ -759,7 +760,7 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
             raise ValueError(f"{character}/{job_id} is not a texture job")
         s = tx.configure(job, description=description, tile_size=tile_size, variants=variants, colours=colours, style=style,
                          shared_edges=shared_edges, surface_maps=surface_maps, surface_strength=surface_strength,
-                         match=match, match_style=match_style)
+                         match=match, match_style=match_style, match_extra=match_extra)
         if action == "generate":
             if not s["description"]:
                 raise ValueError("give a description first")

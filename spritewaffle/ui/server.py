@@ -518,7 +518,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
     @app.post("/api/jobs/{char}/{jid}/texture")
     def texture_settings(char: str, jid: str, body: dict = Body(...)):
         """Save texture settings: description, tile_size, variants, colours, overlap, style, zoom, shared_edges,
-        match ('character/job_id' whose palette the tiles take, '' = none), match_style."""
+        match ('character/job_id' whose palette the tiles take, '' = none), match_style, match_extra."""
         from ..core import texture
         try:
             return texture.configure(job_or_404(char, jid), **body)

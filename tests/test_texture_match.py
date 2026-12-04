@@ -37,7 +37,7 @@ def _tex(tmp_path, **kw):
 
 def test_match_snaps_tiles_to_the_characters_palette_and_keeps_a_copy(tmp_path):
     k = _knight(tmp_path)
-    j = _tex(tmp_path, match="knight/k1")
+    j = _tex(tmp_path, match="knight/k1", match_extra=0)                     # strict
     s = tx.settings(j)
     assert s["match"] == "knight/k1" and s["palette"] == KNIGHT and s["match_style"] is False
     c = FakeComfy()
@@ -93,3 +93,26 @@ def test_match_api_and_mcp(tmp_path):
                                               "match": "knight/k1", "match_style": True}))
     s = json.loads((out[0] if isinstance(out, tuple) else out)[0].text)["settings"]
     assert s["match"] == "knight/k1" and s["match_style"] is True
+
+
+def test_extra_colours_add_what_the_palette_cannot_draw_shared_by_all_variants(tmp_path):
+    _knight(tmp_path)
+    j = _tex(tmp_path, match="knight/k1")
+    assert tx.settings(j)["match_extra"] == tx.MATCH_EXTRA == 4
+    green = np.full((256, 256, 3), (40, 150, 50), np.uint8)
+    green[::8] = (192, 48, 32)                                               # a knight red stripe too
+    pal = tx.extended_palette([green], {**tx.settings(j), "match_extra": 2})
+    assert pal[:4] == KNIGHT and 4 < len(pal) <= 6
+    added = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in pal[4:]]
+    assert any(g > r + 40 and g > b + 40 for r, g, b in added)               # a green was added
+    rep = tx.generate(j, client=FakeComfy(), seed=5)
+    used = rep["palette_used"]
+    assert used[:4] == KNIGHT and len(used) <= 8
+    allowed = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in used}
+    for k in (0, 1):                                                         # every variant, one palette
+        t = np.asarray(Image.open(j.root / "02_facings" / f"tile_{k}.png").convert("RGB"))
+        assert {tuple(p) for p in t.reshape(-1, 3)} <= allowed
+    with pytest.raises(ValueError):
+        tx.configure(j, match_extra=9)
+    tx.configure(j, match_extra=0)
+    assert "palette_used" not in tx.retile(j)                                # strict again: no stale list

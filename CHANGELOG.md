@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Textures match a character:** *Match character* snaps a texture's tiles to a copy of that character's palette (`--match knight/k1`, MCP `texture(match=...)`); *Character as style reference* also shows its anchor to the image model (off by default).
+- **Textures match a character:** *Match character* snaps a texture's tiles to a copy of that character's palette (`--match knight/k1`, MCP `texture(match=...)`); *Character as style reference* also shows its anchor to the image model (off by default); *Extra colours* (default 4, 0 = strict) lets the tiles add colours the character's palette lacks, one set shared by all variants.
 - **ComfyUI nodes:** our pixelizer as a ComfyUI node pack (*SpriteWaffle Pixelize*, *Remove Background*, *Save Sprite* with alpha) for running our workflows inside ComfyUI. Install from Project → ComfyUI nodes…, `spritewaffle comfy-nodes install --comfy <folder>` or MCP `comfy_nodes`; `doctor` says whether ComfyUI has them loaded.
 - **Quick character…** on the home screen and a **guide strip** with the one next step (approve and continue).
 - **Open the sample**: a finished pixel knight to explore every tab without rendering.

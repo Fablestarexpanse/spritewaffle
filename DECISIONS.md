@@ -568,6 +568,10 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   texture) and the anchor reference is an opt-in (match_style, default off). Live run (real ComfyUI): works;
   wrap 0.66-1.17. Limit seen: the knight palette has no green, so "mossy" comes out grey; a palette without a
   colour the texture needs drops that colour.
+- Ronan: "add extra colours". match_extra: the character's palette is kept exactly and up to N colours are added
+  (pixel/palette.extend) for what it cannot draw, fitted once over all variants' blocks so the variants share one
+  palette. Same live renders re-cut: +0 grey stone, +2 adds two greens (moss back), +4 / +8 more shades of green;
+  wrap 0.82-1.35. Ronan picked 4 as the default (0 = strict, max 8).
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 

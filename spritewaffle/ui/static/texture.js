@@ -53,6 +53,8 @@ function paneTexture(j, st) {
         <select id="txMatch"><option value="">No</option>${(j.match_choices || []).concat(s.match && !(j.match_choices || []).includes(s.match) ? [s.match] : []).map(c => `<option ${c === s.match ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       <label class="field" ${s.match ? "" : "hidden"} title="Also show the character's anchor to the image model as a style reference (outline, shading). Measured 2026-12-03: no closer in colour than text alone; darker, more outlined."><span>Character as style reference</span>
         <select id="txMatchStyle"><option value="0">No, palette only</option><option value="1" ${s.match_style ? "selected" : ""}>Yes</option></select></label>
+      <label class="field" ${s.match ? "" : "hidden"} title="Colours the texture may add for what the character's palette cannot draw (e.g. moss green on a knight with no green). 0 = only the character's colours. Re-cut tiles after changing it."><span>Extra colours</span>
+        <input id="txMatchExtra" type="number" min="0" max="8" value="${s.match_extra ?? 4}"></label>
     </div>
     <div class="row">
       <button class="primary" id="txGen" title="Render every variant (GPU), make it seamless, cut the tiles">${have ? "Re-generate all" : "Generate"}</button>
@@ -84,7 +86,7 @@ function paneTexture(j, st) {
   const save = () => api(jobPath() + "/texture", {description: $("#txDesc").value.trim(), tile_size: +$("#txSize").value,
     style: $("#txStyle").value, variants: +$("#txVar").value, colours: +($("#txCol")?.value || 16), zoom: +$("#txZoom").value,
     shared_edges: $("#txShared").value === "1", surface_maps: $("#txSurface").value === "1",
-    match: $("#txMatch").value, match_style: $("#txMatchStyle").value === "1"});
+    match: $("#txMatch").value, match_style: $("#txMatchStyle").value === "1", match_extra: +$("#txMatchExtra").value});
   $("#txMatch").onchange = async () => { await save(); toast($("#txMatch").value ? "Tiles take " + $("#txMatch").value + "'s palette; Re-cut tiles to apply" : "Character match off"); lastSig = ""; refreshAll(); };
   $("#txStyle").onchange = async () => { await save(); lastSig = ""; refreshAll(); };
   $("#txSurface").onchange = async () => { await save(); toast("Saved: the next export includes " + ($("#txSurface").value === "1" ? "height and normal maps" : "no lighting maps")); };

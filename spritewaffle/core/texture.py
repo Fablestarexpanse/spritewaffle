@@ -210,6 +210,7 @@ def settings(job) -> dict:
             "shared_edges": bool(i.get("shared_edges", False)),
             "palette": i.get("match_palette") or _project_palette(job),
             "match": i.get("match") or "", "match_style": bool(i.get("match_style", False)),
+            "match_extra": int(i.get("match_extra", MATCH_EXTRA)),
             "surface_maps": bool(i.get("surface_maps", False)), "surface_strength": float(i.get("surface_strength") or 2.0)}
 
 
@@ -222,6 +223,7 @@ def _project_palette(job) -> list[str] | None:
         return None
 
 
+MATCH_EXTRA = 4          # colours a matched texture may add to the character's palette (Ronan 2026-12-03)
 STYLE_REF = ("Picture 1 shows a character from a video game. Use only its art style: the same kind of rendering, "
              "outline, shading and the same colour palette. Do not draw the character, no figure, no person, no "
              "creature. ")
@@ -275,9 +277,10 @@ def configure(job, **values) -> dict:
     variants fit next to each other; surface_maps: export a height and a normal map per tile, with
     surface_strength for how steep the normal map reads; match: 'character/job_id' whose palette the tiles
     snap to (saved as a copy, so later edits to the character do not change this texture; '' clears);
-    match_style: also show the character's anchor to the image model as a style reference)."""
+    match_style: also show the character's anchor to the image model as a style reference; match_extra
+    0-8: colours the texture may add for what the character's palette cannot draw, 0 = strict)."""
     v = {k: values[k] for k in ("description", "tile_size", "variants", "colours", "overlap", "style", "zoom",
-                                "shared_edges", "surface_maps", "surface_strength", "match_style")
+                                "shared_edges", "surface_maps", "surface_strength", "match_style", "match_extra")
          if values.get(k) is not None}
     if values.get("match") is not None:
         ref = str(values["match"]).strip()
@@ -287,6 +290,8 @@ def configure(job, **values) -> dict:
             v[flag] = bool(v[flag])
     if "surface_strength" in v and not 0.25 <= float(v["surface_strength"]) <= 16:
         raise ValueError("surface strength must be 0.25-16")
+    if "match_extra" in v and not 0 <= int(v["match_extra"]) <= 8:
+        raise ValueError("extra colours must be 0-8")
     if "tile_size" in v and int(v["tile_size"]) not in TILE_SIZES:
         raise ValueError(f"tile size must be one of {TILE_SIZES}")
     if "variants" in v and not 1 <= int(v["variants"]) <= 16:
@@ -372,6 +377,20 @@ def shared_tiles(masters: list[np.ndarray], s: dict) -> list[np.ndarray]:
     return tiles
 
 
+def extended_palette(masters: list[np.ndarray], s: dict) -> list[str]:
+    """The matched character's palette plus up to match_extra colours for what it cannot draw (e.g. moss
+    green on a knight with no green), fitted ONCE over every variant so the variants share colours."""
+    from ..pixel.color import hex_to_rgb, oklab_to_srgb, srgb_to_oklab
+    from ..pixel.palette import extend
+    base_hex = list(s["palette"])
+    pix = np.concatenate([_blocks(m, s).reshape(-1, 3) for m in masters])
+    lab = srgb_to_oklab(pix.astype(float))
+    base = srgb_to_oklab(np.array([hex_to_rgb(h) for h in base_hex], float))
+    full = extend(lab, np.ones(len(lab), bool), base, s["match_extra"], saliency=False)
+    new = np.clip(np.round(oklab_to_srgb(full[len(base):])), 0, 255).astype(int)
+    return base_hex + ["#%02x%02x%02x" % tuple(c) for c in new]
+
+
 def _report_path(job):
     return job.root / "02_facings" / "texture_report.json"
 
@@ -398,13 +417,23 @@ def _finish(job, s: dict, variants: dict) -> dict:
     from PIL import Image
     d = job.root / "02_facings"
     keys = sorted(variants)
+    extra = {}
+    if s.get("match") and s.get("palette") and s.get("match_extra") and s["style"] == "pixel" and keys:
+        masters = [np.array(Image.open(d / f"master_{k}.png").convert("RGB")) for k in keys]
+        s = {**s, "palette": extended_palette(masters, s)}
+        extra["palette_used"] = s["palette"]
+        if not s.get("shared_edges"):
+            for k, m in zip(keys, masters):
+                t = tile_from(m, s)
+                Image.fromarray(t).save(d / f"tile_{k}.png")
+                variants[k]["wrap_tile"] = wrap_score(t)
     if s.get("shared_edges") and len(keys) > 1:
         masters = [np.array(Image.open(d / f"master_{k}.png").convert("RGB")) for k in keys]
         for k, t in zip(keys, shared_tiles(masters, s)):
             Image.fromarray(t).save(d / f"tile_{k}.png")
             variants[k]["wrap_tile"] = wrap_score(t)
     tiles = [np.array(Image.open(d / f"tile_{k}.png").convert("RGB")) for k in keys]
-    return {"cross_score": cross_score(tiles) if len({t.shape for t in tiles}) == 1 else None}
+    return {"cross_score": cross_score(tiles) if len({t.shape for t in tiles}) == 1 else None, **extra}
 
 
 def generate(job, client=None, seed: int | None = None, only: list[int] | None = None) -> dict:
@@ -460,6 +489,7 @@ def retile(job) -> dict:
     for k, v in rep["variants"].items():
         v.update(_process(job, int(k), s))
     variants = {int(k): v for k, v in rep["variants"].items()}
+    rep.pop("palette_used", None)
     rep.update(_finish(job, s, variants))
     rep["variants"] = {str(k): variants[k] for k in sorted(variants)}
     rep["settings"] = s

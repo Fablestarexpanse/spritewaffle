@@ -504,7 +504,8 @@ def cmd_texture(a):
     s = texture.configure(job, description=a.describe, tile_size=a.tile_size, variants=a.variants,
                           colours=a.colours, style=a.style, shared_edges=a.shared_edges,
                           surface_maps=a.surface_maps, surface_strength=a.surface_strength,
-                          match=a.match, match_style=None if a.match_style is None else a.match_style == "on")
+                          match=a.match, match_style=None if a.match_style is None else a.match_style == "on",
+                          match_extra=a.match_extra)
     if a.generate:
         rep = texture.generate(job, seed=a.seed, only=[int(x) - 1 for x in a.only.split(",")] if a.only else None)
         for k, v in rep["variants"].items():
@@ -1088,6 +1089,7 @@ def build() -> argparse.ArgumentParser:
          (("--surface-strength",), {"type": float, "help": "how steep the normal map reads (0.25-16, default 2)"}),
         (("--match",), {"help": "character job whose palette the tiles take, e.g. knight/k1 ('' = none)"}),
         (("--match-style",), {"choices": ("on", "off"), "help": "also use that character's anchor as a style reference"}),
+        (("--match-extra",), {"type": int, "help": "colours the tiles may add to that palette (0-8, default 4; 0 = strict)"}),
         (("--only",), {"help": "re-roll these variants, e.g. 2,4"}),
         (("--generate",), {"action": "store_true"}), (("--retile",), {"action": "store_true"}),
         (("--approve",), {"action": "store_true", "help": "only after a human looked at the variants"}),
