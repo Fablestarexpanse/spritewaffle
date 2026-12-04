@@ -411,6 +411,11 @@
   .toast.bad { border-left-color: var(--bad); display: flex; gap: 10px; align-items: flex-start; pointer-events: auto; }
   .toast-x { margin-inline-start: auto; flex: none; min-height: 24px; padding: 0 .5em; }
   .empty { text-align: center; color: var(--muted); padding: 60px 20px; }
+  /* Opening a job: the shape of the page while its data loads (a 40-clip job takes ~0.5 s) */
+  .opening { display: grid; gap: 12px; max-width: 900px; } .opening p { margin: 0; }
+  .sk { display: block; max-width: 100%; border-radius: var(--radius); background: var(--panel2); }
+  @media (prefers-reduced-motion: no-preference) { .sk { animation: sk 1.2s ease-in-out infinite alternate; } }
+  @keyframes sk { to { opacity: .55; } }
   .empty h2 { justify-content: center; font-size: 1.43rem; color: var(--text); }
   .waiting { max-width: 30rem; margin: 0 auto 18px; text-align: start; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; background: var(--panel); }
   .waiting h3 { margin-top: 0; } .waiting ul { margin: 0; padding-inline-start: 1.1em; display: grid; gap: 4px; }
@@ -2881,7 +2886,10 @@ function fromHash() {
   if (current && main.dataset.job !== jobPath()) {
     delete main.dataset.job;
     delete main.dataset.stage;
-    main.innerHTML = '<p class="muted" role="status">Opening asset…</p>';
+    const known = jobsCache.find(x => x.character === c && x.job_id === j);   // the sidebar already has its name
+    main.innerHTML = `<div class="opening" role="status"><p class="muted">Opening ${esc((known?.character || "asset").replace(/_/g, " "))}…</p>
+      <span class="sk" style="width:14rem;height:2.4rem"></span><span class="sk" style="width:24rem;height:1.6rem"></span>
+      <span class="sk" style="width:100%;height:16rem"></span></div>`;
   }
 }
 
