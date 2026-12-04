@@ -42,13 +42,17 @@ function paneTexture(j, st) {
       <label class="field"><span>Tile size (px)</span><select id="txSize">${tx.tile_sizes.map(n => `<option ${n === s.tile_size ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <label class="field"><span>Style</span><select id="txStyle">${Object.entries(TEX_STYLES).map(([k, l]) => `<option value="${k}" ${k === s.style ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label class="field"><span>Variants</span><input id="txVar" type="number" min="1" max="16" value="${s.variants || 4}"></label>
-      <label class="field" ${s.style === "pixel" ? "" : "hidden"}><span>Colours</span><input id="txCol" type="number" min="2" max="256" value="${s.colours || 16}"></label>
+      <label class="field" ${s.style === "pixel" && !s.match ? "" : "hidden"}><span>Colours</span><input id="txCol" type="number" min="2" max="256" value="${s.colours || 16}"></label>
       <label class="field" title="How far to zoom into the generated swatch: higher = fewer, bigger features per tile"><span>Detail zoom</span>
         <select id="txZoom"><option value="0" ${s.zoom_auto ? "selected" : ""}>Auto (${s.zoom}×)</option>${[1, 2, 3, 4, 5, 6].map(z => `<option value="${z}" ${!s.zoom_auto && z === s.zoom ? "selected" : ""}>${z}×</option>`).join("")}</select></label>
       <label class="field" title="Every variant takes variant 1's border (colour-matched, joined along the least visible cut), so any two variants fit side by side. Re-cut tiles after changing it."><span>Variants fit together</span>
         <select id="txShared"><option value="0">No, each tiles with itself</option><option value="1" ${s.shared_edges ? "selected" : ""}>Yes, shared edges</option></select></label>
       <label class="field" title="Export also writes a height map and a normal map for each tile (OpenGL style, green up: Godot and Unity read it). Estimated from the colour, and seamless like the tile."><span>Lighting maps</span>
         <select id="txSurface"><option value="0">No</option><option value="1" ${s.surface_maps ? "selected" : ""}>Height + normal</option></select></label>
+      <label class="field" title="Tiles take this character's palette (a copy, saved now), so ground and character belong together"><span>Match character</span>
+        <select id="txMatch"><option value="">No</option>${(j.match_choices || []).concat(s.match && !(j.match_choices || []).includes(s.match) ? [s.match] : []).map(c => `<option ${c === s.match ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label class="field" ${s.match ? "" : "hidden"} title="Also show the character's anchor to the image model as a style reference (outline, shading). Measured 2026-12-03: no closer in colour than text alone; darker, more outlined."><span>Character as style reference</span>
+        <select id="txMatchStyle"><option value="0">No, palette only</option><option value="1" ${s.match_style ? "selected" : ""}>Yes</option></select></label>
     </div>
     <div class="row">
       <button class="primary" id="txGen" title="Render every variant (GPU), make it seamless, cut the tiles">${have ? "Re-generate all" : "Generate"}</button>
@@ -79,7 +83,9 @@ function paneTexture(j, st) {
   if ($("#txMix")) texDrawMixed($("#txMix"), tx.variants.map(v => v.tile), 6);
   const save = () => api(jobPath() + "/texture", {description: $("#txDesc").value.trim(), tile_size: +$("#txSize").value,
     style: $("#txStyle").value, variants: +$("#txVar").value, colours: +($("#txCol")?.value || 16), zoom: +$("#txZoom").value,
-    shared_edges: $("#txShared").value === "1", surface_maps: $("#txSurface").value === "1"});
+    shared_edges: $("#txShared").value === "1", surface_maps: $("#txSurface").value === "1",
+    match: $("#txMatch").value, match_style: $("#txMatchStyle").value === "1"});
+  $("#txMatch").onchange = async () => { await save(); toast($("#txMatch").value ? "Tiles take " + $("#txMatch").value + "'s palette; Re-cut tiles to apply" : "Character match off"); lastSig = ""; refreshAll(); };
   $("#txStyle").onchange = async () => { await save(); lastSig = ""; refreshAll(); };
   $("#txSurface").onchange = async () => { await save(); toast("Saved: the next export includes " + ($("#txSurface").value === "1" ? "height and normal maps" : "no lighting maps")); };
   $("#txGen").onclick = async () => {

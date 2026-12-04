@@ -510,13 +510,15 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                              and (read_json(x) or {}).get("inputs", {}).get("asset_type") == texture.TYPE
                              and ((read_json(x) or {}).get("stages", {}).get("texture") or {}).get("status") == "approved"
                              and x.parent != j.root],
+                "match_choices": texture.characters(base),
                 "texture": {"settings": texture.settings(j), "variants": variants, "exports": exports,
                             "tile_sizes": list(texture.TILE_SIZES), "prompt": rep.get("prompt"),
                             "cross_score": rep.get("cross_score")}}
 
     @app.post("/api/jobs/{char}/{jid}/texture")
     def texture_settings(char: str, jid: str, body: dict = Body(...)):
-        """Save texture settings: description, tile_size, variants, colours, overlap, style, zoom, shared_edges."""
+        """Save texture settings: description, tile_size, variants, colours, overlap, style, zoom, shared_edges,
+        match ('character/job_id' whose palette the tiles take, '' = none), match_style."""
         from ..core import texture
         try:
             return texture.configure(job_or_404(char, jid), **body)

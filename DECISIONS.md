@@ -560,6 +560,14 @@ NEXT: (2026-11-21) Built + real-run: variants, sprite stack viewer/GIFs, effects
   SE 0.251/0.280, NE 0.232/0.248, N 0.248/0.277, E 0.403/0.453 then re-roll 0.377/0.424. Ronan kept the E
   re-roll by eye (looks like the same man; the walks run lighter than the facing). Library clips walk_*_3d still
   await his review.
+- Textures matched to a character (roadmap: tiles in a character's style). Measured 'mossy cobblestone', sample
+  knight palette (16), seeds 11/12, mean OKLab distance of the 32 px tile to the knight palette: text only 0.090 /
+  0.077, knight anchor as image-edit reference 0.081 / 0.082. The reference does not bring colours closer; it
+  gives darker, outlined, bigger stones (looked at, no character leaked in). So: the palette is matched in code
+  (tiles snap to a COPY of the character's palette, saved at setup, so later palette edits do not change the
+  texture) and the anchor reference is an opt-in (match_style, default off). Live run (real ComfyUI): works;
+  wrap 0.66-1.17. Limit seen: the knight palette has no green, so "mossy" comes out grey; a palette without a
+  colour the texture needs drops that colour.
 
 ## 2026-12-03 Verification of the four open checks (Ronan: "we need to test still do those things")
 

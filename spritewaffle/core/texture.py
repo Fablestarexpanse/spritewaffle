@@ -207,7 +207,9 @@ def settings(job) -> dict:
             "tile_size": tile, "variants": int(i.get("variants") or 4),
             "colours": int(i.get("colours") or 16), "overlap": float(i.get("overlap") or 0.15),
             "zoom": int(i.get("zoom") or 0) or auto_zoom(tile), "zoom_auto": not int(i.get("zoom") or 0),
-            "shared_edges": bool(i.get("shared_edges", False)), "palette": _project_palette(job),
+            "shared_edges": bool(i.get("shared_edges", False)),
+            "palette": i.get("match_palette") or _project_palette(job),
+            "match": i.get("match") or "", "match_style": bool(i.get("match_style", False)),
             "surface_maps": bool(i.get("surface_maps", False)), "surface_strength": float(i.get("surface_strength") or 2.0)}
 
 
@@ -220,14 +222,67 @@ def _project_palette(job) -> list[str] | None:
         return None
 
 
+STYLE_REF = ("Picture 1 shows a character from a video game. Use only its art style: the same kind of rendering, "
+             "outline, shading and the same colour palette. Do not draw the character, no figure, no person, no "
+             "creature. ")
+
+
+def _match_job(job, ref: str):
+    """'character/job_id' of a character in the same jobs folder, with an approved anchor."""
+    from .job import Job
+    char, _, jid = ref.partition("/")
+    root = job.root.parent.parent / char / jid
+    if not char or not jid or not (root / "job.json").exists():
+        raise ValueError(f"no job {ref!r} (use 'character/job_id')")
+    other = Job.open(root)
+    if (other.read_meta()["stages"].get("anchor") or {}).get("status") != "approved":
+        raise ValueError(f"{ref} has no approved anchor")
+    return other
+
+
+def match_palette(other) -> list[str]:
+    """The character's fixed palette (job/profile/project), else one fitted from its stills (not saved there)."""
+    from . import job_palette
+    from .profile import resolve
+    prof = resolve(other.read_meta().get("profile"))
+    have = job_palette.current(other, prof)
+    colours = have["colours"] if have else job_palette.from_stills(other, prof)
+    if not colours:
+        raise ValueError("that character has no palette and no stills to take one from")
+    return list(colours)
+
+
+def characters(base) -> list[str]:
+    """'character/job_id' of every non-texture job with an approved anchor (what a texture can match)."""
+    import json
+    from pathlib import Path
+    out = []
+    for x in sorted(Path(base).glob("*/*/job.json")):
+        if x.parts[-3].startswith("_"):
+            continue
+        try:
+            m = json.loads(x.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if m.get("inputs", {}).get("asset_type") not in (TYPE, "tileset") and                 (m.get("stages", {}).get("anchor") or {}).get("status") == "approved":
+            out.append(f"{x.parent.parent.name}/{x.parent.name}")
+    return out
+
+
 def configure(job, **values) -> dict:
     """Save texture settings (description, tile_size, variants, colours, overlap, style, zoom;
     zoom 0 = automatic from the tile size; shared_edges: every variant takes variant 0's border so
     variants fit next to each other; surface_maps: export a height and a normal map per tile, with
-    surface_strength for how steep the normal map reads)."""
+    surface_strength for how steep the normal map reads; match: 'character/job_id' whose palette the tiles
+    snap to (saved as a copy, so later edits to the character do not change this texture; '' clears);
+    match_style: also show the character's anchor to the image model as a style reference)."""
     v = {k: values[k] for k in ("description", "tile_size", "variants", "colours", "overlap", "style", "zoom",
-                                "shared_edges", "surface_maps", "surface_strength") if values.get(k) is not None}
-    for flag in ("shared_edges", "surface_maps"):
+                                "shared_edges", "surface_maps", "surface_strength", "match_style")
+         if values.get(k) is not None}
+    if values.get("match") is not None:
+        ref = str(values["match"]).strip()
+        v["match"], v["match_palette"] = (ref, match_palette(_match_job(job, ref))) if ref else ("", [])
+    for flag in ("shared_edges", "surface_maps", "match_style"):
         if flag in v:
             v[flag] = bool(v[flag])
     if "surface_strength" in v and not 0.25 <= float(v["surface_strength"]) <= 16:
@@ -367,6 +422,10 @@ def generate(job, client=None, seed: int | None = None, only: list[int] | None =
     raw_dir = job.stage_dir("01_anchor")
     job.stage_dir("02_facings")
     text = prompt(s["description"], s["style"])
+    tmpl, extra_vals = "anchor_still", {}
+    if s["match"] and s["match_style"]:
+        anchor = _match_job(job, s["match"]).root / "01_anchor" / "anchor.png"
+        tmpl, text, extra_vals = "facing_multiref", STYLE_REF + text, {"ref_images": [anchor]}
     rp = _report_path(job)
     rep = json.loads(rp.read_text()) if rp.exists() else {}
     variants = {int(k): v for k, v in (rep.get("variants") or {}).items()}
@@ -374,12 +433,13 @@ def generate(job, client=None, seed: int | None = None, only: list[int] | None =
     for k in [k for k in range(s["variants"]) if not only or k in only]:
         sd = base_seed + k
         raw, tmp = raw_dir / f"raw_{k}.png", raw_dir / f".raw_{k}_tmp"
-        prov = client.run_template("anchor_still", {"prompt": text, "seed": sd}, tmp)
+        prov = client.run_template(tmpl, {"prompt": text, "seed": sd, **extra_vals}, tmp)
         takes.stash(job, raw)
         Image.open(prov["files"][0]).convert("RGB").save(raw)
         shutil.rmtree(tmp, ignore_errors=True)
         variants[k] = {"seed": sd, **_process(job, k, s)}
-        job.log_provenance(f"01_anchor/raw_{k}.png", template="anchor_still", values={"prompt": text, "seed": sd})
+        job.log_provenance(f"01_anchor/raw_{k}.png", template=tmpl,
+                           values={"prompt": text, "seed": sd, **{k2: [str(x) for x in v2] for k2, v2 in extra_vals.items()}})
     variants = {k: v for k, v in variants.items() if k < s["variants"]}
     extra = _finish(job, s, variants)
     rep = {"settings": s, "prompt": text, "variants": {str(k): variants[k] for k in sorted(variants)}, **extra}
