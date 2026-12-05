@@ -71,7 +71,7 @@ the supported names and, in MCP, the HTTP methods and paths.
 | Asset production | `create-variant`, `stack-gifs`, `configure-effect`, `attach-effect`, `export-item` |
 | Camera and mirror policy | `project-camera`, `set-project-camera`, `job-camera`, `set-job-camera`, `set-mirror-policy` |
 | Motion library | `motions`, `add-motion`, `approve-motion` |
-| Queue | `queue`, `cancel-task`, `retry-task`, `clear-finished` |
+| Queue | `queue`, `cancel-task`, `retry-task`, `retry-failed`, `clear-finished` (body `only_failed` or `failed`) |
 
 ```powershell
 spritewaffle studio job --job knight/k1

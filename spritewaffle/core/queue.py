@@ -490,6 +490,20 @@ class Queue:
             raise ValueError(f"task {tid} is {t['status']}; only failed or cancelled tasks can be retried")
         return self.submit(t["job"], t["stage"], t["args"], t.get("profile"))
 
+    def retry_failed(self) -> dict:
+        """Queue every failed task again and drop the failed record, so pressing it twice doesn't double up.
+        A task whose job folder is gone (archived or deleted) is left as it is and counted as skipped."""
+        retried, skipped = [], 0
+        for t in self.list():
+            if t["status"] != "failed":
+                continue
+            if not Path(t["job"]).is_dir():
+                skipped += 1
+                continue
+            retried.append(self.submit(t["job"], t["stage"], t["args"], t.get("profile"))["id"])
+            self._path(t["id"]).unlink(missing_ok=True)
+        return {"retried": len(retried), "skipped": skipped, "ids": retried}
+
     def clear(self, statuses=("done", "cancelled")) -> int:
         """Delete finished task files (failed ones stay until retried or cleared explicitly)."""
         n = 0

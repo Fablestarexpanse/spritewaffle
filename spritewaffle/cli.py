@@ -877,9 +877,14 @@ def cmd_queue(a):
     elif a.sub == "cancel":
         print(_task_line(q.cancel(a.id)))
     elif a.sub == "retry":
-        print(_task_line(q.retry(a.id)))
+        if a.id == "failed":
+            r = q.retry_failed()
+            print(f"queued {r['retried']} failed tasks again" + (f"; {r['skipped']} skipped (their job is gone)" if r["skipped"] else ""))
+        else:
+            print(_task_line(q.retry(a.id)))
     elif a.sub == "clear":
-        print(f"removed {q.clear(('done', 'cancelled', 'failed') if a.failed else ('done', 'cancelled'))} finished tasks")
+        statuses = ("failed",) if a.only_failed else ("done", "cancelled", "failed") if a.failed else ("done", "cancelled")
+        print(f"removed {q.clear(statuses)} tasks")
 
 
 def cmd_worker(a):
@@ -1277,8 +1282,10 @@ def build() -> argparse.ArgumentParser:
     qpl.add_argument("--method", choices=("tara", "flow"), default="tara")
     qp.add_parser("list", help="list tasks").add_argument("--status", choices=("queued", "running", "done", "failed", "cancelled"))
     qp.add_parser("cancel", help="cancel a queued task").add_argument("id")
-    qp.add_parser("retry", help="queue a failed task again").add_argument("id")
-    qp.add_parser("clear", help="remove finished tasks").add_argument("--failed", action="store_true", help="failed ones too")
+    qp.add_parser("retry", help="queue a failed task again").add_argument("id", help="task id, or 'failed' for every failed task")
+    qc = qp.add_parser("clear", help="remove finished tasks")
+    qc.add_argument("--failed", action="store_true", help="failed ones too")
+    qc.add_argument("--only-failed", action="store_true", help="only the failed ones")
     for spp in qp.choices.values():
         spp.set_defaults(fn=cmd_queue)
     cmd("worker", cmd_worker, "run queued tasks (the web UI runs one itself)",

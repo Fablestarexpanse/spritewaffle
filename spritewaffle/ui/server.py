@@ -1485,7 +1485,14 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
 
     @app.post("/api/queue/clear")
     def clear(body: dict = Body(default={})):
-        return {"removed": queue.clear(("done", "cancelled", "failed") if body.get("failed") else ("done", "cancelled"))}
+        """Remove finished tasks; failed=true removes failed ones too, only_failed=true removes just those."""
+        statuses = ("failed",) if body.get("only_failed") else \
+            ("done", "cancelled", "failed") if body.get("failed") else ("done", "cancelled")
+        return {"removed": queue.clear(statuses)}
+
+    @app.post("/api/queue/retry_failed")
+    def retry_failed():
+        return queue.retry_failed()
 
     return app
 

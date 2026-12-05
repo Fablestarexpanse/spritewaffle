@@ -539,7 +539,8 @@
       <button data-f="all" class="on" aria-pressed="true">All</button><button data-f="active" aria-pressed="false">Active</button><button data-f="failed" aria-pressed="false">Failed</button>
     </div>
     <button class="ghost" id="qClear" title="Removes done and cancelled tasks (the worker also removes ones older than a week)">Clear finished</button>
-    <button class="ghost" id="qClearFailed" title="Removes failed tasks too; retry first any you still want">Clear failed too</button>
+    <button class="ghost" id="qRetryFailed" title="Queue every failed task again (GPU tasks render again)" hidden>Re-run failed</button>
+    <button class="ghost" id="qClearFailed" title="Removes the failed tasks from the list; their jobs are not touched" hidden>Clear failed</button>
   </div>
   <div id="tasks"></div>
 </div>
@@ -1037,6 +1038,8 @@ async function loadStatus() {
     toast("A task failed. Open Queue and select Failed to see details or retry.", true);
   }
   loadStatus.failed = q.failed;
+  for (const id of ["#qRetryFailed", "#qClearFailed"]) $(id).hidden = !q.failed;   // only when something failed
+  $("#qRetryFailed").textContent = q.failed ? `Re-run ${q.failed} failed` : "Re-run failed";
 }
 
 const projectStylePath = "/api/project/style";
@@ -3139,7 +3142,14 @@ $$("#qFilter button").forEach(b => b.onclick = () => {
   loadQueue();
 });
 $("#qClear").onclick = async () => { const r = await api("/api/queue/clear", {}); toast(`Removed ${r.removed} finished tasks`); loadQueue(); };
-$("#qClearFailed").onclick = async () => { const r = await api("/api/queue/clear", {failed: true}); toast(`Removed ${r.removed} finished and failed tasks`); loadQueue(); };
+$("#qClearFailed").onclick = async () => { const r = await api("/api/queue/clear", {only_failed: true}); toast(`Removed ${r.removed} failed task${r.removed === 1 ? "" : "s"}`); loadQueue(); loadStatus(); };
+$("#qRetryFailed").onclick = async () => {
+  const n = status.queue?.failed || 0;
+  if (!confirm(`Re-run ${n} failed task${n === 1 ? "" : "s"}? Each is queued again; GPU tasks render again.`)) return;
+  const r = await api("/api/queue/retry_failed", {});
+  toast(`Queued ${r.retried} again` + (r.skipped ? `; ${r.skipped} skipped because their job is gone` : ""));
+  loadQueue(); loadStatus();
+};
 window.addEventListener("hashchange", () => { fromHash(); poll([refreshAll]); });
 fromHash();
 loadProfileInfo().then(() => { lastSig = ""; });

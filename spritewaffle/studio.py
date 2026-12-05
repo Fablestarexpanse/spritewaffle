@@ -38,6 +38,7 @@ OPERATIONS = {
     "cancel-task": ("POST", "/api/queue/{tid}/cancel"),
     "retry-task": ("POST", "/api/queue/{tid}/retry"),
     "clear-finished": ("POST", "/api/queue/clear"),
+    "retry-failed": ("POST", "/api/queue/retry_failed"),
     "disk-use": ("GET", "/api/storage"),
     "delete-storage": ("POST", "/api/storage/delete"),
 }

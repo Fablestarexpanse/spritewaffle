@@ -331,7 +331,7 @@ comfyui/workflows/  the same workflows in editor format
 |---|---|
 | Header says *ComfyUI offline* | start ComfyUI; frame processing still works |
 | `doctor`: *model missing: …* | that model isn't in ComfyUI's model folders, or the template map points at a different file name |
-| A task failed | Queue panel → the error is on the task → **Retry** |
+| A task failed | Queue panel → the error is on the task → **Retry**; **Re-run N failed** / **Clear failed** act on all of them |
 | New job types or buttons missing after an update | restart `spritewaffle ui`: the server doesn't reload itself |
 | `another worker holds …` | only one worker per jobs folder; close the other UI/worker (a dead one's lock is taken over automatically) |
 | Clip came out frozen | handled: re-rendered without the last frame automatically (the action shows a note) |

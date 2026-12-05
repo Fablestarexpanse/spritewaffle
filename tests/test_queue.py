@@ -226,3 +226,21 @@ def test_task_without_profile_uses_the_jobs_profile(env, tmp_path):
     q.submit(job.root, "pixelize", {}, str(resolve(None).name))   # an explicit profile still wins
     Worker(q, poll=0.02, registry=reg).run_until_idle(timeout=10)
     assert sorted(seen) == sorted([104, resolve(None).cell_size])
+
+
+def test_retry_failed_requeues_once_and_skips_gone_jobs(env, tmp_path):
+    base, job, q = env
+    gone = Job.create("old", "j", base=tmp_path)
+    failed = []
+    for root in (job.root, job.root, gone.root):
+        t = q.submit(root, "action", {"n": 1})
+        t.update(status="failed", error="boom")
+        failed.append(q._put(t))
+    import shutil
+    shutil.rmtree(gone.root)                                   # archived or deleted since it failed
+    r = q.retry_failed()
+    assert (r["retried"], r["skipped"]) == (2, 1)
+    statuses = sorted(t["status"] for t in q.list())
+    assert statuses == ["failed", "queued", "queued"]          # the retried failures are gone, not duplicated
+    assert q.retry_failed()["retried"] == 0                    # pressing it again does nothing new
+    assert q.clear(("failed",)) == 1 and sorted(t["status"] for t in q.list()) == ["queued", "queued"]
