@@ -120,8 +120,8 @@ Ship the **`06_export/character/`** folder (or `06_export/tileset/`, `06_export/
   (`<name>_atlas_0.json`); frames carry their durations.
 - **Aseprite**: open the `.aseprite`; each animation is a tag.
 
-Using smooth (non-pixel) scaling or mip maps? Tick **power-of-two pages** and set **Extrude** to
-1-2 px before **Export character**, so neighbouring sprites don't bleed in.
+Using smooth (non-pixel) scaling or mip maps? Tick **power-of-two pages** and set **px of edge padding** to
+1-2 before **Export character**, so neighbouring sprites don't bleed in.
 
 ## Words you'll see
 
@@ -131,8 +131,9 @@ Using smooth (non-pixel) scaling or mip maps? Tick **power-of-two pages** and se
 | Anchor | The one approved picture everything else is drawn from. |
 | Facings | The eight directions (S, SE, E, NE, N, NW, W, SW). S faces the camera. |
 | Re-roll | Draw that one result again; the old one stays under Earlier takes. |
+| Drift | How far a facing's colours and height are from the anchor: *ok*, *check*, or *re-roll*. |
 | Profile | The sprite size and frame rates for a job (**Profile sizes…**). |
-| 12f / 24f | The two frame sets each animation is made in: 12 or 24 frames per loop. |
+| 12 / 24 per clip (12f / 24f) | The two frame sets each animation is made in: 12 or 24 frames per loop. |
 | Check freshness | Tells you whether the export still matches the current frames, or needs exporting again (*stale*). |
 | Wrap score | How seamless a texture tile is: about 1.0 is seamless. |
 | Manifest | A file listing every frame's view angle and foot point, for engines that blend between angles ([Directional sprites](Directional-Sprites.md)). |

@@ -20,16 +20,17 @@ Each asset lives in a job. Use **New asset** and choose its type.
 2. **Anchor** — describe it and generate, or import an image. Approve it when it's right:
    everything else is built from this one image. For a cast, make one *hero* first and pick it as
    the **style reference** for the others.
-3. **Facings** — generates the other 7 directions. The drift number compares each with the anchor
-   (green fine, amber borderline, red re-roll). Approve.
+3. **Facings** — generates the other 7 directions. Click a view to see it large beside S (the
+   anchor). Drift compares each with the anchor and says *ok*, *check* (borderline) or *re-roll*. Approve.
 4. **Animations** — tick facings × actions and queue them. W / NW / SW are mirrored from
    E / NE / SE (no render, exact pixels) unless you untick mirroring; idle/walk/run loop.
-   Click any result for QA details, re-render / re-process, or adding its clip to the motion library.
+   Click a clip to play it on the big stage; **Details** has QA, re-render / re-process, and adding
+   its clip to the motion library.
 5. **Export** — *Export character* writes one `.aseprite` with a tag per animation (Unity's 2D
    Aseprite Importer makes one clip each, plus an Animator Controller) and atlas pages for other
    engines: trimmed frames packed into PNGs no bigger than the page limit (default 4096), each with
    a TexturePacker JSON (Phaser, PixiJS, Godot importers) plus one SpriteWaffle JSON with fps, loop
-   and pivot per animation. *Engine flips W/NW/SW* leaves exact colour-only mirrors out of the atlas.
+   and pivot per animation. *Mirror W, NW, SW in the engine* leaves exact colour-only mirrors out of the atlas.
    Facings with depth or normal maps have their own atlas entries.
    Every file is downloadable from the same tab.
 
@@ -446,6 +447,8 @@ overhangs, gaps and uneven sides survive (a pine keeps its branch tiers). Method
 front/back/side/top outlines intersected; fine for boxy props, but hollows come out solid and the
 left side mirrors the right. The viewer spins the result (tilt, layer spacing, zoom); exports: slice
 strip + JSON for stacking engines, rotation sheet, spin and build-up GIFs, and `model.glb`.
+The outline views it drew wait for your review: **Show the views**, then **Approve views** (nothing
+downstream waits on it; it clears the job's "needs review").
 
 ### An existing clip → pixel art
 
@@ -568,7 +571,7 @@ Paths inside are relative, so copy the export folder anywhere in the Godot proje
 Godot 4.6: the knight's SpriteFrames loads with 64×64 frames and the right fps and loops, and a blob
 TileSet paints terrain with `set_cells_terrain_connect`. Paint the base terrain one cell beyond
 the area you care about; Godot leaves the outermost ring of a painted area empty when it has no
-painted neighbours to match. Mirrored animations the atlas leaves out (*engine flips W/NW/SW*)
+painted neighbours to match. Mirrored animations the atlas leaves out (*mirror W, NW, SW in the engine*)
 reuse their source frames and are listed in the scene's `flip_h` metadata.
 
 **Unity** (tiles and pixel art): Texture Type Sprite, Sprite Mode Multiple (grid by cell size),
@@ -589,10 +592,10 @@ single frames, GIF and APNG previews) are review files. Measured on `hare/courie
 **Atlas options** (Export tab, `export-character`, HTTP and MCP `export_character`):
 - *Page limit* 2048 for Unity's default import size.
 - *Power-of-two pages* (`--pot`) rounds pages up to 2^n, for older GPUs or mip maps.
-- *Extrude* (`--extrude 1-2`) repeats each sprite's edge pixels outward, so bilinear filtering or
+- *Edge padding* (`--extrude 1-2`) repeats each sprite's edge pixels outward, so bilinear filtering or
   mip maps don't pull in the neighbour. Pixel art on Point filtering doesn't need it.
 - The TexturePacker page files give each frame a `duration` (ms) and list every animation's fps,
-  loop and `flip_x_of` in `meta.animations`. With *engine flips W/NW/SW*, a flipped animation has no
+  loop and `flip_x_of` in `meta.animations`. With *mirror W, NW, SW in the engine*, a flipped animation has no
   frames of its own: play its `flip_x_of` animation mirrored.
 - Painted (RGBA) characters no longer write a colour list into the JSON (it was 5.6 MB for the
   hare); indexed pixel characters keep their `palette`.

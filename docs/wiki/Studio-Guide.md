@@ -45,13 +45,21 @@ On Windows, double-click `Launch_SpriteWaffle.bat` after
 installing into the repository's `.venv` to start the server and open the browser.
 
 Use **New asset** from any job, or select the SpriteWaffle logo to return home. **Jobs**
-opens the job browser. Press **/** to focus job search. Stage tabs lead the workflow,
+opens the job browser. Press **/** to focus job search; **Needs attention** shows jobs waiting for
+a review or with failed QA, and **Filters** holds sort, type, style and grouping (it says how many are
+on). The home screen lists what is **Waiting for you**. Stage tabs lead the workflow,
 and **Job settings** holds asset-specific configuration and archive.
+
+On Facings and Animations, a wide window shows the selected view or clip large on a stage beside
+the list, at whole-number zoom; narrower, clicking opens the viewer or the clip details instead.
+**Re-generate all** asks first (the current views are kept as earlier takes). Error messages stay
+until you close them.
 
 Open **Appearance** for Midnight, Slate, Forest, Light, OLED, or the system theme. You can
 change the accent color, interface scale, spacing, transitions, and the background behind
 transparent previews. These choices are stored in this browser for this local address.
 **Appearance → About** shows the installed version, official badge, and software license link.
+On a phone-width window, **Appearance…** sits in the **Project** menu.
 
 Open **Project → Style guide** to set an art style and game profile for new jobs. Add the
 target engine and any art direction notes you want to carry with each asset. In **New asset**,

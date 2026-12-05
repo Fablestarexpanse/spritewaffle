@@ -73,6 +73,8 @@ For a rigid prop (`asset_type="prop"`, anchor = straight front view, approved by
 `stack(character, job_id, height=24)` generates back/right/top views and carves them into
 `height` slices + turntable GIF + 8-angle rotation sheet; `regenerate_views=False` only rebuilds
 (seconds). Hollows come out solid and the left side mirrors the right: not for characters.
+The views it drew wait for review (`ortho`); show them, and `approve(stage="ortho")` only on the
+human's yes. Nothing downstream waits on it.
 
 ## Reading QA
 
