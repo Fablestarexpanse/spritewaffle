@@ -1224,7 +1224,9 @@ function bindGuide(j) {
   };
 }
 
-async function showNew(type = "character") {
+// From the home page's "New <type>" buttons the type is already chosen, so the dialog skips the type grid
+// (Ronan 2026-12-05: "a repeat of the front page"); the header's New asset… still asks.
+async function showNew(type = "character", chosen = false) {
   const d = $("#dlg");
   const {style: guide, styles: art, profiles} = await api(projectStylePath + projQuery());
   if (d.open) return;
@@ -1234,9 +1236,9 @@ async function showNew(type = "character") {
   const usable = profileInfo.filter(p => !p.error), standard = usable.filter(p => p.builtin), saved = usable.filter(p => !p.builtin);
   const order = assetTypes();
   if (!order.includes(type)) type = order[0];
-  d.innerHTML = `<h2>New asset <span class="spacer"></span><button class="ghost" id="nClose">Close</button></h2>
-    ${named() ? `<p class="hint" style="margin-top:0">In project <b>${esc(proj)}</b>.</p>` : ""}
-    <div class="types" role="radiogroup" aria-label="Asset type">${order.map(t => `<label><input type="radio" name="nType" value="${t}" ${t === type ? "checked" : ""}>
+  d.innerHTML = `<h2><span id="nTitle">${chosen ? `New ${esc(typeLabel(type))}` : "New asset"}</span> <span class="spacer"></span><button class="ghost" id="nClose">Close</button></h2>
+    <p class="hint" style="margin-top:0">${named() ? `In project <b>${esc(proj)}</b>. ` : ""}${chosen ? `${esc(TYPES[type]?.help || "")} <button class="ghost" type="button" id="nOtherType">Other type…</button>` : ""}</p>
+    <div class="types" role="radiogroup" aria-label="Asset type" ${chosen ? "hidden" : ""}>${order.map(t => `<label><input type="radio" name="nType" value="${t}" ${t === type ? "checked" : ""}>
       <b>${esc(typeLabel(t))}</b><small>${esc(TYPES[t]?.help || "")}</small></label>`).join("")}</div>
     <div class="row" style="margin-top:14px">
       <label class="field" style="flex:1;min-width:200px"><span>Name</span><input id="nName" placeholder="e.g. knight, red_cape, human"></label>
@@ -1259,7 +1261,9 @@ async function showNew(type = "character") {
     const tiles = $('input[name="nType"]:checked').value === "tileset";
     $$('[data-generation-option]').forEach(field => field.hidden = tiles);
   };
-  $$('input[name="nType"]').forEach(input => input.onchange = showOptions);
+  $$('input[name="nType"]').forEach(input => input.onchange = () => { showOptions(); $("#nTitle").textContent = "New asset"; });
+  if ($("#nOtherType")) $("#nOtherType").onclick = () => { $(".types", d).hidden = false; $("#nOtherType").remove(); };
+  if (chosen) setTimeout(() => $("#nName").focus());
   const custom = () => {
     const on = $('input[name="nSize"]:checked')?.value === "__custom", h = +$("#nH").value, c = +$("#nC").value;
     $("#nCustom").hidden = !on;
@@ -2791,7 +2795,7 @@ function renderHome() {
       <button class="ghost" id="openSample" title="A finished pixel knight to look around every tab before rendering anything">Open the sample</button></p>
     <p>Import artwork you already have, or generate a starting image with local ComfyUI.</p>
     ${!status.comfy || status.comfy.ok ? "" : '<p class="warn">ComfyUI is offline. You can still edit and export existing assets.</p>'}</div>`;
-  $$("[data-new]").forEach(b => b.onclick = () => showNew(b.dataset.new));
+  $$("[data-new]").forEach(b => b.onclick = () => showNew(b.dataset.new, true));
   if ($("#quickChar")) $("#quickChar").onclick = showQuickCharacter;
   if ($("#openSample")) $("#openSample").onclick = async () => { const r = await api("/api/sample", {}); await loadJobs(); if (r.open) location.hash = r.open; };
 }
