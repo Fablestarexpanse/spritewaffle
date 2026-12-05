@@ -317,7 +317,8 @@ jobs/<character>/<job_id>/
   04_pixel/   05_qa/       06_export/  (character/, stack/, <facing>/<action>/<12f|24f>/)
 jobs/_queue/        background tasks        jobs/_library/motions/   motion library
 jobs/_archive/      archived jobs (move one back to restore it)
-profiles/           game profiles (cell size, sprite height, palette, fps per action, ...)
+profiles/           your saved game profiles (cell size, sprite height, palette, fps per action, ...);
+                    the standard sizes std-16 … std-128 and default (48 px in a 64 px cell) are built in
 templates/          ComfyUI workflows (API format) + parameter maps
 comfyui/workflows/  the same workflows in editor format
 ```

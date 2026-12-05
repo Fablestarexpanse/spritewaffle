@@ -210,11 +210,13 @@ def cmd_doctor(a):
 
 
 def cmd_profile(a):
-    from .core.profile import list_all
+    from .core.profile import STANDARD, list_all
     if a.sub == "list":
+        for n, (cell, height) in STANDARD.items():
+            print(f"{n:<10} standard: {height} px tall in a {cell} px cell" + ("  (built-in default)" if n == "default" else ""))
         for n in list_all():
-            print(n)
-        print("(default)  built-in, used when a job has no profile")
+            if n not in STANDARD:
+                print(n)
     elif a.sub == "show":
         from dataclasses import asdict
         _print(asdict(resolve(a.name)))

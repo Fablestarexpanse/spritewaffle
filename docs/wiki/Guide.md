@@ -132,7 +132,7 @@ Using smooth (non-pixel) scaling or mip maps? Tick **power-of-two pages** and se
 | Facings | The eight directions (S, SE, E, NE, N, NW, W, SW). S faces the camera. |
 | Re-roll | Draw that one result again; the old one stays under Earlier takes. |
 | Drift | How far a facing's colours and height are from the anchor: *ok*, *check*, or *re-roll*. |
-| Profile | The sprite size and frame rates for a job (**Profile sizes…**). |
+| Size / profile | How tall the sprite is and the cell it sits in, plus palette size and frame rates. **New asset** shows the standard sizes (16 to 128 px tall) as a grey mannequin at 1×, your saved profiles, and **Custom…**; change a job's later in **Job settings → Profile sizes…**. |
 | 12 / 24 per clip (12f / 24f) | The two frame sets each animation is made in: 12 or 24 frames per loop. |
 | Check freshness | Tells you whether the export still matches the current frames, or needs exporting again (*stale*). |
 | Wrap score | How seamless a texture tile is: about 1.0 is seamless. |

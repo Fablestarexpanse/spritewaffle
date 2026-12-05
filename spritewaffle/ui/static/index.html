@@ -417,6 +417,22 @@
   @media (prefers-reduced-motion: no-preference) { .sk { animation: sk 1.2s ease-in-out infinite alternate; } }
   @keyframes sk { to { opacity: .55; } }
   .empty h2 { justify-content: center; font-size: 1.43rem; color: var(--text); }
+  .sizes { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; contain: inline-size; }
+  .sizes h4 { margin: 8px 0 2px; font-size: .79rem; font-weight: 400; color: var(--muted); }
+  .sizes legend { padding: 0; margin-bottom: 4px; }
+  .size-row { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; padding: 2px 2px 6px; }
+  .size-card { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; cursor: pointer;
+    padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel2); text-align: center; }
+  .size-card:hover { border-color: var(--muted); }
+  .size-card:has(input:checked) { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+  .size-card:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
+  .size-card input { position: absolute; opacity: 0; pointer-events: none; }
+  .size-card img { image-rendering: pixelated; object-fit: none; object-position: center bottom; outline: 1px dashed var(--line); outline-offset: -1px; background: var(--preview-color); }
+  .size-card b { font-size: .86rem; } .size-card small { font-size: .79rem; color: var(--muted); }
+  .size-card .custom-box { width: 48px; height: 48px; display: grid; place-items: center; font-size: 1.4rem; color: var(--muted);
+    outline: 1px dashed var(--line); outline-offset: -1px; }
+  .size-custom { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 8px; }
+  .size-custom input { width: 6rem; }
   .waiting { max-width: 30rem; margin: 0 auto 18px; text-align: start; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; background: var(--panel); }
   .proj-now { margin: 0 0 6px; font-size: .86rem; display: flex; gap: 6px; align-items: baseline; }
   .proj-now b { overflow-wrap: anywhere; } .proj-now button { margin-inline-start: auto; }
@@ -831,7 +847,7 @@ async function showNewAction(a, o) {
 
 // --- profile editor: cell size, sprite height, palette, fps ----------------------------------
 async function showProfiles(name, note = "") {
-  const d = $("#dlg"), all = await api("/api/profiles");
+  const d = $("#dlg"), all = profileInfo = await api("/api/profiles");
   const p = all.find(x => x.name === name) || all[0];
   const mult = job.style === "pixel" ? 1 : 4;
   const nClips = (job.actions || []).filter(a => a.sets["12f"].preview).length;
@@ -842,7 +858,7 @@ async function showProfiles(name, note = "") {
     ${opts.map(o => `<option ${String(o) === String(p[k]) ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
   d.innerHTML = `<h2>Sizes & profile <span class="spacer"></span><button class="ghost" id="pfClose">Close</button></h2>
     ${note ? `<p class="ok-note">${esc(note)}</p>` : ""}
-    <div class="row"><label>Profile <select id="pfPick">${all.map(x => `<option ${x.name === p.name ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+    <div class="row"><label>Profile <select id="pfPick">${all.map(x => `<option value="${esc(x.name)}" ${x.name === p.name ? "selected" : ""}>${esc(profileLabel(x.name))}</option>`).join("")}</select></label>
       <span class="muted">${p.builtin ? "built-in: change the values, then save a copy under a new name · " : ""}used by ${p.used_by.length} job${p.used_by.length === 1 ? "" : "s"}</span>
       ${p.used_by.length ? `<details class="muted" id="pfUsedBy"><summary>Show jobs</summary><ul style="margin:4px 0 0 1.2em;columns:2">${p.used_by.map(u => `<li>${esc(u)}</li>`).join("")}</ul></details>` : ""}</div>
     ${p.error ? `<p class="warn">${esc(p.error)}</p>` : `
@@ -1024,9 +1040,27 @@ async function loadStatus() {
 }
 
 const projectStylePath = "/api/project/style";
+// Sizes: every profile with its cell and sprite height (standard sizes first, then saved ones).
+let profileInfo = [];
+async function loadProfileInfo() { profileInfo = await api("/api/profiles"); return profileInfo; }
+const sizeText = p => p ? `${p.sprite_height_px} px tall, ${p.cell_size} px cell` : "";
+const profileLabel = name => {
+  const p = profileInfo.find(x => x.name === name);
+  return !p || p.error ? name : p.builtin ? sizeText(p) + (name === "default" ? " (built-in)" : "") : `${name}: ${sizeText(p)}`;
+};
+const sizePng = (h, c) => `/api/sizes/${h}/${c}.png`;
+// at 1x, cropped at the sides to the figure (the height is the point), so seven sizes fit in one row
+const sizeWidth = p => Math.min(p.cell_size, Math.max(28, Math.ceil(p.sprite_height_px * .5) + 8));
+function sizeCard(p, checked, note = "") {
+  return `<label class="size-card" title="${esc(p.builtin ? sizeText(p) : `${p.name}: ${sizeText(p)}`)}">
+    <input type="radio" name="nSize" value="${esc(p.name)}" ${checked ? "checked" : ""}>
+    <img src="${sizePng(p.sprite_height_px, p.cell_size)}" width="${sizeWidth(p)}" height="${p.cell_size}" alt="">
+    <b>${p.builtin ? `${p.sprite_height_px} px` : esc(p.name)}</b><small>${p.builtin ? `${p.cell_size} px cell` : `${p.sprite_height_px} px · ${p.cell_size} cell`}</small>
+    ${note ? `<small>${note}</small>` : ""}</label>`;
+}
 const ownNote = (what, state) => named() ? `<b>${esc(proj)}</b> ${state.own ? `has its own ${what}.` : `uses the shared ${what} until you save one for it.`}` : "";
 const artOptions = entries => entries.map(s => `<option value="${esc(s.name)}">${esc(s.label)}</option>`).join("");
-const profileOptions = names => names.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+const profileOptions = names => names.map(name => `<option value="${esc(name)}">${esc(profileLabel(name))}</option>`).join("");
 
 // palette presets (pixel/presets.py): classic hardware / community palettes and SpriteWaffle's own ramps
 let palettePresets = null;
@@ -1075,14 +1109,14 @@ async function showProjectStyle() {
   const state = await api(projectStylePath + projQuery());
   const dialog = $("#projectStyleDialog"), form = $("#projectStyleForm"), fields = form.elements;
   if (dialog.open) return;
-  const names = [...state.profiles];
+  await loadProfileInfo();
+  const names = state.profiles.filter(n => n !== "default");
   const savedProfile = state.style.default_profile;
-  if (savedProfile === "default" && !names.includes("default")) names.push("default");
   fields.default_style.innerHTML = '<option value="">Built-in style (Pixel art)</option>' + artOptions(state.styles);
-  fields.default_profile.innerHTML = '<option value="">Built-in sizes</option>' + profileOptions(names);
+  fields.default_profile.innerHTML = `<option value="">${esc(profileLabel("default"))}</option>` + profileOptions(names);
   const unavailable = savedProfile && !names.includes(savedProfile);
   if (unavailable) fields.default_profile.add(new Option(`${savedProfile} (unavailable)`, savedProfile));
-  for (const [key, value] of Object.entries(state.style)) fields[key].value = value ?? "";
+  for (const [key, value] of Object.entries(state.style)) fields[key].value = (key === "default_profile" && value === "default" ? "" : value) ?? "";
   const error = $("#projectStyleError"), save = $("#projectStyleSave");
   error.textContent = unavailable ? `Choose a replacement for the unavailable profile ${savedProfile}.` : "";
   error.hidden = !unavailable;
@@ -1195,7 +1229,9 @@ async function showNew(type = "character") {
   const {style: guide, styles: art, profiles} = await api(projectStylePath + projQuery());
   if (d.open) return;
   const projectArt = art.find(s => s.name === (guide.default_style || "pixel"))?.label || "Pixel art";
-  const projectProfile = guide.default_profile || "Built-in sizes";
+  await loadProfileInfo();
+  const projectProfile = guide.default_profile || "default";
+  const usable = profileInfo.filter(p => !p.error), standard = usable.filter(p => p.builtin), saved = usable.filter(p => !p.builtin);
   const order = assetTypes();
   if (!order.includes(type)) type = order[0];
   d.innerHTML = `<h2>New asset <span class="spacer"></span><button class="ghost" id="nClose">Close</button></h2>
@@ -1205,8 +1241,17 @@ async function showNew(type = "character") {
     <div class="row" style="margin-top:14px">
       <label class="field" style="flex:1;min-width:200px"><span>Name</span><input id="nName" placeholder="e.g. knight, red_cape, human"></label>
       <label class="field" data-generation-option style="min-width:0"><span>Style</span><select id="nStyle"><option value="">Project default (${esc(projectArt)})</option>${artOptions(art)}</select></label>
-      <label class="field" data-generation-option style="min-width:0"><span>Profile (sizes)</span><select id="nProfile"><option value="">Project default (${esc(projectProfile)})</option><option value="__builtin">Built-in sizes</option>${profileOptions(profiles)}</select></label>
     </div>
+    <fieldset class="sizes" data-generation-option><legend>Size <span class="muted">(how tall the sprite is, in the cell it is drawn in; shown at 1×)</span></legend>
+      <div role="radiogroup" aria-label="Size"><div class="size-row">${standard.map(p => sizeCard(p, p.name === projectProfile, p.name === projectProfile ? "project default" : "")).join("")}
+        <label class="size-card"><input type="radio" name="nSize" value="__custom"><span class="custom-box" aria-hidden="true">+</span><b>Custom…</b><small>your own</small></label></div>
+      ${saved.length ? `<h4>Your saved profiles</h4><div class="size-row">${saved.map(p => sizeCard(p, p.name === projectProfile, p.name === projectProfile ? "project default" : "")).join("")}</div>` : ""}</div>
+      <div class="size-custom" id="nCustom" hidden>
+        <label class="field"><span>Sprite height (px)</span><input type="number" id="nH" min="4" max="1022" value="48"></label>
+        <label class="field"><span>Cell size (px)</span><input type="number" id="nC" min="8" max="1024" value="64"></label>
+        <img id="nCustomPrev" alt="" style="image-rendering:pixelated;outline:1px dashed var(--line)">
+        <span class="hint">Saved as a profile named h&lt;height&gt;-c&lt;cell&gt; so you can reuse it.</span></div>
+    </fieldset>
     <p id="nError" class="muted" role="alert" hidden></p>
     <div class="row" style="margin-top:14px"><button class="primary" id="nCreate">Create asset</button></div>`;
   $("#nClose").onclick = () => d.close();
@@ -1215,15 +1260,28 @@ async function showNew(type = "character") {
     $$('[data-generation-option]').forEach(field => field.hidden = tiles);
   };
   $$('input[name="nType"]').forEach(input => input.onchange = showOptions);
+  const custom = () => {
+    const on = $('input[name="nSize"]:checked')?.value === "__custom", h = +$("#nH").value, c = +$("#nC").value;
+    $("#nCustom").hidden = !on;
+    if (on && h >= 4 && h <= c - 2 && c <= 1024) Object.assign($("#nCustomPrev"), {src: sizePng(h, c), width: c, height: c});
+  };
+  $$('input[name="nSize"]').forEach(input => input.onchange = custom);
+  $("#nH").onchange = $("#nC").onchange = custom;
   showOptions();
   const create = async () => {
     const name = $("#nName").value.trim(), t = $('input[name="nType"]:checked').value;
     const error = $("#nError");
     if (!name) { error.textContent = "Enter a name for this asset."; error.hidden = false; $("#nName").focus(); return; }
-    const style = $("#nStyle").value, profile = $("#nProfile").value;
+    const style = $("#nStyle").value;
+    let profile = $('input[name="nSize"]:checked')?.value || projectProfile;
     const payload = {character: name, asset_type: t, ...(named() ? {project: proj} : {})};
     if (style && t !== "tileset") payload.style = style;
-    if (profile && t !== "tileset") payload.profile = profile === "__builtin" ? null : profile;
+    if (profile === "__custom" && t !== "tileset") {
+      const h = +$("#nH").value, c = +$("#nC").value;
+      try { profile = (await api("/api/profiles", {name: `h${h}-c${c}`, cell_size: c, sprite_height_px: h}, {announceErrors: false})).name; await loadProfileInfo(); }
+      catch (err) { error.textContent = err.message; error.hidden = false; $("#nH").focus(); return; }
+    }
+    if (profile !== projectProfile && t !== "tileset") payload.profile = profile === "default" ? null : profile;
     const button = $("#nCreate");
     if (button.disabled) return;
     button.disabled = true;
@@ -1583,8 +1641,8 @@ function renderJob() {
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
       <summary>Job settings</summary>
       ${["tileset", "texture"].includes(j.asset_type) ? "" : `<div class="jobsettings-fields" style="margin-top:.65rem">
-      <label class="field">Game profile <select id="jProfile"><option value="">Built-in defaults</option>
-        ${status.profiles.map(p => `<option ${p === j.inputs.profile ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
+      <label class="field">Size (game profile) <select id="jProfile">
+        ${status.profiles.map(p => `<option value="${p === "default" ? "" : esc(p)}" ${p === (j.inputs.profile || "default") ? "selected" : ""}>${esc(profileLabel(p))}</option>`).join("")}</select></label>
       ${itemReady ? "" : `<label class="field" title="Art style for new generations; generate a new anchor after switching">Art style
         <select id="jStyle">${status.styles.map(s => `<option value="${esc(s.name)}" ${s.name === j.style ? "selected" : ""}>${esc(s.label)}</option>`).join("")}</select></label>
       <label class="field" title="Template: fixed wording. AI: Qwen3-VL 4B looks at your character and writes the descriptions and motion (checked, falls back to the template)">Prompt writer
@@ -3080,6 +3138,7 @@ $("#qClear").onclick = async () => { const r = await api("/api/queue/clear", {})
 $("#qClearFailed").onclick = async () => { const r = await api("/api/queue/clear", {failed: true}); toast(`Removed ${r.removed} finished and failed tasks`); loadQueue(); };
 window.addEventListener("hashchange", () => { fromHash(); poll([refreshAll]); });
 fromHash();
+loadProfileInfo().then(() => { lastSig = ""; });
 poll([refreshAll]);
 // Polling survives a stopped server: show it once in the header instead of throwing every 2.5 s.
 let offline = false;

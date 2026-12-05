@@ -145,6 +145,29 @@ def mesh(body: str, action: str, t: float) -> tuple[np.ndarray, np.ndarray, np.n
     return pos, col, np.concatenate(F)
 
 
+def still(height_px: int, cell_px: int, facing: str = "S", body: str = "adult"):
+    """The grey mannequin standing in a cell, `height_px` tall: a size preview (RGBA PIL image, 1 px per
+    sprite pixel, feet 1 px above the cell's bottom, centred)."""
+    from PIL import Image
+
+    from ..stack import mesh3d
+    if body not in BODIES or facing not in FACING_YAW or not 4 <= height_px <= cell_px - 2:
+        raise ValueError("unknown body or facing, or the height does not fit the cell")
+    pos, col, faces = mesh(body, "idle", 0.0)
+    rgb = mesh3d.view(pos, col, faces, FACING_YAW[facing], 0.0, size=512, frac=0.45, foot=0.5 + 0.45 / 2,
+                      samples=250_000, work=512)
+    keyed = (rgb[..., 1] > 200) & (rgb[..., 0] < 80) & (rgb[..., 2] < 80)        # flat #00FF00 behind it
+    ys, xs = np.nonzero(~keyed)
+    rgba = np.dstack([rgb, np.where(keyed, 0, 255).astype(np.uint8)])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    figure = Image.fromarray(rgba, "RGBA")
+    width = max(1, round(figure.width * height_px / figure.height))
+    small = np.array(figure.resize((width, height_px), Image.Resampling.BOX))
+    small[..., 3] = np.where(small[..., 3] >= 128, 255, 0)                     # hard pixel edges
+    cell = Image.new("RGBA", (cell_px, cell_px))
+    cell.paste(Image.fromarray(small, "RGBA"), ((cell_px - width) // 2, cell_px - 1 - height_px))
+    return cell
+
+
 def render_clip(dest: str | Path, action: str, facing: str = "S", body: str = "adult", elevation: float = 0.0,
                 frames: int = 56, fps: int = 24, size: int = 512, frac: float = 0.45) -> Path:
     """Write the driving clip (mp4, grey mannequin on #00FF00). The root and scale are fixed from the

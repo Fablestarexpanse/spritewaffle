@@ -114,7 +114,7 @@ def style(base: Path, name: str | None = None) -> dict:
 
 
 def _check_profile(name: str) -> None:
-    if name != "default" and (name.endswith(".json") or name not in profile.list_all()):
+    if name.endswith(".json") or name not in profile.names():
         raise ValueError(f"Project default game profile '{name}' is unavailable. Choose an installed profile in Project style.")
     try:
         profile.resolve(name)

@@ -75,8 +75,8 @@ def save_named(name: str, fields: dict, profiles_dir: Path | None = None) -> Gam
     import re
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,39}", name or ""):
         raise ValueError("profile name: lowercase letters, digits, - and _ (max 40)")
-    if name == "default":
-        raise ValueError("'default' is the built-in profile; save under another name")
+    if name in STANDARD:
+        raise ValueError(f"'{name}' is a standard size; save under another name")
     d = Path(profiles_dir) if profiles_dir else paths.profiles()
     p = d / f"{name}.json"
     base = asdict(GameProfile.load(p)) if p.exists() else asdict(GameProfile(name=name))
@@ -103,11 +103,25 @@ def list_all(profiles_dir: Path | None = None) -> list[str]:
     return sorted(p.stem for p in d.glob("*.json")) if d.is_dir() else []
 
 
+# Standard sizes (Ronan 2026-12-05: "clearly show us standard sizes or an option for custom"): the sprite's
+# height and the cell it sits in, smallest to largest. 48 in 64 is the built-in default. Everything else
+# (palette, outline, fps) is the default profile's. Read-only, like "default"; a profiles/<name>.json wins.
+STANDARD = {"std-16": (24, 16), "std-24": (32, 24), "std-32": (48, 32), "default": (64, 48),
+            "std-64": (96, 64), "std-96": (128, 96), "std-128": (160, 128)}
+
+
+def names(profiles_dir: Path | None = None) -> list[str]:
+    """Every profile a job can use: the standard sizes in size order, then the saved ones."""
+    saved = list_all(profiles_dir)
+    return [*STANDARD, *(n for n in saved if n not in STANDARD)]
+
+
 def resolve(name_or_path: str | None, profiles_dir: Path | None = None) -> GameProfile:
     """Load a profile by file path or by name from profiles/; default profile when None."""
-    if not name_or_path or name_or_path == "default" and not (
-            (Path(profiles_dir) if profiles_dir else paths.profiles()) / "default.json").exists():
-        return GameProfile(name="default")          # the built-in one `profile list` shows
+    if not name_or_path or name_or_path in STANDARD and not (
+            (Path(profiles_dir) if profiles_dir else paths.profiles()) / f"{name_or_path}.json").exists():
+        cell, height = STANDARD[name_or_path or "default"]
+        return GameProfile(name=name_or_path or "default", cell_size=cell, sprite_height_px=height)
     p = Path(name_or_path)
     if p.suffix == ".json" and p.exists():
         return GameProfile.load(p)

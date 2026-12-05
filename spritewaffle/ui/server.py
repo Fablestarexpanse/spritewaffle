@@ -6,9 +6,11 @@ The queue worker runs in-process while the server is up.
 """
 from __future__ import annotations
 
+import io
 import json
 import re
 import time
+from functools import lru_cache
 from base64 import b64decode
 from binascii import Error as Base64Error
 from contextlib import asynccontextmanager
@@ -17,14 +19,14 @@ from io import BytesIO
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .. import __version__, paths
 from ..core import fsutil, generate, job_palette, object_templates, processing, project, project_references, tilemap, tileset, timeline
 from ..core import motion as motion_lib
 from ..core.job import Job
-from ..core.profile import list_all as list_profiles, resolve
+from ..core.profile import STANDARD, names as list_profiles, resolve
 from ..core.queue import Queue, Worker
 from ..prompts import builder, styles
 
@@ -63,6 +65,14 @@ def _anchor_upload(job: Job, encoded: str) -> Path:
     source = folder / (sha256(data).hexdigest() + suffix)
     fsutil.write_bytes(source, data)
     return source
+
+
+@lru_cache(maxsize=64)
+def _size_png(height: int, cell: int) -> bytes:
+    from ..core import mannequin
+    buf = io.BytesIO()
+    mannequin.still(height, cell).save(buf, "PNG")
+    return buf.getvalue()
 
 
 def plain_facing_warning(w: str) -> str:
@@ -854,7 +864,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
 
     @app.get("/api/profiles")
     def profiles_full():
-        """Every profile with its settings and which jobs use it ('default' = built-in, read-only)."""
+        """Every profile with its settings and which jobs use it (standard sizes are built-in, read-only)."""
         from dataclasses import asdict
         used: dict[str, list[str]] = {}
         for jj in base.glob("*/*/job.json"):
@@ -863,14 +873,23 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             prof = (read_json(jj) or {}).get("inputs", {}).get("profile") or "default"
             used.setdefault(prof, []).append(f"{jj.parent.parent.name}/{jj.parent.name}")
         out = []
-        for name in ["default"] + list_profiles():
+        for name in list_profiles():
             try:
-                p = asdict(resolve(None if name == "default" else name))
+                p = asdict(resolve(name))
             except (FileNotFoundError, ValueError, TypeError) as e:
                 out.append({"name": name, "error": str(e), "used_by": used.get(name, [])})
                 continue
-            out.append(p | {"name": name, "builtin": name == "default", "used_by": sorted(used.get(name, []))})
+            out.append(p | {"name": name, "builtin": name in STANDARD, "used_by": sorted(used.get(name, []))})
         return out
+
+    @app.get("/api/sizes/{height}/{cell}.png")
+    def size_preview(height: int, cell: int):
+        """The grey mannequin at a sprite height in a cell (1 px per sprite pixel), for the size pickers."""
+        try:
+            return Response(_size_png(height, cell), media_type="image/png",
+                            headers={"Cache-Control": "max-age=86400"})
+        except ValueError as error:
+            bad(error)
 
     @app.post("/api/profiles")
     def profile_save(body: dict = Body(...)):

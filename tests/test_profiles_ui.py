@@ -33,7 +33,9 @@ def test_editor_api_lists_saves_and_switches_job(tmp_path, monkeypatch):
     Job.create("hero", "j", base=tmp_path / "jobs")
     with TestClient(create_app(tmp_path / "jobs", worker=False)) as c:
         ps = c.get("/api/profiles").json()
-        assert ps[0]["name"] == "default" and ps[0]["builtin"] and ps[0]["used_by"] == ["hero/j"]
+        default = next(p for p in ps if p["name"] == "default")
+        assert default["builtin"] and default["used_by"] == ["hero/j"] and (default["cell_size"], default["sprite_height_px"]) == (64, 48)
+        assert [p["sprite_height_px"] for p in ps if p["builtin"]] == [16, 24, 32, 48, 64, 96, 128]
         r = c.post("/api/profiles", json={"name": "wide", "cell_size": 96, "sprite_height_px": 64, "use_for": "hero/j"})
         assert r.status_code == 200 and r.json()["cell_size"] == 96
         assert c.get("/api/jobs/hero/j").json()["inputs"]["profile"] == "wide"
@@ -82,3 +84,20 @@ def test_sprite_wider_than_the_cell_is_reported():
     wide = Placement(1.0, (0, 0, 77, 49), (-13, 14), (32.0, 63.0))      # side-on cat in a 64 px cell
     w = stages._fit_warnings(wide, 64, 64)
     assert any(x.startswith("cut off: 13px of the sides") and "a 96px profile cell" in x for x in w)
+
+
+def test_standard_sizes_resolve_refuse_overwrite_and_preview(tmp_path, monkeypatch):
+    from spritewaffle.core import mannequin
+    from spritewaffle.core.profile import save_named
+    monkeypatch.setenv("SPRITEWAFFLE_HOME", str(tmp_path))
+    assert (resolve("std-32").cell_size, resolve("std-32").sprite_height_px) == (48, 32)
+    with pytest.raises(ValueError, match="standard size"):
+        save_named("std-32", {"cell_size": 40}, tmp_path / "profiles")
+    im = mannequin.still(32, 48)                       # feet 1 px above the cell bottom, exactly 32 px tall
+    box = im.getbbox()
+    assert im.size == (48, 48) and box[3] == 47 and box[3] - box[1] == 32
+    with TestClient(create_app(tmp_path / "jobs", worker=False)) as c:
+        r = c.get("/api/sizes/32/48.png")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+        assert c.get("/api/sizes/60/48.png").status_code == 400        # taller than its cell
+        assert c.post("/api/jobs", json={"character": "tiny", "profile": "std-16"}).status_code == 200
