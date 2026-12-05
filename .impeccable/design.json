@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T09:30:00Z",
+  "title": "Design System: SpriteWaffle",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 8px 30px #0006",
+        "purpose": "Menus, toasts and dialogs only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "skeleton-pulse",
+        "value": "1.2s ease-in-out infinite alternate (opacity to .55)",
+        "purpose": "Opening a job; only under prefers-reduced-motion: no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stage",
+        "value": "900px (pane container)"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "table-scroll",
+        "value": "600px"
+      },
+      {
+        "name": "narrow",
+        "value": "420px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Approve facings</button>",
+      "css": ".ds-btn-primary{background:var(--accent,#ffcb42);color:var(--accent-ink,#22102e);border:1px solid var(--accent,#ffcb42);border-radius:6px;padding:.43em .85em;font:inherit;font-weight:600;cursor:pointer}.ds-btn-primary:focus-visible{outline:2px solid var(--link,#dbb4ff);outline-offset:2px}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action.",
+      "html": "<button class=\"ds-btn\">Re-roll</button>",
+      "css": ".ds-btn{background:var(--panel2,#281c37);color:var(--text,#fbf4ff);border:1px solid var(--line,#493956);border-radius:6px;padding:.43em .85em;font:inherit;cursor:pointer}.ds-btn:hover{border-color:var(--muted,#c1b2cc)}.ds-btn:focus-visible{outline:2px solid var(--link,#dbb4ff);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary tools.",
+      "html": "<button class=\"ds-btn-ghost\">Turntable…</button>",
+      "css": ".ds-btn-ghost{background:transparent;color:var(--muted,#c1b2cc);border:1px solid transparent;border-radius:6px;padding:.43em .85em;font:inherit;cursor:pointer}.ds-btn-ghost:hover{border-color:var(--muted,#c1b2cc)}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "State with word and colour.",
+      "html": "<span class=\"ds-badge\">approved</span>",
+      "css": ".ds-badge{font-size:.79rem;padding:1px 8px;border-radius:99px;background:var(--panel2,#281c37);color:var(--ok,#73d997);border:1px solid color-mix(in srgb,var(--ok,#73d997) 45%,transparent)}"
+    },
+    {
+      "name": "Sprite Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A view or clip: preview on checkerboard, label row, actions.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-pix\"></div><b>NE</b> <span class=\"ds-ok\">drift 0.18 · ok</span></div>",
+      "css": ".ds-card{background:var(--panel2,#281c37);border:1px solid var(--line,#493956);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;width:160px}.ds-pix{aspect-ratio:1;border-radius:4px;background:#130d1e repeating-conic-gradient(#8884 0 25%,transparent 0 50%) 0 0/16px 16px}.ds-ok{color:var(--ok,#73d997);font-size:.86rem}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search jobs\">",
+      "css": ".ds-input{background:var(--bg,#130d1e);color:var(--text,#fbf4ff);border:1px solid var(--line,#493956);border-radius:6px;padding:.43em .6em;font:inherit}.ds-input:focus-visible{outline:2px solid var(--link,#dbb4ff);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Light Table",
+    "rules": [
+      {
+        "name": "The One Gold Rule",
+        "body": "At most one Waffle Gold button is visible per screen region; the header's New asset… is a normal button so a step's own primary stands out.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word-and-Colour Rule",
+        "body": "A state colour never carries meaning alone: drift says ok / check / re-roll, QA chips say Pass / Warning / Fail, the sidebar says \"needs review: facings\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Tone-Not-Shadow Rule",
+        "body": "A surface is raised by moving one tonal step lighter and adding a Plum Line border, never by a shadow.",
+        "section": "elevation"
+      }
+    ]
+  }
+}
