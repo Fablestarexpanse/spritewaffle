@@ -550,7 +550,8 @@ def to_tileset(job, job_id: str | None = None) -> dict:
     info = export(job)
     sheet = job.root / "06_export" / "texture" / info["sheet"]
     meta = job.read_meta()
-    ts = tileset.create(job.root.parent.parent, meta["character"], job_id or f"{meta['job_id']}_tiles")
+    ts = tileset.create(job.root.parent.parent, meta["character"], job_id or f"{meta['job_id']}_tiles",
+                        meta.get("project"))   # the tiles stay in the texture's project
     tileset.import_file(ts, sheet, {"tile_width": info["tile_size"], "tile_height": info["tile_size"],
                                     "margin": 0, "spacing": 0})
     ts.update_inputs(texture_job=f"{meta['character']}/{meta['job_id']}")

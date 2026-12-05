@@ -27,7 +27,7 @@ MAX_MODULE_SIDE = 16
 FILES = ("tiles.png", "tileset.json", "tileset.tsj", "tileset.tres")   # .tres: Godot 4 TileSet
 
 
-def create(base: Path, name: str, job_id: str | None = None) -> Job:
+def create(base: Path, name: str, job_id: str | None = None, project: str | None = None) -> Job:
     for value in (name, job_id) if job_id is not None else (name,):
         if (not isinstance(value, str) or not value or value.startswith("_") or value.endswith((".", " "))
                 or any(c in value for c in '/\\:*?"<>|\0')):
@@ -36,7 +36,7 @@ def create(base: Path, name: str, job_id: str | None = None) -> Job:
     target = base / name / (job_id or '.')
     if not target.resolve().is_relative_to(base):
         raise ValueError("The tileset must stay inside the jobs folder.")
-    job = Job.create(name, job_id, base, asset_type=TYPE)
+    job = Job.create(name, job_id, base, asset_type=TYPE, **({"project": project} if project else {}))
     _workspace(job)
     return job
 

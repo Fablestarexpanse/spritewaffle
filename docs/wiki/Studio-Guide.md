@@ -44,6 +44,14 @@ Open <http://127.0.0.1:8765>. Use **Queue** to see active or failed work. On nar
 On Windows, double-click `Launch_SpriteWaffle.bat` after
 installing into the repository's `.venv` to start the server and open the browser.
 
+**Projects.** At the start, pick the project you are working on (one per game), or start a new
+one; the first time, you can move the jobs that have no project into it. The job browser and the
+home screen then show only that project's jobs, and new assets go into it. **Project → Switch
+project…** (or **Switch** at the top of the job browser) goes back to the picker, which can also
+show all jobs. **Job settings → Project** moves a job to another project. Opening a link to a job
+in another project switches to that project. A project can have its own **Style guide** and
+**Master palette**; until you save one for it, it uses the shared one.
+
 Use **New asset** from any job, or select the SpriteWaffle logo to return home. **Jobs**
 opens the job browser. Press **/** to focus job search; **Needs attention** shows jobs waiting for
 a review or with failed QA, and **Filters** holds sort, type, style and grouping (it says how many are

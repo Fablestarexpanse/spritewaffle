@@ -231,7 +231,7 @@ def make(a_job, b_job, name: str | None = None, job_id: str | None = None, names
     name = name or f"{na}_{nb}"
     job_id = job_id or "transition"
     root = base / name / job_id
-    ts = Job.open(root) if (root / "job.json").exists() else tileset.create(base, name, job_id)
+    ts = Job.open(root) if (root / "job.json").exists() else tileset.create(base, name, job_id, a_job.read_meta().get("project"))
     if ts.read_meta()["inputs"].get("asset_type") != tileset.TYPE:
         raise ValueError(f"{name}/{job_id} exists and is not a tileset")
     out = ts.stage_dir("06_export") / "transition"

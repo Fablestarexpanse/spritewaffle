@@ -33,14 +33,22 @@ class Job:
         job_id = job_id or time.strftime("%Y%m%d_%H%M%S")
         base = Path(base) if base else paths.jobs()
         job = cls(base / character / job_id)
+        name = inputs.pop("project", None)                 # which project the new job belongs to ("" = none)
+        if name is None and inputs.get("base_job"):        # variants and fittings stay with their base job
+            try:
+                name = project.job_project(cls.open(inputs["base_job"]).read_meta())
+            except (OSError, ValueError):
+                name = ""
+        name = project.add(base, name) if name else ""
         with _lock_for(job.root):
             exists = job.meta_path.exists()
             if not exists:
-                inputs = project.creation_inputs(base, inputs)
+                inputs = project.creation_inputs(base, inputs, name)
             for d in STAGE_DIRS:
                 (job.root / d).mkdir(parents=True, exist_ok=True)
             if not exists:
-                job.write_meta({"character": character, "job_id": job_id, "inputs": inputs, "stages": {}, "provenance": []})
+                job.write_meta({"character": character, "job_id": job_id, **({"project": name} if name else {}),
+                                "inputs": inputs, "stages": {}, "provenance": []})
         return job
 
     @classmethod

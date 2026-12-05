@@ -80,7 +80,7 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
                  job_id: str | None = None, asset_type: str | None = None, style_ref: str | None = None,
                  image: str | None = None, seed: int | None = None, only: list[str] | None = None,
                  style: str | None = None, profile: str | None = None, project_reference_id: str | None = None,
-                 project_reference_ids: list[str] | None = None) -> dict:
+                 project_reference_ids: list[str] | None = None, project: str | None = None) -> dict:
         """Queue a still-image stage.
 
         stage='anchor': creates the job when job_id is omitted. Needs `description` (or `image`, a path
@@ -96,6 +96,7 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         project defaults on new assets. Pass profile='' for built-in sizes.
         stage='sheet': import the human's own character sheet: image=<path>, only=<facing of each figure
         left to right, e.g. ['S','SE','E','N']>, description=<what to cut out, e.g. 'hare character'>.
+        project: the project a new job belongs to (see `projects`); new jobs use its style guide and palette.
         Returns the job and queued task ids; call status(...) to follow progress."""
         if stage not in ("anchor", "facings", "sheet"):
             raise ValueError("stage must be 'anchor', 'facings' or 'sheet'")
@@ -111,7 +112,7 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
                 raise ValueError("A style set can only be used for the anchor stage.")
             gen.style_set(base, project_reference_ids, description=description, asset_type=asset_type, image=image,
                           style_ref=style_ref, project_reference_id=project_reference_id)
-        inputs = {}
+        inputs = {"project": project} if project and not existing else {}
         if stage != "facings" and style:
             inputs["style"] = styles.get(style)["name"]
         if stage != "facings" and profile is not None:
@@ -522,30 +523,47 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
                 "mirrored": sorted({t["args"]["facing"] for t in ts if t["stage"] == "mirror"})}
 
     @mcp.tool()
-    def project_style(action: str = "get", style: dict | None = None) -> dict:
+    def projects(action: str = "list", project_name: str | None = None, character: str | None = None,
+                 job_id: str | None = None) -> dict:
+        """Projects group jobs inside the jobs folder (the app's sidebar shows one at a time).
+        list: every project with its job count, plus how many jobs have no project.
+        create: add `project_name`. move: put character/job_id into `project_name` ('' = no project)."""
+        if action == "list":
+            return project.summary(base)
+        if action == "create" and project_name:
+            return {"name": project.add(base, project_name)}
+        if action == "move" and character and job_id and project_name is not None:
+            return {"project": project.move_job(job_for(character, job_id), project_name)}
+        raise ValueError("Use action='list', 'create' with project_name, or 'move' with character, job_id and project_name")
+
+    @mcp.tool()
+    def project_style(action: str = "get", style: dict | None = None, project_name: str | None = None) -> dict:
         """Get or patch the jobs folder's style guide. Actions are get, set, and clear.
         Set accepts default_style, default_profile, target_engine, and art_direction.
-        New jobs inherit omitted defaults and save a snapshot alongside their asset metadata."""
+        New jobs inherit omitted defaults and save a snapshot alongside their asset metadata.
+        project_name: that project's own guide (clear makes it use the shared guide again)."""
         if action == "get":
-            return project.style(base)
+            return project.style(base, project_name)
         if action == "set" and style is not None:
-            return project.set_style(base, style)
+            return project.set_style(base, style, project_name)
         if action == "clear":
-            return project.set_style(base, None)
+            return project.set_style(base, None, project_name)
         raise ValueError("Use action='get', action='set' with a style object, or action='clear'")
 
     @mcp.tool()
-    def project_palette(action: str = "get", colours: list[str] | None = None, file: str | None = None) -> dict:
+    def project_palette(action: str = "get", colours: list[str] | None = None, file: str | None = None,
+                        project_name: str | None = None) -> dict:
         """Read or set the master palette used by future jobs. Set takes #RRGGBB colours.
-        Import takes a local palette file and clear removes the default for future jobs."""
+        Import takes a local palette file and clear removes the default for future jobs.
+        project_name: that project's own palette (clear makes it use the shared one again)."""
         if action == "get":
-            return {"colours": project.palette(base)}
+            return {"colours": project.palette(base, project_name)}
         if action == "set" and colours is not None:
-            return {"colours": project.set_palette(base, colours)}
+            return {"colours": project.set_palette(base, colours, project_name)}
         if action == "import" and file:
-            return {"colours": project.set_palette(base, job_palette.load_file(file))}
+            return {"colours": project.set_palette(base, job_palette.load_file(file), project_name)}
         if action == "clear":
-            return {"colours": project.set_palette(base, None)}
+            return {"colours": project.set_palette(base, None, project_name)}
         raise ValueError("Use get, set with colours, import with file, or clear")
 
     @mcp.tool()

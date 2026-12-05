@@ -16,7 +16,7 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -251,7 +251,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 continue
             m = read_json(meta)
             root = meta.parent
-            out.append({"character": m["character"], "job_id": m["job_id"],
+            out.append({"character": m["character"], "job_id": m["job_id"], "project": project.job_project(m),
                         "asset_type": m["inputs"].get("asset_type", "character"),
                         "profile": m["inputs"].get("profile"), "style": m["inputs"].get("style") or "pixel",
                         "stages": {k: v["status"] for k, v in m["stages"].items()},
@@ -261,22 +261,55 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                         "updated": meta.stat().st_mtime})
         return sorted(out, key=lambda j: -j["updated"])
 
+    @app.get("/api/projects")
+    def projects():
+        """Every project with its job count and newest thumbnail; "none" counts jobs outside any project."""
+        listed = {name: {"name": name, "jobs": 0, "updated": 0, "thumb": None} for name in project.names(base)}
+        none = {"name": "", "jobs": 0, "updated": 0, "thumb": None}
+        for j in jobs():
+            entry = listed.setdefault(j["project"], {"name": j["project"], "jobs": 0, "updated": 0, "thumb": None}) \
+                if j["project"] else none
+            entry["jobs"] += 1
+            if j["updated"] > entry["updated"]:
+                entry.update(updated=j["updated"], thumb=j["thumb"] or entry["thumb"])
+        return {"projects": sorted(listed.values(), key=lambda p: -p["updated"] or 0), "none": none}
+
+    @app.post("/api/projects")
+    def create_project(body: dict = Body(...)):
+        try:
+            return {"name": project.add(base, body.get("name"))}
+        except (ValueError, OSError, RuntimeError) as error:
+            bad(error)
+
+    @app.post("/api/jobs/{char}/{jid}/project")
+    def set_job_project(char: str, jid: str, body: dict = Body(...)):
+        """Move a job into a project; an empty name takes it out of any project."""
+        j = job_or_404(char, jid)
+        try:
+            return {"project": project.move_job(j, body.get("project") or "")}
+        except (ValueError, OSError, RuntimeError) as error:
+            bad(error)
+
     @app.post("/api/jobs")
     def create(body: dict = Body(...)):
         char, jid = body.get("character", "").strip(), (body.get("job_id") or "").strip() or None
         if not char or any(c in char + (jid or "") for c in "/\\:") or char.startswith("_"):
             raise HTTPException(400, "character (and job_id) must be plain names")
         asset_type = body.get("asset_type") or "character"
+        try:
+            in_project = {"project": project.clean_name(body["project"])} if body.get("project") else {}
+        except ValueError as error:
+            bad(error)
         if asset_type == tileset.TYPE:
             try:
-                j = tileset.create(base, char, jid)
+                j = tileset.create(base, char, jid, in_project.get("project"))
             except (ValueError, OSError) as error:
                 bad(error)
             return {"character": char, "job_id": j.root.name}
         if asset_type == "texture":                      # seamless texture (core/texture.py)
             from ..core import texture
             style = body.get("style") or "pixel"
-            j = Job.create(char, jid, base=base, asset_type=texture.TYPE, style=style)
+            j = Job.create(char, jid, base=base, asset_type=texture.TYPE, style=style, **in_project)
             return {"character": char, "job_id": j.root.name}
         if asset_type not in builder.ASSET_TYPES:
             raise HTTPException(400, f"unknown asset type {asset_type}")
@@ -293,7 +326,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             if body.get("guide"):                         # Quick character: the guide strip and the moves picked
                 acts = [str(a) for a in (body["guide"].get("actions") or []) if str(a) in builder.actions_for(asset_type)]
                 inputs["guide"] = {"actions": acts or ["idle", "walk"]}
-            j = Job.create(char, jid, base=base, **inputs)
+            j = Job.create(char, jid, base=base, **inputs, **in_project)
         except (ValueError, TypeError, OSError) as e:
             bad(e)
         return {"character": char, "job_id": j.root.name}
@@ -1125,9 +1158,9 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             bad(e)
 
     @app.get("/api/project/style")
-    def project_style():
+    def project_style(project_name: str | None = Query(None, alias="project")):
         try:
-            return project.style(base) | {"profiles": list_profiles(),
+            return project.style(base, project_name or None) | {"profiles": list_profiles(),
                 "styles": [{"name": k, "label": v["label"]} for k, v in styles.STYLES.items()]}
         except (ValueError, OSError) as e:
             bad(e)
@@ -1137,7 +1170,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         try:
             if "style" not in body:
                 raise ValueError("Pass a style object, or null to reset the guide")
-            return project.set_style(base, body["style"])
+            return project.set_style(base, body["style"], body.get("project") or None)
         except (ValueError, TypeError, OSError, RuntimeError) as e:
             bad(e)
 
@@ -1154,9 +1187,11 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         return [p | {"hex": presets.get(p["id"])} for p in presets.names()]
 
     @app.get("/api/project/palette")
-    def get_project_palette():
+    def get_project_palette(project_name: str | None = Query(None, alias="project")):
         try:
-            return {"colours": project.palette(base)}
+            name = project_name or None
+            return {"colours": project.palette(base, name),
+                    **({"project": name, "own": "palette" in project._scope(project.read(base), name)} if name else {})}
         except (ValueError, OSError) as error:
             bad(error)
 
@@ -1165,7 +1200,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         try:
             if "colours" not in body:
                 raise ValueError("Pass a colours array, or null to clear the project palette")
-            return {"colours": project.set_palette(base, body["colours"])}
+            return {"colours": project.set_palette(base, body["colours"], body.get("project") or None)}
         except (ValueError, OSError, RuntimeError) as error:
             bad(error)
 

@@ -19,7 +19,7 @@ from .core.profile import GameProfile, resolve
 FACINGS = ("S", "E", "N", "W", "SE", "NE", "NW", "SW")
 
 OVERVIEW = """\
-setup         doctor, profile, project-style, project-palette, project-references, comfy
+setup         doctor, profile, projects, project-style, project-palette, project-references, comfy
 character     anchor -> approve -> facings -> approve -> animate (or action) -> export-character
               also: mirror, bridge, archive
 props         anchor --asset-type prop -> approve -> ortho -> stack   (sprite stacking)
@@ -224,18 +224,29 @@ def cmd_profile(a):
         print(p.save(paths.profiles() / f"{a.name}.json"))
 
 
+def cmd_projects(a):
+    from .core import project
+    base = paths.jobs()
+    if a.sub == "new":
+        _print({"name": project.add(base, a.name)})
+    elif a.sub == "move":
+        _print({"project": project.move_job(_job(a.job), a.name)})
+    else:
+        _print(project.summary(base))
+
+
 def cmd_project_style(a):
     from .core import project
     base = paths.jobs()
     if a.clear:
-        _print(project.set_style(base, None))
+        _print(project.set_style(base, None, a.project))
     elif a.set:
         value = json.loads(a.set.read_text(encoding="utf-8"))
         if not isinstance(value, dict):
             raise ValueError("--set expects a JSON object. Use --clear to reset the guide.")
-        _print(project.set_style(base, value))
+        _print(project.set_style(base, value, a.project))
     else:
-        _print(project.style(base))
+        _print(project.style(base, a.project))
 
 
 def cmd_project_references(a):
@@ -259,11 +270,11 @@ def cmd_project_palette(a):
     from .core import job_palette, project
     base = paths.jobs()
     if a.import_file:
-        colours = project.set_palette(base, job_palette.load_file(a.import_file))
+        colours = project.set_palette(base, job_palette.load_file(a.import_file), a.project)
     elif a.clear:
-        colours = project.set_palette(base, None)
+        colours = project.set_palette(base, None, a.project)
     else:
-        colours = project.palette(base)
+        colours = project.palette(base, a.project)
     _print({"colours": colours})
 
 
@@ -979,13 +990,23 @@ def build() -> argparse.ArgumentParser:
     pn.add_argument("--directions", type=int, default=8, choices=(4, 8))
     for spp in pp.choices.values():
         spp.set_defaults(fn=cmd_profile)
+    pj = sub.add_parser("projects", help="list projects, start one, or move a job into one")
+    pj.set_defaults(fn=cmd_projects, sub="list")
+    pj_sub = pj.add_subparsers(dest="sub")
+    pj_sub.add_parser("list", help="every project and its job count")
+    pj_sub.add_parser("new", help="start a project").add_argument("name")
+    pj_move = pj_sub.add_parser("move", help="put a job in a project ('' = no project)")
+    pj_move.add_argument("job", help="CHARACTER/JOB_ID")
+    pj_move.add_argument("name")
     ps = sub.add_parser("project-style", help="read or edit art direction and defaults for the jobs folder")
     ps.set_defaults(fn=cmd_project_style)
+    ps.add_argument("--project", help="that project's own guide instead of the shared one")
     changes = ps.add_mutually_exclusive_group()
     changes.add_argument("--set", type=Path, metavar="FILE", help="patch fields from a UTF-8 JSON file")
     changes.add_argument("--clear", action="store_true", help="clear the project style guide")
     pp = sub.add_parser("project-palette", help="show or change the project palette for new jobs")
     pp.set_defaults(fn=cmd_project_palette)
+    pp.add_argument("--project", help="that project's own palette instead of the shared one")
     pp_changes = pp.add_mutually_exclusive_group()
     pp_changes.add_argument("--import", dest="import_file", type=Path, metavar="FILE", help="read a .gpl, .hex, or image palette")
     pp_changes.add_argument("--clear", action="store_true", help="clear the palette default for future jobs")

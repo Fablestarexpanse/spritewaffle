@@ -148,7 +148,7 @@ SpriteWaffle's own code.
 
 ```
 jobs/<character>/<job_id>/
-  job.json                 inputs, stage statuses, provenance (every prompt, seed, template)
+  job.json                 project (optional), inputs, stage statuses, provenance (every prompt, seed, template)
   manifest.json            directional manifest (docs/MANIFEST.md)
   01_anchor/               anchor.png (+ item.png / item_ref.png for fits, sheet/ for turnarounds)
   02_facings/              S.png … SW.png (2048 px masters), facings_report.json
@@ -157,7 +157,8 @@ jobs/<character>/<job_id>/
   05_qa/…                  report.json per set
   06_export/               character/ (aseprite + atlas), item/, stack/, showcase/
   takes/                   every replaced render ("earlier takes")
-jobs/project.json          project id, camera, style guide, master palette, and reference index (optional)
+jobs/project.json          project id, camera, style guide, master palette, reference index, and `projects`
+                           (each project's name with its own style guide or palette; optional)
 jobs/_references/          local reference image copies and thumbnails by ID (optional)
 jobs/_queue/               queue tasks
 jobs/_archive/             archived jobs (move back to restore)

@@ -26,7 +26,8 @@ Use `spritewaffle --help` to list the 51 top-level commands and
 | More than 8 views from a 3D model (Facings → More views from a 3D model) | `views3d --step model`, `views3d --step views --count 16` | `more_views` |
 | Edit a view's prompt before a re-roll | `prompt --file 02_facings/NE.png --set …` | `prompt` |
 | Assembly, repair, and QA | `run`, `extract`, `select`, `pixelize`, `qa`, `qa-review`, `timeline`, `align-feet`, `maps` | `animation_timeline`, `timeline_pixels`, `edit_timeline_frame`, `preview_frame_reprocess`, `preview_frame_reposition`, `align_feet`, `lighting_maps`, `studio` with `run-stage` |
-| Project style, palette, and reference images | `project-style`, `project-palette`, `project-references`, `palette`, `style-check` | `project_style`, `project_palette`, `project_references`, `project_reference_image`, `palette`, `style_check` |
+| Projects (groups of jobs) | `projects`, `projects new`, `projects move`, `studio create-project`, `studio set-job-project` | `projects`, `generate(project=...)`, `studio` |
+| Project style, palette, and reference images | `project-style`, `project-palette` (both take `--project`), `project-references`, `palette`, `style-check` | `project_style`, `project_palette` (both take `project_name`), `project_references`, `project_reference_image`, `palette`, `style_check` |
 | Camera, mirrors, and manifests | `studio job-camera`, `studio set-job-camera`, `studio project-camera`, `studio set-project-camera`, `studio set-mirror-policy`, `manifest` | `camera_profile`, `mirror_policy`, `manifest`, `manifest_migrate` |
 | Export and freshness | `export`, `export-character`, `studio export-item`, `showcase`, the four `export-…-status` commands | `export_action`, `export_character`, `showcase`, `action_export_status`, `character_export_status`, `effect_export_status`, `item_export_status` |
 | Seamless textures and terrain transitions | `texture`, `transition` | `texture`, `transition` |
@@ -65,6 +66,7 @@ the supported names and, in MCP, the HTTP methods and paths.
 | Area | Operations |
 | --- | --- |
 | Jobs | `jobs`, `job`, `create-job`, `update-job`, `archive-job`, `run-stage`, `restore-take` |
+| Projects | `projects`, `create-project`, `set-job-project` |
 | Prompt and profile settings | `read-prompts`, `save-prompt-notes`, `profiles`, `save-profile` |
 | Asset production | `create-variant`, `stack-gifs`, `configure-effect`, `attach-effect`, `export-item` |
 | Camera and mirror policy | `project-camera`, `set-project-camera`, `job-camera`, `set-job-camera`, `set-mirror-policy` |

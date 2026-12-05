@@ -18,6 +18,7 @@ the MCP tools only queue work. Everything for one asset lives in one job (`chara
 | `animate(character, job_id, facing, action)` | clip -> frames -> pixel art -> QA -> export |
 | `status(character, job_id, wait_seconds=..., include_images=True)` | wait, then see results |
 | `approve(character, job_id, stage)` | relay the human's yes |
+| `projects()` / `projects("create", project_name=...)` | the human's projects (one per game); pass `project=` to `generate` so a new job lands in the one they are working on |
 
 ## Workflow
 
