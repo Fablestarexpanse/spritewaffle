@@ -757,8 +757,17 @@ function takesHtml(list, file, label) {
       ${t.thumb ? `<a href="${esc(t.url)}" data-view="${esc(label)} · ${esc(t.kept || "")}">${img(t.thumb, label + " take")}</a>`
                 : `<a class="button-link ghost" href="${esc(t.url)}" data-view="${esc(label)} · ${esc(t.kept || "")}">Play</a>`}
       <div class="muted" style="font-size:.79rem">${esc((t.kept || "").replace("_", " "))}${t.seed != null ? ` · seed ${esc(String(t.seed))}` : ""}</div>
-      <button class="ghost" data-restore="${esc(file)}|${esc(t.take)}">Use this</button></div>`).join("")}</div></details>`;
+      <button class="ghost" data-restore="${esc(file)}|${esc(t.take)}">Use this</button>
+      ${t.seed != null && file === "01_anchor/anchor.png" ? `<button class="ghost" data-take-seed="${esc(String(t.seed))}" title="Puts this take's seed in the Seed field. With the same description and style it draws the same picture; change the description for one close to it">Use seed</button>` : ""}</div>`).join("")}</div></details>`;
 }
+// "Use seed" on an earlier anchor take: fills the Seed field only. Nothing is queued and nothing is replaced.
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-take-seed]"), field = $("#seed");
+  if (!b || !field) return;
+  field.value = b.dataset.takeSeed;
+  ($("#desc") || field).focus();
+  toast(`Seed ${b.dataset.takeSeed} set. Change the description for a picture close to that take, then re-roll.`);
+});
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-restore]");
   if (!b) return;

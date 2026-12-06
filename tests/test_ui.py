@@ -71,6 +71,15 @@ def test_keyboard_shortcuts_stay_out_of_fields_dialogs_and_key_repeat(client):
         assert f"key === {key}" in handler
 
 
+def test_use_seed_on_an_anchor_take_only_fills_the_seed_field(client):
+    c, _ = client
+    page = c.get("/").text
+    assert 't.seed != null && file === "01_anchor/anchor.png"' in page          # anchor takes only: Facings has no Seed field
+    handler = page.split('// "Use seed" on an earlier anchor take', 1)[1].split("});", 1)[0]
+    assert "field.value = b.dataset.takeSeed" in handler
+    assert "api(" not in handler and "run(" not in handler                     # nothing queued, nothing replaced
+
+
 def test_dropped_or_pasted_pictures_go_through_the_existing_import_controls(client):
     c, _ = client
     page = c.get("/").text

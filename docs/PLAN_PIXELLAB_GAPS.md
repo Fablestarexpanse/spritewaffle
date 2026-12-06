@@ -189,6 +189,20 @@ move them across then.
   Events were synthetic (script-made drop and paste), not a real mouse drag or Ctrl+V.
   Tests: 487 passed, exit code 0 (one new test).
 
+- **N2 re-run with a take's settings: seed only, built and committed** (`ui/static/index.html`, test in
+  `tests/test_ui.py`). Each earlier **anchor** take with a seed gets a *Use seed* button. It fills the Seed
+  field and puts the cursor in the description; nothing is queued and nothing is replaced.
+  **Smaller than the plan row.** The server sends the UI only a take's seed (`ui/server.py:399`), and
+  `server.py` is still held by another session. The take does record the full prompt and the project
+  reference ids (`core/generate.py:49-59`), but not the description as typed. Still to do once `server.py`
+  is free: send the take's prompt and reference ids too, and refill style references from them.
+  Facings takes get no button: Facings has no Seed field, and the same seed with the same prompt would only
+  redraw the same picture (which *Use this* already restores).
+  Real run on a scratch server: a take with seed 417 (written by hand into the scratch job's take index, as
+  the scratch jobs had no generated take) showed *Use seed*; clicking it set Seed to 417, focused the
+  description and left the queue at 0.
+  Tests: 488 passed, exit code 0 (one new test).
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).
