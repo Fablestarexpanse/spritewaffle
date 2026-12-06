@@ -344,6 +344,20 @@ move them across then.
   Two small fixes made while there: the job Help button moved to the right of the tab row, and the Help
   search example changed to one that finds something.
 
+- **UI audit top five (2026-12-07): built and committed.** (1) Animations: Generate animations is now above
+  the clips, each action folds (Fold all / Open all), and "To check only" shows just the clips QA flagged.
+  (2) The header's sidebar toggle is "Job list", outlined while the list shows and marked "(hidden)" when not.
+  (3) The Project menu keeps project things (switch, style guide, palette, references, motion library, cast
+  heights); Disk use and ComfyUI nodes moved to a new Tools menu; Help is a header button. (4) Queue rows read
+  "QA check · drop_test · S nope" with a one-line plain reason; stage name, arguments and the raw error are
+  behind Details; Clear failed asks first. (5) "Fit to sprite" on Animations crops each card and the stage to
+  the artwork (one box per action so a row keeps one scale); a view only, on by default, remembered per
+  browser, Chromium only (`object-view-box`). Checked in the page on the scratch copy of
+  `human/body1_leather_vest`: 40 cards cropped, stage at whole 7x, 11 cards with "To check only", fold and
+  reopen, one menu open at a time, queue wording. Not done: fit to sprite in the timeline (its onion-skin
+  ghosts are backgrounds and would no longer line up) and in the pixel editor; Motion library stayed under
+  Project because a test pins it there; Firefox and Safari keep the whole cell.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

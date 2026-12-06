@@ -383,3 +383,21 @@ def test_dragging_the_facing_stage_turns_through_the_facings(client):
     block = c.get("/").text.split("// Drag to spin")[1].split("// Keyboard shortcuts for review.")[0]
     assert '.compass a[data-facing="${next}"]' in block and "e.stopPropagation()" in block and '"dragstart"' in block
     assert "api(" not in block                     # it only selects; nothing is generated or approved
+
+
+def test_audit_top_five_keep_their_entry_points_and_only_change_the_view(client):
+    c, _ = client
+    page = c.get("/").text
+    header = page.split("<header>", 1)[1].split("</header>", 1)[0]
+    assert ">Job list</button>" in header and 'id="btnHelp"' in header
+    tools = header.split('id="toolsMenu">', 1)[1].split("</details>", 1)[0]
+    assert 'id="btnDisk"' in tools and 'id="btnComfyNodes"' in tools and 'id="btnHelp"' not in tools
+    queue = page.split("// Queue rows in plain words.", 1)[1].split("async function loadQueue", 1)[0]
+    assert "function plainError" in queue and "STAGE_WORDS" in queue
+    assert '<pre>${esc(t.error)}</pre>' in page                      # the raw error is still there, behind Details
+    assert "Remove the failed tasks from the list?" in page          # clearing failures asks first
+    pane = page.split("function paneAnimations", 1)[1].split("function clipStage", 1)[0]
+    assert pane.index("${generation}") < pane.index("${clips}")      # Generate comes before the clip list
+    assert 'id="animWarnOnly"' in pane and 'id="animFold"' in pane and 'id="animFit"' in pane
+    fit = page.split("// Fit to sprite:", 1)[1].split("document.addEventListener", 1)[0]
+    assert "objectViewBox" in fit and "api(" not in fit              # a view only: nothing is written

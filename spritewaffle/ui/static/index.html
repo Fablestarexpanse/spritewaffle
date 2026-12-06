@@ -66,6 +66,8 @@
   .guide-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; padding: 10px 12px;
     border: 1px solid var(--accent); border-radius: 8px; background: var(--panel2); }
   .guide-strip.done { border-color: var(--line); }
+  #btnJobs[aria-expanded="true"] { border-color: var(--accent); }
+  #btnJobs[aria-expanded="false"]::after { content: " (hidden)"; color: var(--muted); }
   .project-menu { position: relative; }
   .project-menu summary { list-style: none; }
   .project-menu summary::-webkit-details-marker { display: none; }
@@ -192,6 +194,8 @@
   .anchor-path input { flex: 1 1 14rem; min-width: 0; }
   .anim-actions { display: grid; gap: .25rem; }
   .anim-actions button { min-height: 32px; }
+  .anim-action > summary { cursor: pointer; } .anim-action > summary h2 { margin: 0; }
+  .task-raw pre { white-space: pre-wrap; word-break: break-all; font-size: .8rem; margin: 4px 0 0; } .task-raw code { display: block; word-break: break-all; }
   .anim-generation > summary { padding-block: .3rem; cursor: pointer; font-weight: 650; }
   .tt { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
   .tt canvas { border-radius: 8px; max-width: 100%; }
@@ -496,7 +500,7 @@
     </div>
   </details>
   <button class="pill" id="pQueue" aria-controls="queue" aria-expanded="false">Queue</button>
-  <button id="btnJobs" aria-controls="jobBrowser" aria-expanded="true">Jobs</button>
+  <button id="btnJobs" aria-controls="jobBrowser" aria-expanded="true" title="Show or hide the job list on the left">Job list</button>
   <button id="btnNew" aria-haspopup="dialog">New asset…</button>
   <details class="project-menu" id="projectMenu">
     <summary class="button-link" id="projectMenuLabel">Project</summary>
@@ -507,12 +511,17 @@
       <button id="btnProjectReferences" type="button" aria-haspopup="dialog">Reference library…</button>
       <button id="btnLib" type="button" aria-haspopup="dialog">Motion library…</button>
       <button id="btnCast" type="button" aria-haspopup="dialog">Cast heights…</button>
+    </nav>
+  </details>
+  <details class="project-menu" id="toolsMenu">
+    <summary class="button-link">Tools</summary>
+    <nav aria-label="Tools">
       <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
-      <button id="btnHelp" type="button" aria-haspopup="dialog">Help…</button>
       <button id="btnComfyNodes" type="button" aria-haspopup="dialog" title="Our pixel nodes for people who run SpriteWaffle workflows inside ComfyUI">ComfyUI nodes…</button>
       <button id="btnSettingsMenu" class="phone-only" type="button" aria-haspopup="dialog">Appearance…</button>
     </nav>
   </details>
+  <button id="btnHelp" type="button" aria-haspopup="dialog">Help</button>
   <button id="btnSettings" aria-haspopup="dialog">Appearance…</button>
 </header>
 
@@ -720,7 +729,7 @@ const TITLES = {ortho: "Outline views", effect: "Effect", anchor: "Anchor", faci
 let status = {profiles: [], actions: [], asset_types: []};
 let jobsCache = [];
 let current = null, tab = null, job = null, lastSig = "", qFilter = "all";
-const form = {facings: new Set(["S", "E", "N", "W", "SE", "NE", "NW", "SW"]), actions: new Set(["idle", "walk"]),
+const form = {fitSprite: localStorage.getItem("sw.fitSprite") !== "0", warnOnly: false, foldedActions: new Set(), facings: new Set(["S", "E", "N", "W", "SE", "NE", "NW", "SW"]), actions: new Set(["idle", "walk"]),
               seconds: 2, source: "", mirror: true, set: "12f", facingSel: "", clipSel: {}, includeFailed: false, stackH: 24, maxSize: 4096, flip: false, pot: false, extrude: 0};
 
 function openWorkspaceDialog(dialog) {
@@ -1068,12 +1077,53 @@ const badge = (s, label) => s ? `<span class="badge ${esc(s)}">${esc(label || s)
 // pixel wide and some two. Each fitted image gets the largest whole zoom that fits the box CSS gave it.
 const FIT_PIX = ".card img.pix, .anchor-preview img.pix, img.pix.swayPlay, .stage img.pix";
 function fitPix(im, force) {
-  const key = im.naturalWidth + "x" + im.naturalHeight;
+  // data-vb: the part of the picture that is shown (fit to sprite), as fractions of its width and height
+  const [fw, fh] = (im.dataset.vb || "1,1").split(",").map(Number), nw = im.naturalWidth * fw, nh = im.naturalHeight * fh;
+  const key = nw + "x" + nh;
   if (!im.naturalWidth || im.closest(".smooth") || (!force && im.dataset.fit === key)) return;
   im.style.width = im.style.height = "";
-  const k = Math.floor(Math.min(im.clientWidth / im.naturalWidth, im.clientHeight / im.naturalHeight));
-  if (k >= 1) { im.style.width = im.naturalWidth * k + "px"; im.style.height = im.naturalHeight * k + "px"; }
+  const k = Math.floor(Math.min(im.clientWidth / nw, im.clientHeight / nh));
+  if (k >= 1) { im.style.width = nw * k + "px"; im.style.height = nh * k + "px"; }
   im.dataset.fit = key;
+}
+// Fit to sprite: a small sprite in a large cell is shown cropped to the artwork, so it fills its card.
+// One box per action (every frame of every facing), so the cards of a row keep one scale. View only:
+// no file changes. Needs object-view-box (Chromium); other browsers keep the whole cell.
+const FIT_SPRITE = CSS.supports("object-view-box", "inset(0)");
+const boxCache = new Map();
+function alphaBox(url) {
+  if (!boxCache.has(url)) boxCache.set(url, new Promise(done => {
+    const im = new Image();
+    im.onerror = () => done(null);
+    im.onload = () => {
+      const w = im.naturalWidth, h = im.naturalHeight, c = Object.assign(document.createElement("canvas"), {width: w, height: h});
+      const g = c.getContext("2d", {willReadFrequently: true});
+      g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) if (d[i]) {
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      done(x1 < 0 ? null : [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h]);
+    };
+    im.src = url;
+  }));
+  return boxCache.get(url);
+}
+async function fitSprites(framesByGroup, images) {
+  for (const [group, urls] of Object.entries(framesByGroup)) {
+    const boxes = (await Promise.all(urls.map(alphaBox))).filter(Boolean);
+    if (!boxes.length) continue;
+    const pad = 0.02, x0 = Math.max(0, Math.min(...boxes.map(b => b[0])) - pad), y0 = Math.max(0, Math.min(...boxes.map(b => b[1])) - pad),
+      x1 = Math.min(1, Math.max(...boxes.map(b => b[2])) + pad), y1 = Math.min(1, Math.max(...boxes.map(b => b[3])) + pad);
+    const pc = v => (v * 100).toFixed(3) + "%";
+    images(group).forEach(im => {
+      if (!im.isConnected) return;
+      im.style.objectViewBox = `inset(${pc(y0)} ${pc(1 - x1)} ${pc(1 - y1)} ${pc(x0)})`;
+      im.dataset.vb = `${x1 - x0},${y1 - y0}`;
+      if (im.complete) fitPix(im, true);
+    });
+  }
 }
 document.addEventListener("load", e => { if (e.target.matches?.(FIT_PIX)) fitPix(e.target); }, true);
 // Plays every img.play[data-frames] in place until it leaves the page. Each image starts once.
@@ -2272,10 +2322,14 @@ function paneAnimations(j, st) {
     </div></details></section>`;
   const playable = action => COMPASS.filter(f => f && byAction[action][f] && clipSet(byAction[action][f]).has_frames);
   const pick = action => { const ok = playable(action); return ok.includes(form.clipSel[action]) ? form.clipSel[action] : ok[0]; };
-  const clips = Object.keys(byAction).sort().map(action => `<section>
-      <h2>${esc(action)} <span class="muted">${directions.filter(f => byAction[action][f]).length} of ${directions.length} configured facings${
-        Object.keys(waiting[action] || {}).filter(f => !byAction[action][f]).length ? ` · ${Object.keys(waiting[action]).filter(f => !byAction[action][f]).length} queued` : ""}</span></h2>
-      <div class="review"><div class="animrow">${COMPASS.filter(f => f && (byAction[action][f] || waiting[action]?.[f])).map(f => {
+  const flagged = a => { const qa = a && clipSet(a).qa; return !!qa && qa.classification !== "pass"; };
+  const allClips = Object.values(byAction).flatMap(group => Object.values(group)), flaggedCount = allClips.filter(flagged).length;
+  const warnOnly = form.warnOnly && flaggedCount > 0;
+  const clips = Object.keys(byAction).sort().filter(action => !warnOnly || Object.values(byAction[action]).some(flagged)).map(action => `<section><details class="anim-action" data-action="${esc(action)}" ${form.foldedActions.has(action) ? "" : "open"}>
+      <summary><h2 style="display:inline">${esc(action)} <span class="muted">${directions.filter(f => byAction[action][f]).length} of ${directions.length} configured facings${
+        Object.keys(waiting[action] || {}).filter(f => !byAction[action][f]).length ? ` · ${Object.keys(waiting[action]).filter(f => !byAction[action][f]).length} queued` : ""}${
+        Object.values(byAction[action]).filter(flagged).length ? ` · <span class="warn">${Object.values(byAction[action]).filter(flagged).length} to check</span>` : ""}</span></h2></summary>
+      <div class="review"><div class="animrow">${COMPASS.filter(f => f && (byAction[action][f] || waiting[action]?.[f]) && (!warnOnly || flagged(byAction[action][f]))).map(f => {
         const a = byAction[action][f];
         if (!a) return `<div class="card anim"><span class="ph">${waiting[action][f].stage === "mirror" ? "Queued (mirror)" : "Queued"}</span>
           <span data-progress="${esc(waiting[action][f].id)}"></span>
@@ -2293,15 +2347,19 @@ function paneAnimations(j, st) {
             ${set.has_frames ? `<button type="button" data-timeline="${key}" aria-label="Edit timeline for ${label}" aria-haspopup="dialog">Edit timeline</button>` : ""}
             <button class="ghost" type="button" data-detail="${key}" aria-label="Details for ${label}" aria-haspopup="dialog">Details</button>
           </div></div>`;
-      }).join("")}</div>${clipStage(action, pick(action) && byAction[action][pick(action)])}</div></section>`).join("");
+      }).join("")}</div>${clipStage(action, pick(action) && byAction[action][pick(action)])}</div></details></section>`).join("");
   $("#pane").innerHTML = `
-    ${clips ? `<div class="row"><h2 style="margin:0">Animation clips</h2><span class="spacer"></span>
+    ${generation}
+    ${allClips.length ? `<div class="row"><h2 style="margin:0">Animation clips <span class="muted">${allClips.length}${flaggedCount ? ` · ${flaggedCount} to check` : ""}</span></h2>
+      ${flaggedCount ? `<label title="Show only the clips QA has a warning or a failure for"><input type="checkbox" id="animWarnOnly" ${form.warnOnly ? "checked" : ""}> To check only</label>` : ""}
+      ${FIT_SPRITE ? `<label title="Show each sprite cropped to its artwork instead of its whole cell. A view only: no file changes"><input type="checkbox" id="animFit" ${form.fitSprite ? "checked" : ""}> Fit to sprite</label>` : ""}
+      ${Object.keys(byAction).length > 1 ? `<button class="ghost" id="animFold">${form.foldedActions.size ? "Open all" : "Fold all"}</button>` : ""}
+      <span class="spacer"></span>
       <button class="ghost" id="ttAnims">Turntable…</button>
       <button class="ghost" id="lightMaps" title="Depth and normal maps for every clip, for lighting in the engine (GPU)">Lighting maps</button>
       <button class="ghost" id="floorShadows" title="A floor shadow for every frame, cast from the sprite itself (no GPU); exported as its own sheet">Shadows…</button>
       <button class="ghost" id="alignFeet" title="Writes aligned copies with a consistent foot position">${j.inputs.align_feet ? "Re-align feet" : "Align feet"}</button>
       ${j.inputs.align_feet ? `<span class="chip">Alignment enabled</span>` : ""}</div>${clips}` : ""}
-    ${generation}
     ${j.style === "pixel" ? `<section><h2>Palette <span class="muted">one for every facing and action</span></h2>
       ${j.palette ? `<div class="swatches">${j.palette.colours.map(c => `<span title="${c}" style="background:${c}"></span>`).join("")}</div>
         <p class="muted" style="margin:6px 0">${j.palette.colours.length} colours · from ${esc(j.palette.source)}</p>
@@ -2314,6 +2372,16 @@ function paneAnimations(j, st) {
       ${j.palette?.stale.length ? `<div class="row"><button class="primary" id="palApply">Apply to ${j.palette.stale.length} clip${j.palette.stale.length === 1 ? "" : "s"}</button></div>` : ""}
       <p class="hint">Applying re-pixelizes clips from their frames: no rendering. A loaded palette is matched by nearest colour, so pick one that suits the character.</p>
     </section>` : ""}`;
+  if ($("#animFit")) $("#animFit").onchange = e => { form.fitSprite = e.target.checked; localStorage.setItem("sw.fitSprite", form.fitSprite ? "1" : "0"); renderJob(); };
+  if (FIT_SPRITE && form.fitSprite) fitSprites(
+    Object.fromEntries(Object.entries(byAction).map(([action, group]) => [action, Object.values(group).flatMap(a => clipSet(a).frames || [])])),
+    action => $$("details.anim-action").filter(d => d.dataset.action === action).flatMap(d => $$(".card.anim img.pix, .stage img.pix", d)));
+  if ($("#animWarnOnly")) $("#animWarnOnly").onchange = e => { form.warnOnly = e.target.checked; renderJob(); };
+  if ($("#animFold")) $("#animFold").onclick = () => {
+    if (form.foldedActions.size) form.foldedActions.clear(); else Object.keys(byAction).forEach(action => form.foldedActions.add(action));
+    renderJob();
+  };
+  $$("details.anim-action").forEach(d => d.ontoggle = () => { d.open ? form.foldedActions.delete(d.dataset.action) : form.foldedActions.add(d.dataset.action); });
   $$("[data-f]").forEach(c => c.onchange = () => { c.checked ? form.facings.add(c.dataset.f) : form.facings.delete(c.dataset.f); renderJob(); });
   $$("[data-a]").forEach(c => c.onchange = () => { c.checked ? form.actions.add(c.dataset.a) : form.actions.delete(c.dataset.a); renderJob(); });
   if ($("#addAct")) $("#addAct").onclick = () => {
@@ -2950,6 +3018,19 @@ function renderHome() {
 }
 
 // --- queue + library ---------------------------------------------------------------------
+// Queue rows in plain words. The stage name, every argument and the raw error stay behind Details.
+const STAGE_WORDS = {anchor: "Anchor", facings: "Facings", action: "Animation", mirror: "Mirror", transfer: "Motion transfer", flow: "Motion transfer",
+  extract: "Extract frames", select: "Pick frames", pixelize: "Pixelize", qa: "QA check", export: "Export", align: "Align feet", maps: "Lighting maps",
+  shadows: "Shadows", sway: "Wind sway", sheet: "Import sheet", bridge: "In-between", fill: "Fill between", describe: "Describe", ortho: "Side views",
+  stack: "Sprite stack", views: "Extra views", views_model: "3D model for views", model3d: "3D model", texture: "Texture", texture_retile: "Re-tile texture",
+  effect_render: "Effect render", effect_process: "Effect process"};
+function plainError(error) {
+  const last = String(error).trim().split("\n").pop();
+  const kind = (last.match(/^(\w+)(?:Error|Exception)?:/) || [])[1] || "";
+  const text = last.replace(/^\w+:\s*/, "").replace(/\[Errno \d+\]\s*/, "")
+    .replace(/['"]?(?:[A-Za-z]:)?(?:[\\/]+[^\\/'"\s]+){3,}['"]?/g, path => "…/" + path.replace(/['"]/g, "").split(/[\\/]+/).slice(-3).join("/"));
+  return kind.startsWith("FileNotFound") ? "A file this step needs is missing: " + text.replace(/^No such file or directory:\s*/, "") : text;
+}
 async function loadQueue() {
   const filter = qFilter;
   const ts = await api("/api/queue?status=" + filter);
@@ -2957,11 +3038,15 @@ async function loadQueue() {
   const markup = ts.map(t => {
     const [c, j] = t.job.split(/[\\/]/).slice(-2);
     const args = Object.entries(t.args).map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(",") : v}`).join(" ");
-    return `<div class="task">${badge(t.status)} <b>${esc(t.stage)}</b> <span class="muted">${esc(t.resource)}</span>
-      · <a href="#${esc(c)}/${esc(j)}" style="color:inherit">${esc(c)}</a>
-      ${args ? `<div><code>${esc(args)}</code></div>` : ""}
+    const what = [[t.args.facing, t.args.action].filter(Boolean).join(" "), (t.args.facings || []).length ? `${t.args.facings.length} facings` : "",
+      (t.args.actions || []).join(", ")].filter(Boolean).join(" · ");
+    const failed = t.error && t.status === "failed";
+    return `<div class="task">${badge(t.status)} <b>${esc(STAGE_WORDS[t.stage] || t.stage)}</b>
+      · <a href="#${esc(c)}/${esc(j)}" style="color:inherit">${esc(c)}</a>${what ? ` · ${esc(what)}` : ""}
       ${t.started ? `<div class="muted">${esc(t.started.slice(11))}${t.finished ? " → " + esc(t.finished.slice(11)) : ""}</div>` : ""}
-      ${t.error && t.status === "failed" ? `<div class="err">${esc(t.error)}</div>` : ""}
+      ${failed ? `<div class="err">${esc(plainError(t.error))}</div>` : ""}
+      ${args || failed ? `<details class="task-raw"><summary class="muted">Details</summary>
+        <div class="muted">${esc(t.stage)} · ${esc(t.resource)}</div>${args ? `<code>${esc(args)}</code>` : ""}${failed ? `<pre>${esc(t.error)}</pre>` : ""}</details>` : ""}
       ${t.status === "queued" ? `<button class="ghost" data-cancel="${esc(t.id)}">Cancel</button>` : ""}
       ${["failed", "cancelled"].includes(t.status) ? `<button class="ghost" data-retry="${esc(t.id)}">Retry</button>` : ""}</div>`;
   }).join("") || `<p class="muted">${{active: "No tasks are waiting or running.", failed: "No tasks have failed."}[filter] || "No tasks yet. Queued imports, exports, and generation will appear here."}</p>`;
@@ -3234,21 +3319,26 @@ const compactStatus = matchMedia("(max-width: 760px)");
 const syncSystemStatus = () => systemStatus.open = !compactStatus.matches;
 compactStatus.addEventListener("change", syncSystemStatus);
 syncSystemStatus();
-projectMenu.addEventListener("click", event => {
-  if (event.target.closest("nav button")) {
-    projectMenu.open = false;
-    projectTrigger.focus({preventScroll: true});
-  }
-}, {capture: true});
+const headerMenus = $$("details.project-menu");      // Project and Tools: one open at a time
+headerMenus.forEach(menu => {
+  menu.addEventListener("click", event => {
+    if (event.target.closest("nav button")) {
+      menu.open = false;
+      $("summary", menu).focus({preventScroll: true});
+    }
+  }, {capture: true});
+  menu.addEventListener("toggle", () => { if (menu.open) headerMenus.forEach(other => { if (other !== menu) other.open = false; }); });
+});
 document.addEventListener("click", event => {
-  if (projectMenu.open && !projectMenu.contains(event.target)) projectMenu.open = false;
+  headerMenus.forEach(menu => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
   if (compactStatus.matches && systemStatus.open && !systemStatus.contains(event.target)) systemStatus.open = false;
 });
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape" || $("dialog[open]")) return;
-  if (projectMenu.open) {
-    projectMenu.open = false;
-    projectTrigger.focus({preventScroll: true});
+  const openMenu = headerMenus.find(menu => menu.open);
+  if (openMenu) {
+    openMenu.open = false;
+    $("summary", openMenu).focus({preventScroll: true});
   } else if (compactStatus.matches && systemStatus.open) {
     systemStatus.open = false;
     statusTrigger.focus({preventScroll: true});
@@ -3458,7 +3548,7 @@ $$("#qFilter button").forEach(b => b.onclick = () => {
   loadQueue();
 });
 $("#qClear").onclick = async () => { const r = await api("/api/queue/clear", {}); toast(`Removed ${r.removed} finished tasks`); loadQueue(); };
-$("#qClearFailed").onclick = async () => { const r = await api("/api/queue/clear", {only_failed: true}); toast(`Removed ${r.removed} failed task${r.removed === 1 ? "" : "s"}`); loadQueue(); loadStatus(); };
+$("#qClearFailed").onclick = async () => { if (!confirm("Remove the failed tasks from the list? Their error text goes with them; the jobs are not touched.")) return; const r = await api("/api/queue/clear", {only_failed: true}); toast(`Removed ${r.removed} failed task${r.removed === 1 ? "" : "s"}`); loadQueue(); loadStatus(); };
 $("#qRetryFailed").onclick = async () => {
   const n = status.queue?.failed || 0;
   if (!confirm(`Re-run ${n} failed task${n === 1 ? "" : "s"}? Each is queued again; GPU tasks render again.`)) return;
