@@ -174,6 +174,21 @@ move them across then.
   Known limit: on Animations the arrows follow keyboard focus; after a mouse click elsewhere they start again
   from the first selected clip.
 
+- **T9 drop or paste an image: built and committed** (`ui/static/index.html`, test in `tests/test_ui.py`).
+  A dropped or pasted picture goes to the control that already takes a file where you are: on Anchor, the
+  import file input; in the reference library, the *Add image* form; anywhere else, *New asset* with the
+  name filled from the file name, and the picture queued as that job's anchor import. No new server route.
+  What now refuses: anything but PNG / JPEG / WebP, empty files and files over 16 MiB; a drop while another
+  panel is open ("Close this panel first"); a drop with no project picked. Pasting on an Anchor that
+  already has a picture still asks before replacing it. The imported picture lands in **review**, never
+  approved. Tilesets, textures and effects ignore the picture (they do not start with an anchor). Text
+  pastes are untouched, and a dropped file no longer makes the browser leave the app.
+  Real run on a scratch server: dropping "Drop Test.png" on Home opened New asset named `drop_test`; Create
+  made the job and the picture appeared on Anchor in review; a paste on that Anchor raised the replace
+  prompt; a paste in the reference library opened the form with the file set; a `.txt` drop was refused.
+  Events were synthetic (script-made drop and paste), not a real mouse drag or Ctrl+V.
+  Tests: 487 passed, exit code 0 (one new test).
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

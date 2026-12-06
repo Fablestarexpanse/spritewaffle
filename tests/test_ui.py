@@ -71,6 +71,19 @@ def test_keyboard_shortcuts_stay_out_of_fields_dialogs_and_key_repeat(client):
         assert f"key === {key}" in handler
 
 
+def test_dropped_or_pasted_pictures_go_through_the_existing_import_controls(client):
+    c, _ = client
+    page = c.get("/").text
+    block = page.split("// Drop or paste a picture.", 1)[1].split("// Keyboard shortcuts for review.", 1)[0]
+    assert "image\\/(png|jpeg|webp)" in block and "16 * 1024 ** 2" in block      # same limits as the Import button
+    assert 'hand(anchor)' in block and '"#anchorFile"' in block                   # Anchor: the file input, so its replace prompt still asks
+    assert "projectReferenceDialog" in block and "Close this panel first" in block
+    assert "if (!file) return;" in block                                          # text pastes are left alone
+    # New asset imports the picture only for types that start with an anchor, as a queued import (review gate kept).
+    assert 'if (droppedImage && (STEPS[t] || STEPS.character)[0] === "anchor")' in page
+    assert '{stage: "anchor", args: {asset_type: t, image_data: await fileBase64(droppedImage)}}' in page
+
+
 def test_official_brand_assets_are_served_by_the_app(client):
     c, _ = client
     page = c.get("/").text

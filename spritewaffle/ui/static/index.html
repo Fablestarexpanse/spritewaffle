@@ -1296,6 +1296,13 @@ async function showNew(type = "character", chosen = false) {
     error.hidden = true;
     try {
       const r = await api("/api/jobs", payload, {announceErrors: false});
+      if (droppedImage && (STEPS[t] || STEPS.character)[0] === "anchor") {
+        try {
+          await api(`/api/jobs/${encodeURIComponent(r.character)}/${encodeURIComponent(r.job_id)}/run`,
+            {stage: "anchor", args: {asset_type: t, image_data: await fileBase64(droppedImage)}}, {announceErrors: false});
+          toast("Picture import queued. Review it on Anchor.");
+        } catch (err) { toast(`The asset was made, but the picture was not imported: ${err.message}`, true); }
+      }
       d.close();
       location.hash = `${r.character}/${r.job_id}/${(STEPS[t] || STEPS.character)[0]}`;
     } catch (err) {
@@ -1305,6 +1312,12 @@ async function showNew(type = "character", chosen = false) {
   };
   $("#nCreate").onclick = create;
   $("#nName").onkeydown = e => { if (e.key === "Enter") create(); };
+  if (droppedImage) {
+    const base = droppedImage.name.replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    if (base && base !== "image") $("#nName").value = base;
+    $("#nError").insertAdjacentHTML("beforebegin", `<p class="hint" id="nDropped">Starting picture: ${esc(droppedImage.name)}. You review it on Anchor before anything else is made. Tilesets, textures and effects do not use it.</p>`);
+    d.addEventListener("close", () => { droppedImage = null; }, {once: true});
+  }
   openWorkspaceDialog(d); $("#nName").focus();
 }
 // Job list: search, sort, filter, group. Choices are remembered in this browser. The list is
@@ -1960,12 +1973,7 @@ function paneAnchor(j, st) {
     try {
       const args = {asset_type: j.asset_type};
       if (file) {
-        args.image_data = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result.split(",", 2)[1]);
-          reader.onerror = () => reject(new Error("Could not read this file. Choose it again or try a different image."));
-          reader.readAsDataURL(input);
-        });
+        args.image_data = await fileBase64(input);
       } else args.image = input;
       await api(route, {stage: "anchor", args}, {announceErrors: false});
       feedback.textContent = "Import queued. Review the image here when it appears.";
@@ -3110,6 +3118,43 @@ document.addEventListener("keydown", event => {
   } else if (!$("#queue").hidden) {
     showQueue(false, true);
   }
+});
+// Drop or paste a picture. It goes to the control that already takes a file where you are: the Anchor
+// import, the reference library form, or New asset. Nothing is imported without that control's own checks.
+let droppedImage = null;    // waits for New asset to be created; cleared when that dialog closes
+const fileBase64 = file => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.split(",", 2)[1]);
+  reader.onerror = () => reject(new Error("Could not read this file. Choose it again or try a different image."));
+  reader.readAsDataURL(file);
+});
+function takeImage(file) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return toast("Use a PNG, JPEG or WebP image.", true);
+  if (file.size === 0 || file.size > 16 * 1024 ** 2) return toast("Use a non-empty image no larger than 16 MiB.", true);
+  const hand = input => { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; input.dispatchEvent(new Event("change")); };
+  const open = $("dialog[open]"), anchor = $("#anchorFile");
+  if (open?.id === "projectReferenceDialog") {
+    if ($("#projectReferenceForm").hidden) $("#referenceAdd").click();
+    const input = $("#projectReferenceForm").elements.image;
+    if (input.disabled) return toast("Save or cancel the reference you are editing first.", true);
+    hand(input);
+  } else if (open) toast("Close this panel first, then drop or paste the picture.", true);
+  else if (anchor) hand(anchor);
+  else if (proj === null) toast("Pick a project first.", true);
+  else { droppedImage = file; showNew(); }
+}
+window.addEventListener("dragover", event => { if ([...event.dataTransfer.types].includes("Files")) event.preventDefault(); });
+window.addEventListener("drop", event => {
+  const file = event.dataTransfer.files[0];
+  if (!file) return;
+  event.preventDefault();          // never let the browser navigate away to the dropped file
+  takeImage(file);
+});
+document.addEventListener("paste", event => {
+  const file = [...event.clipboardData.files].find(f => f.type.startsWith("image/"));
+  if (!file) return;               // text pastes go where they always went
+  event.preventDefault();
+  takeImage(file);
 });
 // Keyboard shortcuts for review. Each one presses a control that is already on the page, so a key can
 // never do more than the button it stands for. Off while typing, while a dialog is open, and with Ctrl/Alt/Meta.
