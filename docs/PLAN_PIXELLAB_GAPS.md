@@ -234,6 +234,21 @@ move them across then.
   of another job did not appear. It still needs watching once on a real render.
   Tests: 490 passed, exit code 0 (one new test).
 
+- **A1 job handles for agents: built and committed** (`mcp_server.py`, tests in `tests/test_mcp.py`,
+  row in `docs/wiki/Interfaces.md`). `animate_all` now also returns `task_ids` (the `tasks` count is kept,
+  so nothing that read it breaks). New MCP tool `wait_for(task_ids, timeout_seconds=240)`: blocks until
+  every listed task is done, failed or cancelled, or the timeout passes (capped at 900 s); the ids may
+  belong to different jobs. Returns `finished`, `waited_seconds`, and each task's job, stage, status and
+  error. MCP tools: 50 → 51.
+  What now refuses: an empty id list; an id that is not a queue id (a path such as `../job` is refused
+  before any file is read, since the queue builds a file name from the id); an unknown id.
+  Waiting approves nothing. No HTTP or CLI twin: those already have `/api/queue` and `worker --once`.
+  Real run on the scratch jobs with a real worker: two CPU-only `qa` tasks on two jobs came back
+  `finished: false` (both queued) at timeout 0, then `finished: true` after 3.0 s with one `done` and one
+  `failed` carrying its error (that clip did not exist, on purpose). Not run from a real agent client.
+  Tests: 493 passed, exit code 0 (three new). One test failed on the first full run: the wiki must name
+  every MCP tool in backticks (`tests/test_studio.py`), and the new row wrote it as a call; fixed.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

@@ -114,3 +114,37 @@ def test_animate_all_mirrors(srv):
     job.set_stage("facings", "approved")
     out = text(call(m, "animate_all", character="hero", job_id="a", actions=["walk"]))
     assert out["mirrored"] == ["NW", "SW", "W"] and out["tasks"] == 5 * 5 + 3 * 3
+
+
+def test_animate_all_returns_task_ids(srv):
+    m, q, base = srv
+    Job.create("hero", "a", base=base).set_stage("facings", "approved")
+    out = text(call(m, "animate_all", character="hero", job_id="a", actions=["walk"]))
+    assert len(out["task_ids"]) == out["tasks"]                 # the count stays; the ids are new
+    assert all(q.get(t)["status"] == "queued" for t in out["task_ids"])
+
+
+def test_wait_for_waits_on_tasks_across_jobs(srv):
+    m, q, base = srv
+    ids = []
+    for jid in ("a", "b"):
+        job = Job.create("hero", jid, base=base)
+        ids.append(q.submit(job.root, "qa", {"facing": "S", "action": "walk"})["id"])
+    out = text(call(m, "wait_for", task_ids=ids, timeout_seconds=0))
+    assert out["finished"] is False
+    assert [(t["id"], t["job"], t["status"]) for t in out["tasks"]] == [(ids[0], "hero/a", "queued"), (ids[1], "hero/b", "queued")]
+    q.update(ids[0], status="done")
+    q.update(ids[1], status="failed", error="boom")
+    out = text(call(m, "wait_for", task_ids=ids, timeout_seconds=30))
+    assert out["finished"] is True and out["waited_seconds"] < 5        # returns at once when nothing is open
+    assert out["tasks"][1]["status"] == "failed" and out["tasks"][1]["error"] == "boom"
+
+
+def test_wait_for_refuses_bad_input(srv):
+    m, q, base = srv
+    with pytest.raises(Exception, match="at least one"):
+        call(m, "wait_for", task_ids=[])
+    with pytest.raises(Exception, match="no task"):
+        call(m, "wait_for", task_ids=["../job"])
+    with pytest.raises(Exception, match="no task"):
+        call(m, "wait_for", task_ids=["0000000000"])

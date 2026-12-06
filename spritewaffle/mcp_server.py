@@ -33,7 +33,7 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         "Turns a character description into game-ready pixel-art sprite sets via the local ComfyUI. "
         "Order: generate(stage='anchor') -> show the anchor to the human -> approve('anchor') only after "
         "they say yes -> generate(stage='facings') -> human approves -> approve('facings') -> animate(...) "
-        "per facing/action. Use status(wait_seconds=...) to wait for queued work and include_images to see "
+        "per facing/action. Use status(wait_seconds=...) to wait for one job, or wait_for(task_ids) for tasks across jobs, and include_images to see "
         "results. Hero asset first: make and approve one hero, then pass its job as style_ref for others."))
 
     def job_for(character: str, job_id: str) -> Job:
@@ -519,7 +519,7 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
             raise ValueError("facings are not approved yet; show them to the human first")
         ts = q.submit_animate(job.root, facings, actions, profile=job.read_meta()["inputs"].get("profile"),
                               mirror=mirror, seconds=seconds)
-        return {"character": character, "job_id": job_id, "tasks": len(ts),
+        return {"character": character, "job_id": job_id, "tasks": len(ts), "task_ids": [t["id"] for t in ts],
                 "mirrored": sorted({t["args"]["facing"] for t in ts if t["stage"] == "mirror"})}
 
     @mcp.tool()
@@ -915,6 +915,38 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
             for rot in sorted(r.glob("06_export/stack/*_rotations.png"))[:1]:
                 result.append(thumb(rot, 1024))
         return result
+
+    @mcp.tool()
+    def wait_for(task_ids: list[str], timeout_seconds: float = 240) -> dict:
+        """Block until every listed task has left the queue (done, failed or cancelled), or the timeout passes.
+        The ids come from generate / animate / animate_all / stack / texture and may belong to different jobs
+        (status(wait_seconds=...) waits on one job only). timeout_seconds is capped at 900; tasks keep running
+        after a timeout. Returns finished (false on timeout) and each task's job, stage, status and error.
+        Waiting approves nothing: show the results to the human before any approve()."""
+        import re
+        if not task_ids:
+            raise ValueError("wait_for needs at least one task id")
+
+        def read(tid: str) -> dict:
+            if not isinstance(tid, str) or not re.fullmatch(r"[0-9a-f]{6,32}", tid):
+                raise ValueError(f"no task {tid!r}")
+            try:
+                t = q.get(tid)
+            except (OSError, ValueError):
+                raise ValueError(f"no task {tid!r}") from None
+            out = {"id": tid, "job": "/".join(Path(str(t["job"])).parts[-2:]), "stage": t["stage"], "status": t["status"]}
+            if t.get("error"):
+                out["error"] = t["error"]
+            return out
+
+        start = time.time()
+        deadline = start + min(max(timeout_seconds, 0), 900)
+        tasks = [read(t) for t in task_ids]
+        while any(t["status"] in ("queued", "running") for t in tasks) and time.time() < deadline:
+            time.sleep(1)
+            tasks = [read(t) for t in task_ids]
+        return {"finished": not any(t["status"] in ("queued", "running") for t in tasks),
+                "waited_seconds": round(time.time() - start, 1), "tasks": tasks}
 
     return mcp, q
 
