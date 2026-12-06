@@ -285,6 +285,21 @@ def approve(job: Job, stage: str) -> None:
     job.set_stage(stage, "approved", **{k: v for k, v in meta["stages"][stage].items() if k not in ("status", "time")})
 
 
+def unapprove(job: Job, stage: str) -> dict:
+    """Take an approval back: the stage returns to review. Nothing is deleted or re-drawn. Returns what was
+    already built from it, so the person knows what to look at again (those outputs are not changed)."""
+    meta = job.read_meta()
+    if (meta["stages"].get(stage) or {}).get("status") != "approved":
+        raise ValueError(f"stage {stage} is not approved")
+    job.set_stage(stage, "review", **{k: v for k, v in meta["stages"][stage].items() if k not in ("status", "time")})
+    later = {"anchor": ("facings", "ortho", "stack", "views"), "facings": ("views",)}.get(stage, ())
+    built = [s for s in later if s in meta["stages"]]
+    clips = sum(1 for d in (job.root / "03_actions").glob("*/*") if d.is_dir()) if stage in ("anchor", "facings") else 0
+    if clips:
+        built.append(f"{clips} animation clip{'s' if clips != 1 else ''}")
+    return {"stage": stage, "status": "review", "built_from_it": built}
+
+
 # --- facings --------------------------------------------------------------------------------
 
 def _rgba(path: Path) -> np.ndarray:

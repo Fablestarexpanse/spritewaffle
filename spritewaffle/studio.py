@@ -17,6 +17,7 @@ OPERATIONS = {
     "archive-job": ("POST", JOB + "/archive"),
     "run-stage": ("POST", JOB + "/run"),
     "restore-take": ("POST", JOB + "/restore"),
+    "unapprove-stage": ("POST", JOB + "/unapprove"),
     "read-prompts": ("GET", JOB + "/prompts"),
     "save-prompt-notes": ("POST", JOB + "/prompts"),
     "profiles": ("GET", "/api/profiles"),

@@ -333,6 +333,13 @@ def cmd_approve(a):
     print(f"{a.stage}: approved")
 
 
+def cmd_unapprove(a):
+    from .core import generate
+    r = generate.unapprove(_job(a.job), a.stage)
+    built = f"; already built from it: {', '.join(r['built_from_it'])}" if r["built_from_it"] else ""
+    print(f"{a.stage}: back to review{built}")
+
+
 def cmd_facings(a):
     from .core import generate
     job = _job(a.job)
@@ -1055,6 +1062,8 @@ def build() -> argparse.ArgumentParser:
         (("--style",), {"help": "set the job's art style too (pixel, painted, anime, comic)"}),
         (("--no-mirror",), {"action": "store_true", "help": "don't flip missing W/SW/NW from E/SE/NE"}))
     cmd("approve", cmd_approve, "mark a stage approved after you've looked at it (anchor, facings, ortho)",
+        (("stage",), {}), JOB)
+    cmd("unapprove", cmd_unapprove, "take an approval back: the stage returns to review, nothing is deleted",
         (("stage",), {}), JOB)
     cmd("facings", cmd_facings, "generate the other 7 facings from the approved anchor",
         JOB, PROFILE, SEED,

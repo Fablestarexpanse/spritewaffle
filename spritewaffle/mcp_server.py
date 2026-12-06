@@ -867,6 +867,13 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return {"approved": stage}
 
     @mcp.tool()
+    def unapprove(character: str, job_id: str, stage: str) -> dict:
+        """Take an approval back when the human changes their mind: the stage returns to review. Nothing is
+        deleted or re-drawn. Returns built_from_it: what was already made from that stage and should be
+        looked at again."""
+        return gen.unapprove(job_for(character, job_id), stage)
+
+    @mcp.tool()
     def status(character: str | None = None, job_id: str | None = None, wait_seconds: float = 0,
                include_images: bool = False) -> list:
         """Without a job: list jobs and open queue tasks. With character+job_id: stage statuses,

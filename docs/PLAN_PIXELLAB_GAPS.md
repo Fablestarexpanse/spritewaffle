@@ -273,6 +273,14 @@ move them across then.
   Tests: 495 passed, exit code 0 (two new); an object assertion was added to one of them afterwards and
   that file re-run alone (9 passed).
 
+- **U10 Un-approve (2026-12-06): built and committed.** `generate.unapprove` puts an approved stage back to
+  review and deletes nothing; it returns `built_from_it` (later stages and a clip count) so the person knows
+  what to look at again. Reachable as `POST …/unapprove`, CLI `unapprove`, MCP `unapprove`, studio
+  `unapprove-stage`, and an Un-approve button on Anchor, Facings and extra views. Refuses a stage that is not
+  approved. Checked in the page on the scratch knight job (Anchor: button, toast, Approve button back).
+  Not done: no button on the ortho views step; the Facings and views buttons were seen but not clicked.
+  `server.py` was staged without the other session's size-preview lines (scratchpad `stage_server.py`).
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

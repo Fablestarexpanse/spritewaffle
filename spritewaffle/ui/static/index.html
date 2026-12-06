@@ -1049,6 +1049,15 @@ async function run(stage, args = {}, ok = "Queued") {
     toast(`${ok} (${ids.length} task${ids.length === 1 ? "" : "s"})`); refreshAll();
   } finally { inFlight.delete(key); }
 }
+// Un-approve: the step goes back to review. Nothing is deleted; the reply says what was already built from it.
+const unapproveButton = stage => `<button class="ghost" data-unapprove="${esc(stage)}" title="Take this approval back. Nothing is deleted or re-drawn">Un-approve</button>`;
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-unapprove]");
+  if (!b) return;
+  const r = await api(jobPath() + "/unapprove", {stage: b.dataset.unapprove});
+  toast(`${TITLES[r.stage] || r.stage} is back in review.${r.built_from_it.length ? ` Already built from it and unchanged: ${r.built_from_it.join(", ")}.` : ""}`);
+  refreshAll();
+});
 async function approve(stage) { await api(jobPath() + "/approve", {stage}); toast(`${TITLES[stage] || stage} approved`); refreshAll(); }
 const badge = (s, label) => s ? `<span class="badge ${esc(s)}">${esc(label || s)}</span>` : "";
 // Pixel art only at whole-number zoom: a 64 px sprite stretched into a 100 px box draws some pixels one screen
@@ -1881,7 +1890,7 @@ function paneAnchor(j, st) {
     <div class="anchor-layout">
       <div>${j.anchor ? `<a class="anchor-preview" href="${esc(j.anchor_full)}" data-view="Anchor" aria-label="Enlarge anchor">${img(j.anchor, "anchor")}</a>` : `<div class="anchor-preview"><div class="ph">No starting image yet</div></div>`}
         ${st("anchor") === "approved"
-          ? `<div class="row"><button class="primary" id="nextStep">Next: ${esc(TITLES[(STEPS[j.asset_type] || STEPS.character)[1]] || "")} →</button></div>`
+          ? `<div class="row"><button class="primary" id="nextStep">Next: ${esc(TITLES[(STEPS[j.asset_type] || STEPS.character)[1]] || "")} →</button>${unapproveButton("anchor")}</div>`
           : j.anchor ? '<div class="row"><button class="primary" id="apAnchor">Approve anchor</button></div><p class="hint">Review this image before using it to create the remaining views.</p>' : ""}
         ${takesHtml(j.anchor_takes, "01_anchor/anchor.png", "Anchor", j.anchor_full)}</div>
       <div class="anchor-sources">
@@ -2078,7 +2087,7 @@ function paneFacings(j, st) {
       <span class="spacer"></span>
       ${sheet ? `<button id="genFacings" ${canGenerate && j.inputs.description ? "" : "disabled"} title="Draws a new turnaround sheet: anchor and every facing at once">Re-draw sheet</button>`
               : `<button id="genFacings" ${canGenerate && st("anchor") === "approved" ? "" : "disabled"}>${done > 1 ? (isItem ? "Re-draw back" : "Re-generate all") : (isItem ? "Draw the back" : "Generate facings")}</button>`}
-      ${approved ? `<button class="primary" id="facingsNext">${isItem ? "Continue to Export" : "Continue to Animations"}</button>`
+      ${approved ? `${unapproveButton("facings")}<button class="primary" id="facingsNext">${isItem ? "Continue to Export" : "Continue to Animations"}</button>`
         : `<button class="primary" id="apFacings" ${done === want.length ? "" : "disabled"}>${isItem ? "Approve front and back" : "Approve facings"}</button>`}</h2>
     ${st("anchor") !== "approved" ? `<div class="row"><p class="warn">Review and approve the starting image first.</p><button class="ghost" data-step="anchor">Go to Anchor</button></div>` : ""}
     ${!canGenerate ? '<p class="hint">Start ComfyUI to draw new views. You can review existing views now.</p>' : ""}
@@ -2147,6 +2156,7 @@ function views3dHtml(j, st, approved, canGenerate) {
       <button id="v3Model" ${canGenerate && ready ? "" : "disabled"} title="Draws a 3D-look render of the anchor and builds a 3D model from it (about 2 minutes)">${v.model ? "Rebuild 3D model" : "Build 3D model"}</button>
       <button id="v3Views" ${canGenerate && approved && v.model ? "" : "disabled"} title="Draws the in-between views from the model; your eight facings stay as they are">Draw the views</button>
       ${v.views.length && st("views") !== "approved" ? `<button class="primary" id="v3Approve">Approve views</button>` : ""}
+      ${st("views") === "approved" ? unapproveButton("views") : ""}
       ${v.render3d ? `<a href="${esc(v.render3d)}" data-view="3D-look render" title="the render the 3D model was built from">3D-look render</a>` : ""}
     </div>
     ${!approved ? '<p class="hint">Approve the eight facings first; the extra views go between them.</p>' : ""}

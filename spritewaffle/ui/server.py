@@ -749,6 +749,15 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             bad(e)
         return {"ok": True}
 
+    @app.post("/api/jobs/{char}/{jid}/unapprove")
+    def unapprove(char: str, jid: str, body: dict = Body(...)):
+        """Take an approval back (the stage returns to review; nothing is deleted)."""
+        j = job_or_404(char, jid)
+        try:
+            return generate.unapprove(j, body["stage"])
+        except (KeyError, ValueError) as e:
+            bad(e)
+
     def guide_step(j: Job) -> dict | None:
         """The next step for jobs made with Quick character (core/guide.py); None for the others."""
         if not j.read_meta()["inputs"].get("guide"):

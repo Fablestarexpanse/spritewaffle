@@ -280,3 +280,35 @@ def test_status_lists_queued_tasks_for_the_panes(tmp_path):
     with TestClient(create_app(tmp_path, worker=False)) as c:
         q = c.get("/api/status").json()["queued"]
     assert [(t["job"], t["stage"], t["facing"], t["action"]) for t in q] == [("hero/h1", "action", "E", "walk")]
+
+
+def test_unapprove_returns_a_stage_to_review_on_every_surface(client, capsys, monkeypatch):
+    import asyncio
+    from spritewaffle import cli
+    from spritewaffle.core.job import Job
+    from spritewaffle.mcp_server import build
+    c, base = client
+    route = "/api/jobs/hero/j1"
+    assert c.post(route + "/unapprove", json={"stage": "anchor"}).status_code == 400        # not approved yet
+    c.post(route + "/approve", json={"stage": "anchor"}).raise_for_status()
+    before = sorted(p.relative_to(base).as_posix() for p in (base / "hero" / "j1").rglob("*") if p.is_file())
+    out = c.post(route + "/unapprove", json={"stage": "anchor"}).raise_for_status().json()
+    assert out["stage"] == "anchor" and out["status"] == "review" and isinstance(out["built_from_it"], list)
+    assert c.get(route).json()["stages"]["anchor"]["status"] == "review"
+    assert set(before) <= {p.relative_to(base).as_posix() for p in (base / "hero" / "j1").rglob("*") if p.is_file()}   # nothing deleted
+    assert c.post(route + "/unapprove", json={"stage": "anchor"}).status_code == 400        # twice is refused
+    assert c.post(route + "/unapprove", json={"stage": "nope"}).status_code == 400
+
+    job = Job(base / "hero" / "j1")
+    c.post(route + "/approve", json={"stage": "anchor"}).raise_for_status()
+    monkeypatch.setenv("SPRITEWAFFLE_JOBS", str(base))
+    assert cli.main(["unapprove", "anchor", "--job", "hero/j1"]) == 0
+    assert "back to review" in capsys.readouterr().out
+    assert job.read_meta()["stages"]["anchor"]["status"] == "review"
+
+    c.post(route + "/approve", json={"stage": "anchor"}).raise_for_status()
+    mcp, _ = build(base)
+    res = asyncio.run(mcp.call_tool("unapprove", {"character": "hero", "job_id": "j1", "stage": "anchor"}))
+    assert job.read_meta()["stages"]["anchor"]["status"] == "review"
+    page = c.get("/").text
+    assert 'data-unapprove="${esc(stage)}"' in page and "Nothing is deleted" in page
