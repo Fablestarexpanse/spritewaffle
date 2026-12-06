@@ -59,6 +59,18 @@ def test_project_tools_and_new_asset_have_header_entry_points(client):
     assert 'id="qClose"' in page
 
 
+def test_keyboard_shortcuts_stay_out_of_fields_dialogs_and_key_repeat(client):
+    c, _ = client
+    page = c.get("/").text
+    handler = page.split("// Keyboard shortcuts for review.", 1)[1].split('$("#btnLib").onclick', 1)[0]
+    assert "/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)" in handler      # never while typing
+    assert '$("dialog[open]")' in handler and "event.ctrlKey" in handler
+    assert "event.repeat" in handler                                      # a held R queues one re-roll, not many
+    assert "This anchor is approved" in handler                           # R never resets an approval
+    for key in ('"?"', '"a"', '"e"', '"r"', '"ArrowLeft"'):
+        assert f"key === {key}" in handler
+
+
 def test_official_brand_assets_are_served_by_the_app(client):
     c, _ = client
     page = c.get("/").text

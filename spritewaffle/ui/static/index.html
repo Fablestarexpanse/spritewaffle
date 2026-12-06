@@ -1000,12 +1000,13 @@ function fitPix(im, force) {
 }
 document.addEventListener("load", e => { if (e.target.matches?.(FIT_PIX)) fitPix(e.target); }, true);
 // Plays every img.play[data-frames] in place until it leaves the page. Each image starts once.
+let playPaused = false;   // Space toggles it (keyboard shortcuts)
 function playFrames(fps = 12) {
   $$("img.play[data-frames]").forEach(el => {
     if (el.dataset.playing) return;
     el.dataset.playing = "1";
     const fr = JSON.parse(el.dataset.frames); let i = 0;
-    const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); el.src = fr[i = (i + 1) % fr.length]; }, 1000 / fps);
+    const t = setInterval(() => { if (!el.isConnected) return clearInterval(t); if (playPaused) return; el.src = fr[i = (i + 1) % fr.length]; }, 1000 / fps);
   });
 }
 // The stage is shown only when the pane is wide enough for it (see .review in the CSS).
@@ -3109,6 +3110,54 @@ document.addEventListener("keydown", event => {
   } else if (!$("#queue").hidden) {
     showQueue(false, true);
   }
+});
+// Keyboard shortcuts for review. Each one presses a control that is already on the page, so a key can
+// never do more than the button it stands for. Off while typing, while a dialog is open, and with Ctrl/Alt/Meta.
+const SHORTCUTS = [["A", "Approve what this step shows"], ["R", "Re-roll the selected view (or an anchor that is not approved yet)"],
+  ["← →", "Previous / next view or clip"], ["Space", "Pause or play the previews"],
+  ["E", "Edit the timeline of the selected clip"], ["?", "Show this list"], ["Esc", "Close the open panel"]];
+const RING = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+function showShortcuts() {
+  const d = $("#dlg");
+  d.innerHTML = `<h2>Keyboard shortcuts <span class="spacer"></span><button class="ghost" id="kbClose">Close</button></h2>
+    <table>${SHORTCUTS.map(([k, what]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(what)}</td></tr>`).join("")}</table>
+    <p class="muted">Keys do nothing while you are typing in a field.</p>`;
+  $("#kbClose").onclick = () => d.close();
+  d.showModal();
+}
+document.addEventListener("keydown", event => {
+  const t = event.target, key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented || $("dialog[open]")) return;
+  if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+  if (key === " " && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return;      // Space still presses a focused button
+  if (event.repeat && !key.startsWith("Arrow")) return;                    // a held key must not queue a re-roll per repeat
+  const press = el => { if (el && !el.disabled) { el.click(); return true; } return false; };
+  const clips = $$("[data-clip]"), views = $$(".compass a[data-facing]");
+  const clip = clips.includes(t) ? t : clips.find(c => c.getAttribute("aria-pressed") === "true");
+  const view = views.find(v => v.getAttribute("aria-current"))?.dataset.facing;
+  let done = false;
+  if (key === "?") { showShortcuts(); done = true; }
+  else if (key === " " && $("img.play[data-frames]")) { playPaused = !playPaused; toast(playPaused ? "Previews paused" : "Previews playing"); done = true; }
+  else if (key === "a") done = press(["#apAnchor", "#apFacings", "#v3Approve", "#apViews"].map(q => $(q)).find(Boolean));
+  else if (key === "e") done = !!clip && press($(`[data-timeline="${CSS.escape(clip.dataset.clip)}"]`));
+  else if (key === "r") {
+    const gen = $("#genAnchor");
+    if (views.length) done = press($(`[data-reroll="${CSS.escape(view || "")}"]`));
+    else if (gen && gen.title) { toast("This anchor is approved. Use the Re-roll button if you mean it."); done = true; }
+    else done = press(gen);
+  } else if (key === "ArrowLeft" || key === "ArrowRight") {
+    const step = key === "ArrowRight" ? 1 : -1;
+    if (views.length) {
+      const have = RING.filter(f => views.some(v => v.dataset.facing === f));
+      const next = have[(have.indexOf(view) + step + have.length) % have.length];
+      done = press(views.find(v => v.dataset.facing === next));
+    } else if (clips.length) {
+      const id = clips[(clips.indexOf(clip) + step + clips.length) % clips.length].id;
+      done = press($("#" + CSS.escape(id)));
+      $("#" + CSS.escape(id))?.focus({preventScroll: true});
+    }
+  }
+  if (done) event.preventDefault();
 });
 $("#btnLib").onclick = showLibrary;
 $("#btnDisk").onclick = showDiskUse;
