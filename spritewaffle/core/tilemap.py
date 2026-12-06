@@ -154,6 +154,45 @@ def _tiled_map(name: str, preview: dict, grid: dict) -> dict:
                         "x": 0, "y": 0, "width": width, "height": height, "data": data}]}
 
 
+def render(job: Job, map_id: str):
+    """The saved map as one RGBA picture at 1x: terrain, then the extra layers, then each object's active
+    state tile. Cells with no tile stay transparent. Read-only: nothing is written or exported."""
+    from io import BytesIO
+
+    from PIL import Image
+    directory = tileset._workspace(job)
+    record = tileset._read(directory)
+    if record is None:
+        raise ValueError("Import a tile sheet first.")
+    saved = _get(_read(directory), map_id)
+    layout = tileset._preview(record, saved["vertices"], allow_unknown=True, overrides=saved.get("overrides"),
+                              override_atlas=saved.get("override_atlas"), mix=saved.get("mix") is True)
+    sheet = Image.open(BytesIO(tileset._export_image(directory, record)[1])).convert("RGBA")
+    boxes = list(tileset._rectangles(record["grid"]))
+    tw, th, width = record["grid"]["tile_width"], record["grid"]["tile_height"], layout["width"]
+    out = Image.new("RGBA", (width * tw, layout["height"] * th))
+
+    def draw(cell: int, tile) -> None:
+        if tile is None or not 0 <= tile < len(boxes):
+            return
+        x, y, w, h = boxes[tile]
+        piece = sheet.crop((x, y, x + w, y + h))
+        out.alpha_composite(piece, ((cell % width) * tw, (cell // width) * th))
+
+    for row, tiles in enumerate(layout["tiles"]):
+        for col, tile in enumerate(tiles):
+            draw(row * width + col, tile)
+    atlas = tileset._atlas_revision(record)
+    if saved.get("layer_atlas") == atlas:                   # layers placed on an older sheet point at other tiles
+        for layer in saved.get("layers") or []:
+            for cell, tile in layer["tiles"].items():
+                draw(int(cell), tile)
+    for entry in saved.get("objects") or []:
+        if entry.get("atlas") == atlas:
+            draw(entry["cell"], next((s["tile"] for s in entry["states"] if s["name"] == entry["state"]), None))
+    return out
+
+
 def export(job: Job, map_id: str, revision: str | None = None, tileset_revision: str | None = None,
            allow_empty: bool = False) -> dict:
     """Write the map ZIP. Unresolved cells refuse the export unless allow_empty: then they are

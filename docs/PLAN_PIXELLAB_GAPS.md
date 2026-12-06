@@ -158,6 +158,10 @@ plain JS in the one HTML file).
 
 ### Build log (Ronan approved starting Phase A, 2026-12-06)
 
+NEXT: (2026-12-06, overnight) Ronan said: continue with all the implementations unattended, commit each
+item locally (no push), then walk the whole app as a user and write a UI audit. Order and state are the
+entries below; the last entry is where work stands. Nothing here approves an anchor or a facing.
+
 DECISIONS.md has another session's uncommitted edits, so the entries live here until that is committed;
 move them across then.
 
@@ -248,6 +252,26 @@ move them across then.
   `failed` carrying its error (that clip did not exist, on purpose). Not run from a real agent client.
   Tests: 493 passed, exit code 0 (three new). One test failed on the first full run: the wiki must name
   every MCP tool in backticks (`tests/test_studio.py`), and the new row wrote it as a call; fixed.
+
+- **A2 let the agent see tile work: built and committed** (`core/tilemap.py`, `mcp_server.py`, tests in
+  `tests/test_tilemap.py`, row in `docs/wiki/Interfaces.md`). New `tilemap.render(job, map_id)`: the saved
+  map as one RGBA picture at 1× (terrain, extra layers, each object's active state tile). New MCP tool
+  `tile_image(character, job_id, kind, map_id, max_size)`: `kind='tileset'` the imported sheet, `'map'`
+  the rendered map, `'texture'` a texture job's first tile repeated 3 × 3 so seams show. MCP tools 51 → 52.
+  **Different from the plan row:** it is one new tool, not picture returns added to `tileset` / `tilemap` /
+  `texture`. Those return a dict, and mixing a picture in would change what existing callers get back.
+  `project_reference_image` set the same pattern. N7 (pictures by default) is therefore not done.
+  What refuses: `kind='map'` without `map_id`; an unknown kind; a job that is not a tileset; a texture
+  job with no tile yet. Layers or objects placed on an older tile sheet are **not drawn** (their ids would
+  point at other tiles), where export refuses outright. Unresolved cells are transparent. The picture is
+  shrunk to `max_size` (64 to 2048) and never enlarged. Looking writes nothing.
+  No map renderer existed before: the browser paints maps on a canvas. No HTTP or CLI twin was added.
+  Real run through the MCP server on a hand-made scratch tileset (4 tiles of 16 px) with a 6 × 4 map: the
+  sheet came back 64 × 16 and the map 96 × 64; viewed at 6×, grass, water, the two flowers and the chest sat
+  in the right cells and the grass/water border, which has no transition tile, was transparent. Ronan's
+  real jobs have no saved map or texture tile, so none was rendered; `kind='texture'` ran in the test only.
+  Tests: 495 passed, exit code 0 (two new); an object assertion was added to one of them afterwards and
+  that file re-run alone (9 passed).
 
 ### Still to do before building
 

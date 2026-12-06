@@ -294,3 +294,61 @@ def test_manual_preview_agrees_across_cli_mcp_and_http(tmp_path, monkeypatch, ca
     with TestClient(create_app(tmp_path, worker=False)) as client:
         response = client.post("/api/jobs/meadow/one/tileset/preview", json=draft).raise_for_status().json()
     assert command == agent == response == {"width": 2, "height": 1, "tiles": [[1, None]], "missing": []}
+
+
+def _image(result):
+    from base64 import b64decode
+    block = (result[0] if isinstance(result, tuple) else result)[0]
+    assert block.type == "image" and block.mimeType == "image/png"
+    return Image.open(BytesIO(b64decode(block.data))).convert("RGBA")
+
+
+def test_render_draws_terrain_layers_and_objects_and_leaves_unresolved_cells_empty(tmp_path):
+    from spritewaffle.core import tilemap
+
+    job = meadow(tmp_path)
+    saved = tilemap.save(job, "Strip", [["Grass", "Grass", "Grass", None]] * 2)       # 3 x 1 cells; the last has no tile
+    picture = tilemap.render(job, saved["id"])
+    assert picture.size == (3 * 8, 9)
+    assert picture.getpixel((4, 4)) == (0x67, 0xb6, 0x52, 255)                       # tile 0, grass
+    assert picture.getpixel((20, 4))[3] == 0                                           # unresolved: transparent
+    layered = tilemap.save(job, "Strip", saved["vertices"], saved["id"], saved["revision"],
+                           layers=[{"name": "Deco", "tiles": {"1": 1}}])
+    picture = tilemap.render(job, layered["id"])
+    assert picture.getpixel((8 + 3, 4)) == (0xf0, 0xa4, 0x3d, 255)                   # tile 1's orange, drawn over the grass
+    assert picture.getpixel((4, 4)) == (0x67, 0xb6, 0x52, 255)
+    chest = {"id": "chest", "name": "Chest", "cell": 0, "state": "open",
+             "states": [{"name": "closed", "tile": 0}, {"name": "open", "tile": 1}]}
+    with_object = tilemap.save(job, "Strip", saved["vertices"], layered["id"], layered["revision"], objects=[chest])
+    picture = tilemap.render(job, with_object["id"])
+    assert picture.getpixel((3, 4)) == (0xf0, 0xa4, 0x3d, 255)                       # the object's active state (tile 1) on cell 0
+
+
+def test_mcp_tile_image_shows_the_sheet_the_map_and_the_texture(tmp_path):
+    from spritewaffle.core import texture as tx, tilemap
+    from spritewaffle.core.job import Job
+    from spritewaffle.mcp_server import build
+    from test_mcp import call
+    import pytest
+
+    job = meadow(tmp_path)
+    saved = tilemap.save(job, "Strip", [["Grass"] * 3] * 2)
+    mcp, _ = build(tmp_path)
+    sheet = _image(call(mcp, "tile_image", character="meadow", job_id="one"))
+    assert sheet.size == (19, 11)                                                      # small sheets are not blown up
+    picture = _image(call(mcp, "tile_image", character="meadow", job_id="one", kind="map", map_id=saved["id"]))
+    assert picture.size == (16, 9) and picture.getpixel((12, 4)) == (0x67, 0xb6, 0x52, 255)
+    with pytest.raises(Exception, match="map_id"):
+        call(mcp, "tile_image", character="meadow", job_id="one", kind="map")
+    with pytest.raises(Exception, match="kind"):
+        call(mcp, "tile_image", character="meadow", job_id="one", kind="everything")
+
+    plain = Job.create("stone", "t1", base=tmp_path, asset_type="texture")
+    with pytest.raises(Exception, match="no texture tile yet"):
+        call(mcp, "tile_image", character="stone", job_id="t1", kind="texture")
+    (plain.root / "02_facings").mkdir(exist_ok=True)
+    Image.new("RGB", (32, 32), "#445566").save(plain.root / "02_facings" / "tile_0.png")
+    tiled = _image(call(mcp, "tile_image", character="stone", job_id="t1", kind="texture"))
+    assert tiled.size == (96, 96)                                                      # 3 x 3, so seams show
+    with pytest.raises(Exception, match="tileset job"):
+        call(mcp, "tile_image", character="stone", job_id="t1", kind="tileset")

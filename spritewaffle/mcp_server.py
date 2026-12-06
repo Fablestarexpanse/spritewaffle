@@ -917,6 +917,40 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return result
 
     @mcp.tool()
+    def tile_image(character: str, job_id: str, kind: str = "tileset", map_id: str | None = None,
+                   max_size: int = 1024) -> Image:
+        """See tile work as a picture (the other tile tools return data only).
+        kind='tileset': the imported tile sheet. kind='map': a saved map drawn from that sheet (terrain,
+        extra layers, objects in their active state; unresolved cells are transparent); needs map_id from
+        tilemap(operation='list'). kind='texture': a texture job's first tile repeated 3 x 3 so seams show.
+        The picture is shrunk to fit max_size (64 to 2048); it is never enlarged. Looking changes nothing."""
+        import numpy as np
+        from .core import texture as tx, tilemap as maps, tileset as workspace
+        job = job_for(character, job_id)
+        size = min(max(int(max_size), 64), 2048)
+        if kind == "tileset":
+            directory = workspace._workspace(job)
+            record = workspace._read(directory)
+            if record is None:
+                raise ValueError("Import a tile sheet first.")
+            picture = PILImage.open(io.BytesIO(workspace._export_image(directory, record)[1])).convert("RGBA")
+        elif kind == "map":
+            if not map_id:
+                raise ValueError("kind='map' needs map_id (see tilemap(operation='list'))")
+            picture = maps.render(job, map_id)
+        elif kind == "texture":
+            tile = job.root / "02_facings" / "tile_0.png"
+            if not tile.exists():
+                raise ValueError("no texture tile yet: queue texture(action='generate') and wait for it")
+            picture = PILImage.fromarray(tx.tiled(np.array(PILImage.open(tile).convert("RGB")), 3, 3))
+        else:
+            raise ValueError("kind must be 'tileset', 'map' or 'texture'")
+        picture.thumbnail((size, size), PILImage.NEAREST)
+        buf = io.BytesIO()
+        picture.save(buf, "PNG")
+        return Image(data=buf.getvalue(), format="png")
+
+    @mcp.tool()
     def wait_for(task_ids: list[str], timeout_seconds: float = 240) -> dict:
         """Block until every listed task has left the queue (done, failed or cancelled), or the timeout passes.
         The ids come from generate / animate / animate_all / stack / texture and may belong to different jobs
