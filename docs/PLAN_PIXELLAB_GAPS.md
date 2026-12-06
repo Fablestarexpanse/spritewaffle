@@ -307,6 +307,20 @@ move them across then.
 - **U13 Badge wording (2026-12-06): not built.** The plan cites critique items F10 and F13, and that critique
   is not in the repo. Folded into the UI audit instead of guessing.
 
+- **F3 Fill between (2026-12-06): built and committed.** `frame_repair.fill_between` takes a timeline frame
+  and the one after it (the first after the last), finds both retained masters, renders the existing
+  `generate.bridge` clip between them, pixelizes the middle frame with the first frame's recorded recipe and
+  inserts it after that frame as a timeline insertion (Undo order removes it; no source frame changes).
+  Queue stage `fill` (GPU, typical 30 s); timeline button "Fill between…" (asks first, then the frame appears
+  when rendered); CLI `fill-between`; MCP `fill_between`; HTTP `run` with stage `fill`.
+  Refuses: an unknown or inserted frame, a frame with no retained master, two frames from one source frame.
+  **Measured, one real run** on a scratch copy of `human/body1_leather_vest`, E walk, between 003 and 004,
+  seed 7: 800 px bridge still, inserted as `insert-1` at 104 px, same palette, scale and foot line as its
+  neighbours. The pose is a full wide stride, larger than the step between the two frames: the 1 s clip
+  walks on and its middle frame is not a strict in-between. Picture:
+  scratchpad `fill_check.png` (003, new, 004). For Ronan to judge; a shorter clip (`seconds`) may give a
+  closer in-between but needs its own measured runs. The timeline button itself was not clicked in the page.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

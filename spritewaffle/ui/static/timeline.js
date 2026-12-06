@@ -42,6 +42,7 @@ function showTimeline(action) {
           <div class="row" role="group" aria-label="Frame order">
             <button id="tlDuplicate" type="button">Duplicate</button>
             <button id="tlBlank" type="button">Insert blank after</button>
+            <button id="tlFill" type="button" title="Generate the pose between this frame and the next one (the first frame after the last) and insert it here. One short clip on the GPU; Undo order takes it out again">Fill between…</button>
             <button id="tlRemove" type="button">Remove frame</button>
             <button id="tlEarlier" type="button">Move earlier</button>
             <button id="tlLater" type="button">Move later</button>
@@ -345,6 +346,7 @@ function showTimeline(action) {
     scrub.max = Math.max(0, data.frames.length - 1);
     scrub.disabled = preview.hidden = find("#tlEditor").hidden = find("#tlPlayback").hidden = noFrames;
     find("#tlDuplicate").disabled = find("#tlBlank").disabled = noFrames;
+    find("#tlFill").disabled = data.frames.length < 2;
     remove.disabled = data.frames.length < 2;
     duration.max = data.max_duration_ms;
     upload.value = "";
@@ -536,6 +538,27 @@ function showTimeline(action) {
   find("#tlRestore").onclick = () => save("restore");
   find("#tlDuplicate").onclick = () => save("duplicate");
   find("#tlBlank").onclick = () => save("insert_blank");
+  // Fill between: a queued GPU clip; the timeline reloads when the new frame arrives.
+  find("#tlFill").onclick = async () => {
+    const at = clip.frames[selected], next = clip.frames[(selected + 1) % clip.frames.length];
+    if (at.inserted || next.inserted) return message("Fill between needs two frames that came from the clip, not inserted ones.", true);
+    if (!confirm(`Generate a new frame between ${at.name} and ${next.name}? This renders one short clip (about half a minute) and inserts the result after ${at.name}.`)) return;
+    stop();
+    try {
+      const count = clip.frames.length;
+      await api(runEndpoint, {stage: "fill", args: {facing: action.facing, action: action.action, frame: at.id, frame_set: set.value}});
+      message("In-between queued. It appears here when it is rendered; you can keep working.");
+      const started = Date.now(), watch = setInterval(async () => {
+        if (!open() || Date.now() - started > 600000) return clearInterval(watch);
+        const data = await api(endpoint + query()).catch(() => null);
+        if (!data || data.frames.length <= count || !open()) return;
+        clearInterval(watch);
+        const index = data.frames.findIndex(f => f.inserted && !clip.frames.some(old => old.id === f.id));
+        display(data, index >= 0 ? index : selected);
+        message("In-between inserted. Look at it; Undo order removes it.");
+      }, 4000);
+    } catch (error) { message(error.message, true); }
+  };
   remove.onclick = () => save("remove");
   find("#tlEarlier").onclick = () => save("move", selected - 1);
   find("#tlLater").onclick = () => save("move", selected + 1);

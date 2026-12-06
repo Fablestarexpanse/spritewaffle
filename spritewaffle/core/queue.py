@@ -57,10 +57,10 @@ NO_RETRY = (ValueError, KeyError, FileNotFoundError, PermissionError, NotImpleme
 # an H3 clip with its transition pose ~60 s, TARA ~95 s, flow ~12 s, pixelize ~8 s, a 3D model ~55 s,
 # 16 views ~120 s, lighting maps of one clip ~30 s, a facing ~15 s).
 TYPICAL = {"action": 60, "transfer": 95, "flow": 12, "select": 2, "pixelize": 8, "qa": 1, "export": 1, "mirror": 1,
-           "anchor": 20, "facings": 90, "sheet": 60, "bridge": 30, "views_model": 55, "views": 120, "maps": 30,
+           "anchor": 20, "facings": 90, "sheet": 60, "bridge": 30, "fill": 30, "views_model": 55, "views": 120, "maps": 30,
            "describe": 10, "texture": 25, "texture_retile": 3, "model3d": 90, "ortho": 40, "stack": 5,
            "effect_render": 70, "effect_process": 5, "extract": 3, "align": 2}
-GPU_STAGES = ("texture", "model3d", "effect_render", "sheet", "anchor", "facings", "action", "transfer", "bridge",
+GPU_STAGES = ("texture", "model3d", "effect_render", "sheet", "anchor", "facings", "action", "transfer", "bridge", "fill",
               "ortho", "maps", "views_model", "views", "describe")
 
 
@@ -112,6 +112,12 @@ def _stages():
         need(a, "facing", "action", "a", "b")
         dest = job.action_dir(a["facing"], a["action"]) / "bridges" / f"{a.get('name', 'bridge')}.png"
         return str(generate.bridge(job, a["a"], a["b"], dest, seed=a.get("seed"), method=a.get("method", "video")))
+
+    def fill(job, prof, a):
+        need(a, "facing", "action", "frame")
+        from . import frame_repair
+        return frame_repair.fill_between(job, a["facing"], a["action"], a.get("frame_set", "12f"), a["frame"],
+                                         seed=a.get("seed"))
 
     def flow(job, prof, a):
         need(a, "facing", "action", "motion")
@@ -217,7 +223,7 @@ def _stages():
         from . import texture
         return {"variants": len(texture.retile(job)["variants"])}
 
-    gpu = {"texture": texture_gen, "model3d": model3d, "effect_render": effect_render, "sheet": sheet, "anchor": anchor, "facings": facings, "action": action, "transfer": transfer, "bridge": bridge,
+    gpu = {"texture": texture_gen, "model3d": model3d, "effect_render": effect_render, "sheet": sheet, "anchor": anchor, "facings": facings, "action": action, "transfer": transfer, "bridge": bridge, "fill": fill,
            "ortho": ortho, "maps": maps,
            "views_model": views_model, "views": views, "describe": describe}
     cpu = {"sway": sway, "shadows": shadows, "effect_process": effect_process, "mirror": mirror, "stack": stack, "flow": flow, "extract": extract, "select": select, "pixelize": pixelize, "qa": qa, "export": export, "align": align,
@@ -225,7 +231,7 @@ def _stages():
     return {**{k: ("gpu", f) for k, f in gpu.items()}, **{k: ("cpu", f) for k, f in cpu.items()}}
 
 
-STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views", "describe", "shadows", "sway")
+STAGE_NAMES = ("texture", "texture_retile", "model3d", "effect_render", "effect_process", "sheet", "anchor", "facings", "action", "transfer", "bridge", "fill", "ortho", "stack", "mirror", "flow", "extract", "select", "pixelize", "qa", "export", "align", "maps", "views_model", "views", "describe", "shadows", "sway")
 POST_ACTION = ("select", "pixelize", "qa", "export")
 # stages after which the asset manifest (core/manifest.py) is rebuilt
 MANIFEST_STAGES = ("anchor", "facings", "sheet", "pixelize", "mirror", "flow", "transfer", "export", "align", "maps", "views")

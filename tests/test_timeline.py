@@ -1146,3 +1146,43 @@ def test_saved_qa_links_to_the_replacement_on_a_copied_frame(clip, tmp_path):
                       if any(issue["code"] == "border" for issue in finding["issues"]))
         assert border["frame_id"] == copy and border["frame"] == 2
         assert "/edits/animations/" in border["preview"] and client.get(border["preview"]).status_code == 200
+
+
+def test_fill_between_inserts_a_pixelized_in_between_and_changes_nothing_else(retained_frame, tmp_path, monkeypatch):
+    job, directory, master = retained_frame
+    other = master.with_name("003_src00009.png")
+    Image.open(master).save(other)
+    calls = []
+
+    def bridge(job, a, b, dest, seed=None):
+        calls.append((a, b))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        picture = Image.new("RGB", (32, 32), (0, 255, 0))          # a different size: resized to the master's
+        picture.paste((200, 40, 40), (8, 8, 24, 24))
+        picture.save(dest)
+        return dest
+
+    before = {p.name: p.read_bytes() for p in (directory / "frames").glob("*.png")}
+    out = frame_repair.fill_between(job, "S", "walk", "12f", "002.png", bridge=bridge)
+    assert calls == [(master, other)] and out["after"] == "002.png" and out["before"] == "003.png"
+    frames = timeline.frames(job.root, directory)
+    assert [f.id for f in frames][2:4] == ["002.png", out["inserted"]] and len(frames) == 13
+    made = np.asarray(Image.open(frames[3].image).convert("RGBA"))
+    assert made.shape[:2] == (16, 16) and made[..., 3].any() and made[8, 8, 0] > made[8, 8, 1]      # the red square, keyed
+    assert {p.name: p.read_bytes() for p in (directory / "frames").glob("*.png")} == before          # sources untouched
+    timeline.update(job.root, directory, None, "undo")
+    assert len(timeline.frames(job.root, directory)) == 12
+
+    for frame, error in (("nope.png", ValueError), ("005.png", (ValueError, FileNotFoundError))):   # 005 has no master
+        with pytest.raises(error):
+            frame_repair.fill_between(job, "S", "walk", "12f", frame, bridge=bridge)
+    inserted = timeline.update(job.root, directory, "002.png", "insert_blank")
+    with pytest.raises(ValueError, match="inserted"):
+        frame_repair.fill_between(job, "S", "walk", "12f", inserted, bridge=bridge)
+    assert len(calls) == 1                                                                           # refusals never render
+
+    monkeypatch.setenv("SPRITEWAFFLE_JOBS", str(tmp_path))
+    with TestClient(create_app(worker=False)) as client:
+        task = client.post("/api/jobs/hero/j/run", json={"stage": "fill", "args": {"facing": "S", "action": "walk", "frame": "002.png"}})
+        assert task.status_code == 200
+        assert 'id="tlFill"' in client.get("/static/timeline.js").text

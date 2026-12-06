@@ -546,6 +546,19 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return {"pages": wiki.pages(), "results": wiki.search(query, limit) if query else []}
 
     @mcp.tool()
+    def fill_between(character: str, job_id: str, facing: str, action: str, frame: str, frame_set: str = "12f",
+                     seed: int | None = None) -> dict:
+        """Queue an in-between: one short GPU clip between timeline frame `frame` and the frame after it (the
+        first frame after the last), pixelized like its neighbours and inserted after `frame`. Use it where
+        a motion jumps. Frame ids come from animation_timeline. Returns the task id for wait_for; the human
+        should look at the new frame, and Undo in the timeline removes it."""
+        job = job_for(character, job_id)
+        task = q.submit(job.root, "fill", {"facing": facing, "action": action, "frame": frame, "frame_set": frame_set,
+                                           **({"seed": seed} if seed is not None else {})},
+                        profile=job.read_meta()["inputs"].get("profile"))
+        return {"task_id": task["id"], "stage": "fill", "after": frame}
+
+    @mcp.tool()
     def tags(character: str, job_id: str, tags: list[str] | None = None) -> dict:
         """Free tags on a job, for finding it later (the app's search matches them). Leave `tags` out to read;
         pass a list to replace them ([] clears). Lower-cased; at most 12 tags of 32 letters."""

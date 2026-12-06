@@ -169,6 +169,65 @@ def prepare(root: Path, frame_set: Path, frame: str, despill: str = "profile") -
     return _draft(root, current, result, source_digest=source_digest, inputs=inputs, details=details, provenance=provenance)
 
 
+def _master(root: Path, frame_set: Path, selected: timeline.Frame) -> tuple[Path, dict, dict]:
+    """The retained full-size master of a processed frame, its downscale recipe and the pixel report."""
+    if selected.inserted:
+        raise ValueError("An inserted frame has no retained animation master. Choose frames that came from the clip.")
+    facing, action, set_name = frame_set.relative_to(root / "04_pixel").parts
+    count, slot = set_name.rstrip("f"), int(selected.source.stem)
+    try:
+        report = json.loads((frame_set.parent / "pixel_report.json").read_text(encoding="utf-8"))
+        places = json.loads((frame_set / "placements.json").read_text(encoding="utf-8"))
+        source_index = report["sets"][count]["sources"][slot]
+        place = places[slot]
+    except (OSError, ValueError, TypeError, KeyError, IndexError) as error:
+        raise ValueError("The pixel report has no recorded master or placement for this frame.") from error
+    if report.get("method") not in (None, "render", "pixelize", "smooth"):
+        raise ValueError(f"Fill between is unavailable for {report.get('method')} clips.")
+    master = root / "03_actions" / facing / action / f"selected_{count}f" / f"{slot:03d}_src{source_index:05d}.png"
+    if not master.is_file():
+        raise FileNotFoundError(f"The retained master PNG is missing for frame {selected.source.name}. Select the source frames again.")
+    recipe = manifest.downscale_record(report, place, resolve(Job(root).read_meta()["inputs"].get("profile")))
+    return master, recipe, report
+
+
+def fill_between(job: Job, facing: str, action: str, frame_set: str, frame: str, *, seed: int | None = None,
+                 bridge=None) -> dict:
+    """Generate the pose between a frame and the one after it (the first frame after the last, so a loop can be
+    closed), pixelize it with the first frame's recorded recipe and insert it after that frame. One GPU clip.
+
+    Nothing existing is changed: the new frame is a timeline insertion, so Undo in the timeline takes it out."""
+    from . import generate
+    root = job.root
+    directory = timeline.directory(root, facing, action, frame_set)
+    items = timeline.frames(root, directory)
+    ids = [item.id for item in items]
+    if frame not in ids:
+        raise ValueError("Choose a frame in this timeline.")
+    if len(items) < 2:
+        raise ValueError("Fill between needs two frames.")
+    first, second = items[ids.index(frame)], items[(ids.index(frame) + 1) % len(items)]
+    master_a, recipe, report = _master(root, directory, first)
+    master_b = _master(root, directory, second)[0]
+    if master_a == master_b:
+        raise ValueError("These two frames come from the same source frame, so there is no pose between them.")
+    dest = job.action_dir(facing, action) / "bridges" / f"fill_{master_a.stem}_{master_b.stem}.png"
+    (bridge or generate.bridge)(job, master_a, master_b, dest, seed=seed)
+    with Image.open(master_a) as reference, Image.open(dest) as made:
+        picture = made.convert("RGB")
+        if picture.size != reference.size:
+            picture = picture.resize(reference.size, Image.LANCZOS)
+    with Image.open(first.image) as current:
+        size = current.size
+    result = _repair_art(np.asarray(picture), recipe, size, recipe["despill"], report.get("green_gaps") is True)
+    if not result[..., 3].any():
+        raise ValueError("The generated in-between came out empty after pixelizing. Try again.")
+    new_id = timeline.update(root, directory, frame, "insert", _png(Image.fromarray(result)))
+    job.log_provenance(f"04_pixel/{facing}/{action}/{frame_set}", fill_between=dest.relative_to(root).as_posix(),
+                       after=first.id, before=second.id, inserted=new_id)
+    return {"inserted": new_id, "after": first.id, "before": second.id, "bridge": dest.relative_to(root).as_posix()}
+
+
 def preview(root: Path, frame_set: Path, frame: str, *, despill: str = "profile", include_png: bool = True) -> dict:
     return prepare(root, frame_set, frame, despill).view(include_png)
 

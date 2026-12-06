@@ -475,6 +475,11 @@ def cmd_bridge(a):
     print(generate.bridge(job, a.a, a.b, dest, seed=a.seed, method=a.method))
 
 
+def cmd_fill_between(a):
+    from .core import frame_repair
+    _print(frame_repair.fill_between(_job(a.job), a.facing, a.action, a.set, a.frame, seed=a.seed))
+
+
 def cmd_prompt(a):
     """Show or edit the prompt behind one generated still (before re-rolling it)."""
     from .core import prompt_edit
@@ -1132,6 +1137,9 @@ def build() -> argparse.ArgumentParser:
         JOB, FACING, ACTION, SEED,
         (("--a",), {"required": True}), (("--b",), {"required": True}),
         (("--name",), {"default": "bridge"}), (("--method",), {"choices": ("video", "image"), "default": "video"}))
+    cmd("fill-between", cmd_fill_between, "generate the pose between a timeline frame and the next one, and insert it",
+        JOB, FACING, ACTION, SEED, (("--frame",), {"required": True, "help": "frame id from the timeline, e.g. 003.png"}),
+        (("--set",), {"default": "12f", "choices": ("12f", "24f")}))
     cmd("prompt", cmd_prompt, "show or edit the prompt behind one generated image, then re-roll it",
         JOB, (("--file",), {"required": True, "help": "image inside the job, e.g. 02_facings/NE.png"}),
         (("--set",), {"help": "new prompt text for the next generation of that file"}),
