@@ -124,6 +124,9 @@
   .badge.review, .badge.queued, .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
   .badge.fail, .badge.failed { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
   .badge.running { color: var(--run); border-color: color-mix(in srgb, var(--run) 45%, transparent); }
+  .help { max-height: 70vh; overflow: auto; max-width: none; line-height: 1.5; padding-right: 8px; }
+  .help table { border-collapse: collapse; margin: 8px 0; } .help td, .help th { border: 1px solid var(--line); padding: 3px 8px; text-align: left; vertical-align: top; }
+  .help pre { background: var(--panel2); padding: 8px; border-radius: 6px; overflow: auto; }
   .chip { font-size: .79rem; padding: 1px 7px; border-radius: 4px; background: var(--panel2); color: var(--muted); }
   /* images */
   .smooth img.pix { image-rendering: auto; }
@@ -505,6 +508,7 @@
       <button id="btnLib" type="button" aria-haspopup="dialog">Motion library…</button>
       <button id="btnCast" type="button" aria-haspopup="dialog">Cast heights…</button>
       <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
+      <button id="btnHelp" type="button" aria-haspopup="dialog">Help…</button>
       <button id="btnComfyNodes" type="button" aria-haspopup="dialog" title="Our pixel nodes for people who run SpriteWaffle workflows inside ComfyUI">ComfyUI nodes…</button>
       <button id="btnSettingsMenu" class="phone-only" type="button" aria-haspopup="dialog">Appearance…</button>
     </nav>
@@ -1745,7 +1749,8 @@ function renderJob() {
       ${j.asset_type === "item" ? `<button ${itemReady ? 'class="primary"' : "disabled"} id="jFit" title="${itemReady ? "Put this item on a character or base body" : "Approve the front and back first (Facings)"}">Fit on…</button>` : ""}
     </div>
     <nav class="tabs" aria-label="Job stages">${steps.map((s, i) => `<button class="tab ${s === tab ? "on" : ""}" data-tab="${s}" ${s === tab ? 'aria-current="step"' : ""}>
-      <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? "✓" : i + 1}</span>${TITLES[s]}</button>`).join("")}</nav>
+      <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? "✓" : i + 1}</span>${TITLES[s]}</button>`).join("")}
+      <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)">Help</button></nav>
     ${guideStrip(j)}
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
       <summary>Job settings</summary>
@@ -2566,6 +2571,15 @@ function bindBundleCheck(path, kind, rebuild) {
   };
 }
 
+// What the last export looks like: its first atlas page and one processed clip playing.
+function exportPreview(j) {
+  const page = (j.exports || []).find(f => /_atlas_0\.png$/.test(f.name));
+  const clip = j.actions.find(a => a.sets?.["12f"]?.frames?.length);
+  if (!page && !clip) return "";
+  return `<div class="row" style="align-items:flex-end;gap:18px;margin-top:10px">
+    ${page ? `<figure><img class="pix" src="${esc(page.url.replace("&download=1", ""))}" alt="First atlas page" style="max-width:100%;max-height:260px;object-fit:contain"><figcaption>${esc(page.name)}</figcaption></figure>` : ""}
+    ${clip ? `<figure><img class="pix play" data-frames="${esc(JSON.stringify(clip.sets["12f"].frames))}" src="${esc(clip.sets["12f"].frames[0])}" alt="${esc(clip.action + " " + clip.facing)}, playing" style="height:160px"><figcaption>${esc(clip.action)} ${esc(clip.facing)}, 12 frames</figcaption></figure>` : ""}</div>`;
+}
 function paneExport(j) {
   const groups = {};
   j.exports.forEach(e => (groups[e.group] ??= []).push(e));
@@ -2612,7 +2626,7 @@ function paneExport(j) {
     <p id="eReadiness" class="muted" role="status" hidden></p>
     <p id="exportStatus" class="muted" role="status" hidden></p>
     ${ch ? `<p class="muted">Last export: ${(ch.animations || []).length} animations, ${ch.colours} colours (${esc(ch.mode)})${ch.pages ? `, ${ch.pages} atlas page${ch.pages === 1 ? "" : "s"}${ch.mirror === "flip" ? ", mirrors flipped by the engine" : ""}` : ""}
-      ${(ch.skipped || []).length ? `<br><span class="warn">skipped: ${esc(ch.skipped.join("; "))}</span>` : ""}</p>` : ""}
+      ${(ch.skipped || []).length ? `<br><span class="warn">skipped: ${esc(ch.skipped.join("; "))}</span>` : ""}</p>${exportPreview(j)}` : ""}
     </section>` : ""}
     <section><h2>Showcase GIF ${badge(j.stages["export:showcase"]?.status)}</h2>
       <p class="muted" style="margin-top:0">For showing people: a turnaround through every facing, then each saved action with all its facings playing at once.</p>
@@ -2626,7 +2640,16 @@ function paneExport(j) {
     ${Object.keys(groups).length ? Object.entries(groups).map(([g, files]) => `<h3>${esc(g)}</h3>
       <table>${files.map(f => `<tr><td><a href="${esc(f.url)}">${esc(f.name)}</a></td><td class="muted" style="width:90px">${kb(f.size)}</td></tr>`).join("")}</table>`).join("")
       : `<p class="muted">Nothing exported yet.</p>`}
-    <p class="hint">Files live in <code class="path">${esc(status.jobs)}/${esc(j.character)}/${esc(j.job_id)}/06_export</code></p></section>`;
+    <p class="hint">Files live in <code class="path" id="exportPath">${esc(status.jobs)}/${esc(j.character)}/${esc(j.job_id)}/06_export</code>
+      <button class="ghost" id="exportOpen" title="Show this folder in the file manager of the computer SpriteWaffle runs on">Open folder</button>
+      <button class="ghost" id="exportCopy">Copy path</button></p></section>`;
+  playFrames(12);
+  $("#exportOpen").onclick = async () => { const r = await api(jobPath() + "/open_folder", {}); toast(`Opened ${r.path}`); };
+  $("#exportCopy").onclick = async () => {
+    const shown = $("#exportPath").textContent, path = shown.includes("\\") ? shown.replaceAll("/", "\\") : shown;
+    try { await navigator.clipboard.writeText(path); toast("Path copied"); }
+    catch (err) { getSelection().selectAllChildren($("#exportPath")); toast("Could not reach the clipboard. The path is selected: press Ctrl+C."); }
+  };
   $("#scSize").onchange = e => form.scSize = +e.target.value;
   $("#scGo").onclick = async () => {
     $("#scGo").disabled = true; $("#scGo").textContent = "Making…";
@@ -3270,6 +3293,71 @@ document.addEventListener("paste", event => {
   event.preventDefault();
   takeImage(file);
 });
+// Help: the wiki pages, read inside the app. Links between pages stay in the dialog.
+const HELP_FOR = {"": ["Guide", ""], anchor: ["Workflows", "Character (or creature)"], facings: ["Workflows", "Character (or creature)"],
+  animations: ["Workflows", "Character (or creature)"], export: ["Workflows", "Engines"], stack: ["Workflows", "Prop (sprite stacking)"],
+  tileset: ["Workflows", "Tileset"], texture: ["Workflows", "Seamless textures"], effect: ["Workflows", "Effects (spells, fire, explosions, impacts)"]};
+function mdHtml(text) {
+  const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => /^https?:/.test(u) ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>`
+      : /^[\w-]+\.md(#.*)?$/.test(u) ? `<a href="#" data-help="${u.replace(/\.md.*/, "")}">${t}</a>` : t);
+  const out = []; let para = [], list = null, table = null, code = null;
+  const flush = () => {
+    if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`);
+    if (list) out.push(`<${list.tag}>${list.items.map(i => `<li>${inline(i)}</li>`).join("")}</${list.tag}>`);
+    if (table) out.push(`<table>${table.map((r, n) => `<tr>${r.map(c => `<${n ? "td" : "th"}>${inline(c)}</${n ? "td" : "th"}>`).join("")}</tr>`).join("")}</table>`);
+    para = []; list = table = null;
+  };
+  for (const line of text.replace(/\r/g, "").split("\n")) {
+    if (code) { if (line.startsWith("```")) { out.push(`<pre>${esc(code.join("\n"))}</pre>`); code = null; } else code.push(line); continue; }
+    let m;
+    if (line.startsWith("```")) { flush(); code = []; }
+    else if ((m = line.match(/^(#{1,4})\s+(.*)/))) { flush(); const n = Math.min(m[1].length + 1, 4); out.push(`<h${n} data-heading="${esc(m[2])}">${inline(m[2])}</h${n}>`); }
+    else if ((m = line.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)/))) { const tag = m[1] ? "ol" : "ul"; if (!list || list.tag !== tag) { flush(); list = {tag, items: []}; } list.items.push(m[2]); }
+    else if (list && /^\s{2,}\S/.test(line)) list.items[list.items.length - 1] += " " + line.trim();
+    else if (line.startsWith("|")) { if (!table) { flush(); table = []; } if (!/^\|[\s:|-]+\|?$/.test(line)) table.push(line.replace(/^\||\|$/g, "").split("|").map(c => c.trim())); }
+    else if (!line.trim()) flush();
+    else { if (list || table) flush(); para.push(line.replace(/^>\s?/, "").trim()); }
+  }
+  flush();
+  return out.join("");
+}
+async function showHelp(page = "Guide", heading = "") {
+  const d = $("#dlg");
+  if ($("dialog[open]") && !(d.open && $("#helpBody"))) { toast("Close this panel first, then open Help."); return; }
+  let found;
+  try { found = await api("/api/help/" + encodeURIComponent(page), undefined, {announceErrors: false}); }
+  catch (err) { toast("Help pages are not installed here (docs/wiki is missing)."); return; }
+  const {pages} = await api("/api/help");
+  d.innerHTML = `<h2>Help</h2>
+    <div class="row"><label class="field">Page <select id="helpPage">${pages.map(p => `<option ${p === page ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
+      <label class="field">Search the guide <input id="helpSearch" type="search" placeholder="for example: seamless tiles" autocomplete="off"></label>
+      <button id="helpClose">Close</button></div>
+    <div id="helpBody" class="help" tabindex="0">${mdHtml(found.text)}</div>`;
+  d.style.width = "min(94vw, 980px)";
+  const body = $("#helpBody");
+  $("#helpPage").onchange = e => showHelp(e.target.value);
+  $("#helpClose").onclick = () => d.close();
+  d.addEventListener("close", () => { d.style.width = ""; }, {once: true});
+  $("#helpSearch").onchange = async e => {
+    const q = e.target.value.trim();
+    if (!q) return showHelp(page);
+    const {results} = await api("/api/help?q=" + encodeURIComponent(q));
+    body.innerHTML = results.length ? results.map(r => `<h3><a href="#" data-help="${esc(r.page)}" data-heading="${esc(r.heading)}">${esc(r.page)}: ${esc(r.heading)}</a></h3>${mdHtml(r.text)}`).join("")
+      : `<p class="muted">Nothing in the guide holds every word of “${esc(q)}”. Try fewer words.</p>`;
+    body.scrollTop = 0;
+  };
+  body.onclick = e => {
+    const link = e.target.closest("[data-help]");
+    if (!link) return;
+    e.preventDefault();
+    showHelp(link.dataset.help, link.dataset.heading || "");
+  };
+  if (!d.open) d.showModal();
+  const target = heading && [...body.querySelectorAll("[data-heading]")].find(h => h.dataset.heading === heading);
+  body.scrollTop = target ? target.offsetTop - body.offsetTop : 0;
+}
+
 // Keyboard shortcuts for review. Each one presses a control that is already on the page, so a key can
 // never do more than the button it stands for. Off while typing, while a dialog is open, and with Ctrl/Alt/Meta.
 const SHORTCUTS = [["A", "Approve what this step shows"], ["R", "Re-roll the selected view (or an anchor that is not approved yet)"],
@@ -3320,6 +3408,8 @@ document.addEventListener("keydown", event => {
 });
 $("#btnLib").onclick = showLibrary;
 $("#btnDisk").onclick = showDiskUse;
+$("#btnHelp").onclick = () => showHelp();
+document.addEventListener("click", e => { if (e.target.closest("#jHelp")) showHelp(...(HELP_FOR[tab] || HELP_FOR[""])); });
 $("#btnComfyNodes").onclick = showComfyNodes;
 $("#btnCast").onclick = showCast;
 $("#search").oninput = loadJobs;

@@ -289,6 +289,24 @@ move them across then.
   Not done: no star button (a favourite is just a tag you type), no tag filter menu, no tags on projects,
   and A5 (one library query by type, tag, state) is still open.
 
+- **U11 Help in the app, with A3 for agents (2026-12-06): built and committed (same commit as U8).**
+  `core/help.py` lists, reads and searches the Markdown pages in `docs/wiki`. Project → Help opens the
+  Guide; Help beside a job's tabs opens the Workflows section for that tab. Pages render inside the dialog
+  (small Markdown renderer in the page, links between pages stay in the dialog), with a search box. Also
+  `GET /api/help`, `GET /api/help/{page}`, CLI `docs`, MCP `help`, studio `help` and `help-page`. Refuses a
+  page name that is not a wiki file (404). Checked in the page: Export tab opened at "Engines", search for
+  "palette" listed sections and opened one. Search is all-words substring matching, so "foot sliding" finds
+  nothing; an install without `docs/wiki` gets a toast instead of help. Not done: a "?" by each section heading.
+- **U8 Export payoff (2026-12-06): built and committed (same commit as U11).** After an export the Export tab
+  shows the first atlas page and one processed clip playing, and the Files line has Open folder and Copy path.
+  `POST …/open_folder` opens only the job's own `06_export` (the job folder if that is missing) in the file
+  manager of the machine the app runs on; a path in the request is ignored. Studio `open-job-folder`; no CLI or
+  MCP tool, since it acts on the desktop. Checked on the scratch knight job after a real export (4 animations):
+  both pictures showed, Copy path gave a backslash path. Open folder was not clicked for real (tests stub it).
+  Not done: the item, effect, tileset and texture export panes have no preview or buttons.
+- **U13 Badge wording (2026-12-06): not built.** The plan cites critique items F10 and F13, and that critique
+  is not in the repo. Folded into the UI audit instead of guessing.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

@@ -338,3 +338,41 @@ def test_tags_on_a_job_reach_the_list_the_search_and_every_surface(client, capsy
 
     page = c.get("/").text
     assert '(j.tags || []).join(" ")' in page and 'id="jTags"' in page and 'jobPath() + "/tags"' in page
+
+
+def test_help_reads_and_searches_the_wiki_on_every_surface(client, capsys):
+    import asyncio
+    from spritewaffle import cli
+    from spritewaffle.mcp_server import build
+    c, base = client
+    listing = c.get("/api/help").raise_for_status().json()
+    assert "Guide" in listing["pages"] and listing["results"] == []
+    assert c.get("/api/help/Guide").raise_for_status().json()["text"].startswith("# Guide")
+    assert c.get("/api/help/..%2FREADME").status_code == 404 and c.get("/api/help/Nope").status_code == 404
+    hits = c.get("/api/help", params={"q": "seamless tiles"}).json()["results"]
+    assert hits and all({"page", "heading", "text"} <= set(h) for h in hits)
+    assert c.get("/api/help", params={"q": "zzzqqqxxx"}).json()["results"] == []
+
+    assert cli.main(["docs"]) == 0 and "Guide" in capsys.readouterr().out
+    assert cli.main(["docs", "--search", "seamless", "tiles"]) == 0 and "## " in capsys.readouterr().out
+    mcp, _ = build(base)
+    asyncio.run(mcp.call_tool("help", {"query": "seamless tiles"}))
+    asyncio.run(mcp.call_tool("help", {"page": "Guide"}))
+
+    page = c.get("/").text
+    assert 'id="btnHelp"' in page and 'id="jHelp"' in page and "function mdHtml" in page
+    assert "Workflows" in page.split("const HELP_FOR")[1].split("function mdHtml")[0]
+
+
+def test_export_shows_its_result_and_opens_only_the_jobs_own_folder(client, monkeypatch):
+    from spritewaffle.ui import server
+    c, base = client
+    opened = []
+    monkeypatch.setattr(server, "reveal", opened.append)
+    out = c.post("/api/jobs/hero/j1/open_folder").raise_for_status().json()
+    assert opened == [base / "hero" / "j1" / "06_export"] and out["path"] == str(opened[0])
+    c.post("/api/jobs/hero/j1/open_folder", json={"path": "C:/"}).raise_for_status()
+    assert opened[-1] == base / "hero" / "j1" / "06_export"                                  # a path in the request is ignored
+    assert c.post("/api/jobs/hero/nope/open_folder").status_code == 404 and len(opened) == 2
+    page = c.get("/").text
+    assert "function exportPreview" in page and 'id="exportOpen"' in page and 'id="exportCopy"' in page

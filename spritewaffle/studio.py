@@ -7,6 +7,8 @@ from urllib.parse import quote
 
 JOB = "/api/jobs/{char}/{jid}"
 OPERATIONS = {
+    "help": ("GET", "/api/help"),
+    "help-page": ("GET", "/api/help/{page}"),
     "jobs": ("GET", "/api/jobs"),
     "job": ("GET", JOB),
     "create-job": ("POST", "/api/jobs"),
@@ -14,6 +16,7 @@ OPERATIONS = {
     "create-project": ("POST", "/api/projects"),
     "set-job-project": ("POST", JOB + "/project"),
     "set-job-tags": ("POST", JOB + "/tags"),
+    "open-job-folder": ("POST", JOB + "/open_folder"),
     "update-job": ("POST", JOB + "/settings"),
     "archive-job": ("POST", JOB + "/archive"),
     "run-stage": ("POST", JOB + "/run"),

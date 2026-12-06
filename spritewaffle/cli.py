@@ -237,6 +237,17 @@ def cmd_projects(a):
         _print(project.summary(base))
 
 
+def cmd_docs(a):
+    from .core import help as wiki
+    if a.search:
+        for r in wiki.search(" ".join(a.search)):
+            print(f"## {r['page']}: {r['heading']}\n{r['text']}\n")
+    elif a.page:
+        print(wiki.read(a.page))
+    else:
+        print("\n".join(wiki.pages()))
+
+
 def cmd_tags(a):
     from .core import project
     job = _job(a.job)
@@ -1021,6 +1032,10 @@ def build() -> argparse.ArgumentParser:
     pj_move = pj_sub.add_parser("move", help="put a job in a project ('' = no project)")
     pj_move.add_argument("job", help="CHARACTER/JOB_ID")
     pj_move.add_argument("name")
+    dc = sub.add_parser("docs", help="the wiki: list its pages, print one, or --search words")
+    dc.set_defaults(fn=cmd_docs)
+    dc.add_argument("page", nargs="?", help="page name, e.g. Guide")
+    dc.add_argument("--search", nargs="+", help="words to find in every page")
     tg = sub.add_parser("tags", help="show a job's tags, replace them (list the new ones), or --clear them")
     tg.set_defaults(fn=cmd_tags)
     tg.add_argument("job", help="CHARACTER/JOB_ID")

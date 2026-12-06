@@ -14,6 +14,8 @@ Use `spritewaffle --help` to list the 51 top-level commands and
 | Anchor, sheet import, facings, and actions | `anchor`, `sheet-import`, `facings`, `action`, `animate`, `approve` | `generate`, `animate`, `animate_all`, `approve`, `studio` with `run-stage` |
 | Time estimate before an animate batch; queue time left (Animations panel, Queue pill) | `animate --estimate` | `estimate_animate`, `queue_eta` |
 | See tile work as a picture | the Tiles, Maps and Texture panels show it; `tileset export`, `tilemap export`, `texture export` write the files | `tile_image` with `kind` `tileset`, `map` (needs `map_id`) or `texture` |
+| Open a job's export folder on the computer running the app (Export → Open folder) | `studio open-job-folder` | `studio` with `open-job-folder` |
+| Read or search the guide (Project → Help, Help on a job) | `docs [page]`, `docs --search words`, `studio help`, `studio help-page` | `help`, `studio` with `help` or `help-page` |
 | Tag a job so the search finds it (Job settings → Tags) | `tags CHARACTER/JOB [tag …]`, `studio set-job-tags` | `tags`, `studio` with `set-job-tags` |
 | Take an approval back (Un-approve on Anchor, Facings, extra views) | `unapprove`, `studio unapprove-stage` | `unapprove`, `studio` with `unapprove-stage` |
 | Wait for queued work | `worker --once` drains the queue | `status` with `wait_seconds` for one job; `wait_for` with `task_ids` for tasks across jobs (ids from `generate`, `animate`, `animate_all`, `stack`, `texture`) |

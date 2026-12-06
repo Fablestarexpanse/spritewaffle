@@ -537,6 +537,15 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         raise ValueError("Use action='list', 'create' with project_name, or 'move' with character, job_id and project_name")
 
     @mcp.tool()
+    def help(query: str | None = None, page: str | None = None, limit: int = 8) -> dict:
+        """The SpriteWaffle wiki. query: the sections that hold every word (best first). page: that page's
+        full Markdown. Neither: the page names. Start with page='Guide' for "what do you want to make"."""
+        from .core import help as wiki
+        if page:
+            return {"page": page, "text": wiki.read(page)}
+        return {"pages": wiki.pages(), "results": wiki.search(query, limit) if query else []}
+
+    @mcp.tool()
     def tags(character: str, job_id: str, tags: list[str] | None = None) -> dict:
         """Free tags on a job, for finding it later (the app's search matches them). Leave `tags` out to read;
         pass a list to replace them ([] clears). Lower-cased; at most 12 tags of 32 letters."""

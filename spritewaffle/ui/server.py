@@ -84,6 +84,17 @@ def plain_facing_warning(w: str) -> str:
     return re.sub(r"\(\{'silhouette'.*?\}\)", repl, str(w))
 
 
+def reveal(folder: Path) -> None:
+    """Open a folder in the desktop's file manager (the app and its user share one machine)."""
+    import os
+    import subprocess
+    import sys
+    if sys.platform == "win32":
+        os.startfile(folder)   # noqa: S606 - a folder inside the jobs folder, never a path from the request
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(folder)])
+
+
 def create_app(base: str | Path | None = None, worker: bool = True, limits: dict | None = None,
                comfy_url: str = COMFY_URL) -> FastAPI:
     base = (Path(base) if base else paths.jobs()).resolve()
@@ -252,6 +263,24 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 "asset_types": sorted([*builder.ASSET_TYPES, tileset.TYPE, "texture"]),
                 "styles": [{"name": k, "label": v["label"]} for k, v in styles.STYLES.items()]}
 
+    # --- help: the wiki pages --------------------------------------------------------------
+    @app.get("/api/help")
+    def help_search(q: str = "", limit: int = 8):
+        """Every wiki page name; with q, the sections that hold every word of it."""
+        from ..core import help as wiki
+        try:
+            return {"pages": wiki.pages(), "results": wiki.search(q, limit) if q.strip() else []}
+        except ValueError as error:
+            bad(error)
+
+    @app.get("/api/help/{page}")
+    def help_page(page: str):
+        from ..core import help as wiki
+        try:
+            return {"page": page, "text": wiki.read(page)}
+        except ValueError as error:
+            raise HTTPException(404, str(error))
+
     # --- jobs -----------------------------------------------------------------------------
     @app.get("/api/jobs")
     def jobs():
@@ -291,6 +320,18 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             return {"name": project.add(base, body.get("name"))}
         except (ValueError, OSError, RuntimeError) as error:
             bad(error)
+
+    @app.post("/api/jobs/{char}/{jid}/open_folder")
+    def open_folder(char: str, jid: str):
+        """Show the job's export folder (the job folder until something is exported) in the file manager."""
+        j = job_or_404(char, jid)
+        folder = j.root / "06_export"
+        folder = folder if folder.is_dir() else j.root
+        try:
+            reveal(folder)
+        except OSError as error:
+            bad(error)
+        return {"path": str(folder)}
 
     @app.post("/api/jobs/{char}/{jid}/tags")
     def set_job_tags(char: str, jid: str, body: dict = Body(...)):
