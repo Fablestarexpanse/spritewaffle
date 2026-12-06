@@ -376,3 +376,10 @@ def test_export_shows_its_result_and_opens_only_the_jobs_own_folder(client, monk
     assert c.post("/api/jobs/hero/nope/open_folder").status_code == 404 and len(opened) == 2
     page = c.get("/").text
     assert "function exportPreview" in page and 'id="exportOpen"' in page and 'id="exportCopy"' in page
+
+
+def test_dragging_the_facing_stage_turns_through_the_facings(client):
+    c, _ = client
+    block = c.get("/").text.split("// Drag to spin")[1].split("// Keyboard shortcuts for review.")[0]
+    assert '.compass a[data-facing="${next}"]' in block and "e.stopPropagation()" in block and '"dragstart"' in block
+    assert "api(" not in block                     # it only selects; nothing is generated or approved

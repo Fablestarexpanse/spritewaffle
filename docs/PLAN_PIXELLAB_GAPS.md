@@ -321,6 +321,19 @@ move them across then.
   scratchpad `fill_check.png` (003, new, 004). For Ronan to judge; a shorter clip (`seconds`) may give a
   closer in-between but needs its own measured runs. The timeline button itself was not clicked in the page.
 
+- **U2 Drag to spin on Facings (2026-12-06): built and committed.** Dragging sideways on the big facing on
+  the Facings stage steps through the facings (36 px per step, same ring as the arrow keys); the click that
+  ends a drag does not open the enlarged view. It only selects. Checked with synthetic pointer events on a
+  scratch copy of a real job (NW → N → NE → E, back to NE). Not tried with a real mouse or touch. Not done:
+  nothing on Export, which has no per-facing viewer to turn.
+- **T8 Make symmetric (2026-12-06): not built, on purpose.** The asymmetry warning is about mirrored facings
+  swapping a bag or weapon; its stated remedy is to untick mirroring. Mirroring half of an approved anchor
+  onto the other half would rewrite approved art. Recommendation in the UI audit: a mirror brush in the
+  pixel editor instead.
+- **T7 pixel editor tools, U3 Tools menu with T10, N8, N2 full refill, T2 crop compare, T1 and Phases C to E
+  (2026-12-06): not built this session.** Left for after Ronan has read the UI audit, which changes where
+  several of them should live.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

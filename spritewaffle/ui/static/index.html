@@ -2093,7 +2093,7 @@ function facingStage(j, f) {
   const big = (v, label) => `<a href="${esc(v.full)}" data-view="${label}" title="enlarge">${img(v.image, label)}</a>`;
   return `<figure class="stage" aria-live="polite">
     <div class="pair">${big(x, "Facing " + f)}${f !== "S" && s?.image ? big(s, "Facing S") : ""}</div>
-    <figcaption><b>${f}</b>${x.drift ? ` · ${driftText(x.drift)}` : ""}${x.mirrored ? " · mirrored" : ""}${f !== "S" && s?.image ? " · beside S, the anchor" : " · the anchor"}</figcaption></figure>`;
+    <figcaption><b>${f}</b>${x.drift ? ` · ${driftText(x.drift)}` : ""}${x.mirrored ? " · mirrored" : ""}${f !== "S" && s?.image ? " · beside S, the anchor" : " · the anchor"} · <span title="Or use the arrow keys">drag sideways to turn</span></figcaption></figure>`;
 }
 
 function paneFacings(j, st) {
@@ -3357,6 +3357,24 @@ async function showHelp(page = "Guide", heading = "") {
   const target = heading && [...body.querySelectorAll("[data-heading]")].find(h => h.dataset.heading === heading);
   body.scrollTop = target ? target.offsetTop - body.offsetTop : 0;
 }
+
+// Drag to spin: drag sideways on the big facing to turn through the facings, like the sprite-stack viewer.
+let spin = null;
+document.addEventListener("pointerdown", e => {
+  if (e.button === 0 && e.target.closest(".stage .pair") && $(".compass a[data-facing]")) spin = {x: e.clientX, moved: false};
+});
+document.addEventListener("pointermove", e => {
+  if (!spin || Math.abs(e.clientX - spin.x) < 36) return;
+  const have = RING.filter(f => $(`.compass a[data-facing="${f}"]`)), now = $('.compass a[aria-current="true"]')?.dataset.facing;
+  const next = have[(have.indexOf(now) + (e.clientX > spin.x ? 1 : -1) + have.length) % have.length];
+  spin.x = e.clientX; spin.moved = true;
+  $(`.compass a[data-facing="${next}"]`)?.click();
+});
+document.addEventListener("pointerup", () => setTimeout(() => { spin = null; }, 0));
+document.addEventListener("click", e => {     // the click that ends a drag must not open the enlarged view
+  if (spin?.moved && e.target.closest(".stage")) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+document.addEventListener("dragstart", e => { if (e.target.closest(".stage .pair")) e.preventDefault(); });
 
 // Keyboard shortcuts for review. Each one presses a control that is already on the page, so a key can
 // never do more than the button it stands for. Off while typing, while a dialog is open, and with Ctrl/Alt/Meta.
