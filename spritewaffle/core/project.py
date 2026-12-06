@@ -205,6 +205,36 @@ def move_job(job, name: str) -> str:
     return name
 
 
+MAX_TAGS, MAX_TAG_LENGTH = 12, 32
+
+
+def job_tags(meta: dict) -> list[str]:
+    value = meta.get("tags")
+    return [t for t in value if isinstance(t, str)] if isinstance(value, list) else []
+
+
+def set_tags(job, tags) -> list[str]:
+    """Replace a job's free tags (an empty list clears them). Tags are lower-cased, trimmed and de-duplicated."""
+    if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
+        raise ValueError("tags must be a list of words")
+    clean = []
+    for tag in tags:
+        tag = " ".join(tag.lower().split())
+        if not tag or tag in clean:
+            continue
+        if len(tag) > MAX_TAG_LENGTH or any(c in tag for c in ",<>\"/\\"):
+            raise ValueError(f"tag {tag[:40]!r} is too long or has a character tags cannot hold (max {MAX_TAG_LENGTH} letters)")
+        clean.append(tag)
+    if len(clean) > MAX_TAGS:
+        raise ValueError(f"a job holds at most {MAX_TAGS} tags")
+    with job.mutate() as meta:
+        if clean:
+            meta["tags"] = clean
+        else:
+            meta.pop("tags", None)
+    return clean
+
+
 def creation_inputs(base: Path, inputs: dict, name: str | None = None) -> dict:
     """Apply project defaults to new independent assets and save the creation-time guide."""
     if inputs.get("base_job"):

@@ -1218,6 +1218,20 @@ async function showProjectStyle() {
   dialog.showModal();
 }
 
+// Job settings → Tags: free words on the open job; the sidebar shows them and its search matches them.
+function fillJobTags() {
+  const input = $("#jTags");
+  if (!input || document.activeElement === input) return;
+  const mine = jobsCache.find(x => current && x.character === current.character && x.job_id === current.job_id)?.tags || [];
+  input.value = mine.join(", ");
+  input.onchange = async () => {
+    const r = await api(jobPath() + "/tags", {tags: input.value.split(",").map(t => t.trim()).filter(Boolean)});
+    input.value = r.tags.join(", ");
+    toast(r.tags.length ? `Tags: ${r.tags.join(", ")}` : "Tags cleared");
+    loadJobs();
+  };
+}
+
 // Job settings → Project: move the open job; the sidebar follows it into the new project.
 async function fillJobProject() {
   const select = $("#jProject"), mine = jobsCache.find(x => current && x.character === current.character && x.job_id === current.job_id)?.project || "";
@@ -1448,7 +1462,7 @@ async function loadJobs() {
   const type = types.includes(jf.type) ? jf.type : "", style = stylesUsed.includes(jf.style) ? jf.style : "";
   $("#jfType").value = type; $("#jfStyle").value = style;
   let list = pool.map(j => ({...j, info: jobInfo(j)})).filter(j =>
-    (!q || (j.character + " " + j.job_id).toLowerCase().includes(q))
+    (!q || (j.character + " " + j.job_id + " " + (j.tags || []).join(" ")).toLowerCase().includes(q))
     && (!type || j.asset_type === type) && (!style || j.style === style)
     && (!jf.needs || j.info.review.length || j.info.failed));
   const by = {recent: (a, b) => b.updated - a.updated, name: (a, b) => (a.character + a.job_id).localeCompare(b.character + b.job_id),
@@ -1467,7 +1481,7 @@ async function loadJobs() {
     return `<a href="#${esc(j.character)}/${esc(j.job_id)}" class="job ${on ? "on" : ""} ${sub ? "sub" : ""}" ${on ? 'aria-current="page"' : ""}>
       ${j.thumb ? `<img src="${esc(j.thumb)}" alt="${esc(j.character)}">` : `<div class="noimg"></div>`}
       <div><div class="name">${esc(sub ? j.job_id : j.character)} <span class="chip">${esc(kind)}</span>${j.style !== "pixel" ? ` <span class="chip">${esc(j.style)}</span>` : ""}</div>
-      <small>${sub ? "" : esc(j.job_id) + " · "}${i.done} of ${i.total} steps done</small>${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</div></a>`;
+      <small>${sub ? "" : esc(j.job_id) + " · "}${i.done} of ${i.total} steps done</small>${(j.tags || []).length ? `<small class="tags">${j.tags.map(t => `<span class="chip">${esc(t)}</span>`).join(" ")}</small>` : ""}${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</div></a>`;
   };
   // variants sit under their base job when the base is in the list (fitted items, one-change variants)
   const key = j => `${j.character}/${j.job_id}`, shown = new Set(list.map(key));
@@ -1749,7 +1763,8 @@ function renderJob() {
       ${j.inputs.style_guide ? '<button class="ghost" id="jProjectStyle" aria-haspopup="dialog">Saved style guide…</button>' : ""}
       <button class="ghost" id="jStyleCheck" aria-haspopup="dialog">Check project style…</button>
       </div>`}
-      <div class="row"><label class="field">Project <select id="jProject"></select></label></div>
+      <div class="row"><label class="field">Project <select id="jProject"></select></label>
+        <label class="field">Tags <input id="jTags" placeholder="boss, done, needs work" title="Free words for finding this job later. The sidebar search matches them. Separate with commas" autocomplete="off"></label></div>
       <div class="row"><button class="danger" id="jArchive" title="Move to jobs/_archive">Archive this job…</button></div>
     </details>
     <div id="jobProgress" role="status"></div>
@@ -1757,6 +1772,7 @@ function renderJob() {
   ({effect: paneEffect, anchor: paneAnchor, facings: paneFacings, animations: paneAnimations, export: paneExport, stack: paneStack, tileset: paneTileset, texture: paneTexture})[tab](j, st);
   bindGuide(j);
   fillJobProject();
+  fillJobTags();
   for (const [id, value] of drafts) {
     const field = document.getElementById(id);
     if (field && value !== undefined) field.value = value;

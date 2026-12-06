@@ -312,3 +312,29 @@ def test_unapprove_returns_a_stage_to_review_on_every_surface(client, capsys, mo
     assert job.read_meta()["stages"]["anchor"]["status"] == "review"
     page = c.get("/").text
     assert 'data-unapprove="${esc(stage)}"' in page and "Nothing is deleted" in page
+
+
+def test_tags_on_a_job_reach_the_list_the_search_and_every_surface(client, capsys, monkeypatch):
+    import asyncio
+    from spritewaffle import cli
+    from spritewaffle.core.job import Job
+    from spritewaffle.mcp_server import build
+    c, base = client
+    route = "/api/jobs/hero/j1/tags"
+    assert c.post(route, json={"tags": [" Boss ", "boss", "Needs  Work"]}).raise_for_status().json() == {"tags": ["boss", "needs work"]}
+    assert next(j for j in c.get("/api/jobs").json() if j["job_id"] == "j1")["tags"] == ["boss", "needs work"]
+    for bad in ("boss", ["a,b"], ["x" * 33], [1], [f"t{i}" for i in range(13)]):
+        assert c.post(route, json={"tags": bad}).status_code == 400
+    assert Job(base / "hero" / "j1").read_meta()["tags"] == ["boss", "needs work"]             # refused writes change nothing
+
+    monkeypatch.setenv("SPRITEWAFFLE_JOBS", str(base))
+    assert cli.main(["tags", "hero/j1"]) == 0 and "needs work" in capsys.readouterr().out
+    assert cli.main(["tags", "hero/j1", "done"]) == 0
+    mcp, _ = build(base)
+    asyncio.run(mcp.call_tool("tags", {"character": "hero", "job_id": "j1"}))
+    assert Job(base / "hero" / "j1").read_meta()["tags"] == ["done"]                           # reading does not clear
+    asyncio.run(mcp.call_tool("tags", {"character": "hero", "job_id": "j1", "tags": []}))
+    assert "tags" not in Job(base / "hero" / "j1").read_meta()
+
+    page = c.get("/").text
+    assert '(j.tags || []).join(" ")' in page and 'id="jTags"' in page and 'jobPath() + "/tags"' in page

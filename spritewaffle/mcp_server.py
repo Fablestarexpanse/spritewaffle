@@ -537,6 +537,13 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         raise ValueError("Use action='list', 'create' with project_name, or 'move' with character, job_id and project_name")
 
     @mcp.tool()
+    def tags(character: str, job_id: str, tags: list[str] | None = None) -> dict:
+        """Free tags on a job, for finding it later (the app's search matches them). Leave `tags` out to read;
+        pass a list to replace them ([] clears). Lower-cased; at most 12 tags of 32 letters."""
+        job = job_for(character, job_id)
+        return {"tags": project.job_tags(job.read_meta()) if tags is None else project.set_tags(job, tags)}
+
+    @mcp.tool()
     def project_style(action: str = "get", style: dict | None = None, project_name: str | None = None) -> dict:
         """Get or patch the jobs folder's style guide. Actions are get, set, and clear.
         Set accepts default_style, default_profile, target_engine, and art_direction.

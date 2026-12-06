@@ -262,6 +262,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             m = read_json(meta)
             root = meta.parent
             out.append({"character": m["character"], "job_id": m["job_id"], "project": project.job_project(m),
+                        "tags": project.job_tags(m),
                         "asset_type": m["inputs"].get("asset_type", "character"),
                         "profile": m["inputs"].get("profile"), "style": m["inputs"].get("style") or "pixel",
                         "stages": {k: v["status"] for k, v in m["stages"].items()},
@@ -288,6 +289,15 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
     def create_project(body: dict = Body(...)):
         try:
             return {"name": project.add(base, body.get("name"))}
+        except (ValueError, OSError, RuntimeError) as error:
+            bad(error)
+
+    @app.post("/api/jobs/{char}/{jid}/tags")
+    def set_job_tags(char: str, jid: str, body: dict = Body(...)):
+        """Replace a job's free tags (an empty list clears them)."""
+        j = job_or_404(char, jid)
+        try:
+            return {"tags": project.set_tags(j, body.get("tags"))}
         except (ValueError, OSError, RuntimeError) as error:
             bad(error)
 

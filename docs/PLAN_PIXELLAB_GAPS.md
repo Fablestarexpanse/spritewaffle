@@ -281,6 +281,14 @@ move them across then.
   Not done: no button on the ortho views step; the Facings and views buttons were seen but not clicked.
   `server.py` was staged without the other session's size-preview lines (scratchpad `stage_server.py`).
 
+- **U6 Tags on jobs (2026-12-06): built and committed.** Free tags stored as `tags` in `job.json`
+  (`project.set_tags`: lower-cased, trimmed, de-duplicated; at most 12 tags of 32 letters; commas, quotes,
+  slashes and angle brackets refused). `/api/jobs` rows carry them; Job settings has a Tags field; the sidebar
+  shows them as chips and its search matches them. Also `POST …/tags`, CLI `tags`, MCP `tags`, studio
+  `set-job-tags`. Checked in the page on the scratch knight job (set, de-duplicated, found by search).
+  Not done: no star button (a favourite is just a tag you type), no tag filter menu, no tags on projects,
+  and A5 (one library query by type, tag, state) is still open.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

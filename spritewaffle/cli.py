@@ -237,6 +237,15 @@ def cmd_projects(a):
         _print(project.summary(base))
 
 
+def cmd_tags(a):
+    from .core import project
+    job = _job(a.job)
+    if a.clear or a.tags:
+        _print({"tags": project.set_tags(job, [] if a.clear else a.tags)})
+    else:
+        _print({"tags": project.job_tags(job.read_meta())})
+
+
 def cmd_project_style(a):
     from .core import project
     base = paths.jobs()
@@ -1012,6 +1021,11 @@ def build() -> argparse.ArgumentParser:
     pj_move = pj_sub.add_parser("move", help="put a job in a project ('' = no project)")
     pj_move.add_argument("job", help="CHARACTER/JOB_ID")
     pj_move.add_argument("name")
+    tg = sub.add_parser("tags", help="show a job's tags, replace them (list the new ones), or --clear them")
+    tg.set_defaults(fn=cmd_tags)
+    tg.add_argument("job", help="CHARACTER/JOB_ID")
+    tg.add_argument("tags", nargs="*", help="the new tags; none = just show")
+    tg.add_argument("--clear", action="store_true", help="remove every tag")
     ps = sub.add_parser("project-style", help="read or edit art direction and defaults for the jobs folder")
     ps.set_defaults(fn=cmd_project_style)
     ps.add_argument("--project", help="that project's own guide instead of the shared one")

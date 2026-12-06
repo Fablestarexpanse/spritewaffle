@@ -13,6 +13,7 @@ OPERATIONS = {
     "projects": ("GET", "/api/projects"),
     "create-project": ("POST", "/api/projects"),
     "set-job-project": ("POST", JOB + "/project"),
+    "set-job-tags": ("POST", JOB + "/tags"),
     "update-job": ("POST", JOB + "/settings"),
     "archive-job": ("POST", JOB + "/archive"),
     "run-stage": ("POST", JOB + "/run"),
