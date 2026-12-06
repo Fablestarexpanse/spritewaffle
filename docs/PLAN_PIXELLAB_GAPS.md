@@ -477,6 +477,19 @@ exported there: 39 × 48 shown at 3×) and the scratch tileset (row appears afte
 Not checked: texture (no texture job to copy; covered by the string test only), and the Open folder click.
 Prop (sprite stack) jobs use the character Export tab; their stack views have no preview there yet.
 
+#### Palette moved from Animations to Job settings (2026-12-06)
+
+The palette applies to every facing and action of a job but sat at the bottom of the Animations tab. It is
+now a block in Job settings (`paletteSettings`, `bindPalette` in `index.html`), reachable from every tab,
+for pixel-style jobs whose type has an Animations step. Same controls and ids (Rebuild, preset, load from
+file, use project palette, Apply to clips); no route changed. The closed Job settings heading shows the
+colour count and "some clips differ" when clips are out of step. Animations keeps a one-line warning in that
+case with a button that opens Job settings at the palette.
+
+Checked in the page on the scratch knight: no palette controls on Animations, 16 swatches and 11 presets in
+Job settings, Rebuild from facings ran ("Palette updated") and the settings stayed open; the warning then
+read "4 clips use other colours". Not clicked: Apply to clips (it queues a re-pixelize).
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

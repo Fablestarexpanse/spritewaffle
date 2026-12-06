@@ -1826,7 +1826,7 @@ function renderJob() {
       <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)" style="margin-left:auto">? Help</button></nav>
     ${guideStrip(j)}
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
-      <summary>Job settings${["tileset", "texture"].includes(j.asset_type) ? "" : ` <span class="muted" id="jSummary">· ${esc(profileLabel(j.inputs.profile || "default"))} · ${esc(status.styles.find(s => s.name === j.style)?.label || j.style)}</span>`}</summary>
+      <summary>Job settings${["tileset", "texture"].includes(j.asset_type) ? "" : ` <span class="muted" id="jSummary">· ${esc(profileLabel(j.inputs.profile || "default"))} · ${esc(status.styles.find(s => s.name === j.style)?.label || j.style)}${hasPalette(j) && j.palette ? ` · ${j.palette.colours.length} colours${j.palette.stale.length ? ", some clips differ" : ""}` : ""}</span>`}</summary>
       ${["tileset", "texture"].includes(j.asset_type) ? "" : `<div class="jobsettings-fields" style="margin-top:.65rem">
       <label class="field">Size (game profile) <select id="jProfile">
         ${status.profiles.map(p => `<option value="${p === "default" ? "" : esc(p)}" ${p === (j.inputs.profile || "default") ? "selected" : ""}>${esc(profileLabel(p))}</option>`).join("")}</select></label>
@@ -1841,6 +1841,7 @@ function renderJob() {
       ${j.inputs.style_guide ? '<button class="ghost" id="jProjectStyle" aria-haspopup="dialog">Saved style guide…</button>' : ""}
       <button class="ghost" id="jStyleCheck" aria-haspopup="dialog">Check project style…</button>
       </div>`}
+      ${hasPalette(j) ? paletteSettings(j) : ""}
       <div class="row"><label class="field">Project <select id="jProject"></select></label>
         <label class="field">Tags <input id="jTags" placeholder="boss, done, needs work" title="Free words for finding this job later. The sidebar search matches them. Separate with commas" autocomplete="off"></label></div>
       <div class="row"><button class="danger" id="jArchive" title="Move to jobs/_archive">Archive this job…</button></div>
@@ -1849,6 +1850,7 @@ function renderJob() {
     <div id="pane"></div>`;
   ({effect: paneEffect, anchor: paneAnchor, facings: paneFacings, animations: paneAnimations, export: paneExport, stack: paneStack, tileset: paneTileset, texture: paneTexture})[tab](j, st);
   bindGuide(j);
+  bindPalette();
   fillJobProject();
   fillJobTags();
   for (const [id, value] of drafts) {
@@ -2389,18 +2391,8 @@ function paneAnimations(j, st) {
       <button id="floorShadows" title="A floor shadow for every frame, cast from the sprite itself (no GPU); exported as its own sheet">Shadows…</button>
       <button id="alignFeet" title="Writes aligned copies with a consistent foot position">${j.inputs.align_feet ? "Re-align feet" : "Align feet"}</button>
       ${j.inputs.align_feet ? `<span class="chip">Alignment enabled</span>` : ""}</div>${clips}` : ""}
-    ${j.style === "pixel" ? `<section><h2>Palette <span class="muted">one for every facing and action</span></h2>
-      ${j.palette ? `<div class="swatches">${j.palette.colours.map(c => `<span title="${c}" style="background:${c}"></span>`).join("")}</div>
-        <p class="muted" style="margin:6px 0">${j.palette.colours.length} colours · from ${esc(j.palette.source)}</p>
-        ${j.palette.stale.length ? `<p class="warn">${j.palette.stale.length} clip${j.palette.stale.length === 1 ? " uses" : "s use"} other colours: ${esc(j.palette.stale.slice(0, 6).join(", "))}${j.palette.stale.length > 6 ? "…" : ""}</p>` : ""}`
-      : `<p class="muted">Not set yet: the first pixelize builds it from the anchor + every facing, so colours only seen from the back are in it.</p>`}
-      ${j.palette?.origin === "profile" ? '<p class="hint">The selected game profile locks these colours.</p>' : `<div class="row"><button id="palRebuild">Rebuild from facings</button>
-        <select id="palPreset" aria-label="Palette preset"><option value="">Preset…</option></select>
-        <input id="palFile" aria-label="Full path to a palette file" placeholder="Full path to .gpl, .hex, or .png" style="flex:1;min-width:0"><button id="palLoad">Load palette</button>
-        ${j.inputs.project_palette && j.palette?.origin === "job" ? '<button id="palUnlock">Use saved project palette</button>' : ""}</div>`}
-      ${j.palette?.stale.length ? `<div class="row"><button class="primary" id="palApply">Apply to ${j.palette.stale.length} clip${j.palette.stale.length === 1 ? "" : "s"}</button></div>` : ""}
-      <p class="hint">Applying re-pixelizes clips from their frames: no rendering. A loaded palette is matched by nearest colour, so pick one that suits the character.</p>
-    </section>` : ""}`;
+    ${j.palette?.stale.length ? `<p class="warn" id="palStaleNote">${j.palette.stale.length} clip${j.palette.stale.length === 1 ? " uses" : "s use"} other colours than the job's palette.
+      <button id="palGo" type="button">Palette (in Job settings)…</button></p>` : ""}`;
   if ($("#animFit")) $("#animFit").onchange = e => { form.fitSprite = e.target.checked; localStorage.setItem("sw.fitSprite", form.fitSprite ? "1" : "0"); renderJob(); };
   if (FIT_SPRITE && form.fitSprite) fitSprites(
     Object.fromEntries(Object.entries(byAction).map(([action, group]) => [action, Object.values(group).flatMap(a => clipSet(a).frames || [])])),
@@ -2443,6 +2435,25 @@ function paneAnimations(j, st) {
   });
   playFrames(8);
   $$("[data-timeline]").forEach(c => c.onclick = () => { const [f, a] = c.dataset.timeline.split("|"); showTimeline(byAction[a][f]); });
+  if ($("#palGo")) $("#palGo").onclick = () => { const settings = $("#jobSettings"); settings.open = true; $("#jobPalette").scrollIntoView({block: "center"}); $("#jobPalette").focus(); };
+}
+
+// The job's palette lives in Job settings: one palette for every facing and action, whichever tab is open.
+function hasPalette(j) { return j.style === "pixel" && (STEPS[j.asset_type] || STEPS.character).includes("animations"); }
+function paletteSettings(j) {
+  return `<div id="jobPalette" tabindex="-1" style="margin-top:.65rem"><h3 style="margin:0 0 6px">Palette <span class="muted">one for every facing and action</span></h3>
+      ${j.palette ? `<div class="swatches">${j.palette.colours.map(c => `<span title="${c}" style="background:${c}"></span>`).join("")}</div>
+        <p class="muted" style="margin:6px 0">${j.palette.colours.length} colours · from ${esc(j.palette.source)}</p>
+        ${j.palette.stale.length ? `<p class="warn">${j.palette.stale.length} clip${j.palette.stale.length === 1 ? " uses" : "s use"} other colours: ${esc(j.palette.stale.slice(0, 6).join(", "))}${j.palette.stale.length > 6 ? "…" : ""}</p>` : ""}`
+      : `<p class="muted">Not set yet: the first pixelize builds it from the anchor + every facing, so colours only seen from the back are in it.</p>`}
+      ${j.palette?.origin === "profile" ? '<p class="hint">The selected game profile locks these colours.</p>' : `<div class="row"><button id="palRebuild">Rebuild from facings</button>
+        <select id="palPreset" aria-label="Palette preset"><option value="">Preset…</option></select>
+        <input id="palFile" aria-label="Full path to a palette file" placeholder="Full path to .gpl, .hex, or .png" style="flex:1;min-width:0"><button id="palLoad">Load palette</button>
+        ${j.inputs.project_palette && j.palette?.origin === "job" ? '<button id="palUnlock">Use saved project palette</button>' : ""}</div>`}
+      ${j.palette?.stale.length ? `<div class="row"><button class="primary" id="palApply">Apply to ${j.palette.stale.length} clip${j.palette.stale.length === 1 ? "" : "s"}</button></div>` : ""}
+      <p class="hint">Applying re-pixelizes clips from their frames: no rendering. A loaded palette is matched by nearest colour, so pick one that suits the character.</p></div>`;
+}
+function bindPalette() {
   const pal = async body => { try { await api(jobPath() + "/palette", body); toast("Palette updated"); } finally { lastSig = ""; refreshAll(); } };
   if ($("#palRebuild")) $("#palRebuild").onclick = () => pal({op: "rebuild"});
   if ($("#palPreset")) {

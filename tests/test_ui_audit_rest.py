@@ -58,3 +58,14 @@ def test_every_asset_type_export_has_the_folder_row_and_pictures(tmp_path):
     assert "exportPictures(j.exports)" in page                      # the item's front and back
     assert "exportPictures(tx.exports)" in texture and "exportFolderRow(j)" in texture
     assert "exportFolderRow(current)" in tiles and "bindExportFolder()" in tiles
+
+
+def test_the_palette_lives_in_job_settings_not_on_animations(tmp_path):
+    with TestClient(create_app(tmp_path, worker=False)) as client:
+        page = client.get("/").text
+    settings = page.split('<details id="jobSettings"', 1)[1].split("</details>", 1)[0]
+    assert "paletteSettings(j)" in settings and "function bindPalette" in page
+    animations = page.split("function paneAnimations", 1)[1].split("\nfunction hasPalette", 1)[0]
+    assert "palRebuild" not in animations and 'id="palGo"' in animations     # Animations keeps only the warning and a way there
+    for control in ("palRebuild", "palPreset", "palFile", "palLoad", "palUnlock", "palApply"):
+        assert page.count(f'id="{control}"') == 1
