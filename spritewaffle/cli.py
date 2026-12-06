@@ -528,6 +528,11 @@ def cmd_archive(a):
     print(f"archived to {_job(a.job).archive()}")
 
 
+def cmd_unarchive(a):
+    from .core import storage
+    _print(storage.restore_archived(a.job))
+
+
 def cmd_item_export_status(a):
     from .core import item
     job = _job(a.job)
@@ -1175,7 +1180,9 @@ def build() -> argparse.ArgumentParser:
         "check the last character bundle for changed inputs or files", JOB, PROFILE)
     cmd("export-item-status", cmd_item_export_status, "check the last item bundle for changed inputs or files", JOB, PROFILE)
     cmd("export-effect-status", cmd_effect_export_status, "check the last effect bundle for changed inputs or files", JOB)
-    cmd("archive", cmd_archive, "move a job to jobs/_archive (reversible: move it back)", JOB)
+    cmd("archive", cmd_archive, "move a job to jobs/_archive (reversible: unarchive)", JOB)
+    cmd("unarchive", cmd_unarchive, "move an archived job back into the job list",
+        (("job",), {"metavar": "CHAR/JOB", "help": "the archived job as <character>/<job_id>"}))
     cmd("style-check", cmd_style_check, "compare one asset and its processed clips with the project style", JOB)
     cmd("texture", cmd_texture, "seamless tileable textures: set up, --generate, --retile, --approve, --export, --to-tileset",
         JOB, (("--describe",), {"help": "what it is, e.g. 'mossy cobblestone ground'"}),

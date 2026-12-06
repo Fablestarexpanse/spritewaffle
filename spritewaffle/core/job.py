@@ -97,7 +97,7 @@ class Job:
             raise RuntimeError(f"stage '{stage}' is {st or 'not run yet'}; approve it first")
 
     def archive(self) -> Path:
-        """Move the job to <jobs>/_archive/<character>/<job_id> (reversible: move it back)."""
+        """Move the job to <jobs>/_archive/<character>/<job_id> (reversible: storage.restore_archived)."""
         import shutil
         dest = self.root.parent.parent / "_archive" / self.root.parent.name / self.root.name
         if dest.exists():

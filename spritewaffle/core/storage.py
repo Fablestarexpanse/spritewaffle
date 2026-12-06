@@ -71,15 +71,37 @@ def _inside(path: Path, parent: Path) -> Path:
     return p
 
 
-def delete_archived(job_id: str, base: str | Path | None = None) -> dict:
-    """Permanently delete one archived job ('character/job')."""
-    base = Path(base) if base else paths.jobs()
+def _archived(job_id: str, base: Path) -> tuple[Path, list[str]]:
+    """The folder of one archived job ('character/job') and the two parts of its id."""
     parts = [p for p in str(job_id).replace("\\", "/").split("/") if p]
     if len(parts) != 2 or any(p in (".", "..") for p in parts):
         raise ValueError("archived job id must be 'character/job'")
     root = _inside(base / "_archive" / parts[0] / parts[1], base / "_archive")
     if not (root / "job.json").exists():
         raise FileNotFoundError(f"no archived job {job_id}")
+    return root, parts
+
+
+def restore_archived(job_id: str, base: str | Path | None = None) -> dict:
+    """Move one archived job ('character/job') back into the job list. The undo of Job.archive."""
+    base = Path(base) if base else paths.jobs()
+    root, parts = _archived(job_id, base)
+    dest = base / parts[0] / parts[1]
+    if dest.exists():
+        raise FileExistsError(f"a job named {parts[0]}/{parts[1]} is already in the job list; rename or archive that one first")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(root), dest)
+    try:
+        root.parent.rmdir()                           # the archived character folder, if now empty
+    except OSError:
+        pass
+    return {"restored": f"{parts[0]}/{parts[1]}", "character": parts[0], "job_id": parts[1]}
+
+
+def delete_archived(job_id: str, base: str | Path | None = None) -> dict:
+    """Permanently delete one archived job ('character/job')."""
+    base = Path(base) if base else paths.jobs()
+    root, parts = _archived(job_id, base)
     b, f = _size(root)
     shutil.rmtree(root)
     try:

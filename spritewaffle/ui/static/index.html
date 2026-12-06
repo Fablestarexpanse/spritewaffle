@@ -1894,7 +1894,7 @@ function renderJob() {
   if ($("#jVariant")) $("#jVariant").onclick = () => showVariant(j);
   if ($("#jFit") && itemReady) $("#jFit").onclick = () => showFitOn(j);
   $("#jArchive").onclick = async () => {
-    if (!confirm(`Archive ${j.character}/${j.job_id}?\n\nIt leaves the job list and moves to jobs/_archive. It is listed under Tools → Disk use → Archived jobs. To bring it back, move its folder out of jobs/_archive by hand.`)) return;
+    if (!confirm(`Archive ${j.character}/${j.job_id}?\n\nIt leaves the job list and moves to jobs/_archive. To bring it back: Tools → Disk use → Archived jobs → Restore.`)) return;
     await api(jobPath() + "/archive", {}); toast("Job archived"); location.hash = ""; };
 }
 
@@ -3274,18 +3274,22 @@ async function showDiskUse() {
   $("#dClose").onclick = () => d.close();
   const u = await api("/api/storage"), mb = b => (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + " MB";
   const row = (e, kind, label, del) => `<tr><td>${esc(e.id)}</td><td style="text-align:right">${mb(e.bytes)}</td><td>${label || ""}</td>
-    <td>${del ? `<button class="ghost" data-sdel="${kind}" data-sid="${esc(e.id)}" data-sbytes="${e.bytes}">${del}</button>` : ""}</td></tr>`;
+    <td>${kind === "archived" ? `<button data-srestore="${esc(e.id)}" title="Put this job back in the job list">Restore</button> ` : ""}${del ? `<button class="ghost" data-sdel="${kind}" data-sid="${esc(e.id)}" data-sbytes="${e.bytes}">${del}</button>` : ""}</td></tr>`;
   const table = (title, hint, rows) => `<h3 style="margin:14px 0 4px">${title}</h3><p class="hint" style="margin:0 0 6px">${hint}</p>
     <table class="disk"><tbody>${rows || `<tr><td class="muted">none</td></tr>`}</tbody></table>`;
   d.innerHTML = `<h2>Disk use <span class="muted">${mb(u.total_bytes)}</span><span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
     <p class="hint" style="margin-top:0;word-break:break-all">${esc(u.base)}</p>
     <p class="hint" style="margin-top:0">Deleting here is permanent. Active jobs are not deleted: archive one first (Job settings → Archive this job…).</p>
-    ${table("Archived jobs", "Archived jobs are hidden from the job list but still use space.", u.archived.map(e => row(e, "archived", "", "Delete…")).join(""))}
+    ${table("Archived jobs", "Archived jobs are hidden from the job list but still use space. Restore puts one back.", u.archived.map(e => row(e, "archived", "", "Delete…")).join(""))}
     ${table("Backups", "Copies made before big changes (jobs/_backup).", u.backups.map(e => row(e, "backup", "", "Delete…")).join(""))}
     ${table("Active jobs", "Kept takes are earlier re-rolls you can switch back to.", u.jobs.map(e => row(e, "takes", e.takes_bytes ? "takes " + mb(e.takes_bytes) : "", e.takes_bytes ? "Delete takes…" : "")).join(""))}
     ${u.queue ? `<p class="hint">Queue history: ${u.queue.files} task files (finished ones older than a week are removed when the worker starts).</p>` : ""}`;
   openWorkspaceDialog(d);
   $("#dClose").onclick = () => d.close();
+  $$("[data-srestore]").forEach(b => b.onclick = async () => {
+    const r = await api("/api/storage/restore", {id: b.dataset.srestore});
+    toast(`${r.restored} is back in the job list`); await loadJobs(); showDiskUse();
+  });
   $$("[data-sdel]").forEach(b => b.onclick = async () => {
     const what = {archived: "the archived job", backup: "the backup", takes: "the kept takes of"}[b.dataset.sdel];
     if (!confirm(`Permanently delete ${what} ${b.dataset.sid} (${mb(+b.dataset.sbytes)})? This cannot be undone.`)) return;

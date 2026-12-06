@@ -1561,6 +1561,15 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         from ..core import storage
         return storage.usage(base)
 
+    @app.post("/api/storage/restore")
+    def storage_restore(body: dict = Body(...)):
+        """Move an archived job ('character/job') back into the job list."""
+        from ..core import storage
+        try:
+            return storage.restore_archived(str(body.get("id") or ""), base)
+        except (ValueError, FileNotFoundError, FileExistsError) as e:
+            bad(e)
+
     @app.post("/api/storage/delete")
     def storage_delete(body: dict = Body(...)):
         """Permanent. kind: archived ('character/job') | backup (folder name) | takes ('character/job')."""

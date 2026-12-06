@@ -161,7 +161,7 @@ plain JS in the one HTML file).
 NEXT: (2026-12-06, afternoon) Built and committed on main, not pushed, since the overnight run: the UI
 audit's top five (`ac41a8a`), clean-up tools on any picture without a job (U3/T10, `0194599`), pixel editor
 tools (T7: line, rectangle, mirror, move selection, flip, neighbour ghost), and the rest of the UI audit's
-small findings (see the last build-log entry for what was left out and why). Not built: un-archive, U13, T8 (mirror brush
+small findings (see the last build-log entry for what was left out and why). Un-archive is built too. Not built: U13, T8 (mirror brush
 covers it), N8, N2 full refill, T2 crop compare, T1, Phases C to E, and the rest of
 `docs/UI_AUDIT_2026-12-06.md` below its top five. Waiting on Ronan: pick what to build next; look at the Fill
 between result (`docs/img/fill_between_check.png`: frame 003, the new frame, frame 004) and say whether the
@@ -447,6 +447,19 @@ Not built, and why:
   show it cut out is Ronan's call.
 - Tileset real tabs, U12 missing-transition pairs, T1 candidates, U7 batch actions, N8, F6: each its own job.
 - Motion library stays in the Project menu (a test pins it there).
+
+#### Un-archive (2026-12-06)
+
+Archiving a job had no way back except moving the folder by hand. Built `storage.restore_archived`
+(`core/storage.py`), reachable from Tools → Disk use → Archived jobs → Restore, `POST /api/storage/restore`,
+CLI `unarchive CHAR/JOB`, MCP `unarchive_job`, studio `restore-archived-job`. The archive question on Job
+settings now points at it.
+
+Refuses: an id that is not `character/job` or points outside `_archive`; an archived job that does not exist;
+a restore when a job with that name is already in the job list (the archived copy is left untouched).
+
+Checked in the page on the scratch server: archived the throwaway `audit_probe` job, it left the list,
+Restore in Disk use brought it back and the archived table emptied.
 
 ### Still to do before building
 

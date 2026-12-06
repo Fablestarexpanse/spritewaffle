@@ -331,6 +331,13 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return storage.usage(base)
 
     @mcp.tool()
+    def unarchive_job(id: str) -> dict:
+        """Move an archived job ('character/job', as disk_use lists it under archived) back into the job
+        list. Refuses when a job with that name is already there. Nothing is deleted."""
+        from .core import storage
+        return storage.restore_archived(id, base)
+
+    @mcp.tool()
     def delete_storage(kind: str, id: str, confirm: bool = False) -> dict:
         """PERMANENT delete, only after the human said yes to this exact item. kind: archived
         ('character/job' under _archive) | backup (a folder in _backup) | takes ('character/job': its kept

@@ -47,6 +47,7 @@ OPERATIONS = {
     "retry-failed": ("POST", "/api/queue/retry_failed"),
     "disk-use": ("GET", "/api/storage"),
     "delete-storage": ("POST", "/api/storage/delete"),
+    "restore-archived-job": ("POST", "/api/storage/restore"),
 }
 
 
