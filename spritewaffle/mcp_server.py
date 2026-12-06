@@ -559,6 +559,16 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return {"task_id": task["id"], "stage": "fill", "after": frame}
 
     @mcp.tool()
+    def cleanup_image(tool: str, image: str, out: str, colours: int = 16, palette: str | None = None,
+                      height: int | None = None, scale: int = 2) -> dict:
+        """One clean-up tool on any picture on disk; no job, nothing generated. tool: remove_background (flat
+        background to transparent), pixelize (back onto a pixel grid with few colours; give `height` when the
+        picture has no grid), reduce_colours (same size, `colours` 2-64 or a `palette` preset name), resize
+        (`scale` 2..8 enlarges, -2..-8 shrinks, whole steps). Writes a PNG to `out`; `image` is never changed."""
+        from .core import cleanup_tools
+        return cleanup_tools.run_file(image, out, tool, colours=colours, palette=palette, height=height, scale=scale)
+
+    @mcp.tool()
     def tags(character: str, job_id: str, tags: list[str] | None = None) -> dict:
         """Free tags on a job, for finding it later (the app's search matches them). Leave `tags` out to read;
         pass a list to replace them ([] clears). Lower-cased; at most 12 tags of 32 letters."""

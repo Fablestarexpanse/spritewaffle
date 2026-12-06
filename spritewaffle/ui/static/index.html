@@ -516,6 +516,7 @@
   <details class="project-menu" id="toolsMenu">
     <summary class="button-link">Tools</summary>
     <nav aria-label="Tools">
+      <button id="btnCleanup" type="button" aria-haspopup="dialog" title="Remove a background, pixelize, reduce colours or resize any picture. No job needed">Clean up a picture…</button>
       <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
       <button id="btnComfyNodes" type="button" aria-haspopup="dialog" title="Our pixel nodes for people who run SpriteWaffle workflows inside ComfyUI">ComfyUI nodes…</button>
       <button id="btnSettingsMenu" class="phone-only" type="button" aria-haspopup="dialog">Appearance…</button>
@@ -3360,6 +3361,7 @@ function takeImage(file) {
   if (file.size === 0 || file.size > 16 * 1024 ** 2) return toast("Use a non-empty image no larger than 16 MiB.", true);
   const hand = input => { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; input.dispatchEvent(new Event("change")); };
   const open = $("dialog[open]"), anchor = $("#anchorFile");
+  if (open?.id === "dlg" && $("#cleanFile")) return hand($("#cleanFile"));
   if (open?.id === "projectReferenceDialog") {
     if ($("#projectReferenceForm").hidden) $("#referenceAdd").click();
     const input = $("#projectReferenceForm").elements.image;
@@ -3383,6 +3385,91 @@ document.addEventListener("paste", event => {
   event.preventDefault();
   takeImage(file);
 });
+// Tools > Clean up a picture: one tool on one picture, before and after, then download. No job is made.
+async function showCleanup() {
+  const d = $("#dlg");
+  if ($("dialog[open]")) { toast("Close this panel first, then open the tool."); return; }
+  let source = null, result = null;                       // base64 PNG/JPEG/WebP in, base64 PNG out
+  d.innerHTML = `<h2>Clean up a picture</h2>
+    <p class="muted" style="margin-top:0;max-width:80ch">One tool at a time on any picture: nothing is generated and no job is made. Choose a file, or drop or paste one here.</p>
+    <div class="row">
+      <label class="field">Picture <input type="file" id="cleanFile" accept="image/png,image/jpeg,image/webp"></label>
+      <label class="field">Tool <select id="cleanTool">
+        <option value="remove_background">Remove background</option>
+        <option value="pixelize">Pixelize (back onto a pixel grid)</option>
+        <option value="reduce_colours">Reduce colours (same size)</option>
+        <option value="resize">Resize by whole steps</option></select></label>
+      <label class="field" data-for="pixelize reduce_colours">Colours <input id="cleanColours" type="number" min="2" max="64" value="16" style="width:70px"></label>
+      <label class="field" data-for="pixelize reduce_colours">or a palette <select id="cleanPalette"></select></label>
+      <label class="field" data-for="pixelize" title="Needed when the picture has no pixel grid of its own, such as a painting or a photo">Sprite height (px) <input id="cleanHeight" type="number" min="8" max="512" placeholder="auto" style="width:80px"></label>
+      <label class="field" data-for="resize">Scale <select id="cleanScale">${[2, 3, 4, 6, 8].map(k => `<option value="${k}">${k}× larger</option>`).join("")}${[2, 3, 4, 6, 8].map(k => `<option value="-${k}">${k}× smaller</option>`).join("")}</select></label>
+    </div>
+    <div class="row"><button class="primary" id="cleanRun" disabled>Run</button>
+      <button id="cleanAgain" disabled title="Make the result the picture to work on, to run another tool on it">Use result as the picture</button>
+      <a class="button-link" id="cleanSave" hidden download="cleaned.png">Download PNG</a>
+      <span class="spacer"></span><button id="cleanClose">Close</button></div>
+    <p id="cleanStatus" class="muted" role="status"></p>
+    <div class="row" style="align-items:flex-start;gap:18px;flex-wrap:nowrap">
+      <figure style="flex:1;min-width:0"><img class="pix" id="cleanBefore" alt="Before" hidden style="max-width:100%;max-height:52vh;object-fit:contain"><figcaption id="cleanBeforeNote">Before</figcaption></figure>
+      <figure style="flex:1;min-width:0"><img class="pix" id="cleanAfter" alt="After" hidden style="max-width:100%;max-height:52vh;object-fit:contain"><figcaption id="cleanAfterNote">After</figcaption></figure>
+    </div>`;
+  d.style.width = "min(96vw, 1200px)";
+  d.addEventListener("close", () => { d.style.width = ""; }, {once: true});
+  paletteOptions($("#cleanPalette")).then(() => { $("#cleanPalette").options[0].textContent = "none (use the count)"; });
+  const status = (text, bad) => { $("#cleanStatus").textContent = text; $("#cleanStatus").className = bad ? "warn" : "muted"; };
+  const options = () => $$("[data-for]", d).forEach(el => el.hidden = !el.dataset.for.split(" ").includes($("#cleanTool").value));
+  const show = (id, data, type, note) => {
+    const im = $(id);
+    im.onload = () => {      // small results are enlarged by whole steps so their pixels can be seen
+      const k = Math.floor(Math.min(im.parentElement.clientWidth / im.naturalWidth, innerHeight * 0.52 / im.naturalHeight));
+      im.style.width = k > 1 ? im.naturalWidth * k + "px" : "";
+      $(id + "Note").textContent = `${note} · ${im.naturalWidth} × ${im.naturalHeight} px${k > 1 ? ` (shown at ${k}×)` : ""}`;
+    };
+    im.src = `data:${type};base64,${data}`;
+    im.hidden = false;
+  };
+  const take = (data, type, name) => {
+    source = data; result = null;
+    show("#cleanBefore", data, type, name || "Before");
+    $("#cleanAfter").hidden = true; $("#cleanAfterNote").textContent = "After";
+    $("#cleanSave").hidden = true;
+    $("#cleanRun").disabled = false; $("#cleanAgain").disabled = true;
+    status("");
+  };
+  options();
+  $("#cleanTool").onchange = options;
+  $("#cleanClose").onclick = () => d.close();
+  $("#cleanFile").onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 16 * 1024 ** 2) return status("Use an image no larger than 16 MiB.", true);
+    take(await fileBase64(file), file.type, file.name);
+  };
+  $("#cleanAgain").onclick = () => { if (result) { $("#cleanFile").value = ""; take(result, "image/png", "Before (the last result)"); } };
+  $("#cleanRun").onclick = async () => {
+    const tool = $("#cleanTool").value, opts = {};
+    if (tool === "pixelize" || tool === "reduce_colours") {
+      if ($("#cleanPalette").value) opts.palette = $("#cleanPalette").value; else opts.colours = +$("#cleanColours").value;
+    }
+    if (tool === "pixelize" && $("#cleanHeight").value) opts.height = +$("#cleanHeight").value;
+    if (tool === "resize") opts.scale = +$("#cleanScale").value;
+    $("#cleanRun").disabled = true;
+    status("Working…");
+    try {
+      const out = await api("/api/tools/cleanup", {tool, options: opts, image_data: source}, {announceErrors: false});
+      result = out.png;
+      show("#cleanAfter", out.png, "image/png", `After · ${out.colours} colour${out.colours === 1 ? "" : "s"}`);
+      $("#cleanSave").href = `data:image/png;base64,${out.png}`;
+      $("#cleanSave").download = `${tool}.png`;
+      $("#cleanSave").hidden = false;
+      $("#cleanAgain").disabled = false;
+      status(tool === "pixelize" ? `Pixel grid of ${out.grid} px${out.background_removed ? "; the flat background was removed" : ""}.` : "Done.");
+    } catch (err) { status(err.message, true); }
+    finally { $("#cleanRun").disabled = !source; }
+  };
+  d.showModal();
+}
+
 // Help: the wiki pages, read inside the app. Links between pages stay in the dialog.
 const HELP_FOR = {"": ["Guide", ""], anchor: ["Workflows", "Character (or creature)"], facings: ["Workflows", "Character (or creature)"],
   animations: ["Workflows", "Character (or creature)"], export: ["Workflows", "Engines"], stack: ["Workflows", "Prop (sprite stacking)"],
@@ -3516,6 +3603,7 @@ document.addEventListener("keydown", event => {
 });
 $("#btnLib").onclick = showLibrary;
 $("#btnDisk").onclick = showDiskUse;
+$("#btnCleanup").onclick = showCleanup;
 $("#btnHelp").onclick = () => showHelp();
 document.addEventListener("click", e => { if (e.target.closest("#jHelp")) showHelp(...(HELP_FOR[tab] || HELP_FOR[""])); });
 $("#btnComfyNodes").onclick = showComfyNodes;

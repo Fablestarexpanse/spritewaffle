@@ -248,6 +248,12 @@ def cmd_docs(a):
         print("\n".join(wiki.pages()))
 
 
+def cmd_cleanup(a):
+    from .core import cleanup_tools
+    options = {"colours": a.colours, "palette": a.palette, "height": a.height, "scale": a.scale}
+    _print(cleanup_tools.run_file(a.source, a.dest, a.tool, **options))
+
+
 def cmd_tags(a):
     from .core import project
     job = _job(a.job)
@@ -1041,6 +1047,15 @@ def build() -> argparse.ArgumentParser:
     dc.set_defaults(fn=cmd_docs)
     dc.add_argument("page", nargs="?", help="page name, e.g. Guide")
     dc.add_argument("--search", nargs="+", help="words to find in every page")
+    cu = sub.add_parser("cleanup", help="one clean-up tool on any picture, no job: remove_background, pixelize, reduce_colours, resize")
+    cu.set_defaults(fn=cmd_cleanup)
+    cu.add_argument("tool", choices=("remove_background", "pixelize", "reduce_colours", "resize"))
+    cu.add_argument("source", help="the picture to read (PNG, JPEG or WebP); it is not changed")
+    cu.add_argument("dest", help="where to write the result (.png)")
+    cu.add_argument("--colours", type=int, default=16, help="pixelize, reduce_colours: how many colours (2 to 64)")
+    cu.add_argument("--palette", help="pixelize, reduce_colours: a palette preset name instead of a colour count")
+    cu.add_argument("--height", type=int, help="pixelize: sprite height in pixels when the picture has no pixel grid")
+    cu.add_argument("--scale", type=int, default=2, help="resize: 2 to 8 enlarges, -2 to -8 shrinks, whole steps only")
     tg = sub.add_parser("tags", help="show a job's tags, replace them (list the new ones), or --clear them")
     tg.set_defaults(fn=cmd_tags)
     tg.add_argument("job", help="CHARACTER/JOB_ID")

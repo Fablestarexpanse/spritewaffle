@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 JOB = "/api/jobs/{char}/{jid}"
 OPERATIONS = {
+    "clean-up-image": ("POST", "/api/tools/cleanup"),
     "help": ("GET", "/api/help"),
     "help-page": ("GET", "/api/help/{page}"),
     "jobs": ("GET", "/api/jobs"),

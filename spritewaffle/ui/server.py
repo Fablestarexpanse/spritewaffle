@@ -263,6 +263,39 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 "asset_types": sorted([*builder.ASSET_TYPES, tileset.TYPE, "texture"]),
                 "styles": [{"name": k, "label": v["label"]} for k, v in styles.STYLES.items()]}
 
+    # --- clean-up tools: one picture in, one picture out, no job ----------------------------
+    @app.post("/api/tools/cleanup")
+    def cleanup_tool(body: dict = Body(...)):
+        """Run one clean-up tool (remove_background, pixelize, reduce_colours, resize) on an uploaded picture.
+        Nothing is stored. Returns what was done and the result as a base64 PNG."""
+        from base64 import b64encode
+        from PIL import Image
+        from ..core import cleanup_tools
+        try:
+            options = body.get("options") or {}
+            if not isinstance(options, dict) or set(options) - {"colours", "palette", "height", "scale"}:
+                raise ValueError("options may hold colours, palette, height and scale")
+            encoded = body.get("image_data")
+            if not isinstance(encoded, str) or len(encoded) > 4 * ((MAX_ANCHOR_BYTES + 2) // 3):
+                raise ValueError("Choose a PNG, JPEG, or WebP image no larger than 16 MiB.")
+            try:
+                data = b64decode(encoded, validate=True)
+            except Base64Error as error:
+                raise ValueError("The uploaded image could not be read. Choose the file again.") from error
+            try:
+                with Image.open(BytesIO(data), formats=list(ANCHOR_FORMATS)) as image:
+                    if getattr(image, "is_animated", False):
+                        raise ValueError("Choose a still image.")
+                    image.load()
+                    out, info = cleanup_tools.run(image, body.get("tool"), **options)
+            except (OSError, SyntaxError, Image.DecompressionBombError) as error:
+                raise ValueError("Choose a valid PNG, JPEG, or WebP image.") from error
+            buffer = BytesIO()
+            out.save(buffer, "PNG")
+            return {**info, "png": b64encode(buffer.getvalue()).decode()}
+        except (ValueError, TypeError) as error:
+            bad(error)
+
     # --- help: the wiki pages --------------------------------------------------------------
     @app.get("/api/help")
     def help_search(q: str = "", limit: int = 8):

@@ -358,6 +358,24 @@ move them across then.
   ghosts are backgrounds and would no longer line up) and in the pixel editor; Motion library stayed under
   Project because a test pins it there; Firefox and Safari keep the whole cell.
 
+#### Clean-up tools on any picture, no job (U3 / T10) (2026-12-06)
+
+Built: `spritewaffle/core/cleanup_tools.py` with four tools on one picture: `remove_background` (the keyer),
+`pixelize` (the pixelizer), `reduce_colours` (the palette fitter, same size, background not keyed), `resize`
+(whole steps 2 to 8 either way, nearest neighbour). Reachable from Tools → Clean up a picture (choose, drop or
+paste; before and after; "Use result as the picture" chains tools; Download PNG), `POST /api/tools/cleanup`,
+CLI `cleanup TOOL SOURCE DEST`, MCP `cleanup_image`, studio `clean-up-image`. No job is made and the server
+stores nothing.
+
+Refuses: an unknown tool; colours outside 2 to 64 or an unknown palette name; a scale that is not a whole step
+or a shrink that does not divide both sides; a result over 4096 px; pixelize on a picture with no pixel grid
+unless a sprite height is given (it used to return the picture unchanged, which read as "did nothing");
+remove background on a picture that is already transparent; CLI/MCP writing over the source or to a non-PNG.
+
+Checked in the page on the scratch server: a 2048 px picture pixelized to 108 px with 14 colours, and with the
+gameboy palette to 4; remove background; resize 4×; chaining through "Use result". Tests: 505 passed.
+Not checked: the Download link was seen with its data, not clicked.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).
