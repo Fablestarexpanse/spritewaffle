@@ -512,7 +512,8 @@ function showTimeline(action) {
     const label = find("#tlFrameLabel").textContent;
     const saveUrl = endpoint + query();
     const readUrl = endpoint + "/pixels" + query() + "&frame=" + encodeURIComponent(frame.id);
-    showPixelEditor(readUrl, saveUrl, frame.id, label, data => savedArtwork(data, frame.id, "Pixel edit saved to replacement history."));
+    const ghosts = {previous: clip.frames[selected - 1]?.url, next: clip.frames[selected + 1]?.url};
+    showPixelEditor(readUrl, saveUrl, frame.id, label, data => savedArtwork(data, frame.id, "Pixel edit saved to replacement history."), ghosts);
   };
   find("#tlReprocess").onclick = () => {
     stop();

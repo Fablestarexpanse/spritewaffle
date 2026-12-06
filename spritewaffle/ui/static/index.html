@@ -292,7 +292,9 @@
   #pxStage { display: block; position: relative; width: max-content; margin-inline: auto;
     background: var(--preview-color) var(--preview-pattern) 0 0 / 16px 16px; }
   #pxCanvas { display: block; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
-  #pxGrid, #pxSelection, #pxCursor { position: absolute; pointer-events: none; }
+  #pxGrid, #pxSelection, #pxCursor, #pxGhost { position: absolute; pointer-events: none; }
+  #pxGhost { inset: 0; width: 100%; height: 100%; opacity: .4; image-rendering: pixelated; }
+  #pxGhost[hidden] { display: none; }
   #pxGrid { inset: 0; opacity: .52; background-size: var(--px-step) var(--px-step);
     background-image: linear-gradient(to right, var(--ink-contrast, #808080) 1px, transparent 1px),
       linear-gradient(to bottom, var(--ink-contrast, #808080) 1px, transparent 1px); }

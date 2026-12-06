@@ -40,7 +40,8 @@ function pixelFillOffsets(pixels, width, bounds, [x, y], paint) {
   return offsets.subarray(0, count);
 }
 
-function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
+// ghosts: optional {previous, next} picture URLs of the neighbouring frames, shown faintly over the canvas.
+function showPixelEditor(readUrl, saveUrl, frame, label, onSave, ghosts = {}) {
   const dialog = document.querySelector("#pixelEditor");
   if (dialog.open) return;
   dialog.innerHTML = `
@@ -55,11 +56,14 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
         <button type="button" data-tool="pencil" aria-pressed="true">Pencil</button>
         <button type="button" data-tool="eraser" aria-pressed="false">Eraser</button>
         <button type="button" data-tool="restore" aria-pressed="false" title="Paint back the frame as the pipeline made it, pixel by pixel">Restore</button>
+        <button type="button" data-tool="line" aria-pressed="false" title="Drag from one end to the other">Line</button>
+        <button type="button" data-tool="rect" aria-pressed="false" title="Drag from corner to corner; draws the outline">Rectangle</button>
         <button type="button" data-tool="fill" aria-pressed="false">Fill</button>
         <button type="button" data-tool="picker" aria-pressed="false">Pick color</button>
         <button type="button" data-tool="select" aria-pressed="false">Select</button>
         <label>Color <input id="pxColor" type="color" value="#542073"></label>
         <label>Alpha <input id="pxAlpha" type="number" min="0" max="255" step="1" value="255" required></label>
+        <label title="Every pixel you draw is also drawn on the other side of the frame's centre line"><input id="pxMirror" type="checkbox"> Mirror</label>
       </div>
       <div id="pxPalette" class="row" role="group" aria-label="Job palette" hidden></div>
       <div class="row">
@@ -67,10 +71,13 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
         <output id="pxZoom" aria-label="Zoom"></output>
         <button id="pxIn" type="button" aria-label="Zoom in">+</button>
         <label><input id="pxShowGrid" type="checkbox" checked> Pixel grid</label>
+        <label id="pxGhostField" hidden title="Show a neighbouring frame faintly over this one, to line the motion up">Ghost
+          <select id="pxGhostPick"><option value="">none</option></select></label>
       </div>
       <div id="pxViewport">
         <div id="pxStage">
           <canvas id="pxCanvas" tabindex="0" aria-label="Sprite canvas" aria-describedby="pxKeys"></canvas>
+          <img id="pxGhost" alt="" aria-hidden="true" hidden>
           <div id="pxGrid" aria-hidden="true"></div>
           <div id="pxSelection" aria-hidden="true" hidden></div>
           <div id="pxCursor" aria-hidden="true"></div>
@@ -81,6 +88,13 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
         <span id="pxSelectionInfo" class="muted" role="status">No selection</span>
         <button id="pxClear" type="button" disabled>Erase selected pixels</button>
         <button id="pxDeselect" type="button" disabled>Deselect</button>
+        <span id="pxNudge" role="group" aria-label="Move the selected pixels by one pixel">
+          <button type="button" data-move="-1,0" aria-label="Move selection left" title="Move the selected pixels left" disabled>←</button>
+          <button type="button" data-move="0,-1" aria-label="Move selection up" title="Move the selected pixels up" disabled>↑</button>
+          <button type="button" data-move="0,1" aria-label="Move selection down" title="Move the selected pixels down" disabled>↓</button>
+          <button type="button" data-move="1,0" aria-label="Move selection right" title="Move the selected pixels right" disabled>→</button>
+        </span>
+        <button id="pxFlip" type="button" title="Mirror the selection left to right, or the whole frame when nothing is selected">Flip ↔</button>
       </div>
       <div class="row">
         <button id="pxUndo" type="button">Undo edit</button>
@@ -97,6 +111,12 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
   const context = canvas.getContext("2d");
   const modified = new Set(), past = [], future = [];
   const tools = [...get("Tools").querySelectorAll("[data-tool]")];
+  const nudges = [...get("Nudge").querySelectorAll("button")], flipButton = get("Flip"), mirror = get("Mirror");
+  const hints = {
+    select: "Drag a rectangle, or press Enter to set a corner, move with the arrow keys, then press Enter again.",
+    line: "Drag from one end to the other, or press Enter to set an end, move with the arrow keys, then press Enter again.",
+    rect: "Drag from corner to corner, or press Enter to set a corner, move with the arrow keys, then press Enter again.",
+  };
   const maxZoom = 32;
   let width, height, fingerprint, original, image, pixels, fullFrame, source;
   let zoom = 1, tool = "pencil", point = [0, 0], gesture = null, pending = false;
@@ -114,6 +134,8 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
     redo.disabled = !future.length || busy;
     save.disabled = !modified.size || busy;
     clear.disabled = deselect.disabled = !selection || busy;
+    nudges.forEach(button => { button.disabled = !selection || busy; });
+    flipButton.disabled = busy;
     if (modified.size || status.textContent.startsWith("Draft")) {
       message(modified.size ? `Draft · ${modified.size} changed ${modified.size === 1 ? "pixel" : "pixels"}` : "");
     }
@@ -121,11 +143,10 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
 
   function selectTool(next) {
     if (selecting) finishSelection(true);
+    if (gesture) cancelGesture();
     tool = next;
     tools.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.tool === tool)));
-    get("Keys").textContent = tool === "select"
-      ? "Drag a rectangle, or press Enter to set a corner, move with the arrow keys, then press Enter again."
-      : "With the canvas focused, move with the arrow keys and apply the tool with Enter or Space.";
+    get("Keys").textContent = hints[tool] || "With the canvas focused, move with the arrow keys and apply the tool with Enter or Space.";
   }
 
   function moveCursor(next, scroll = false) {
@@ -161,19 +182,53 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
     setPixel(index, value);
   }
 
-  function remember(changes, value) {
+  // An undo entry holds each changed pixel's value before and after, so one edit can write many colours.
+  function remember(changes, select) {
     if (!changes.size) return;
-    past.push({changes, value});
+    const after = new Map();
+    for (const index of changes.keys()) after.set(index, pixels.getUint32(index));
+    past.push({changes, after, select});
     future.length = 0;
+  }
+
+  function commit(changes, select) {
+    remember(changes, select);
+    paintCanvas();
+    sync();
   }
 
   function editRegion(offsets, value) {
     const changes = new Map();
     for (const index of offsets) changePixel(changes, index, value);
-    if (!changes.size) return;
-    remember(changes, value);
-    paintCanvas();
-    sync();
+    commit(changes);
+  }
+
+  // Move the selected pixels one step. What they leave behind becomes transparent; clear pixels do not overwrite.
+  function nudge(dx, dy) {
+    const {left, top, right, bottom} = selection;
+    const next = {left: left + dx, top: top + dy, right: right + dx, bottom: bottom + dy};
+    if (!insidePixelRectangle(fullFrame, next.left, next.top) || !insidePixelRectangle(fullFrame, next.right, next.bottom)) {
+      message("The selection is at the edge of the frame.");
+      return;
+    }
+    const held = Array.from(selectedOffsets(selection), index => [index, pixels.getUint32(index)]);
+    const changes = new Map(), shift = 4 * (dy * width + dx), before = selection;
+    for (const [index] of held) changePixel(changes, index, 0);
+    for (const [index, value] of held) if (value & 255) changePixel(changes, index + shift, value);
+    selection = next;
+    renderSelection();
+    commit(changes, [before, next]);
+  }
+
+  function flip() {
+    const {left, top, right, bottom} = selection || fullFrame;
+    const changes = new Map();
+    for (let y = top; y <= bottom; y++) {
+      const row = [];
+      for (let x = left; x <= right; x++) row.push(pixels.getUint32(offset([x, y])));
+      for (let x = left; x <= right; x++) changePixel(changes, offset([x, y]), row[right - x]);
+    }
+    commit(changes);
   }
 
   function* selectedOffsets({left, top, right, bottom}) {
@@ -220,27 +275,59 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
     selectTool("pencil");
   }
 
-  function draw(to) {
-    moveCursor(to);
-    const {changes, value, last} = gesture;
-    let [x, y] = last || to;
-    const [endX, endY] = to;
+  // One brush pixel, and its twin across the centre line when Mirror is on.
+  function plot(changes, value, x, y) {
+    const twin = width - 1 - x;
+    for (const column of mirror.checked && twin !== x ? [x, twin] : [x]) {
+      if (selection && !insidePixelRectangle(selection, column, y)) continue;
+      const at = offset([column, y]);
+      changePixel(changes, at, value === "restore" ? source.getUint32(at) : value);
+    }
+  }
+
+  function stroke(changes, value, [x, y], [endX, endY]) {
     const dx = Math.abs(endX - x), dy = -Math.abs(endY - y);
     const stepX = x < endX ? 1 : -1, stepY = y < endY ? 1 : -1;
     let error = dx + dy;
     // Bresenham connects pointer samples without gaps when the brush moves quickly.
     for (;;) {
-      if (!selection || insidePixelRectangle(selection, x, y)) {
-        const at = offset([x, y]);
-        changePixel(changes, at, value === "restore" ? source.getUint32(at) : value);
-      }
+      plot(changes, value, x, y);
       if (x === endX && y === endY) break;
       const twice = 2 * error;
       if (twice >= dy) { error += dy; x += stepX; }
       if (twice <= dx) { error += dx; y += stepY; }
     }
+  }
+
+  function revert(changes) {
+    for (const [index, before] of changes) setPixel(index, before);
+    changes.clear();
+  }
+
+  function draw(to) {
+    moveCursor(to);
+    const {changes, value, shape, from, last} = gesture;
+    if (shape) {
+      // A line or rectangle is redrawn from its first corner each time the pointer moves.
+      revert(changes);
+      if (shape === "line") stroke(changes, value, from, to);
+      else {
+        const {left, top, right, bottom} = pixelRectangle(from, to);
+        stroke(changes, value, [left, top], [right, top]);
+        stroke(changes, value, [right, top], [right, bottom]);
+        stroke(changes, value, [right, bottom], [left, bottom]);
+        stroke(changes, value, [left, bottom], [left, top]);
+      }
+    } else stroke(changes, value, last || to, to);
     gesture.last = to;
     paintCanvas();
+  }
+
+  function cancelGesture() {
+    revert(gesture.changes);
+    gesture = null;
+    paintCanvas();
+    sync();
   }
 
   function begin(at, pointerId) {
@@ -258,14 +345,14 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
       editRegion(pixelFillOffsets(pixels, width, selection || fullFrame, at, value), value);
       return;
     }
-    gesture = {changes: new Map(), value, last: null, pointerId};
+    gesture = {changes: new Map(), value, last: null, pointerId, from: at, shape: tool === "line" || tool === "rect" ? tool : null};
     draw(at);
     sync();
   }
 
   function finish() {
     if (!gesture) return;
-    remember(gesture.changes, gesture.value);
+    remember(gesture.changes);
     gesture = null;
     sync();
   }
@@ -273,7 +360,8 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
   function step(back) {
     const entry = (back ? past : future).pop();
     if (!entry) return;
-    for (const [index, before] of entry.changes) setPixel(index, back ? before : entry.value === "restore" ? source.getUint32(index) : entry.value);
+    for (const [index, before] of entry.changes) setPixel(index, back ? before : entry.after.get(index));
+    if (entry.select) { selection = entry.select[back ? 0 : 1]; renderSelection(); }
     (back ? future : past).push(entry);
     paintCanvas();
     sync();
@@ -306,7 +394,8 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
     }
     if (gesture?.pointerId !== event.pointerId) return;
     const at = locate(event);
-    if (insidePixelRectangle(fullFrame, ...at)) draw(at);
+    if (gesture.shape) draw(clampPoint(at));
+    else if (insidePixelRectangle(fullFrame, ...at)) draw(at);
     else gesture.last = null;
   };
   canvas.onpointerup = event => {
@@ -323,18 +412,20 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
     if (gesture?.pointerId === event.pointerId) finish();
   };
   canvas.onkeydown = event => {
-    if (pending || gesture || selecting?.pointerId !== undefined) return;
+    if (pending || (gesture && gesture.pointerId !== undefined) || (selecting && selecting.pointerId !== undefined)) return;
     const deltas = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
     const delta = deltas[event.key];
     if (delta) {
       event.preventDefault();
       moveCursor(clampPoint([point[0] + delta[0], point[1] + delta[1]]), true);
       if (selecting) selectTo(point);
+      if (gesture) draw(point);
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       if (event.repeat) return;
       if (selecting) finishSelection();
-      else { begin(point); finish(); }
+      else if (gesture) finish();
+      else { begin(point); if (!gesture?.shape) finish(); }      // a line or rectangle waits for its second corner
     }
   };
 
@@ -344,12 +435,21 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave) {
   get("ShowGrid").onchange = () => setZoom(zoom);
   clear.onclick = () => editRegion(selectedOffsets(selection), 0);
   deselect.onclick = () => { selection = null; renderSelection(); sync(); };
+  nudges.forEach(button => { button.onclick = () => nudge(...button.dataset.move.split(",").map(Number)); });
+  flipButton.onclick = flip;
+  const ghost = get("Ghost"), ghostPick = get("GhostPick");
+  for (const [key, text] of [["previous", "previous frame"], ["next", "next frame"]]) {
+    if (ghosts[key]) ghostPick.add(new Option(text, ghosts[key]));
+  }
+  get("GhostField").hidden = ghostPick.options.length < 2;
+  ghostPick.onchange = () => { ghost.hidden = !ghostPick.value; if (ghostPick.value) ghost.src = ghostPick.value; };
   undo.onclick = () => step(true);
   redo.onclick = () => step(false);
   const canClose = () => !pending && (!modified.size || window.confirm("Discard unsaved pixel edits?"));
   close.onclick = () => { if (canClose()) dialog.close(); };
   dialog.oncancel = event => {
     if (selecting) { finishSelection(true); event.preventDefault(); }
+    else if (gesture) { cancelGesture(); event.preventDefault(); }
     else if (!canClose()) event.preventDefault();
   };
 

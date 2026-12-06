@@ -158,13 +158,15 @@ plain JS in the one HTML file).
 
 ### Build log (Ronan approved starting Phase A, 2026-12-06)
 
-NEXT: (2026-12-06, morning) Overnight run finished. Built and committed on main, not pushed: U10 un-approve,
-U6 tags, U11 help (with A3), U8 export payoff, F3 fill between, U2 drag to spin on Facings. Not built: U13,
-T8 (on purpose), T7, U3/T10, N8, N2 full refill, T2 crop compare, T1, Phases C to E. The UI audit is
-`docs/UI_AUDIT_2026-12-06.md`. Waiting on Ronan: read the audit and pick what to build next; look at the
-Fill between result (`docs/img/fill_between_check.png`: frame 003, the new frame, frame 004) and say whether
-the pose is good enough; the PixelLab in-app walkthrough still needs him signed in. Build-log entries below
-still belong in DECISIONS.md once the other session's edit to it is committed.
+NEXT: (2026-12-06, afternoon) Built and committed on main, not pushed, since the overnight run: the UI
+audit's top five (`ac41a8a`), clean-up tools on any picture without a job (U3/T10, `0194599`), pixel editor
+tools (T7: line, rectangle, mirror, move selection, flip, neighbour ghost). Not built: U13, T8 (mirror brush
+covers it), N8, N2 full refill, T2 crop compare, T1, Phases C to E, and the rest of
+`docs/UI_AUDIT_2026-12-06.md` below its top five. Waiting on Ronan: pick what to build next; look at the Fill
+between result (`docs/img/fill_between_check.png`: frame 003, the new frame, frame 004) and say whether the
+pose is good enough; try the editor tools with a real mouse; the PixelLab in-app walkthrough still needs him
+signed in. Build-log entries below still belong in DECISIONS.md once the other session's edit to it is
+committed.
 
 DECISIONS.md has another session's uncommitted edits, so the entries live here until that is committed;
 move them across then.
@@ -375,6 +377,29 @@ remove background on a picture that is already transparent; CLI/MCP writing over
 Checked in the page on the scratch server: a 2048 px picture pixelized to 108 px with 14 colours, and with the
 gameboy palette to 4; remove background; resize 4×; chaining through "Use result". Tests: 505 passed.
 Not checked: the Download link was seen with its data, not clicked.
+
+#### Pixel editor tools (T7) (2026-12-06)
+
+Built in `spritewaffle/ui/static/pixel_editor.js` (page only; saving still goes through the existing `paint`
+operation, so HTTP, CLI and MCP are unchanged):
+
+- **Line** and **Rectangle** (outline): drag from one end to the other with a live preview; with the keyboard,
+  Enter sets the first corner, arrows move, Enter again finishes, Escape cancels.
+- **Mirror**: every drawn pixel is also drawn across the frame's centre column (pencil, eraser, restore, line,
+  rectangle). This is the answer to T8 "make symmetric" without rewriting an approved anchor.
+- **Move selection**: four arrow buttons move the selected pixels one pixel; what they leave becomes
+  transparent, clear pixels do not overwrite. Refuses at the edge of the frame with a message.
+- **Flip ↔**: mirrors the selection, or the whole frame when nothing is selected.
+- **Ghost**: shows the previous or next frame of the clip at 40% over the canvas (`timeline.js` passes the
+  neighbours' URLs; the field is hidden when the editor is opened without neighbours).
+- Undo entries now keep each pixel's value before and after, because one edit can write many colours
+  (move, flip, mirrored restore). Undo and redo of a move also put the selection box back.
+
+Checked in the page on the scratch copy of `human/body1_leather_vest`, E walk frame 000, with synthetic
+pointer and key events (tests: 506 passed): mirrored line 2..12 gave 22 pixels on both sides; undo and redo; rectangle outline
+with an empty middle; move right then undo (box follows); edge refusal; whole-frame flip; ghost image at the
+canvas size; keyboard line; save went to replacement history. Not checked: a real mouse or pen.
+Not built: move by dragging, fill for shapes, a ghost of both neighbours at once, mirror top-to-bottom.
 
 ### Still to do before building
 
