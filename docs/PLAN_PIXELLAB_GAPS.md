@@ -158,9 +158,13 @@ plain JS in the one HTML file).
 
 ### Build log (Ronan approved starting Phase A, 2026-12-06)
 
-NEXT: (2026-12-06, overnight) Ronan said: continue with all the implementations unattended, commit each
-item locally (no push), then walk the whole app as a user and write a UI audit. Order and state are the
-entries below; the last entry is where work stands. Nothing here approves an anchor or a facing.
+NEXT: (2026-12-06, morning) Overnight run finished. Built and committed on main, not pushed: U10 un-approve,
+U6 tags, U11 help (with A3), U8 export payoff, F3 fill between, U2 drag to spin on Facings. Not built: U13,
+T8 (on purpose), T7, U3/T10, N8, N2 full refill, T2 crop compare, T1, Phases C to E. The UI audit is
+`docs/UI_AUDIT_2026-12-06.md`. Waiting on Ronan: read the audit and pick what to build next; look at the
+Fill between result (`docs/img/fill_between_check.png`: frame 003, the new frame, frame 004) and say whether
+the pose is good enough; the PixelLab in-app walkthrough still needs him signed in. Build-log entries below
+still belong in DECISIONS.md once the other session's edit to it is committed.
 
 DECISIONS.md has another session's uncommitted edits, so the entries live here until that is committed;
 move them across then.
@@ -318,7 +322,7 @@ move them across then.
   seed 7: 800 px bridge still, inserted as `insert-1` at 104 px, same palette, scale and foot line as its
   neighbours. The pose is a full wide stride, larger than the step between the two frames: the 1 s clip
   walks on and its middle frame is not a strict in-between. Picture:
-  scratchpad `fill_check.png` (003, new, 004). For Ronan to judge; a shorter clip (`seconds`) may give a
+  `docs/img/fill_between_check.png` (003, new, 004). For Ronan to judge; a shorter clip (`seconds`) may give a
   closer in-between but needs its own measured runs. The timeline button itself was not clicked in the page.
 
 - **U2 Drag to spin on Facings (2026-12-06): built and committed.** Dragging sideways on the big facing on
@@ -333,6 +337,12 @@ move them across then.
 - **T7 pixel editor tools, U3 Tools menu with T10, N8, N2 full refill, T2 crop compare, T1 and Phases C to E
   (2026-12-06): not built this session.** Left for after Ronan has read the UI audit, which changes where
   several of them should live.
+
+- **UI audit (2026-12-06): written, `docs/UI_AUDIT_2026-12-06.md`.** Walked home, header, queue, the Project
+  menu's dialogs, New asset, a real job's four tabs, the timeline, the pixel editor, a tileset job, Help and
+  Facings at phone width on the scratch server. Not opened: effect, prop, texture and item workspaces.
+  Two small fixes made while there: the job Help button moved to the right of the tab row, and the Help
+  search example changed to one that finds something.
 
 ### Still to do before building
 

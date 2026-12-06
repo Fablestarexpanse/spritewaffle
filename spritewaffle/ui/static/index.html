@@ -1750,7 +1750,7 @@ function renderJob() {
     </div>
     <nav class="tabs" aria-label="Job stages">${steps.map((s, i) => `<button class="tab ${s === tab ? "on" : ""}" data-tab="${s}" ${s === tab ? 'aria-current="step"' : ""}>
       <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? "✓" : i + 1}</span>${TITLES[s]}</button>`).join("")}
-      <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)">Help</button></nav>
+      <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)" style="margin-left:auto">? Help</button></nav>
     ${guideStrip(j)}
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
       <summary>Job settings</summary>
