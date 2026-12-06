@@ -79,7 +79,9 @@ function paneTexture(j, st) {
       <div class="row" style="margin:0"><button data-txroll="${v.index}">Re-roll</button>
         <a href="${esc(v.master)}" data-view="Seamless master #${v.index + 1}"><button class="ghost">Master</button></a>
         <a href="${esc(v.raw)}" data-view="As generated #${v.index + 1}"><button class="ghost">Raw</button></a></div></div>`).join("")}</div></section>` : ""}
-  ${tx.exports.length ? `<section><h2>Files</h2>${tx.exports.map(f => `<p><a href="${esc(f.url)}">${esc(f.name)}</a> <span class="muted">${kb(f.size)}</span></p>`).join("")}</section>` : ""}`;
+  ${tx.exports.length ? `<section><h2>Files</h2>${exportPictures(tx.exports)}${tx.exports.map(f => `<p><a href="${esc(f.url)}">${esc(f.name)}</a> <span class="muted">${kb(f.size)}</span></p>`).join("")}
+    ${exportFolderRow(j)}</section>` : ""}`;
+  bindExportFolder();
 
   $$("[data-tile]").forEach(c => texDrawTiled(c, c.dataset.tile, view.n, view.offset));
   if ($("#txMix")) texDrawMixed($("#txMix"), tx.variants.map(v => v.tile), 6);

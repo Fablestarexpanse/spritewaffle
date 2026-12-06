@@ -2669,6 +2669,28 @@ function bindBundleCheck(path, kind, rebuild) {
 }
 
 // What the last export looks like: its first atlas page and one processed clip playing.
+// What every asset type's export shares: where the files are, a button to open the folder, a button to copy the path.
+function exportFolderRow(j) {
+  return `<p class="hint">Files live in <code class="path" id="exportPath">${esc(status.jobs)}/${esc(j.character)}/${esc(j.job_id)}/06_export</code>
+      <button class="ghost" id="exportOpen" type="button" title="Show this folder in the file manager of the computer SpriteWaffle runs on">Open folder</button>
+      <button class="ghost" id="exportCopy" type="button">Copy path</button></p>`;
+}
+function bindExportFolder() {
+  if (!$("#exportOpen")) return;
+  $("#exportOpen").onclick = async () => { const r = await api(jobPath() + "/open_folder", {}); toast(`Opened ${r.path}`); };
+  $("#exportCopy").onclick = async () => {
+    const shown = $("#exportPath").textContent, path = shown.includes("\\") ? shown.replaceAll("/", "\\") : shown;
+    try { await navigator.clipboard.writeText(path); toast("Path copied"); }
+    catch (err) { getSelection().selectAllChildren($("#exportPath")); toast("Could not reach the clipboard. The path is selected: press Ctrl+C."); }
+  };
+}
+// The exported pictures themselves (up to four PNGs), small ones enlarged by whole steps so the pixels show.
+function exportPictures(files) {
+  const shown = (files || []).filter(f => /\.png$/i.test(f.name)).slice(0, 4);
+  return shown.length ? `<div class="row export-pictures" style="align-items:flex-end;gap:18px;margin-top:10px">${shown.map(f =>
+    `<figure style="min-width:0;max-width:100%"><img class="pix" src="${esc(f.url.replace("&download=1", ""))}" alt="${esc(f.name)}" style="max-width:100%;max-height:260px;object-fit:contain"
+      onload="const k = Math.max(1, Math.min(8, Math.floor(160 / Math.max(this.naturalWidth, this.naturalHeight)))); if (k > 1) this.style.width = this.naturalWidth * k + 'px'"><figcaption>${esc(f.name)}</figcaption></figure>`).join("")}</div>` : "";
+}
 function exportPreview(j) {
   const page = (j.exports || []).find(f => /_atlas_0\.png$/.test(f.name));
   const clip = j.actions.find(a => a.sets?.["12f"]?.frames?.length);
@@ -2692,8 +2714,10 @@ function paneExport(j) {
         <button id="eCheck">Check freshness</button>
         ${j.stages.facings?.status === "approved" ? "" : `<span class="warn">Approve the front and back (Facings) first.</span>`}</div>
       <p id="exportStatus" class="muted" role="status" hidden></p>
-      ${it ? `<p class="muted">Last export: front ${(it.sizes?.front || []).join("×")}, back ${(it.sizes?.back || []).join("×")}${it.colours ? `, ${it.colours} colours` : ""}</p>` : ""}</section>
-      <section><h2>Files</h2>${(j.exports || []).map(f => `<p><a href="${esc(f.url)}">${esc(f.name)}</a> <span class="muted">${kb(f.size)}</span></p>`).join("") || `<p class="muted">Nothing exported yet.</p>`}</section>`;
+      ${it ? `<p class="muted">Last export: front ${(it.sizes?.front || []).join("×")}, back ${(it.sizes?.back || []).join("×")}${it.colours ? `, ${it.colours} colours` : ""}</p>${exportPictures(j.exports)}` : ""}</section>
+      <section><h2>Files</h2>${(j.exports || []).map(f => `<p><a href="${esc(f.url)}">${esc(f.name)}</a> <span class="muted">${kb(f.size)}</span></p>`).join("") || `<p class="muted">Nothing exported yet.</p>`}
+      ${exportFolderRow(j)}</section>`;
+    bindExportFolder();
     $("#iGo").onclick = async () => { const r = await api(jobPath() + "/export_item", {}); toast(`Item exported: front ${r.views.front.size.join("×")}`); lastSig = ""; refreshAll(); };
     bindBundleCheck("/export_item", "item", "Export the item again.");
     return;
@@ -2739,16 +2763,9 @@ function paneExport(j) {
     ${Object.keys(groups).length ? Object.entries(groups).map(([g, files]) => `<h3>${esc(g)}</h3>
       <table>${files.map(f => `<tr><td><a href="${esc(f.url)}">${esc(f.name)}</a></td><td class="muted" style="width:90px">${kb(f.size)}</td></tr>`).join("")}</table>`).join("")
       : `<p class="muted">Nothing exported yet.</p>`}
-    <p class="hint">Files live in <code class="path" id="exportPath">${esc(status.jobs)}/${esc(j.character)}/${esc(j.job_id)}/06_export</code>
-      <button class="ghost" id="exportOpen" title="Show this folder in the file manager of the computer SpriteWaffle runs on">Open folder</button>
-      <button class="ghost" id="exportCopy">Copy path</button></p></section>`;
+    ${exportFolderRow(j)}</section>`;
   playFrames(12);
-  $("#exportOpen").onclick = async () => { const r = await api(jobPath() + "/open_folder", {}); toast(`Opened ${r.path}`); };
-  $("#exportCopy").onclick = async () => {
-    const shown = $("#exportPath").textContent, path = shown.includes("\\") ? shown.replaceAll("/", "\\") : shown;
-    try { await navigator.clipboard.writeText(path); toast("Path copied"); }
-    catch (err) { getSelection().selectAllChildren($("#exportPath")); toast("Could not reach the clipboard. The path is selected: press Ctrl+C."); }
-  };
+  bindExportFolder();
   $("#scSize").onchange = e => form.scSize = +e.target.value;
   $("#scGo").onclick = async () => {
     $("#scGo").disabled = true; $("#scGo").textContent = "Making…";
@@ -2822,7 +2839,8 @@ function paneEffect(j, st) {
     </div>
     ${(j.exports || []).filter(f => f.group.startsWith("effect/")).length ? `<h3 style="margin:14px 0 4px">Files</h3>
       <table>${j.exports.filter(f => f.group.startsWith("effect/")).map(f => `<tr><td><a href="${esc(f.url)}">${esc(f.name)}</a></td><td class="muted" style="width:90px">${kb(f.size)}</td></tr>`).join("")}</table>
-      <p class="hint">Strip PNG, flipbook sheet, .aseprite (plays once if one-shot), preview GIF, JSON with fps / loop / blend. Black-background effects also work with additive blending.</p>` : ""}</section>`;
+      <p class="hint">Strip PNG, flipbook sheet, .aseprite (plays once if one-shot), preview GIF, JSON with fps / loop / blend. Black-background effects also work with additive blending.</p>${exportFolderRow(j)}` : ""}</section>`;
+  bindExportFolder();
   const read = () => {
     const out = {};
     $$("[data-fx]").forEach(i => { const k = i.dataset.fx; out[k] = k === "loop" ? i.value === "1" : i.value; });

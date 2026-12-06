@@ -461,6 +461,22 @@ a restore when a job with that name is already in the job list (the archived cop
 Checked in the page on the scratch server: archived the throwaway `audit_probe` job, it left the list,
 Restore in Disk use brought it back and the archived table emptied.
 
+#### Export previews for the other asset types (2026-12-06)
+
+The character export showed its atlas, a playing clip, Open folder and Copy path; item, effect, tileset and
+texture exports showed only a file list. Three shared helpers in `index.html` (`exportFolderRow`,
+`bindExportFolder`, `exportPictures`) now serve every type. Page only; no route changed.
+
+- **Item**: the exported front and back pictures, enlarged by whole steps, plus the folder row.
+- **Effect**: already showed its preview and flipbook sheet; gets the folder row.
+- **Texture**: the exported PNGs (up to four) above the file list, plus the folder row.
+- **Tileset**: the folder row, shown once something is exported (the sheet is already drawn on the page).
+
+Checked in the page on the scratch server with copies of `slash/v1` (effect) and `leather_vest/v1` (item,
+exported there: 39 × 48 shown at 3×) and the scratch tileset (row appears after Export tileset).
+Not checked: texture (no texture job to copy; covered by the string test only), and the Open folder click.
+Prop (sprite stack) jobs use the character Export tab; their stack views have no preview there yet.
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

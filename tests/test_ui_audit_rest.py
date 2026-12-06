@@ -47,3 +47,14 @@ def test_a_tileset_job_has_a_thumbnail(tmp_path):
         assert row["thumb"] and client.get(row["thumb"]).status_code == 200
         again = next(j for j in client.get("/api/jobs").json() if j["character"] == "tiles")
         assert again["thumb"] == row["thumb"] and len(list(sources.iterdir())) == 2     # the cached thumbnail is not thumbnailed again
+
+
+def test_every_asset_type_export_has_the_folder_row_and_pictures(tmp_path):
+    with TestClient(create_app(tmp_path, worker=False)) as client:
+        page = client.get("/").text
+        texture, tiles = (client.get(f"/static/{name}.js").text for name in ("texture", "tileset"))
+    assert "function exportFolderRow" in page and "function bindExportFolder" in page and "function exportPictures" in page
+    assert page.count("exportFolderRow(j)") >= 4                    # the helper, then item, character, effect
+    assert "exportPictures(j.exports)" in page                      # the item's front and back
+    assert "exportPictures(tx.exports)" in texture and "exportFolderRow(j)" in texture
+    assert "exportFolderRow(current)" in tiles and "bindExportFolder()" in tiles

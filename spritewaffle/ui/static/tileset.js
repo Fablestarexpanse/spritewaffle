@@ -53,6 +53,7 @@ function paneTileset() {
         <div class="row" id="tileExportRow" hidden><button id="tileExport" type="button">Export tileset</button>
           <span class="muted" id="tileExportStatus" role="status"></span></div>
         <div class="row" id="tileDownloads"></div>
+        <div id="tileExportFolder" hidden>${exportFolderRow(current)}</div>
         <p class="warn" id="tileError" role="alert" hidden></p>
       </div>
     </div>
@@ -169,6 +170,7 @@ function paneTileset() {
     find("#tilePropsRow").hidden = !record;
     find("#tileNavigation").hidden = !record;
     find("#tileExportRow").hidden = !record;
+    find("#tileExportFolder").hidden = !Object.keys(result.files || {}).length;   // shown once something is exported
     find("#tileImportHint").hidden = !record;
     canvas.hidden = !result.preview;
     if (record) {
@@ -272,6 +274,7 @@ function paneTileset() {
     const weight = event.target.value === "" ? null : Number(event.target.value);
     perform(event.target, () => request("/probability", {tile: active, weight, revision: state.revision}), render);
   };
+  bindExportFolder();
   exportButton.onclick = () => perform(exportButton, () => request("/export", {}), render);
   form.onsubmit = event => {
     event.preventDefault();
