@@ -203,6 +203,20 @@ move them across then.
   description and left the queue at 0.
   Tests: 488 passed, exit code 0 (one new test).
 
+- **T2 compare takes: built and committed** (`ui/static/index.html`, test in `tests/test_ui.py`).
+  *Compare with current…* in the "earlier takes" list of the anchor and of each facing opens the current
+  picture beside a take at one shared zoom. Left/right (keys or buttons) step through the takes; *Flicker*
+  swaps the two in place twice a second; *Use this take* is the list's own restore, so it still asks first.
+  Comparing only looks: no request is sent. Clips get no button (takes of a clip have no still).
+  **Zoom caveat:** the zoom is a whole number only when the picture fits at 1× or more. The stills here are
+  1024 px green-screen masters, so on a 1440 px window both showed at 540 px (about 0.53×), equal but not
+  whole-number. Comparing the cropped sprite instead needs the server to send a same-box crop of each take.
+  Real run on a scratch server (sample knight, two takes written by hand for NE from the N and E pictures):
+  the two pictures sat side by side at 540 px each; arrows stepped take 1 → 2 → 1 and the *Use this take*
+  target followed; Flicker alternated "Current" and "Take 1 of 2" in one place; Close, Escape and *Use this
+  take* (prompt declined) each closed it and gave the dialog its normal width back.
+  Tests: 489 passed, exit code 0 (one new test).
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

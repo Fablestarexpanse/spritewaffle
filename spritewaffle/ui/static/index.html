@@ -750,9 +750,12 @@ document.addEventListener("click", e => {
 });
 
 // Earlier takes of a still or clip: thumbnails (or a play link) + "Use this".
-function takesHtml(list, file, label) {
+function takesHtml(list, file, label, current = "") {
   if (!list || !list.length) return "";
+  const stills = current && list.every(t => t.thumb);
   return `<details class="takes"><summary class="muted">${list.length} earlier take${list.length === 1 ? "" : "s"}</summary>
+    ${stills ? `<button class="ghost" data-compare="${esc(file)}" data-current="${esc(current)}" data-label="${esc(label)}"
+      data-takes="${esc(JSON.stringify(list.map(t => ({take: t.take, url: t.url, kept: t.kept, seed: t.seed}))))}">Compare with current…</button>` : ""}
     <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${list.map(t => `<div class="take">
       ${t.thumb ? `<a href="${esc(t.url)}" data-view="${esc(label)} · ${esc(t.kept || "")}">${img(t.thumb, label + " take")}</a>`
                 : `<a class="button-link ghost" href="${esc(t.url)}" data-view="${esc(label)} · ${esc(t.kept || "")}">Play</a>`}
@@ -760,6 +763,58 @@ function takesHtml(list, file, label) {
       <button class="ghost" data-restore="${esc(file)}|${esc(t.take)}">Use this</button>
       ${t.seed != null && file === "01_anchor/anchor.png" ? `<button class="ghost" data-take-seed="${esc(String(t.seed))}" title="Puts this take's seed in the Seed field. With the same description and style it draws the same picture; change the description for one close to it">Use seed</button>` : ""}</div>`).join("")}</div></details>`;
 }
+// Compare the current still with its earlier takes: side by side at one whole-number zoom, or flickering in
+// place. Left/right step through the takes. It only looks; "Use this take" is the same restore as the list's.
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-compare]");
+  if (!b) return;
+  const takes = JSON.parse(b.dataset.takes), d = $("#dlg");
+  let i = 0, timer = null, showTake = false;
+  d.innerHTML = `<h2>Compare: ${esc(b.dataset.label)} <span class="spacer"></span><button class="ghost" id="cmpClose">Close</button></h2>
+    <div class="row" style="justify-content:center;align-items:flex-start;gap:16px;flex-wrap:nowrap">
+      <figure style="margin:0;text-align:center"><img class="pix" id="cmpA" alt="Current"><figcaption class="muted" id="cmpCapA">Current</figcaption></figure>
+      <figure style="margin:0;text-align:center" id="cmpSide"><img class="pix" id="cmpB" alt="Earlier take"><figcaption class="muted" id="cmpCapB"></figcaption></figure></div>
+    <div class="row" style="justify-content:center">
+      <button id="cmpPrev" aria-label="Previous take">←</button><button id="cmpNext" aria-label="Next take">→</button>
+      <label title="Shows the current picture and the take in the same place, swapping twice a second, so small differences jump out"><input type="checkbox" id="cmpFlick"> Flicker</label>
+      <button class="primary" id="cmpUse">Use this take</button></div>
+    <p class="muted" style="text-align:center">Left and right arrow keys step through the takes.</p>`;
+  const A = $("#cmpA"), B = $("#cmpB");
+  const label = () => `Take ${i + 1} of ${takes.length} · ${(takes[i].kept || "").replace("_", " ")}${takes[i].seed != null ? ` · seed ${takes[i].seed}` : ""}`;
+  const fit = () => {                       // one whole-number zoom for both, so pixels line up by eye
+    if (!A.naturalWidth) return;
+    const cols = $("#cmpFlick").checked ? 1 : 2;
+    const z = Math.min((d.clientWidth - 48 - 16 * cols) / cols / A.naturalWidth, innerHeight * 0.6 / A.naturalHeight);
+    const w = Math.round(A.naturalWidth * (z >= 1 ? Math.floor(z) : z)) + "px";
+    A.style.width = B.style.width = w; A.style.maxWidth = B.style.maxWidth = "none";
+  };
+  const show = () => {
+    const flick = $("#cmpFlick").checked;
+    $("#cmpSide").hidden = flick;
+    A.src = flick && showTake ? takes[i].url : b.dataset.current;
+    $("#cmpCapA").textContent = flick && showTake ? label() : "Current";
+    B.src = takes[i].url; $("#cmpCapB").textContent = label();
+    $("#cmpUse").dataset.restore = `${b.dataset.compare}|${takes[i].take}`;
+    fit();
+  };
+  const step = n => { i = (i + n + takes.length) % takes.length; show(); };
+  A.onload = fit;
+  $("#cmpPrev").onclick = () => step(-1);
+  $("#cmpNext").onclick = () => step(1);
+  $("#cmpFlick").onchange = () => {
+    clearInterval(timer); timer = null; showTake = false;
+    if ($("#cmpFlick").checked) timer = setInterval(() => { showTake = !showTake; show(); }, 500);
+    show();
+  };
+  d.onkeydown = ev => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); step(ev.key === "ArrowRight" ? 1 : -1); } };
+  const done = () => { clearInterval(timer); d.onkeydown = null; d.style.width = d.style.maxWidth = ""; if (d.open) d.close(); };
+  $("#cmpClose").onclick = done;
+  $("#cmpUse").addEventListener("click", () => setTimeout(done));    // the restore handler asks first; then close
+  d.addEventListener("close", done, {once: true});                    // Escape
+  d.style.width = d.style.maxWidth = "min(96vw, 1500px)";      // room for two pictures side by side
+  d.showModal();
+  show();
+});
 // "Use seed" on an earlier anchor take: fills the Seed field only. Nothing is queued and nothing is replaced.
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-take-seed]"), field = $("#seed");
@@ -1826,7 +1881,7 @@ function paneAnchor(j, st) {
         ${st("anchor") === "approved"
           ? `<div class="row"><button class="primary" id="nextStep">Next: ${esc(TITLES[(STEPS[j.asset_type] || STEPS.character)[1]] || "")} →</button></div>`
           : j.anchor ? '<div class="row"><button class="primary" id="apAnchor">Approve anchor</button></div><p class="hint">Review this image before using it to create the remaining views.</p>' : ""}
-        ${takesHtml(j.anchor_takes, "01_anchor/anchor.png", "Anchor")}</div>
+        ${takesHtml(j.anchor_takes, "01_anchor/anchor.png", "Anchor", j.anchor_full)}</div>
       <div class="anchor-sources">
         <div class="anchor-source">
           <h3>Import existing artwork</h3>
@@ -2031,7 +2086,7 @@ function paneFacings(j, st) {
       const x = j.facings.find(y => y.facing === f) || {};
       return `<div class="card">${x.image ? `<a href="${esc(x.full)}" data-view="${label}" title="enlarge">${img(x.image, label)}</a>` : img(null)}
         <b>${label}</b>${f === "N" && x.image && st("anchor") === "approved" ? `<button data-reroll="N">Re-roll</button>${promptButton(j, "02_facings/N.png", label, "N")}` : ""}
-        ${takesHtml(x.takes, `02_facings/${f}.png`, label)}</div>`; }).join("")}</div>` : `
+        ${takesHtml(x.takes, `02_facings/${f}.png`, label, x.full)}</div>`; }).join("")}</div>` : `
     <div class="review"><div class="compass">${COMPASS.map(f => {
       if (!f) return `<div class="center">compass<br>view</div>`;
       const x = j.facings.find(y => y.facing === f);
@@ -2041,7 +2096,7 @@ function paneFacings(j, st) {
           <span class="muted ${driftCls(x.drift)}">${driftText(x.drift)}${x.mirrored ? " · mirrored" : ""}</span></div>
         ${f !== "S" && st("anchor") === "approved" ? `<div class="row" style="margin:0"><button data-reroll="${f}">Re-roll</button>${promptButton(j, `02_facings/${f}.png`, "Facing " + f, f)}</div>`
           : f === "S" && !sheet ? `<span class="muted">The anchor: change it on Anchor.</span>` : ""}
-        ${takesHtml(x.takes, `02_facings/${f}.png`, "Facing " + f)}</div>`;
+        ${takesHtml(x.takes, `02_facings/${f}.png`, "Facing " + f, x.full)}</div>`;
     }).join("")}</div>${facingStage(j, sel)}</div>`}
     ${(fr.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
     ${views3dHtml(j, st, approved, canGenerate)}

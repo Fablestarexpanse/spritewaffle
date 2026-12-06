@@ -80,6 +80,16 @@ def test_use_seed_on_an_anchor_take_only_fills_the_seed_field(client):
     assert "api(" not in handler and "run(" not in handler                     # nothing queued, nothing replaced
 
 
+def test_compare_takes_only_looks_and_restores_through_the_existing_prompt(client):
+    c, _ = client
+    page = c.get("/").text
+    assert "const stills = current && list.every(t => t.thumb);" in page        # clips (no thumbnail) get no Compare button
+    block = page.split("// Compare the current still with its earlier takes", 1)[1].split('// "Use seed"', 1)[0]
+    assert "api(" not in block and "run(" not in block                          # looking never changes the job
+    assert '$("#cmpUse").dataset.restore' in block                              # Use this take = the list's restore, which asks first
+    assert "Math.floor(z)" in block and "clearInterval(timer)" in block
+
+
 def test_dropped_or_pasted_pictures_go_through_the_existing_import_controls(client):
     c, _ = client
     page = c.get("/").text
