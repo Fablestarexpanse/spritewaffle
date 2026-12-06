@@ -217,6 +217,23 @@ move them across then.
   take* (prompt declined) each closed it and gave the dialog its normal width back.
   Tests: 489 passed, exit code 0 (one new test).
 
+- **U9 progress where you are looking: built and committed** (`ui/static/index.html`, test in
+  `tests/test_ui.py`). The open job shows one line above its pane for each of its running tasks ("Working
+  on action · attack · E", a bar, "about 20 s left"), and the clip card being rendered shows the same bar
+  and says "Rendering" instead of "Queued". The estimate is this machine's usual time for that stage
+  (`queue.typical`, already in the status poll), so no new request and no server change.
+  What it will not claim: the bar stops at 97 % and says "taking longer than usual" past the usual time;
+  a stage with no usual time shows an indeterminate bar and the seconds so far; another job's render is
+  not shown on this job.
+  Limits: the bar is time against the usual time, not real sampler progress from ComfyUI. Facing re-rolls
+  show on the line above the pane only, not on the one card, because the status poll does not say which
+  facing a `facings` task is drawing. It moves once per status poll (2.5 s).
+  Real run on a scratch server: **no real render was queued.** A made-up running task (action attack E,
+  started 40 s earlier, usual 60 s) drew the line and the card bar at 0.667 with "about 20 s left"; a task
+  far past its usual time said "taking longer than usual"; an unknown stage showed "40 s so far"; a task
+  of another job did not appear. It still needs watching once on a real render.
+  Tests: 490 passed, exit code 0 (one new test).
+
 ### Still to do before building
 
 - Step 2, the in-app walkthrough with Ronan signed in (clicks, layout, screenshots to `docs/screenshots/pixellab/`).

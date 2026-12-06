@@ -90,6 +90,19 @@ def test_compare_takes_only_looks_and_restores_through_the_existing_prompt(clien
     assert "Math.floor(z)" in block and "clearInterval(timer)" in block
 
 
+def test_progress_shows_on_the_open_job_from_the_status_poll(client):
+    c, _ = client
+    page = c.get("/").text
+    assert page.count('id="jobProgress"') == 1 and "data-progress=" in page
+    block = page.split("// Progress where you are looking", 1)[1].split("function fmtDuration", 1)[0]
+    assert "t.job === here" in block                                # another job's render is not shown on this one
+    assert "Math.min(secs / usual, 0.97)" in block                  # never claims to be finished
+    assert "taking longer than usual" in block
+    assert "api(" not in block                                      # reads the poll that already runs
+    typical = c.get("/api/status").json()["queue"]["typical"]
+    assert typical["action"] > 0 and typical["anchor"] > 0          # the estimate the bar is drawn from
+
+
 def test_dropped_or_pasted_pictures_go_through_the_existing_import_controls(client):
     c, _ = client
     page = c.get("/").text

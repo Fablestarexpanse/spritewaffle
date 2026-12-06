@@ -1103,6 +1103,7 @@ async function loadStatus() {
     toast("A task failed. Open Queue and select Failed to see details or retry.", true);
   }
   loadStatus.failed = q.failed;
+  showProgress();
   for (const id of ["#qRetryFailed", "#qClearFailed"]) $(id).hidden = !q.failed;   // only when something failed
   $("#qRetryFailed").textContent = q.failed ? `Re-run ${q.failed} failed` : "Re-run failed";
 }
@@ -1742,6 +1743,7 @@ function renderJob() {
       <div class="row"><label class="field">Project <select id="jProject"></select></label></div>
       <div class="row"><button class="danger" id="jArchive" title="Move to jobs/_archive">Archive this job…</button></div>
     </details>
+    <div id="jobProgress" role="status"></div>
     <div id="pane"></div>`;
   ({effect: paneEffect, anchor: paneAnchor, facings: paneFacings, animations: paneAnimations, export: paneExport, stack: paneStack, tileset: paneTileset, texture: paneTexture})[tab](j, st);
   bindGuide(j);
@@ -2245,6 +2247,7 @@ function paneAnimations(j, st) {
       <div class="review"><div class="animrow">${COMPASS.filter(f => f && (byAction[action][f] || waiting[action]?.[f])).map(f => {
         const a = byAction[action][f];
         if (!a) return `<div class="card anim"><span class="ph">${waiting[action][f].stage === "mirror" ? "Queued (mirror)" : "Queued"}</span>
+          <span data-progress="${esc(waiting[action][f].id)}"></span>
           <span class="row" style="margin:0"><b>${f}</b></span></div>`;
         const set = clipSet(a);
         const qa = set.qa, mode = a.report?.mode_used || "", key = esc(f + "|" + action), label = esc(action + " · " + f);
@@ -2329,6 +2332,27 @@ function animEta(renders, mirrored, source) {
   const post = (stage === "flow" ? 0 : (t.select || 2) + (t.pixelize || 8)) + (t.qa || 1) + (t.export || 1);
   const secs = renders * ((t[stage] || 60) + post) + mirrored * ((t.mirror || 1) + (t.qa || 1) + (t.export || 1));
   return `About ${fmtDuration(secs)}${stage === "flow" ? " (no GPU)" : ` · ${renders} render${renders === 1 ? "" : "s"} on the GPU`}`;
+}
+// Progress where you are looking: one line above the open job's pane for each of its running tasks, and on
+// the clip card being rendered. The estimate is this machine's usual time for that stage (queue.typical), so
+// the bar stops short of full and says so when a task runs long. It reads the status poll; it asks nothing.
+function showProgress() {
+  const here = current ? `${current.character}/${current.job_id}` : "";
+  const mine = (status.running || []).filter(t => t.job === here);
+  const bar = t => {
+    const secs = t.started ? Math.max(0, (Date.parse(status.now) - Date.parse(t.started)) / 1000) : 0;
+    const usual = status.queue.typical?.[t.stage];
+    return `<progress max="1" ${usual ? `value="${Math.min(secs / usual, 0.97).toFixed(3)}"` : ""}></progress>
+      <span class="muted">${usual ? (secs < usual ? `about ${fmtDuration(usual - secs)} left` : "taking longer than usual") : `${fmtDuration(secs)} so far`}</span>`;
+  };
+  const box = $("#jobProgress");
+  if (box) box.innerHTML = mine.map(t => `<div class="row" style="margin:0 0 8px">Working on <b>${esc([TITLES[t.stage] || t.stage, t.action, t.facing].filter(Boolean).join(" · "))}</b>
+    ${bar(t)}${t.attempt > 1 ? `<span class="muted">attempt ${esc(String(t.attempt))}</span>` : ""}</div>`).join("");
+  $$("[data-progress]").forEach(el => {
+    const t = mine.find(x => x.id === el.dataset.progress);
+    el.innerHTML = t ? bar(t) : "";
+    if (t && el.previousElementSibling?.classList.contains("ph")) el.previousElementSibling.textContent = "Rendering";   // the card said "Queued"
+  });
 }
 function fmtDuration(s) {
   s = Math.round(s);
