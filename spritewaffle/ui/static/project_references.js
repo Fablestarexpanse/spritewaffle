@@ -38,7 +38,7 @@
         <div class="row"><button type="button" data-edit>Edit</button>
           <button type="button" class="ghost" data-archive>${entry.archived ? "Restore" : "Archive"}</button></div>
       </article>`;
-    }).join("") || '<p class="muted">No references here. Add an image or show archived references.</p>';
+    }).join("") || '<p class="muted">No references here. A reference is a picture whose style new anchors should match: add one, then pick it under Style reference on the Anchor tab of a job. Archived references can be shown with the box above.</p>';
   }
 
   function openForm(entry) {

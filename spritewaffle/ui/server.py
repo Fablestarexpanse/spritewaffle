@@ -146,6 +146,8 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
 
     def thumb(root: Path) -> str | None:
         src = next((p for p in (root / "02_facings" / "S.png", root / "01_anchor" / "anchor.png") if p.exists()), None)
+        if src is None:                                   # a tileset job: its first imported sheet
+            src = next((p for p in sorted((root / "01_tileset" / "sources").glob("*.png")) if not p.name.startswith(".")), None)
         return crop(src, 128) if src else None
 
     def bad(e: Exception):

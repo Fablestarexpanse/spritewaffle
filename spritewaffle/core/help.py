@@ -20,7 +20,8 @@ def read(page: str, wiki: Path = WIKI) -> str:
 
 
 def search(query: str, limit: int = 8, wiki: Path = WIKI) -> list[dict]:
-    """Sections whose text holds every word of the query, best first: {page, heading, text}."""
+    """Sections whose text holds every word of the query, best first: {page, heading, text}.
+    When no section holds every word, sections holding any of them are returned, most words first."""
     words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 1]
     if not words:
         raise ValueError("search needs at least one word")
@@ -31,10 +32,13 @@ def search(query: str, limit: int = 8, wiki: Path = WIKI) -> list[dict]:
             if line.startswith("#"):
                 body = "\n".join(lines).strip()
                 low = (heading + "\n" + body).lower()
-                if body and all(w in low for w in words):
-                    found.append((-sum(low.count(w) for w in words) - 5 * sum(w in heading.lower() for w in words),
+                hits = sum(w in low for w in words)
+                if body and hits:
+                    found.append((-hits, -sum(low.count(w) for w in words) - 5 * sum(w in heading.lower() for w in words),
                                   {"page": page, "heading": heading, "text": body[:1200]}))
                 heading, lines = line.lstrip("# ").strip() or page, []
             else:
                 lines.append(line)
-    return [entry for _, entry in sorted(found, key=lambda f: f[0])[:max(1, min(int(limit), 20))]]
+    if any(-hits == len(words) for hits, _, _ in found):
+        found = [f for f in found if -f[0] == len(words)]
+    return [entry for _, _, entry in sorted(found, key=lambda f: f[:2])[:max(1, min(int(limit), 20))]]

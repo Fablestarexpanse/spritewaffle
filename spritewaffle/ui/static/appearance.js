@@ -90,9 +90,8 @@
     };
     fields.addEventListener("change", change);
     fields.elements.customAccent.addEventListener("input", change);
-    document.querySelector("#btnSettings").onclick = () => dialog.showModal();
-    const menuCopy = document.querySelector("#btnSettingsMenu");   // the phone layout's copy in the Project menu
-    if (menuCopy) menuCopy.onclick = () => { menuCopy.closest("details")?.removeAttribute("open"); dialog.showModal(); };
+    const opener = document.querySelector("#btnSettings");          // in the Tools menu
+    opener.onclick = () => { opener.closest("details")?.removeAttribute("open"); dialog.showModal(); };
     document.querySelector("#appearanceReset").onclick = () => {
       prefs = {...defaults, sidebar: prefs.sidebar};
       update();

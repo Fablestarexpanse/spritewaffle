@@ -4,7 +4,7 @@ function paneTileset() {
   const request = (path = "", body) => api(route + path, body, {announceErrors: false});
   const pane = $("#pane");
   pane.innerHTML = `<section id="tileWorkspace">
-    <h2 id="tileSheetHeading">Tile sheet</h2>
+    <h2 id="tileSheetHeading">Tileset</h2>
     <nav class="row tileset-navigation" id="tileNavigation" aria-label="Tileset tools" hidden>
       <button type="button" data-tile-jump="sheet">Tile sheet</button>
       <button type="button" data-tile-jump="animation">Tile animation</button>
@@ -218,6 +218,18 @@ function paneTileset() {
   selection.onchange = () => select(selection.valueAsNumber);
   const sections = {sheet: "#tileSheetHeading", animation: "#tileAnimationPanel h2", modules: "#tileModulePanel h2", terrain: "#terrainPanel h2",
     map: "#terrainPreview h3", objects: "#terrainObjectPanel summary", maps: "#terrainMapsHeading"};
+  // The row of section buttons shows which section is on screen.
+  const jumps = [...root.querySelectorAll("[data-tile-jump]")];
+  const seen = new IntersectionObserver(entries => {
+    const top = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (!top) return;
+    jumps.forEach(button => button.dataset.tileJump === top.target.dataset.tileSection
+      ? button.setAttribute("aria-current", "true") : button.removeAttribute("aria-current"));
+  }, {rootMargin: "0px 0px -55% 0px"});
+  for (const [name, selector] of Object.entries(sections)) {
+    const heading = root.querySelector(selector);
+    if (heading) { heading.dataset.tileSection = name; seen.observe(heading); }
+  }
   root.querySelectorAll("[data-tile-jump]").forEach(button => {
     button.onclick = () => {
       const target = find(sections[button.dataset.tileJump]);

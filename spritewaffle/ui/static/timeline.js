@@ -3,6 +3,7 @@
 function showTimeline(action) {
   const dialog = document.querySelector("#timelineDialog");
   const endpoint = jobPath() + "/timeline";
+  let filling = false;                                   // a Fill between frame is being rendered
   const runEndpoint = jobPath() + "/run";
   const sets = Object.entries(action.sets).filter(([, set]) => set.has_frames).map(([name]) => name);
   if (!sets.length || dialog.open) return;
@@ -40,14 +41,18 @@ function showTimeline(action) {
           </div>
           <div id="tlStrip" role="group" aria-label="Animation frames"></div>
           <div class="row" role="group" aria-label="Frame order">
+            <span class="tl-group"><b class="muted">Add</b>
             <button id="tlDuplicate" type="button">Duplicate</button>
             <button id="tlBlank" type="button">Insert blank after</button>
             <button id="tlFill" type="button" title="Generate the pose between this frame and the next one (the first frame after the last) and insert it here. One short clip on the GPU; Undo order takes it out again">Fill between…</button>
-            <button id="tlRemove" type="button">Remove frame</button>
+            <button id="tlInsertJump" type="button" title="Choose a PNG of the same size on the right, then Insert PNG after">From a PNG…</button></span>
+            <span class="tl-group"><b class="muted">Order</b>
             <button id="tlEarlier" type="button">Move earlier</button>
             <button id="tlLater" type="button">Move later</button>
+            <button id="tlRemove" type="button">Remove frame</button></span>
+            <span class="tl-group">
             <button id="tlUndo" type="button">Undo order</button>
-            <button id="tlRedo" type="button">Redo order</button>
+            <button id="tlRedo" type="button">Redo order</button></span>
           </div>
           <details id="tlPlayback">
             <summary>Playback settings <span id="tlWindow" class="muted"></span></summary>
@@ -346,7 +351,7 @@ function showTimeline(action) {
     scrub.max = Math.max(0, data.frames.length - 1);
     scrub.disabled = preview.hidden = find("#tlEditor").hidden = find("#tlPlayback").hidden = noFrames;
     find("#tlDuplicate").disabled = find("#tlBlank").disabled = noFrames;
-    find("#tlFill").disabled = data.frames.length < 2;
+    find("#tlFill").disabled = data.frames.length < 2 || filling;
     remove.disabled = data.frames.length < 2;
     duration.max = data.max_duration_ms;
     upload.value = "";
@@ -540,6 +545,7 @@ function showTimeline(action) {
   find("#tlDuplicate").onclick = () => save("duplicate");
   find("#tlBlank").onclick = () => save("insert_blank");
   // Fill between: a queued GPU clip; the timeline reloads when the new frame arrives.
+  find("#tlInsertJump").onclick = () => { find("#tlFile").scrollIntoView({block: "center"}); find("#tlFile").click(); };
   find("#tlFill").onclick = async () => {
     const at = clip.frames[selected], next = clip.frames[(selected + 1) % clip.frames.length];
     if (at.inserted || next.inserted) return message("Fill between needs two frames that came from the clip, not inserted ones.", true);
@@ -549,11 +555,18 @@ function showTimeline(action) {
       const count = clip.frames.length;
       await api(runEndpoint, {stage: "fill", args: {facing: action.facing, action: action.action, frame: at.id, frame_set: set.value}});
       message("In-between queued. It appears here when it is rendered; you can keep working.");
+      const button = find("#tlFill"), waiting = on => {     // the button itself says a frame is on its way
+        filling = on;
+        button.textContent = on ? `Rendering after ${at.name}…` : "Fill between…";
+        button.disabled = on || clip.frames.length < 2;
+      };
+      waiting(true);
       const started = Date.now(), watch = setInterval(async () => {
-        if (!open() || Date.now() - started > 600000) return clearInterval(watch);
+        if (!open() || Date.now() - started > 600000) { waiting(false); return clearInterval(watch); }
         const data = await api(endpoint + query()).catch(() => null);
         if (!data || data.frames.length <= count || !open()) return;
         clearInterval(watch);
+        waiting(false);
         const index = data.frames.findIndex(f => f.inserted && !clip.frames.some(old => old.id === f.id));
         display(data, index >= 0 ? index : selected);
         message("In-between inserted. Look at it; Undo order removes it.");

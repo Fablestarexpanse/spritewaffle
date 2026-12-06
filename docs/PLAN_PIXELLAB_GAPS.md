@@ -160,7 +160,8 @@ plain JS in the one HTML file).
 
 NEXT: (2026-12-06, afternoon) Built and committed on main, not pushed, since the overnight run: the UI
 audit's top five (`ac41a8a`), clean-up tools on any picture without a job (U3/T10, `0194599`), pixel editor
-tools (T7: line, rectangle, mirror, move selection, flip, neighbour ghost). Not built: U13, T8 (mirror brush
+tools (T7: line, rectangle, mirror, move selection, flip, neighbour ghost), and the rest of the UI audit's
+small findings (see the last build-log entry for what was left out and why). Not built: un-archive, U13, T8 (mirror brush
 covers it), N8, N2 full refill, T2 crop compare, T1, Phases C to E, and the rest of
 `docs/UI_AUDIT_2026-12-06.md` below its top five. Waiting on Ronan: pick what to build next; look at the Fill
 between result (`docs/img/fill_between_check.png`: frame 003, the new frame, frame 004) and say whether the
@@ -400,6 +401,52 @@ pointer and key events (tests: 506 passed): mirrored line 2..12 gave 22 pixels o
 with an empty middle; move right then undo (box follows); edge refusal; whole-frame flip; ghost image at the
 canvas size; keyboard line; save went to replacement history. Not checked: a real mouse or pen.
 Not built: move by dragging, fill for shapes, a ghost of both neighbours at once, mirror top-to-bottom.
+
+#### UI audit: the rest of the findings (2026-12-06)
+
+Built from `docs/UI_AUDIT_2026-12-06.md`, below its top five. Page only unless said.
+
+- **Home**: the nine "New …" buttons are gone (one "New asset…" beside Quick character); "Recent work" shows
+  the last 12 jobs with picture, type, steps done and "needs review". Home now redraws when the job list
+  loads (before, "Waiting for you" could stay empty until the next poll).
+- **Sidebar**: tags look like tags (outlined, `#`), and Filters has a tag picker once a job has a tag. A
+  tileset job has a thumbnail (its first sheet; `server.py` `thumb`).
+- **Header**: Appearance moved into the Tools menu on every screen size (the phone-only copy is removed).
+- **New asset**: a "What is it?" line that becomes the description on Anchor (the API already took
+  `description`); the Create button stays in view at the bottom of the dialog.
+- **Anchor**: once approved, Import and Generate fold under "Replace this anchor…". On a variant the lower
+  button now reads "Draw from the description alone" (it ignores the variant's change; `core/queue.py`
+  `anchor`), and the small item picture has a tooltip.
+- **Facings**: "Re-draw sheet" / "Re-generate all" moved down to a labelled Options row, away from
+  Un-approve and Continue. Before anything is drawn it stays in the heading as the main button.
+- **Animations**: Turntable, Lighting maps, Shadows and Align feet are real buttons labelled "Whole job".
+- **Timeline**: dialog up to 88rem wide, frame column wider (12 frames of a 104 px clip fit at 1440 px; 13
+  still scroll); buttons grouped Add / Order / Undo-Redo; "From a PNG…" in Add opens the file chooser;
+  the Fill between button reads "Rendering after 003…" until the frame arrives.
+- **Pixel editor**: wider dialog, taller canvas, opens at 4× instead of 3× for a 104 px frame at 900 px.
+- **Export**: options split into "What" and "Atlas"; a thin atlas is shown enlarged (up to 4×) in a scroll box.
+- **Job settings**: the closed heading shows size and style; the archive question says where the job goes.
+- **Tileset**: heading is "Tileset" (was "Tile sheet" twice); the section row stays in view and marks the
+  section on screen.
+- **Help**: search falls back to any-word matches when no section has every word (`core/help.py`).
+- **Reference library**: the empty state says what a reference is and where it is used.
+
+Found on the way: my first tileset thumbnail picked up its own cache file and failed on the second call
+(a 500 on `/api/jobs`); fixed and tested before commit.
+
+Checked in the page on the scratch server at 1440 × 900: every item above except the Fill between label
+(needs a render) and the reference empty state. Tests: 509 passed.
+
+Not built, and why:
+- Un-archive: there is no route for it anywhere (the audit wrongly said Disk use had one). Needs
+  UI + HTTP + CLI + MCP; the confirmation now says to move the folder back by hand.
+- Palette section moved out of Animations; "Insert PNG after" / "Replace frame" moved beside the other
+  insert buttons (a shortcut was added instead); item, effect, tileset and texture export previews.
+- Jump clips' "height changes" warning: a threshold change, needs a measured run first.
+- The green square on a variant's Anchor: it is the fitted item's picture on its key colour; whether to
+  show it cut out is Ronan's call.
+- Tileset real tabs, U12 missing-transition pairs, T1 candidates, U7 batch actions, N8, F6: each its own job.
+- Motion library stays in the Project menu (a test pins it there).
 
 ### Still to do before building
 

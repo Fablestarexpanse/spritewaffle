@@ -63,7 +63,6 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave, ghosts = {}) {
         <button type="button" data-tool="select" aria-pressed="false">Select</button>
         <label>Color <input id="pxColor" type="color" value="#542073"></label>
         <label>Alpha <input id="pxAlpha" type="number" min="0" max="255" step="1" value="255" required></label>
-        <label title="Every pixel you draw is also drawn on the other side of the frame's centre line"><input id="pxMirror" type="checkbox"> Mirror</label>
       </div>
       <div id="pxPalette" class="row" role="group" aria-label="Job palette" hidden></div>
       <div class="row">
@@ -71,6 +70,7 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave, ghosts = {}) {
         <output id="pxZoom" aria-label="Zoom"></output>
         <button id="pxIn" type="button" aria-label="Zoom in">+</button>
         <label><input id="pxShowGrid" type="checkbox" checked> Pixel grid</label>
+        <label title="Every pixel you draw is also drawn on the other side of the frame's centre line"><input id="pxMirror" type="checkbox"> Mirror</label>
         <label id="pxGhostField" hidden title="Show a neighbouring frame faintly over this one, to line the motion up">Ghost
           <select id="pxGhostPick"><option value="">none</option></select></label>
       </div>
@@ -500,7 +500,7 @@ function showPixelEditor(readUrl, saveUrl, frame, label, onSave, ghosts = {}) {
     if (colors.length) color.value = colors[0];
     get("Frame").textContent = `${label} · ${width} × ${height} px`;
     controls.hidden = controls.disabled = false;
-    const fit = Math.floor(Math.min((viewport.clientWidth - 20) / width, (window.innerHeight * .42 - 20) / height));
+    const fit = Math.floor(Math.min((viewport.clientWidth - 20) / width, (window.innerHeight * .49 - 20) / height));
     setZoom(Math.max(1, Math.min(maxZoom, fit)));
     paintCanvas();
     message("");
