@@ -60,6 +60,14 @@ and **Job settings** holds asset-specific configuration and archive.
 
 On Facings and Animations, a wide window shows the selected view or clip large on a stage beside
 the list, at whole-number zoom; narrower, clicking opens the viewer or the clip details instead.
+**Animations** opens as a grid: a row per action, a column per facing, one small cell per clip with
+its QA state in the corner (round = pass, diamond = warning, square = fail). Click a cell (or move with
+the arrow keys) and it plays on the stage to the left; the panel on the right holds what you do to that
+clip: **Edit timeline**, **Re-render clip**, **Re-process frames** and **Details…**. Under the stage,
+**Play / Onion / Turn / Shadow** change how the clip is shown (Shadow needs the shadows made first).
+**Cards** brings back one card per clip. Tools for the whole job (Turntable, Align feet, Shadows,
+Lighting maps) are in **Job tools**. While a job is open the job list folds to a rail of thumbnails;
+the arrow at its top opens the full list and keeps it open.
 **Re-generate all** asks first (the current views are kept as earlier takes). Error messages stay
 until you close them.
 

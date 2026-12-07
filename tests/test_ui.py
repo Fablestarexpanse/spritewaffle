@@ -397,7 +397,24 @@ def test_audit_top_five_keep_their_entry_points_and_only_change_the_view(client)
     assert '<pre>${esc(t.error)}</pre>' in page                      # the raw error is still there, behind Details
     assert "Remove the failed tasks from the list?" in page          # clearing failures asks first
     pane = page.split("function paneAnimations", 1)[1].split("function clipStage", 1)[0]
-    assert pane.index("${generation}") < pane.index("${clips}")      # Generate comes before the clip list
+    assert pane.index("${generation}") < pane.index("${grid ? studio : clips}")      # Generate comes before the clips (grid or cards)
     assert 'id="animWarnOnly"' in pane and 'id="animFold"' in pane and 'id="animFit"' in pane
     fit = page.split("// Fit to sprite:", 1)[1].split("document.addEventListener", 1)[0]
     assert "objectViewBox" in fit and "api(" not in fit              # a view only: nothing is written
+
+
+def test_animations_open_as_a_grid_with_a_stage_and_an_inspector(client):
+    """Layout phase 1 (docs/PLAN_STUDIO_CLEANUP.md A1-A4): nothing removed, only moved."""
+    c, _ = client
+    page = c.get("/").text
+    pane = page.split("function paneAnimations", 1)[1].split("function hasPalette", 1)[0]
+    assert 'class="studio"' in pane and 'class="clipgrid"' in pane and 'class="inspector"' in pane
+    assert 'data-layout="cards"' in pane and "${grid ? studio : clips}" in pane      # the card wall is the second view
+    tools = pane.split('id="jobTools"', 1)[1].split("</details>", 1)[0]               # whole-job tools: one menu
+    assert all(f'id="{name}"' in tools for name in ("ttAnims", "alignFeet", "floorShadows", "lightMaps"))
+    assert all(f'"{mode}"' in pane for mode in ("play", "onion", "turntable", "shadow"))
+    assert 'id="insRender"' in pane and 'id="insProcess"' in pane and "data-timeline" in pane and "data-detail" in pane
+    stage = page.split("function runStage", 1)[1].split("const clipSet", 1)[0]
+    assert "_shadow.png" in stage and "api(" not in stage                             # a view only: nothing is written
+    assert 'id="railPin"' in page and "sw.railPinned" in page and 'data-rail="true"' in page
+    assert '<aside class="inspector"' not in page          # "aside" is the job list's element: its CSS would take the panel

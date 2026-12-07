@@ -211,6 +211,58 @@
   .tt canvas { border-radius: 8px; max-width: 100%; }
   .tt .ctl { display: grid; gap: 8px; min-width: min(240px, 100%); }
   .animrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; max-width: 900px; }
+  /* Animations studio: the selected clip on a stage, every clip in an action-by-facing grid, and an
+     inspector for the selected one. A narrow pane stacks the three. */
+  .studio { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr) minmax(220px, 280px); gap: var(--space); align-items: start; margin-top: var(--space); }
+  .cstage { position: sticky; top: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+  .cstage .box { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; height: min(calc(100dvh - 330px), 340px); min-height: 180px; overflow: hidden;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--preview-color) var(--preview-pattern) 0 0 / 16px 16px; }
+  .cstage .box img.pix { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; background: none; }
+  .cstage .box img.ghost { opacity: .45; }
+  .cstage figcaption { color: var(--muted); font-size: .86rem; text-align: center; }
+  .cstage figcaption b { color: var(--text); font-weight: 600; }
+  .cstage .seg { justify-self: center; } .cstage .seg button { font-size: .86rem; }
+  .clipgrid { display: grid; grid-template-columns: minmax(4.5rem, max-content) repeat(var(--cols), minmax(40px, 76px)); gap: 4px; align-items: center;
+    min-width: 0; overflow-x: auto; padding: 3px; }
+  .clipgrid .colhead { text-align: center; color: var(--muted); font-size: .79rem; }
+  .clipgrid .rowhead { padding-right: .6rem; font-weight: 600; overflow-wrap: anywhere; line-height: 1.2; }
+  .clipgrid .rowhead small { display: block; color: var(--muted); font-weight: 400; font-size: .79rem; }
+  .cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 2px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--panel2); color: var(--muted); font-size: .72rem; }
+  button.cell { cursor: pointer; }
+  .cell img.pix { width: 100%; height: 100%; object-fit: contain; background: none; }
+  .cell[aria-pressed="true"] { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
+  .cell.none { border-style: dashed; background: transparent; }
+  .cell.dim { opacity: .28; }
+  .cell .state { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 1.5px var(--panel2); }
+  .cell .state.pass { background: var(--ok); } .cell .state.run { background: var(--run); }
+  .cell .state.warn { background: var(--warn); border-radius: 1px; transform: rotate(45deg); }   /* shape as well as colour */
+  .cell .state.fail { background: var(--bad); border-radius: 1px; }
+  .inspector { position: sticky; top: 0; display: grid; gap: 10px; min-width: 0; padding: var(--space); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  .inspector h3 { margin: 0; font-size: 1rem; color: var(--text); text-transform: none; letter-spacing: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .inspector p { margin: 0; overflow-wrap: anywhere; }
+  .inspector .acts { display: grid; gap: 6px; } .inspector .acts button { min-height: 32px; }
+  .inspector ul { margin: 0; padding-left: 1.1rem; font-size: .86rem; }
+  @container pane (max-width: 900px) {
+    .studio { grid-template-columns: minmax(0, 1fr); }
+    .cstage, .inspector { position: static; } .cstage .box { height: 220px; }
+  }
+  #jobTools nav { min-width: 13rem; display: grid; gap: 2px; padding: .35rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  /* Job list as a rail: thumbnails only while a job is open, unless the list is pinned open. */
+  .rail-head { display: flex; justify-content: flex-end; margin: -.25rem 0 .25rem; }
+  .rail-head button { display: inline-flex; align-items: center; gap: .35em; padding: 2px 6px; font-size: .79rem; }
+  .rail-head svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (min-width: 761px) {
+    :root[data-rail="true"] body { grid-template-columns: 4.25rem minmax(0, 1fr); }
+    :root[data-rail="true"] aside { padding: .5rem .3rem; overflow-x: hidden; }
+    :root[data-rail="true"] aside > :not(#jobs):not(.rail-head), :root[data-rail="true"] .job > :last-child,
+    :root[data-rail="true"] .rail-head span, :root[data-rail="true"] .sidebar-resize { display: none; }
+    :root[data-rail="true"] .rail-head { justify-content: center; margin: 0 0 .35rem; }
+    :root[data-rail="true"] .job, :root[data-rail="true"] .job.sub { grid-template-columns: 1fr; justify-items: center; padding: 4px; margin-left: 0; }
+    :root[data-rail="true"] .jgroup > summary { list-style: none; padding: 6px 0 2px; font-size: .68rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :root[data-rail="true"] .jgroup > summary::-webkit-details-marker, :root[data-rail="true"] .jgroup > summary .muted { display: none; }
+    :root[data-rail="true"] .job .noimg::before { content: attr(data-i); display: grid; place-items: center; height: 100%; color: var(--muted); font-size: .79rem; text-transform: uppercase; }
+  }
   .jobhead img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--panel); border-radius: 6px; border: 1px solid var(--line); }
   .jobhead h2 { margin: 0; font-size: 1.36rem; }
   #exportStatus { overflow-wrap: anywhere; }
@@ -541,6 +593,7 @@
 </header>
 
 <aside id="jobBrowser" aria-label="Job browser">
+  <div class="rail-head"><button class="ghost" id="railPin" type="button" hidden></button></div>
   <p class="proj-now" id="projNow" hidden></p>
   <div class="row" style="margin:0">
     <input id="search" type="search" placeholder="Search jobs" aria-label="Search jobs" aria-keyshortcuts="/">
@@ -745,7 +798,8 @@ const TITLES = {ortho: "Outline views", effect: "Effect", anchor: "Anchor", faci
 let status = {profiles: [], actions: [], asset_types: []};
 let jobsCache = [];
 let current = null, tab = null, job = null, lastSig = "", qFilter = "all";
-const form = {fitSprite: localStorage.getItem("sw.fitSprite") !== "0", warnOnly: false, foldedActions: new Set(), facings: new Set(["S", "E", "N", "W", "SE", "NE", "NW", "SW"]), actions: new Set(["idle", "walk"]),
+const form = {animView: localStorage.getItem("sw.animView") === "cards" ? "cards" : "grid", stageMode: "play", selAction: "",
+  fitSprite: localStorage.getItem("sw.fitSprite") !== "0", warnOnly: false, foldedActions: new Set(), facings: new Set(["S", "E", "N", "W", "SE", "NE", "NW", "SW"]), actions: new Set(["idle", "walk"]),
               seconds: 2, source: "", mirror: true, set: "12f", facingSel: "", clipSel: {}, includeFailed: false, stackH: 24, maxSize: 4096, flip: false, pot: false, extrude: 0};
 
 function openWorkspaceDialog(dialog) {
@@ -1091,7 +1145,7 @@ async function approve(stage) { await api(jobPath() + "/approve", {stage}); toas
 const badge = (s, label) => s ? `<span class="badge ${esc(s)}">${esc(label || s)}</span>` : "";
 // Pixel art only at whole-number zoom: a 64 px sprite stretched into a 100 px box draws some pixels one screen
 // pixel wide and some two. Each fitted image gets the largest whole zoom that fits the box CSS gave it.
-const FIT_PIX = ".card img.pix, .anchor-preview img.pix, img.pix.swayPlay, .stage img.pix";
+const FIT_PIX = ".card img.pix, .anchor-preview img.pix, img.pix.swayPlay, .stage img.pix, .cstage img.pix, .cell img.pix";
 function fitPix(im, force) {
   // data-vb: the part of the picture that is shown (fit to sprite), as fractions of its width and height
   const [fw, fh] = (im.dataset.vb || "1,1").split(",").map(Number), nw = im.naturalWidth * fw, nh = im.naturalHeight * fh;
@@ -1153,7 +1207,7 @@ function playFrames(fps = 12) {
   });
 }
 // The stage is shown only when the pane is wide enough for it (see .review in the CSS).
-const stageShown = () => !!$(".stage")?.offsetParent;
+const stageShown = () => !!($(".cstage") || $(".stage"))?.offsetParent;
 const img = (src, alt = "") => src ? `<img class="pix" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : `<div class="ph">not yet</div>`;
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const driftCls = d => !d ? "" : (d.color > 0.35 || Math.abs(d.height_ratio - 1) > 0.12) ? "drift-bad" : d.color > 0.25 ? "drift-warn" : "drift-ok";
@@ -1556,8 +1610,8 @@ async function loadJobs() {
     const needs = [i.review.length ? `needs review: ${i.review.map(k => REVIEW_NAME[k] || k).join(", ")}` : "",
       i.failed ? `${i.failed} clip${i.failed === 1 ? "" : "s"} failed QA` : ""].filter(Boolean).join(" · ");
     const kind = j.base ? (j.item ? `wearing ${j.item.split("/")[0].replace(/_/g, " ")}` : "variant") : typeLabel(j.asset_type);
-    return `<a href="#${esc(j.character)}/${esc(j.job_id)}" class="job ${on ? "on" : ""} ${sub ? "sub" : ""}" ${on ? 'aria-current="page"' : ""}>
-      ${j.thumb ? `<img src="${esc(j.thumb)}" alt="${esc(j.character)}">` : `<div class="noimg"></div>`}
+    return `<a href="#${esc(j.character)}/${esc(j.job_id)}" class="job ${on ? "on" : ""} ${sub ? "sub" : ""}" title="${esc(j.character)} · ${esc(j.job_id)}" ${on ? 'aria-current="page"' : ""}>
+      ${j.thumb ? `<img src="${esc(j.thumb)}" alt="${esc(j.character)}">` : `<div class="noimg" data-i="${esc(j.character.slice(0, 2))}"></div>`}
       <div><div class="name">${esc(sub ? j.job_id : j.character)} <span class="chip">${esc(kind)}</span>${j.style !== "pixel" ? ` <span class="chip">${esc(j.style)}</span>` : ""}</div>
       <small>${sub ? "" : esc(j.job_id) + " · "}${i.done} of ${i.total} steps done</small>${(j.tags || []).length ? `<small class="tags">${j.tags.map(t => `<span class="chip tag">${esc(t)}</span>`).join(" ")}</small>` : ""}${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</div></a>`;
   };
@@ -2380,24 +2434,87 @@ function paneAnimations(j, st) {
             <button class="ghost" type="button" data-detail="${key}" aria-label="Details for ${label}" aria-haspopup="dialog">Details</button>
           </div></div>`;
       }).join("")}</div>${clipStage(action, pick(action) && byAction[action][pick(action)])}</div></details></section>`).join("");
+  // Grid view: a row per action, a column per facing; the selected clip plays on the stage and the
+  // inspector holds what you do to it. The card wall stays as the second view (Cards).
+  const grid = form.animView === "grid", order = GRID_ORDER.filter(f => directions.includes(f));
+  const actionNames = Object.keys(byAction).sort();
+  const selAction = actionNames.includes(form.selAction) && pick(form.selAction) ? form.selAction : actionNames.find(pick) || "";
+  const selFacing = selAction ? pick(selAction) : "", selClip = selAction ? byAction[selAction][selFacing] : null;
+  const cell = (action, f) => {
+    const a = byAction[action][f], label = esc(action + " · " + f);
+    if (!a) return waiting[action]?.[f]
+      ? `<span class="cell" title="${label}: ${waiting[action][f].stage === "mirror" ? "queued (mirror)" : "queued"}"><span class="state run"></span>Queued</span>`
+      : `<span class="cell none" title="${label}: no clip yet"></span>`;
+    const set = clipSet(a), state = set.qa?.classification || (set.has_frames ? "review" : "run");
+    const words = {pass: "passes QA", warn: "QA warning", fail: "fails QA", review: "needs review", run: a.has_clip ? "processing" : "rendering"}[state];
+    const still = set.frames?.[0] || set.preview, dim = warnOnly && !flagged(a) ? " dim" : "";
+    if (!set.has_frames) return `<span class="cell${dim}" title="${label}: ${words}"><span class="state run"></span>${still ? img(still, "") : a.has_clip ? "Processing" : "Rendering"}</span>`;
+    const on = action === selAction && f === selFacing;
+    return `<button type="button" class="cell${dim}" id="${esc(`clip-${action}-${f}`.replace(/\W+/g, "_"))}" data-clip="${esc(f + "|" + action)}" data-action="${esc(action)}"
+      aria-pressed="${on}" aria-label="${label}, ${words}. Play on the stage" title="${label}: ${words}"><span class="state ${state}"></span>${img(still, "")}</button>`;
+  };
+  const inspector = a => {
+    if (!a) return `<div class="inspector" role="region" aria-label="Selected clip"><p class="muted">No finished clip yet. Clips appear here as they render.</p></div>`;
+    const set = clipSet(a), qa = set.qa, r = a.report || {}, key = esc(a.facing + "|" + a.action), mode = r.mode_used || "";
+    const canRender = st("facings") === "approved", canProcess = a.has_clip || ["mirror", "flow"].includes(mode);
+    return `<div class="inspector" role="region" aria-label="Selected clip" aria-live="polite">
+      <h3>${esc(a.action)} · ${esc(a.facing)} ${qaBadge(qa, set.has_frames)}${mode && mode !== "fl2va" && mode !== "i2v" ? ` <span class="chip">${esc(mode)}</span>` : ""}</h3>
+      <p class="muted">${set.frames.length} frames${a.takes?.length ? ` · ${a.takes.length} earlier clip${a.takes.length === 1 ? "" : "s"}` : ""}${a.attachment ? " · has an effect" : ""}</p>
+      ${qa?.summary?.length && qa.classification !== "pass" ? `<ul class="${qa.classification === "fail" ? "err" : "warn"}">${qa.summary.map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}
+      ${qa?.reroll?.length ? `<p class="muted">Suggested fix: ${esc(qa.reroll.join(", "))}</p>` : ""}
+      <div class="acts">
+        <button type="button" class="primary" data-timeline="${key}" aria-haspopup="dialog">Edit timeline</button>
+        <button type="button" id="insRender" ${canRender ? "" : "disabled"} title="${canRender ? "Render this clip again on the GPU" : "Approve the facings first"}">Re-render clip</button>
+        <button type="button" id="insProcess" ${canProcess ? "" : "disabled"} title="Rebuild the frames from the saved clip: no rendering">Re-process frames</button>
+        <button type="button" class="ghost" data-detail="${key}" aria-haspopup="dialog" title="Both frame sets, export check, earlier clips, source frames, effect, motion library">Details…</button>
+      </div>
+      ${r.spec?.motion ? `<p class="muted" title="Motion text (${esc(r.spec.writer || "template")})">${esc(r.spec.motion.length > 220 ? r.spec.motion.slice(0, 220) + "…" : r.spec.motion)}</p>` : ""}
+    </div>`;
+  };
+  const modes = [["play", "Play", "The clip, looping"], ["onion", "Onion", "The frame before, faint under each frame"],
+    ["turntable", "Turn", "The first frame of every facing of this action, in a circle"], ["shadow", "Shadow", "The saved floor shadow under each frame"]];
+  const studio = !grid ? "" : `<div class="studio">
+    <figure class="cstage">
+      <div class="box">${selClip ? `<img class="pix ghost" id="stUnder" alt="" hidden><img class="pix" id="stMain" src="${esc(clipSet(selClip).frames[0])}" alt="${esc(selAction + " " + selFacing)}, playing">` : '<span class="muted">Nothing to play yet</span>'}</div>
+      ${selClip ? `<div class="seg" role="group" aria-label="Stage mode">${modes.map(([k, l, t]) => `<button type="button" data-stage-mode="${k}" title="${t}" aria-pressed="${form.stageMode === k}" class="${form.stageMode === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <figcaption><b>${esc(selAction)} · <span id="stFacing">${esc(selFacing)}</span></b> · ${clipSet(selClip).frames.length} frames<span id="stNote"></span></figcaption>` : ""}
+    </figure>
+    <div class="clipgrid" style="--cols:${order.length}" role="group" aria-label="Clips by action and facing">
+      <span></span>${order.map(f => `<span class="colhead">${f}</span>`).join("")}
+      ${actionNames.map(action => `<span class="rowhead">${esc(action)}<small>${order.filter(f => byAction[action][f]).length} of ${order.length}${
+        Object.values(byAction[action]).filter(flagged).length ? ` · <span class="warn">${Object.values(byAction[action]).filter(flagged).length} to check</span>` : ""}</small></span>
+        ${order.map(f => cell(action, f)).join("")}`).join("")}
+    </div>
+    ${inspector(selClip)}</div>`;
   $("#pane").innerHTML = `
     ${generation}
     ${allClips.length ? `<div class="row"><h2 style="margin:0">Animation clips <span class="muted">${allClips.length}${flaggedCount ? ` · ${flaggedCount} to check` : ""}</span></h2>
       ${flaggedCount ? `<label title="Show only the clips QA has a warning or a failure for"><input type="checkbox" id="animWarnOnly" ${form.warnOnly ? "checked" : ""}> To check only</label>` : ""}
       ${FIT_SPRITE ? `<label title="Show each sprite cropped to its artwork instead of its whole cell. A view only: no file changes"><input type="checkbox" id="animFit" ${form.fitSprite ? "checked" : ""}> Fit to sprite</label>` : ""}
-      ${Object.keys(byAction).length > 1 ? `<button class="ghost" id="animFold">${form.foldedActions.size ? "Open all" : "Fold all"}</button>` : ""}
-      <span class="spacer"></span><b class="muted">Whole job</b>
-      <button id="ttAnims">Turntable…</button>
-      <button id="lightMaps" title="Depth and normal maps for every clip, for lighting in the engine (GPU)">Lighting maps</button>
-      <button id="floorShadows" title="A floor shadow for every frame, cast from the sprite itself (no GPU); exported as its own sheet">Shadows…</button>
-      <button id="alignFeet" title="Writes aligned copies with a consistent foot position">${j.inputs.align_feet ? "Re-align feet" : "Align feet"}</button>
-      ${j.inputs.align_feet ? `<span class="chip">Alignment enabled</span>` : ""}</div>${clips}` : ""}
+      ${!grid && Object.keys(byAction).length > 1 ? `<button class="ghost" id="animFold">${form.foldedActions.size ? "Open all" : "Fold all"}</button>` : ""}
+      <span class="spacer"></span>
+      ${j.inputs.align_feet ? `<span class="chip">Alignment enabled</span>` : ""}
+      <div class="seg" role="group" aria-label="Clip layout"><button type="button" data-layout="grid" aria-pressed="${grid}" class="${grid ? "on" : ""}" title="A row per action, a column per facing">Grid</button><button
+        type="button" data-layout="cards" aria-pressed="${!grid}" class="${grid ? "" : "on"}" title="A card per clip, grouped by action">Cards</button></div>
+      <details class="project-menu" id="jobTools"><summary class="button-link" title="Tools that work on every clip of this job">Job tools</summary><nav aria-label="Job tools">
+        <button id="ttAnims" type="button" aria-haspopup="dialog" title="Spin the whole character through its views, with crossfade and foot points">Turntable…</button>
+        <button id="alignFeet" type="button" title="Writes aligned copies with a consistent foot position">${j.inputs.align_feet ? "Re-align feet" : "Align feet"}</button>
+        <button id="floorShadows" type="button" aria-haspopup="dialog" title="A floor shadow for every frame, cast from the sprite itself (no GPU); exported as its own sheet">Shadows…</button>
+        <button id="lightMaps" type="button" title="Depth and normal maps for every clip, for lighting in the engine (GPU)">Lighting maps</button>
+      </nav></details></div>${grid ? studio : clips}` : ""}
     ${j.palette?.stale.length ? `<p class="warn" id="palStaleNote">${j.palette.stale.length} clip${j.palette.stale.length === 1 ? " uses" : "s use"} other colours than the job's palette.
       <button id="palGo" type="button">Palette (in Job settings)…</button></p>` : ""}`;
   if ($("#animFit")) $("#animFit").onchange = e => { form.fitSprite = e.target.checked; localStorage.setItem("sw.fitSprite", form.fitSprite ? "1" : "0"); renderJob(); };
   if (FIT_SPRITE && form.fitSprite) fitSprites(
     Object.fromEntries(Object.entries(byAction).map(([action, group]) => [action, Object.values(group).flatMap(a => clipSet(a).frames || [])])),
-    action => $$("details.anim-action").filter(d => d.dataset.action === action).flatMap(d => $$(".card.anim img.pix, .stage img.pix", d)));
+    action => grid ? [...$$(".clipgrid .cell").filter(c => c.dataset.action === action).flatMap(c => $$("img.pix", c)), ...(action === selAction ? $$(".cstage img.pix") : [])]
+      : $$("details.anim-action").filter(d => d.dataset.action === action).flatMap(d => $$(".card.anim img.pix, .stage img.pix", d)));
+  $$("[data-layout]").forEach(b => b.onclick = () => { form.animView = b.dataset.layout; localStorage.setItem("sw.animView", form.animView); renderJob(); });
+  $$("[data-stage-mode]").forEach(b => b.onclick = () => { form.stageMode = b.dataset.stageMode; renderJob(); });
+  if ($("#jobTools")) $$("#jobTools nav button").forEach(b => b.addEventListener("click", () => { $("#jobTools").open = false; }));
+  if ($("#insRender")) $("#insRender").onclick = () => run("pipeline", {facing: selClip.facing, action: selClip.action}, "Re-render queued");
+  if ($("#insProcess")) $("#insProcess").onclick = () => run("pipeline", {facing: selClip.facing, action: selClip.action, generate: false}, "Re-processing queued");
+  if (grid && selClip) runStage(byAction[selAction], selClip, form.stageMode, 8);
   if ($("#animWarnOnly")) $("#animWarnOnly").onchange = e => { form.warnOnly = e.target.checked; renderJob(); };
   if ($("#animFold")) $("#animFold").onclick = () => {
     if (form.foldedActions.size) form.foldedActions.clear(); else Object.keys(byAction).forEach(action => form.foldedActions.add(action));
@@ -2432,7 +2549,7 @@ function paneAnimations(j, st) {
   $$("[data-clip]").forEach(c => c.onclick = () => {
     const [f, a] = c.dataset.clip.split("|");
     if (!stageShown()) return showAnim(byAction[a][f]);                    // narrow pane: no stage, open the details
-    form.clipSel[a] = f; renderJob();
+    form.clipSel[a] = f; form.selAction = a; renderJob();
   });
   playFrames(8);
   $$("[data-timeline]").forEach(c => c.onclick = () => { const [f, a] = c.dataset.timeline.split("|"); showTimeline(byAction[a][f]); });
@@ -2526,6 +2643,35 @@ function qaFrameDetails(set) {
     }).join("")}</div></details>`;
 }
 
+// Column order of the clip grid: the front first, then round the character.
+const GRID_ORDER = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
+// The studio stage: the selected clip in one of four modes. Play loops it; Onion puts the frame before
+// under each frame; Turn steps the first frame of every facing round the character; Shadow puts the saved
+// floor shadow (NNN_shadow.png, made by Job tools > Shadows) under each frame. A view only.
+let stageTimer = 0;
+function runStage(group, a, mode, fps) {
+  clearInterval(stageTimer);
+  const main = $("#stMain"), under = $("#stUnder"), note = $("#stNote");
+  if (!main) return;
+  const frames = clipSet(a).frames || [], ring = GRID_ORDER.filter(f => group[f] && clipSet(group[f]).frames?.length);
+  const shadowOf = url => url.replace(/(\d+)\.png/, "$1_shadow.png");
+  let i = 0, noShadow = false;
+  under.classList.toggle("ghost", mode === "onion");
+  under.onerror = () => { noShadow = true; under.hidden = true; note.textContent = " · no shadows yet: make them in Job tools"; };
+  const show = () => {
+    if (mode === "turntable") { const f = ring[i % ring.length]; main.src = clipSet(group[f]).frames[0]; $("#stFacing").textContent = f; return; }
+    const n = i % frames.length;
+    main.src = frames[n];
+    if (mode === "onion") { under.hidden = false; under.src = frames[(n - 1 + frames.length) % frames.length]; }
+    else if (mode === "shadow" && !noShadow) { under.hidden = false; under.src = shadowOf(frames[n]); }
+  };
+  show();
+  stageTimer = setInterval(() => {
+    if (!main.isConnected) return clearInterval(stageTimer);
+    if (playPaused) return;
+    i++; show();
+  }, 1000 / (mode === "turntable" ? 3 : fps));
+}
 // The frame set a clip card shows: the first one with frames, else the 12-frame set.
 const clipSet = a => Object.values(a.sets).find(entry => entry.has_frames) || a.sets["12f"];
 // The selected clip of one action, playing big at whole-number zoom.
@@ -3359,11 +3505,30 @@ async function loadJob() {
 async function refreshAll() { await loadStatus(); await Promise.all([loadJobs(), loadJob(), loadQueue()]); }
 
 let latestJobRequest = 0, displayedJobRequest = 0;
+// The job list folds to a rail of thumbnails while a job is open, so the work gets the width. The pin
+// keeps the full list; the choice is remembered. Phones keep their own show/hide (appearance.js).
+let railPinned = (() => { try { return localStorage.getItem("sw.railPinned") === "1"; } catch { return false; } })();
+function syncRail() {
+  const rail = !!current && !railPinned, button = $("#railPin");
+  document.documentElement.dataset.rail = String(rail);
+  button.hidden = !current;
+  button.setAttribute("aria-pressed", String(railPinned));
+  button.title = rail ? "Show the full job list and keep it open" : "Fold the job list to a rail of thumbnails while a job is open";
+  button.setAttribute("aria-label", button.title);
+  button.innerHTML = rail ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Fold</span>';
+}
+$("#railPin").onclick = () => {
+  railPinned = !railPinned;
+  try { localStorage.setItem("sw.railPinned", railPinned ? "1" : "0"); } catch {}
+  syncRail();
+};
 function setHash() { if (current) history.pushState(null, "", `#${current.character}/${current.job_id}/${tab}`); }
 function fromHash() {
   const [c, j, t] = decodeURIComponent(location.hash.slice(1)).split("/");
   current = c && j ? {character: c, job_id: j} : null;
   tab = t || null; lastSig = "";
+  syncRail();
   const main = $("#main");
   if (current && main.dataset.job !== jobPath()) {
     delete main.dataset.job;
@@ -3401,11 +3566,13 @@ headerMenus.forEach(menu => {
 });
 document.addEventListener("click", event => {
   headerMenus.forEach(menu => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
+  const jobTools = $("#jobTools");
+  if (jobTools?.open && !jobTools.contains(event.target)) jobTools.open = false;
   if (compactStatus.matches && systemStatus.open && !systemStatus.contains(event.target)) systemStatus.open = false;
 });
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape" || $("dialog[open]")) return;
-  const openMenu = headerMenus.find(menu => menu.open);
+  const openMenu = headerMenus.find(menu => menu.open) || ($("#jobTools")?.open ? $("#jobTools") : null);
   if (openMenu) {
     openMenu.open = false;
     $("summary", openMenu).focus({preventScroll: true});
@@ -3625,7 +3792,7 @@ document.addEventListener("dragstart", e => { if (e.target.closest(".stage .pair
 // Keyboard shortcuts for review. Each one presses a control that is already on the page, so a key can
 // never do more than the button it stands for. Off while typing, while a dialog is open, and with Ctrl/Alt/Meta.
 const SHORTCUTS = [["A", "Approve what this step shows"], ["R", "Re-roll the selected view (or an anchor that is not approved yet)"],
-  ["← →", "Previous / next view or clip"], ["Space", "Pause or play the previews"],
+  ["← →", "Previous / next view or clip"], ["↑ ↓", "The same facing of the action above / below (clip grid)"], ["Space", "Pause or play the previews"],
   ["E", "Edit the timeline of the selected clip"], ["?", "Show this list"], ["Esc", "Close the open panel"]];
 const RING = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 function showShortcuts() {
@@ -3667,6 +3834,13 @@ document.addEventListener("keydown", event => {
       done = press($("#" + CSS.escape(id)));
       $("#" + CSS.escape(id))?.focus({preventScroll: true});
     }
+  } else if ((key === "ArrowUp" || key === "ArrowDown") && clip?.classList.contains("cell")) {
+    // the clip grid: the same facing of the action above or below (the nearest clip when that one is missing)
+    const [facing, action] = clip.dataset.clip.split("|"), rows = [...new Set(clips.map(c => c.dataset.clip.split("|")[1]))];
+    const next = rows[(rows.indexOf(action) + (key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length];
+    const id = (clips.find(c => c.dataset.clip === facing + "|" + next) || clips.find(c => c.dataset.clip.endsWith("|" + next))).id;
+    done = press($("#" + CSS.escape(id)));
+    $("#" + CSS.escape(id))?.focus({preventScroll: true});
   }
   if (done) event.preventDefault();
 });

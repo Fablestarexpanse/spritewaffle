@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Agent redraw works end to end (start, draw, undo, add colours, view, finish, to a sprite or tileset job) and the mascot draws the size cards; see the 2026-12-07 entries at the end. Open: the ship drawn by hand is cleaner but plainer than the concept (try a third detail pass, or 64 px+); a rough start keeps the concept's background; nothing takes a redraw into an EXISTING job (e.g. as a take or one tile of a set). Restart the server on :8766 to see the mascot cards.
+NEXT: (2026-12-07) Layout phase 1 of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A4 on the Animations tab: stage, action-by-facing grid, inspector, stage modes, Job tools menu, job list rail) and waits for Ronan to look; see the last entry. Not done from phase 1: the Facings tab keeps its compass layout, no Lit stage mode (no normal maps exist to test with), no Edit prompt in the inspector, and the dialog count is unchanged (27; Turntable and Shadows stay as full tools). Next after his word: phase 2 (A5, A6, A7, A9, A8) or the ship (B1). Unpushed commits on main; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
 
 # SpriteWaffle decisions log
 
@@ -814,3 +814,40 @@ the Animations tab shows 40 clip cards, each with its own preview and buttons; i
 functions. Main layout proposal: one stage plus an action-by-facing grid and an inspector instead of the
 card wall. Main feature proposal: a Directions step for props (top-down ship headings), which neither
 tool has. Five questions wait for Ronan; the first is layout first or the ship first.
+
+## 2026-12-07: Layout phase 1 (Animations: stage, grid, inspector; Job tools; rail)
+
+Built A1 to A4 of docs/PLAN_STUDIO_CLEANUP.md in index.html only (no server, API, MCP or CLI change: a view).
+
+- **Grid view (new default on Animations).** A row per action, a column per facing (S, SE, E, NE, N, NW, W, SW),
+  one cell per clip showing its first frame and a QA mark in the corner (round pass, diamond warning, square fail,
+  so it does not rest on colour). The selected clip plays on a stage at the left; a panel at the right holds
+  Edit timeline, Re-render clip, Re-process frames and Details (the old dialog, unchanged, with exports, earlier
+  clips, source frames, effect and motion library). Arrow keys: left/right as before, up/down move between actions.
+- **Stage modes.** Play, Onion (the frame before under each frame), Turn (first frame of every facing in a circle),
+  Shadow (the saved NNN_shadow.png under each frame; says so when none exist). All view only.
+- **Job tools menu.** Turntable, Align feet, Shadows, Lighting maps moved from a row of buttons into one menu.
+  Same ids and handlers.
+- **Cards view** keeps the old card wall, one click away; the choice is remembered (sw.animView).
+- **Rail.** While a job is open the job list folds to 60 px of thumbnails; the arrow at its top pins the full
+  list open (sw.railPinned). Phones keep their own show/hide.
+
+Measured in the browser at 1280 x 800 on human/body1_vest_cloak (40 clips, 5 actions, 8 facings):
+
+| | before | after |
+|---|---|---|
+| Job list width | 427 px | 60 px (rail) |
+| Work area width | 853 px | 1221 px |
+| Animations tab height | 5,338 px (card wall, same window) | 752 px (fits one screen) |
+| Clicks to re-render one clip | 2 (Details, Re-render) | 2 (cell, Re-render); 1 if it is selected |
+
+Checked: light and midnight themes, 375 px wide (the grid scrolls inside itself, the page does not), deep link
+`#human/body1_vest_cloak/animations` still opens the tab, Shadow mode on a scratch copy with shadows made by the CLI.
+
+Two bugs found by looking, both fixed: the inspector as an `<aside>` was taken by the job list's `aside` CSS
+(it is a `div role=region` now, and a test refuses the aside); the stage grew to 8x after a mode switch because
+the box's grid row was auto (now a fixed track).
+
+Not done, on purpose or for lack of data: the Facings tab is unchanged (it already has a stage and a compass);
+no Lit mode (no job has normal maps to test against); no Edit prompt in the inspector; dialog functions still 27.
+Waits for Ronan before phase 2.
