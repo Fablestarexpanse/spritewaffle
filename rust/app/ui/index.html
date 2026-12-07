@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpriteWaffle</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --app: #151517; --panel: #1e1e21; --raised: #28282d; --hover: #303036; --line: #37373e; --line-soft: #2a2a30;
+    --text: #ededf1; --muted: #a6a6b1; --faint: #7d7d89;
+    --gold: #ffcb42; --gold-ink: #22102e; --plum: #1c1026; --plum-line: #3a2550;
+    --ok: #73d997; --warn: #ffd077; --bad: #ff938b; --run: #92c7ff;
+    --r1: 3px; --r2: 5px; --r3: 8px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+    --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --num: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    --check: repeating-conic-gradient(#2c2c31 0 25%, #232327 0 50%) 0 0 / 16px 16px;
+  }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #45454e transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--app); color: var(--text); font: 13px/1.4 var(--ui); overflow: hidden; user-select: none; }
+  ::selection { background: var(--gold); color: var(--gold-ink); }
+  button, input { font: inherit; color: inherit; }
+  button { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r2); padding: 4px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--hover); }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight: 650; }
+  button.primary:hover { background: #ffd866; }
+  button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+  input { background: var(--app); border: 1px solid var(--line); border-radius: var(--r2); padding: 4px 8px; caret-color: var(--gold); user-select: text; }
+  .num { font-family: var(--num); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); } .faint { color: var(--faint); } .sp { flex: 1; }
+  .sel { user-select: text; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  svg.i.s { width: 14px; height: 14px; }
+  kbd { font: 11px var(--num); background: var(--app); border: 1px solid var(--line); border-radius: var(--r1); padding: 0 4px; color: var(--muted); }
+
+  .win { height: 100%; display: grid; grid-template-rows: 36px minmax(0, 1fr) 24px; }
+  .top { display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s3); background: var(--plum); border-bottom: 1px solid var(--plum-line); }
+  .mark { width: 18px; height: 18px; border-radius: 4px; background: conic-gradient(var(--gold) 0 25%, #e0a92a 0 50%, var(--gold) 0 75%, #e0a92a 0); box-shadow: inset 0 0 0 2px var(--plum); outline: 1.5px solid var(--gold); }
+  .top b { color: #eadff3; }
+  .cmd { margin: 0 auto; display: flex; align-items: center; gap: var(--s2); width: min(44vw, 440px); background: #140b1c; border: 1px solid var(--plum-line); border-radius: var(--r2); padding: 3px 8px; color: #b9a9c9; cursor: text; }
+  .cmd span { flex: 1; text-align: left; }
+  .body { display: grid; grid-template-columns: 68px minmax(0, 1fr); min-height: 0; }
+  .rail { background: var(--plum); border-right: 1px solid var(--plum-line); display: flex; flex-direction: column; padding: var(--s2) 0; gap: 2px; }
+  .rail button { background: none; border: 0; border-radius: 0; display: grid; justify-items: center; gap: 2px; padding: 7px 0; color: #b9a9c9; font-size: 11px; }
+  .rail button:hover:not(:disabled) { color: #fff; background: #26163480; }
+  .rail button[aria-current="page"] { color: var(--gold); background: #2a1a39; }
+  .rail .grow { flex: 1; }
+  .status { display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s3); background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); margin-right: 5px; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); border-radius: 1px; }
+  .screen { display: none; min-height: 0; min-width: 0; } .screen.on { display: grid; }
+  .bar { display: flex; align-items: center; gap: var(--s2); padding: 6px var(--s3); border-bottom: 1px solid var(--line); background: var(--panel); min-height: 40px; }
+  .bar h1 { font-size: 15px; font-weight: 650; margin: 0 var(--s2) 0 0; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .chip.ok { color: var(--ok); border-color: #2f5b40; } .chip.warn { color: var(--warn); border-color: #6a5628; } .chip.bad { color: var(--bad); border-color: #6b3531; }
+  .thumb { background: var(--check); border-radius: var(--r1); display: grid; place-items: center; overflow: hidden; }
+
+  #start { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1px; background: var(--line); }
+  #start .col { background: var(--app); padding: var(--s5) 32px; overflow: auto; }
+  #start h1 { font-size: 22px; font-weight: 650; margin: 0 0 2px; letter-spacing: -0.01em; }
+  #start h2 { font-size: 12px; color: var(--muted); font-weight: 650; margin: var(--s5) 0 var(--s2); }
+  .check { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--s2); padding: 7px 0; border-bottom: 1px solid var(--line-soft); align-items: start; }
+  .check b { font-weight: 600; } .check .i { margin-top: 1px; color: var(--ok); } .check.bad .i { color: var(--bad); } .check.wait .i { color: var(--faint); }
+  .next { color: var(--muted); max-width: 62ch; margin: 0 0 var(--s2); }
+
+  #library { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) 300px; }
+  #library .bar { grid-column: 1 / -1; }
+  #library .main { overflow: auto; padding: var(--s3) var(--s4) var(--s5); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s3); }
+  .tile { border: 1px solid var(--line-soft); border-radius: var(--r3); background: var(--panel); padding: 6px; text-align: left; display: grid; gap: 4px; }
+  .tile:hover { border-color: #55555f; } .tile[aria-pressed="true"] { border-color: var(--gold); }
+  .tile .thumb { height: 118px; } .tile img { max-height: 108px; max-width: 100%; }
+  .tile b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile span { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .steps { display: flex; gap: 3px; } .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); } .steps i.d { background: var(--ok); } .steps i.c { background: var(--gold); }
+  .insp { border-left: 1px solid var(--line); background: var(--panel); padding: var(--s3); overflow: auto; }
+  .big { height: 220px; margin-bottom: var(--s3); } .big img { max-height: 200px; max-width: 100%; }
+  dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px var(--s3); margin: var(--s3) 0; } dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; }
+  .empty { padding: 48px 0; text-align: center; color: var(--muted); }
+
+  #comfy { grid-template-rows: auto minmax(0, 1fr); }
+  #comfy iframe { border: 0; width: 100%; height: 100%; background: #1b1b1b; }
+  #comfy .off { display: grid; place-content: center; gap: var(--s3); text-align: center; color: var(--muted); max-width: 60ch; margin: auto; }
+
+  .veil { position: fixed; inset: 0; background: #0008; display: none; place-items: start center; padding-top: 12vh; z-index: 20; }
+  .veil.on { display: grid; }
+  .palette { width: min(560px, 92vw); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r3); box-shadow: 0 24px 60px #000b; overflow: hidden; }
+  .palette input { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 14px; font-size: 15px; background: transparent; }
+  .palette input:focus-visible { outline: 0; }
+  #cmdList { max-height: 50vh; overflow: auto; }
+  .palette [role="option"] { display: flex; gap: var(--s2); padding: 7px 14px; align-items: center; cursor: pointer; }
+  .palette [role="option"][aria-selected="true"] { background: var(--raised); }
+  .palette small { color: var(--faint); width: 62px; }
+</style></head>
+<body>
+<div class="win">
+  <header class="top">
+    <span class="mark" aria-hidden="true"></span><b>SpriteWaffle</b>
+    <button class="cmd" id="cmdOpen" title="Jump to a place or a job"><span data-i="zoom" class="s"></span><span>Search places and jobs</span><kbd>Ctrl K</kbd></button>
+    <span class="faint num" id="ver"></span>
+  </header>
+  <div class="body">
+    <nav class="rail" aria-label="Places">
+      <button data-go="start" aria-current="page"><span data-i="home"></span>Start</button>
+      <button data-go="library"><span data-i="library"></span>Library</button>
+      <button disabled title="Not built yet"><span data-i="plus"></span>New</button>
+      <button disabled title="Not built yet"><span data-i="film"></span>Job</button>
+      <button disabled title="Not built yet"><span data-i="pencil"></span>Draw</button>
+      <button data-go="comfy"><span data-i="graph"></span>ComfyUI</button>
+      <button disabled title="Not built yet"><span data-i="tiles"></span>Tiles</button>
+      <span class="grow"></span>
+      <button disabled title="Not built yet"><span data-i="queue"></span>Queue</button>
+      <button disabled title="Not built yet"><span data-i="settings"></span>Settings</button>
+    </nav>
+
+    <section class="screen on" id="start" aria-label="Start">
+      <div class="col">
+        <h1>SpriteWaffle</h1>
+        <p class="muted" style="margin:0" id="lead">Looking at this machine…</p>
+        <h2>What works in this build</h2>
+        <p class="next">This window reads your jobs folder and talks to ComfyUI. It changes nothing on disk. Making and editing sprites is still done in the browser app until each screen is rebuilt here.</p>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="primary" data-go="library">Open the library</button><button data-go="comfy">Open ComfyUI</button></div>
+      </div>
+      <div class="col">
+        <h2 style="margin-top:0">This machine</h2>
+        <div id="checks" aria-live="polite"></div>
+        <div style="margin-top:16px"><button id="recheck">Check again</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="library" aria-label="Library">
+      <div class="bar"><h1>Library</h1><span class="muted" id="libCount"></span><span class="sp"></span><input id="libSearch" placeholder="Search names" style="width:200px" aria-label="Search the library"><button id="libReload">Reload</button></div>
+      <div class="main"><div class="tiles" id="tiles"></div></div>
+      <aside class="insp" aria-label="Selected asset" id="libInsp"></aside>
+    </section>
+
+    <section class="screen" id="comfy" aria-label="ComfyUI">
+      <div class="bar"><h1>ComfyUI</h1><span id="comfyChip" class="chip">checking</span><span class="muted">ComfyUI's own page. SpriteWaffle did not start it and will not stop it.</span><span class="sp"></span><button id="comfyReload">Reload</button></div>
+      <div id="comfyBody" style="min-height:0;display:grid"></div>
+    </section>
+  </div>
+  <footer class="status"><span id="stComfy"><span class="dot"></span>ComfyUI: checking</span><span id="stJobs"></span><span class="sp"></span><span class="faint sel" id="stHome"></span></footer>
+</div>
+<div class="veil" id="veil"><div class="palette" role="dialog" aria-label="Search"><input id="cmdIn" placeholder="Type a place or a job" aria-label="Search"><div id="cmdList" role="listbox"></div></div></div>
+
+<script>
+const I = {
+  home: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z", library: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  plus: "M12 5v14M5 12h14", pencil: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", tiles: "M3 9l9-5 9 5-9 5zM3 14l9 5 9-5", queue: "M5 6h14M5 12h14M5 18h9",
+  settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", film: "M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4",
+  graph: "M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h2a2 2 0 0 1 2 2v5", zoom: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  ok: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6", no: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6", wait: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+};
+const icon = (n, s = "") => `<svg class="i ${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+$$("[data-i]").forEach(e => e.outerHTML = icon(e.dataset.i, e.className));
+const invoke = window.__TAURI__.core.invoke;
+
+let M = null, ASSETS = [], picked = null;
+const pictures = new Map();
+
+function go(name) {
+  $$(".screen").forEach(s => s.classList.toggle("on", s.id === name));
+  $$(".rail [data-go]").forEach(b => b.dataset.go === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $("#veil").classList.remove("on");
+  if (name === "comfy") showComfy(false);
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
+
+/* ---- this machine ---- */
+const check = (state, title, detail, chip) => `<div class="check ${state}">${icon(state === "bad" ? "no" : state === "wait" ? "wait" : "ok")}<span><b>${esc(title)}</b><br><span class="muted sel">${esc(detail)}</span></span><span class="chip ${state === "bad" ? "bad" : state === "wait" ? "" : "ok"}">${esc(chip)}</span></div>`;
+async function loadMachine() {
+  $("#checks").innerHTML = check("wait", "ComfyUI", "Asking it…", "checking") + check("wait", "Jobs folder", "Looking…", "checking");
+  M = await invoke("machine");
+  const c = M.comfy;
+  $("#checks").innerHTML =
+    check(c.ok ? "ok" : "bad", "ComfyUI", `${c.url}. ${c.detail}${c.ok ? " SpriteWaffle did not start it and will not stop it." : " Start ComfyUI, then check again. Everything that does not generate still works."}`, c.ok ? `attached · ${c.version}` : "not reachable") +
+    check(M.jobs_found ? "ok" : "bad", "Jobs folder", M.jobs_found ? `${M.jobs_path}. Existing jobs open as they are.` : `${M.jobs_path} does not exist. Set SPRITEWAFFLE_HOME or SPRITEWAFFLE_JOBS to where your jobs are.`, M.jobs_found ? `${M.jobs} jobs` : "missing");
+  $("#lead").textContent = c.ok && M.jobs_found ? "Everything this build needs is here." : "Something needs a look; see the list on the right.";
+  $("#stComfy").innerHTML = `<span class="dot ${c.ok ? "ok" : "bad"}"></span>ComfyUI ${c.ok ? esc(c.version) + " · attached at " + esc(c.url.replace("http://", "")) : "not reachable"}`;
+  $("#stJobs").textContent = M.jobs_found ? `${M.jobs} jobs` : "no jobs folder";
+  $("#stHome").textContent = M.home; $("#ver").textContent = M.version;
+  $("#comfyChip").className = "chip " + (c.ok ? "ok" : "bad"); $("#comfyChip").textContent = c.ok ? `attached · ${c.url.replace("http://", "")}` : "not reachable";
+}
+$("#recheck").onclick = loadMachine;
+
+/* ---- library ---- */
+const STEPS = a => [a.anchor === "approved", a.facings === "approved", a.clips > 0 && a.to_check === 0, a.exported];
+const next = a => a.problem ? a.problem : a.anchor !== "approved" ? `anchor: ${a.anchor}` : a.facings !== "approved" ? `facings: ${a.facings}` : !a.clips ? "no clips yet" : a.to_check ? `${a.to_check} clips to check` : a.exported ? "exported" : "not exported";
+const steps = a => { const d = STEPS(a), cur = d.indexOf(false); return `<span class="steps">${d.map((v, i) => `<i class="${v ? "d" : i === cur ? "c" : ""}"></i>`).join("")}</span>`; };
+const key = a => a.character + "/" + a.job_id;
+async function pictureOf(a) {
+  if (!a.has_picture) return null;
+  if (!pictures.has(key(a))) pictures.set(key(a), invoke("picture", {character: a.character, jobId: a.job_id}).then(b => URL.createObjectURL(new Blob([b], {type: "image/png"}))).catch(() => null));
+  return pictures.get(key(a));
+}
+function drawTiles() {
+  const q = $("#libSearch").value.trim().toLowerCase();
+  const shown = ASSETS.filter(a => key(a).toLowerCase().includes(q));
+  $("#libCount").textContent = q ? `${shown.length} of ${ASSETS.length}` : `${ASSETS.length} jobs`;
+  $("#tiles").innerHTML = shown.map(a => `<button class="tile" data-key="${esc(key(a))}" aria-pressed="${key(a) === picked}"><span class="thumb"></span><b>${esc(a.character)} · ${esc(a.job_id)}</b><span>${esc(a.kind)} · ${esc(next(a))}</span>${steps(a)}</button>`).join("")
+    || `<div class="empty" style="grid-column:1/-1">${ASSETS.length ? "No job has that in its name." : "No jobs yet. Make one in the browser app; it will show here."}</div>`;
+  shown.forEach(async a => { const url = await pictureOf(a); const t = $(`.tile[data-key="${CSS.escape(key(a))}"] .thumb`); if (t) t.innerHTML = url ? `<img src="${url}" alt="">` : `<span class="faint">no picture</span>`; });
+}
+async function pick(k) {
+  picked = k; $$(".tile").forEach(t => t.setAttribute("aria-pressed", t.dataset.key === k));
+  const a = ASSETS.find(x => key(x) === k);
+  if (!a) { $("#libInsp").innerHTML = `<p class="muted">Pick a job to see where it stands.</p>`; return; }
+  const url = await pictureOf(a);
+  $("#libInsp").innerHTML = `<div class="thumb big">${url ? `<img src="${url}" alt="">` : `<span class="faint">no picture</span>`}</div><b style="font-size:15px" class="sel">${esc(a.character)} · ${esc(a.job_id)}</b>
+    <div class="muted" style="margin:2px 0 8px">${esc(a.kind)}</div>${steps(a)}
+    <dl class="kv"><dt>Anchor</dt><dd>${esc(a.anchor)}</dd><dt>Facings</dt><dd>${esc(a.facings)}</dd><dt>Clips</dt><dd class="num">${a.clips}${a.to_check ? ` · ${a.to_check} to check` : ""}</dd><dt>Export</dt><dd>${a.exported ? "done" : "not yet"}</dd></dl>
+    ${a.problem ? `<p class="chip bad" style="white-space:normal;border-radius:var(--r2)">${esc(a.problem)}</p>` : ""}
+    <p class="faint">Opening and editing a job is not built in this window yet.</p>`;
+}
+async function loadLibrary() { ASSETS = await invoke("library"); if (!ASSETS.some(a => key(a) === picked)) picked = ASSETS[0] ? key(ASSETS[0]) : null; drawTiles(); pick(picked); }
+$("#tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) pick(t.dataset.key); });
+$("#libSearch").oninput = drawTiles; $("#libReload").onclick = () => { pictures.clear(); loadLibrary(); loadMachine(); };
+
+/* ---- ComfyUI, inside the window ---- */
+function showComfy(force) {
+  const body = $("#comfyBody"), c = M && M.comfy;
+  if (!c) return;
+  if (!c.ok) { body.innerHTML = `<div class="off"><b style="color:var(--text);font-size:15px">ComfyUI is not reachable at ${esc(c.url)}</b><span>${esc(c.detail)} Start it the way you usually do, then check again. SpriteWaffle will attach to it; it does not start or stop ComfyUI.</span><div><button class="primary" id="comfyAgain">Check again</button></div></div>`; $("#comfyAgain").onclick = async () => { await loadMachine(); showComfy(true); }; return; }
+  if (force || !$("iframe", body)) body.innerHTML = `<iframe src="${esc(c.url)}" title="ComfyUI"></iframe>`;
+}
+$("#comfyReload").onclick = async () => { await loadMachine(); showComfy(true); };
+
+/* ---- search ---- */
+function fillCmd(q = "") {
+  const all = [["Place", "Start", () => go("start")], ["Place", "Library", () => go("library")], ["Place", "ComfyUI", () => go("comfy")],
+    ...ASSETS.map(a => ["Job", `${a.character} · ${a.job_id}`, () => { go("library"); $("#libSearch").value = ""; drawTiles(); pick(key(a)); }])];
+  fillCmd.hits = all.filter(c => c[1].toLowerCase().includes(q.trim().toLowerCase())); fillCmd.at = 0; drawCmd();
+}
+function drawCmd() { $("#cmdList").innerHTML = fillCmd.hits.map((c, i) => `<div role="option" aria-selected="${i === fillCmd.at}" data-n="${i}"><small>${c[0]}</small><span>${esc(c[1])}</span></div>`).join("") || `<div role="option" class="muted">Nothing matches. Try part of a job's name.</div>`; $("#cmdList [aria-selected=true]")?.scrollIntoView({block: "nearest"}); }
+function openCmd() { $("#veil").classList.add("on"); $("#cmdIn").value = ""; fillCmd(); $("#cmdIn").focus(); }
+$("#cmdOpen").onclick = openCmd; $("#cmdIn").oninput = e => fillCmd(e.target.value);
+$("#veil").addEventListener("click", e => { const o = e.target.closest("[data-n]"); if (o) fillCmd.hits[+o.dataset.n][2](); else if (e.target.id === "veil") $("#veil").classList.remove("on"); });
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); return openCmd(); }
+  if (!$("#veil").classList.contains("on")) return;
+  if (e.key === "Escape") $("#veil").classList.remove("on");
+  if (e.key === "Enter") fillCmd.hits[fillCmd.at]?.[2]();
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = fillCmd.hits.length; if (n) { fillCmd.at = (fillCmd.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; drawCmd(); } }
+});
+document.addEventListener("contextmenu", e => { if (!e.target.closest("input, .sel")) e.preventDefault(); });
+
+loadMachine().then(loadLibrary);
+</script>
+</body></html>
