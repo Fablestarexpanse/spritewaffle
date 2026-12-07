@@ -792,3 +792,14 @@ much closer to the concept than the 48 x 54 two-pass ship (name plate, two vents
 all there); still cleaner and more regular than the concept, and the engines are squatter. What made the
 difference: rect/line ops for structure instead of typed rows, a detail pass that is only details, and a
 last pass that breaks the mirror (shade on one side). Left as "still drawing" for Ronan to judge.
+
+## 2026-12-07 Compared with Game Asset Studio
+
+Ronan pointed at https://github.com/JaySpiffy/GameAssetStudio as "basically what we built" and asked for a
+comparison like the PixelLab plan. Written as docs/COMPARE_GAMEASSETSTUDIO.md from its code at 39879d6
+(read, not installed or run). Nothing built. Main points: it is a set of studios, not a pipeline, in
+Docker, on Qwen-Image + Wan 2.2 with H3 optional; it has UI kits, audio, bone rigs, pose control, masked
+inpaint, a scene assembler and 126 MCP tools; agents can approve there, and it has automatic QA grades,
+both against our rules. Neither tool does top-down vehicle directions. Its README says the H3 licence
+excludes the EU, UK, US and South Korea without MiniMax's permission: not checked against the licence,
+raised to Ronan as question 1. The top-down ship directions work stays on hold at Ronan's word.
