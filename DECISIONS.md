@@ -959,3 +959,10 @@ is named; an effect or tileset job; a missing profile when no size and colours a
 give them). Not done: no agent was run on it here, so no real redraw of a real anchor has been judged;
 the test drawing was the rough shrink plus one line. Using a redraw as the anchor does not touch facings
 or clips already made from the old anchor.
+
+## 2026-12-07 Status poll no longer fails while ComfyUI is busy
+
+Seen right after restarting the server: ComfyUI accepted the connection and did not answer within the
+3 s limit, the read raised TimeoutError (not ComfyError), and every `/api/status` poll returned 500.
+The status route now treats any OSError there as "running but did not answer; it may be busy" and
+returns 200 with `comfy.ok` false. Only the status route changed; other ComfyUI calls raise as before.

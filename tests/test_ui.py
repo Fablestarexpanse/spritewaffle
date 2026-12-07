@@ -480,3 +480,14 @@ def test_anchor_tab_offers_an_agent_pixel_redraw(client):
     assert 'value="${j.profile_sprite?.height || 32}"' in pane and "data-ar-size" in pane          # the size is chosen up front
     assert pane.index("Choose the height of the drawing first") < pane.index('jobPath() + "/anchor_redraw"')
     assert client[0].get("/api/jobs/hero/j1").json()["profile_sprite"] == {"height": 48, "colours": 16}
+
+
+def test_status_survives_a_comfyui_that_does_not_answer(client, monkeypatch):
+    """2026-12-07: a busy ComfyUI accepted the connection and said nothing; every status poll was a 500."""
+    from spritewaffle.comfy.client import ComfyClient
+
+    def silent(self):
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(ComfyClient, "system_stats", silent)
+    reply = client[0].get("/api/status")
+    assert reply.status_code == 200 and reply.json()["comfy"]["ok"] is False and "did not answer" in reply.json()["comfy"]["detail"]

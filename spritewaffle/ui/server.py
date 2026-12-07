@@ -258,6 +258,8 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 c.update(ok=True, detail=f"ComfyUI {info.get('system', {}).get('comfyui_version', '?')}")
             except ComfyError as e:
                 c.update(ok=False, detail=str(e))
+            except OSError:                              # connected but silent (busy loading a model): not a 500
+                c.update(ok=False, detail="ComfyUI is running but did not answer within 3 seconds; it may be busy.")
             c["t"] = time.time()
         tasks = queue.list()
         counts = {s: sum(t["status"] == s for t in tasks) for s in ("queued", "running", "failed")}
