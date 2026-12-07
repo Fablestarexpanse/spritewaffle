@@ -10,6 +10,7 @@ The app ships these supplied files under `spritewaffle/ui/static/brand/`.
 | --- | --- | --- |
 | `app-icon-64.png`, `app-icon-128.png` | `02_App_Icons/app_icon_64x64.png`, `02_App_Icons/app_icon_128x128.png` | Header icon with a high-density variant |
 | `badge.png` | `01_Logos/primary_badge_512_transparent.png` | About dialog |
+| `mascot.png` | cut out of the approved anchor of the job `mascot/m1` (made on ComfyUI with `badge.png` as the style reference) | size cards: pixelized to each sprite height by `core/size_preview.py` |
 | `horizontal-logo.png` | `01_Logos/horizontal_logo_650x220_transparent.png` | Welcome screen and README |
 | `favicon.ico` | `02_App_Icons/favicon.ico` | Browser tab |
 | `SpriteWaffle.ico` | `02_App_Icons/SpriteWaffle_windows.ico` | Windows shortcut and future installer icon |

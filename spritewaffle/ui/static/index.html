@@ -3683,8 +3683,29 @@ async function showRedraws() {
       <h3 style="margin:0 0 4px">${esc(m.name)} <span class="muted" style="font-weight:400">${m.width} × ${m.height} px · ${m.palette.length} colours · ${m.status === "finished" ? "finished" : `still drawing, ${m.passes} pass${m.passes === 1 ? "" : "es"}`}</span></h3>
       <img class="pix" src="/api/redraws/${esc(m.name)}/view.png?t=${stamp}" alt="Concept on the left, the redraw enlarged, then at true size" style="max-width:100%">
       <div class="row"><a class="button-link" href="/api/redraws/${esc(m.name)}/canvas.png" download="${esc(m.name)}.png">Download PNG</a>
-        <span class="muted">${esc(m.source)}</span></div></section>`).join("")
+        ${m.job ? `<a class="button-link" href="#${esc(m.job)}" data-rdopen>Open job ${esc(m.job)}</a>` : ""}
+        <button data-rdjob="${esc(m.name)}" data-kind="sprite" title="A new job with this drawing as its anchor, waiting for your approval">Make a sprite job…</button>
+        <button data-rdjob="${esc(m.name)}" data-kind="tileset" data-size="${Math.min(m.width, m.height)}" title="A new tileset job with this drawing as its tile sheet">Make a tileset…</button></div>
+      <p class="muted" style="margin:4px 0 0;overflow-wrap:anywhere">From ${esc(m.source)}</p></section>`).join("")
     : `<p class="muted" style="max-width:70ch">No redraws yet. An agent makes one with the <code>redraw</code> tool: it is given a piece of concept art, a size and a palette, and places the pixels itself. Each one shows here beside its concept.</p>`;
+  $$("[data-rdopen]", d).forEach(a => a.onclick = () => d.close());
+  $$("[data-rdjob]", d).forEach(b => b.onclick = async () => {
+    const kind = b.dataset.kind, character = prompt(kind === "tileset" ? "Name for the new tileset:" : "Name for the new sprite job:", b.dataset.rdjob);
+    if (!character) return;
+    const body = {character: character.trim(), kind};
+    if (kind === "tileset") {
+      const tile = +prompt("Tile size in pixels (the drawing is cut into square tiles of this size):", b.dataset.size);
+      if (!tile) return;
+      body.tile = tile;
+    }
+    if (proj && proj !== "*") body.project = proj;
+    try {
+      const made = await api(`/api/redraws/${encodeURIComponent(b.dataset.rdjob)}/job`, body);
+      toast(`Made ${made.character}/${made.job_id}`);
+      d.close();
+      location.hash = `${made.character}/${made.job_id}`;
+    } catch (err) { /* api() already announced it */ }
+  });
 }
 $("#btnRedraws").onclick = showRedraws;
 $("#btnCleanup").onclick = showCleanup;

@@ -119,3 +119,64 @@ def test_http_cli_and_mcp(tmp_path, monkeypatch, capsys):
     assert redraw.read("agent", tmp_path)["rows"][0] == "01210..."
     picture = call("redraw_view", name="agent")
     assert "ImageContent" in repr(picture)
+    call("redraw", action="add_colours", name="agent", add=["#ff0000"])
+    call("redraw", action="draw", name="agent", ops=[{"op": "set", "x": 7, "y": 7, "c": 3}])
+    call("redraw", action="undo", name="agent")
+    call("redraw", action="to_job", name="agent", character="drawn", job_id="a1")
+    assert (tmp_path / "drawn" / "a1" / "01_anchor" / "anchor.png").exists()
+    with TestClient(create_app(tmp_path, worker=False)) as client:
+        assert client.post("/api/redraws/agent/undo").status_code == 400            # finished by to_job
+        made = client.post("/api/redraws/web/job", json={"character": "tiles", "kind": "tileset", "tile": 8})
+        assert made.json()["kind"] == "tileset" and client.get("/api/jobs/tiles/" + made.json()["job_id"]).status_code == 200
+        assert client.post("/api/redraws/web/job", json={"character": "x", "kind": "tileset", "tile": 3}).status_code == 400
+    assert cli.main(["redraw", "job", "term", "termjob", "--asset-type", "prop"]) == 0
+
+
+def test_undo_and_more_colours(tmp_path):
+    redraw.start(_concept(tmp_path), "u", 8, 8, palette=PALETTE, base=tmp_path)
+    with pytest.raises(ValueError, match="nothing to undo"):
+        redraw.undo("u", tmp_path)
+    redraw.draw("u", [{"op": "rect", "x": 0, "y": 0, "w": 8, "h": 8, "c": 1}], tmp_path)
+    redraw.draw("u", [{"op": "clear"}], tmp_path)
+    info = redraw.undo("u", tmp_path)
+    assert info["filled"] == 64 and info["passes"] == 1
+    assert redraw.undo("u", tmp_path)["filled"] == 0
+
+    info = redraw.add_colours("u", ["#2A7FD4", "#808090"], tmp_path)          # the second is already there
+    assert info["palette"] == [*PALETTE, "#2a7fd4"] and info["palette_key"]["3"] == "#2a7fd4"
+    assert redraw.draw("u", [{"op": "set", "x": 0, "y": 0, "c": 3}], tmp_path)["rows"][0][0] == "3"
+    for colours, match in [(["#808090"], "already"), (["blue"], "hex"), ([f"#0000{i:02x}" for i in range(40)], "at most")]:
+        with pytest.raises(ValueError, match=match):
+            redraw.add_colours("u", colours, tmp_path)
+
+
+def test_a_redraw_becomes_a_sprite_job_or_a_tileset(tmp_path):
+    from spritewaffle.core import tileset
+    from spritewaffle.core.job import Job
+    concept = _concept(tmp_path)
+    redraw.start(concept, "ship", 8, 12, palette=PALETTE, base=tmp_path)
+    redraw.draw("ship", [{"op": "rect", "x": 2, "y": 1, "w": 4, "h": 10, "c": 1}], tmp_path)
+    made = redraw.to_job("ship", "scout", "sprite", asset_type="prop", project="Space", base=tmp_path)
+    job = Job(tmp_path / "scout" / made["job_id"])
+    meta = job.read_meta()
+    assert meta["stages"]["anchor"]["status"] == "review"                                     # waits for a person
+    anchor = np.array(Image.open(job.root / "01_anchor" / "anchor.png"))
+    assert anchor.shape == (2048, 2048, 3) and tuple(anchor[0, 0]) == (0, 255, 0)
+    figure = (anchor != (0, 255, 0)).any(-1)
+    ys, xs = np.nonzero(figure)
+    assert (ys.max() - ys.min() + 1, xs.max() - xs.min() + 1) == (10 * 92, 4 * 92)            # whole-step enlargement
+    assert len(np.unique(anchor[figure], axis=0)) == 1                                        # no blended pixels
+    read = redraw.read("ship", tmp_path)
+    assert read["job"] == f"scout/{made['job_id']}" and read["status"] == "finished"
+
+    redraw.start(concept, "floor", 16, 8, palette=PALETTE, base=tmp_path)
+    redraw.draw("floor", [{"op": "rect", "x": 0, "y": 0, "w": 16, "h": 8, "c": 2}], tmp_path)
+    made = redraw.to_job("floor", "deck", "tileset", base=tmp_path)
+    sheet = tileset.inspect(Job(tmp_path / "deck" / made["job_id"]))["tileset"]
+    assert (sheet["grid"]["columns"], sheet["grid"]["rows"], sheet["grid"]["tile_width"]) == (2, 1, 8)
+
+    for args, match in [(dict(kind="poster"), "kind"), (dict(asset_type="effect"), "asset_type"), (dict(character="_x"), "plain"),
+                        (dict(kind="tileset", tile=5), "does not divide"), (dict(job_id=made["job_id"], character="deck"), "already exists")]:
+        with pytest.raises(ValueError, match=match):
+            redraw.to_job("floor", **({"character": "new"} | args), base=tmp_path)
+    assert not (tmp_path / "new").exists()                                                    # a refusal makes no job

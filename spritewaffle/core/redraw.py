@@ -24,6 +24,8 @@ from ..pixel.color import hex_to_rgb, srgb_to_oklab
 MAX_SIDE = 256                       # canvas px; a redraw is a sprite or a tile, not a scene
 MAX_COLOURS = 36                     # one character per colour in a row: 0-9 then a-z
 MAX_OPS = 2000
+MAX_UNDO = 20                        # earlier canvases kept per redraw
+ANCHOR = 2048                        # a sprite job's anchor canvas (rule 3: exact #00FF00 behind it)
 DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 CLEAR = "."
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
@@ -214,7 +216,48 @@ def draw(name: str, ops: list, base=None) -> dict:
             _apply(canvas, op, meta["palette"])
         except ValueError as error:
             raise ValueError(f"op {number}: {error}") from error
+    history = folder / "history"
+    history.mkdir(exist_ok=True)
+    (history / f"{meta['passes']:04d}.png").write_bytes((folder / "canvas.png").read_bytes())   # for undo
+    for old in sorted(history.glob("*.png"))[:-MAX_UNDO]:
+        old.unlink()
     meta["passes"] += 1
+    _save(folder, meta, canvas)
+    return _info(meta, canvas)
+
+
+def undo(name: str, base=None) -> dict:
+    """Take back the last draw call (up to MAX_UNDO of them, newest first)."""
+    folder, meta, _ = _load(name, base)
+    if meta["status"] == "finished":
+        raise ValueError("this redraw is finished; start a new one to draw again")
+    kept = sorted((folder / "history").glob("*.png"))
+    if not kept:
+        raise ValueError("nothing to undo")
+    with Image.open(kept[-1]) as image:
+        canvas = np.array(image.convert("RGBA"))
+    kept[-1].unlink()
+    meta["passes"] -= 1
+    _save(folder, meta, canvas)
+    return _info(meta, canvas)
+
+
+def add_colours(name: str, colours: list, base=None) -> dict:
+    """Add colours to the end of the palette (existing indexes keep their meaning). A fitted palette is
+    weighted by area, so a small accent such as a blue cockpit can be missing from it."""
+    folder, meta, canvas = _load(name, base)
+    if meta["status"] == "finished":
+        raise ValueError("this redraw is finished; start a new one to draw again")
+    try:
+        new = ["#%02x%02x%02x" % tuple(hex_to_rgb(h)) for h in colours]
+    except (ValueError, TypeError, AttributeError, IndexError) as error:
+        raise ValueError("colours: a list of hex strings like #2a7fd4") from error
+    new = [h for i, h in enumerate(new) if h not in meta["palette"] and h not in new[:i]]
+    if not new:
+        raise ValueError("those colours are already in the palette")
+    if len(meta["palette"]) + len(new) > MAX_COLOURS:
+        raise ValueError(f"the palette can hold at most {MAX_COLOURS} colours")
+    meta["palette"] += new
     _save(folder, meta, canvas)
     return _info(meta, canvas)
 
@@ -275,6 +318,58 @@ def finish(name: str, out=None, base=None) -> dict:
     meta["status"] = "finished"
     _save(folder, meta, canvas)
     return {**_info(meta, canvas), "files": [str(f) for f in files]}
+
+
+def to_job(name: str, character: str, kind: str = "sprite", *, asset_type: str = "prop", job_id: str | None = None,
+           tile: int | None = None, project: str | None = None, base=None) -> dict:
+    """Turn a redraw into a job, for a person to review. kind 'sprite': a new job of `asset_type` whose anchor
+    is the redraw, enlarged by a whole step onto the green anchor canvas; it waits for approval like any
+    anchor. kind 'tileset': a new tileset job with the redraw imported as its tile sheet (`tile` px square,
+    default the canvas's shorter side). The redraw is finished first if it was not."""
+    from ..prompts import builder
+    from . import tileset
+    from .job import Job
+    root = Path(base) if base else paths.jobs()
+    if kind not in ("sprite", "tileset"):
+        raise ValueError("kind: 'sprite' or 'tileset'")
+    if kind == "sprite" and (asset_type not in builder.ASSET_TYPES or asset_type == "effect"):
+        raise ValueError(f"asset_type: one of {', '.join(sorted(set(builder.ASSET_TYPES) - {'effect'}))}")
+    if (not isinstance(character, str) or not character.strip() or character.startswith("_")
+            or any(c in character + (job_id or "") for c in '/\\:*?"<>|')):
+        raise ValueError("character (and job_id) must be plain names")
+    character = character.strip()
+    if job_id and (root / character / job_id).exists():
+        raise ValueError(f"{character}/{job_id} already exists; pick another job_id")
+    folder, meta, canvas = _load(name, base)
+    width, height = meta["width"], meta["height"]
+    if kind == "tileset":
+        tile = min(width, height) if tile is None else _whole(tile, "tile", 1, MAX_SIDE)
+        if width % tile or height % tile:
+            raise ValueError(f"the {width} x {height} canvas does not divide into {tile} px tiles")
+    if meta["status"] != "finished":
+        finish(name, base=base)
+        folder, meta, canvas = _load(name, base)
+    in_project = {"project": project} if project else {}
+    if kind == "tileset":
+        job = tileset.create(root, character, job_id, project)
+        tileset.import_file(job, folder / "result.png", {"tile_width": tile, "tile_height": tile})
+    else:
+        ys, xs = np.nonzero(canvas[..., 3])
+        figure = Image.fromarray(canvas[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA")
+        zoom = max(1, min(int(ANCHOR * 0.45) // figure.height, int(ANCHOR * 0.9) // figure.width))
+        figure = figure.resize((figure.width * zoom, figure.height * zoom), Image.Resampling.NEAREST)
+        anchor = Image.new("RGB", (ANCHOR, ANCHOR), (0, 255, 0))
+        foot = int(ANCHOR * (0.5 + 0.45 / 2))                      # the same foot line imported sheets use
+        anchor.paste(figure, ((ANCHOR - figure.width) // 2, foot - figure.height), figure)
+        job = Job.create(character, job_id, root, asset_type=asset_type,
+                         description=f"hand-drawn pixel art, {width} x {height} px, from the redraw '{name}'", **in_project)
+        dest = job.stage_dir("01_anchor") / "anchor.png"
+        anchor.save(dest)
+        job.log_provenance(str(dest.relative_to(job.root)), source=str(folder / "result.png"), redraw=name, zoom=zoom)
+        job.set_stage("anchor", "review", source="redraw")         # a person approves it; never approved here
+    meta["job"] = f"{character}/{job.root.name}"
+    _save(folder, meta, canvas)
+    return {"character": character, "job_id": job.root.name, "kind": kind, "redraw": name}
 
 
 def list_all(base=None) -> list[dict]:

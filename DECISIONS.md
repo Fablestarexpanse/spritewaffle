@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Agent redraw is built and committed (core/redraw.py; see the 2026-12-07 entries at the end). Open on it: hand-off from a finished redraw into a sprite or tile job, undo, an agent drawing a full ship. Mascot size previews: core/size_preview.py is committed and falls back to the grey mannequin until ui/static/brand/mascot.png exists; 3 mascot anchors wait in jobs/mascot/m1 (seeds 417, 101, 2026). Next there: Ronan picks one -> chroma.key it to ui/static/brand/mascot.png -> add a size_preview test -> restart server.
+NEXT: (2026-12-07) Agent redraw works end to end (start, draw, undo, add colours, view, finish, to a sprite or tileset job) and the mascot draws the size cards; see the 2026-12-07 entries at the end. Open: the ship drawn by hand is cleaner but plainer than the concept (try a third detail pass, or 64 px+); a rough start keeps the concept's background; nothing takes a redraw into an EXISTING job (e.g. as a take or one tile of a set). Restart the server on :8766 to see the mascot cards.
 
 # SpriteWaffle decisions log
 
@@ -758,3 +758,25 @@ mushy, keeps the dark background, and the fitted palette lost the blue of the co
 weighted by area). So rough is only an underdrawing; a hand-picked palette is better than a fitted one
 for big pieces. Open: finished redraws are PNGs, not jobs (no hand-off into a sprite or tile job yet);
 no undo; a full ship has not been drawn by an agent yet.
+
+## 2026-12-07 Mascot in the size cards; agent redraw end to end
+
+Mascot: Ronan said "use mascot for the mascot". The job mascot/m1 had its anchor approved on 2026-12-06,
+so that anchor was keyed (chroma.key despill all, specks under 16 px removed), cropped, shrunk to 735 x 1024
+and saved as ui/static/brand/mascot.png. Measured at the seven standard sizes: the figure is exactly
+16, 24, 32, 48, 64, 96 and 128 px tall, feet 1 px above the cell's bottom, at most 24 colours.
+
+Redraw additions: undo (the last 20 canvases are kept in history/), add_colours (appended, so indexes keep
+their meaning), to_job. to_job sprite: a new job of the given asset type whose anchor is the redraw enlarged
+by a whole step (nearest, no blended pixels) on #00FF00 at the foot line imported sheets use, stage
+"review"; it is never approved by the tool. The anchor is written directly, not through
+flatten_background, because keying would eat green pixels the artist placed on purpose. to_job tileset:
+tileset.create + tileset.import_file with square tiles. Effects are refused as a sprite type.
+
+Full ship by an agent (Claude Fable 5.2) through the tool on Ronan's sheet: S-01 Prospector at 48 x 54,
+14 hand-picked colours, rough start as the underdrawing, then the left half drawn as 54 rows of 24 and
+mirrored, then a second pass (larger cockpit with a diagonal highlight, shade on the right side, stripe,
+rivets). 3 draw calls. Result: clean, on-grid, reads as the ship; plainer than the concept (few panel
+details, body reads as one slab). Then to_job made prospector (prop, anchor in review) and hull-wall
+(tileset, 1 tile of 16 px) in a scratch jobs folder, and the browser's Make a sprite job button made a job
+that opened on its Anchor tab with Approve waiting.

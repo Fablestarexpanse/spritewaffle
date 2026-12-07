@@ -264,6 +264,12 @@ def cmd_redraw(a):
         print(a.dest)
     elif a.sub == "finish":
         _print(redraw.finish(a.name, a.out))
+    elif a.sub == "undo":
+        _print(redraw.undo(a.name))
+    elif a.sub == "colours":
+        _print(redraw.add_colours(a.name, a.colours))
+    elif a.sub == "job":
+        _print(redraw.to_job(a.name, a.character, a.kind, asset_type=a.asset_type, job_id=a.job_id, tile=a.tile, project=a.project))
 
 
 def cmd_cleanup(a):
@@ -1087,6 +1093,14 @@ def build() -> argparse.ArgumentParser:
     r.add_argument("name"); r.add_argument("dest"); r.add_argument("--tile", action="store_true")
     r = rds.add_parser("finish", help="mark it done and write the PNG")
     r.add_argument("name"); r.add_argument("--out")
+    rds.add_parser("undo", help="take back the last draw").add_argument("name")
+    r = rds.add_parser("colours", help="add colours to the end of the palette")
+    r.add_argument("name"); r.add_argument("colours", nargs="+", help="hex colours like #2a7fd4")
+    r = rds.add_parser("job", help="make a job from a redraw, for review")
+    r.add_argument("name"); r.add_argument("character", help="the new job's name")
+    r.add_argument("--kind", choices=("sprite", "tileset"), default="sprite")
+    r.add_argument("--asset-type", default="prop"); r.add_argument("--job-id")
+    r.add_argument("--tile", type=int, help="tile size in px for a tileset"); r.add_argument("--project")
 
     cu = sub.add_parser("cleanup", help="one clean-up tool on any picture, no job: remove_background, pixelize, reduce_colours, resize")
     cu.set_defaults(fn=cmd_cleanup)

@@ -346,6 +346,36 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         except (ValueError, TypeError) as error:
             bad(error)
 
+    @app.post("/api/redraws/{name}/undo")
+    def redraw_undo(name: str):
+        from ..core import redraw
+        try:
+            return redraw.undo(name, base)
+        except ValueError as error:
+            bad(error)
+
+    @app.post("/api/redraws/{name}/colours")
+    def redraw_colours(name: str, body: dict = Body(...)):
+        from ..core import redraw
+        try:
+            return redraw.add_colours(name, body.get("colours"), base)
+        except (ValueError, TypeError) as error:
+            bad(error)
+
+    @app.post("/api/redraws/{name}/job")
+    def redraw_job(name: str, body: dict = Body(...)):
+        """Make a job from a redraw: character, kind sprite|tileset; optional asset_type, job_id, tile, project."""
+        from ..core import redraw
+        try:
+            if set(body) - {"character", "kind", "asset_type", "job_id", "tile", "project"}:
+                raise ValueError("send character, kind, and optionally asset_type, job_id, tile, project")
+            options = {k: body[k] for k in ("asset_type", "job_id", "tile") if body.get(k) is not None}
+            if body.get("project"):
+                options["project"] = project.clean_name(body["project"])
+            return redraw.to_job(name, body.get("character"), body.get("kind") or "sprite", base=base, **options)
+        except (ValueError, TypeError, OSError) as error:
+            bad(error)
+
     @app.get("/api/redraws/{name}/view.png")
     def redraw_view(name: str, tile: bool = False):
         """The side-by-side picture: concept crop, canvas enlarged, canvas at true size."""
