@@ -129,7 +129,7 @@
     </section>
 
     <section class="screen" id="library" aria-label="Library">
-      <div class="bar"><h1>Library</h1><span class="muted" id="libCount"></span><span class="sp"></span><input id="libSearch" placeholder="Search names" style="width:200px" aria-label="Search the library"><button id="libReload">Reload</button></div>
+      <div class="bar"><h1>Library</h1><span class="muted" id="libCount"></span><label class="muted"><input type="checkbox" id="libNeeds"> Needs you</label><span class="sp"></span><input id="libSearch" placeholder="Search names" style="width:200px" aria-label="Search the library"><button id="libReload">Reload</button></div>
       <div class="main"><div class="tiles" id="tiles"></div></div>
       <aside class="insp" aria-label="Selected asset" id="libInsp"></aside>
     </section>
@@ -186,9 +186,10 @@ async function loadMachine() {
 $("#recheck").onclick = loadMachine;
 
 /* ---- library ---- */
-const STEPS = a => [a.anchor === "approved", a.facings === "approved", a.clips > 0 && a.to_check === 0, a.exported];
-const next = a => a.problem ? a.problem : a.anchor !== "approved" ? `anchor: ${a.anchor}` : a.facings !== "approved" ? `facings: ${a.facings}` : !a.clips ? "no clips yet" : a.to_check ? `${a.to_check} clips to check` : a.exported ? "exported" : "not exported";
-const steps = a => { const d = STEPS(a), cur = d.indexOf(false); return `<span class="steps">${d.map((v, i) => `<i class="${v ? "d" : i === cur ? "c" : ""}"></i>`).join("")}</span>`; };
+const guided = a => a.next && a.next.of;
+const steps = a => { if (!guided(a)) return ""; const n = a.next.step, done = a.next.done; return `<span class="steps" title="${done ? "All 4 steps done" : `Step ${n} of 4`}">${[1, 2, 3, 4].map(i => `<i class="${done || i < n ? "d" : i === n ? "c" : ""}"></i>`).join("")}</span>`; };
+const kind = a => a.row ? a.row.asset_type.replace("_", " ") : "unreadable";
+const needsYou = a => guided(a) && !a.next.done && ["approve_and_run", "export", "open"].includes(a.next.action.kind);
 const key = a => a.character + "/" + a.job_id;
 async function pictureOf(a) {
   if (!a.has_picture) return null;
@@ -197,10 +198,10 @@ async function pictureOf(a) {
 }
 function drawTiles() {
   const q = $("#libSearch").value.trim().toLowerCase();
-  const shown = ASSETS.filter(a => key(a).toLowerCase().includes(q));
-  $("#libCount").textContent = q ? `${shown.length} of ${ASSETS.length}` : `${ASSETS.length} jobs`;
-  $("#tiles").innerHTML = shown.map(a => `<button class="tile" data-key="${esc(key(a))}" aria-pressed="${key(a) === picked}"><span class="thumb"></span><b>${esc(a.character)} · ${esc(a.job_id)}</b><span>${esc(a.kind)} · ${esc(next(a))}</span>${steps(a)}</button>`).join("")
-    || `<div class="empty" style="grid-column:1/-1">${ASSETS.length ? "No job has that in its name." : "No jobs yet. Make one in the browser app; it will show here."}</div>`;
+  const shown = ASSETS.filter(a => key(a).toLowerCase().includes(q) && (!$("#libNeeds").checked || needsYou(a)));
+  $("#libCount").textContent = shown.length < ASSETS.length ? `${shown.length} of ${ASSETS.length}` : `${ASSETS.length} jobs`;
+  $("#tiles").innerHTML = shown.map(a => `<button class="tile" data-key="${esc(key(a))}" aria-pressed="${key(a) === picked}"><span class="thumb"></span><b>${esc(a.character)} · ${esc(a.job_id)}</b><span>${esc(kind(a))}${a.row && a.row.base ? " · on " + esc(a.row.base) : ""}</span><span title="${esc(a.standing)}">${esc(a.standing)}</span>${steps(a)}</button>`).join("")
+    || `<div class="empty" style="grid-column:1/-1">${ASSETS.length ? "No job matches." : "No jobs yet. Make one in the browser app; it will show here."}</div>`;
   shown.forEach(async a => { const url = await pictureOf(a); const t = $(`.tile[data-key="${CSS.escape(key(a))}"] .thumb`); if (t) t.innerHTML = url ? `<img src="${url}" alt="">` : `<span class="faint">no picture</span>`; });
 }
 async function pick(k) {
@@ -209,14 +210,17 @@ async function pick(k) {
   if (!a) { $("#libInsp").innerHTML = `<p class="muted">Pick a job to see where it stands.</p>`; return; }
   const url = await pictureOf(a);
   $("#libInsp").innerHTML = `<div class="thumb big">${url ? `<img src="${url}" alt="">` : `<span class="faint">no picture</span>`}</div><b style="font-size:15px" class="sel">${esc(a.character)} · ${esc(a.job_id)}</b>
-    <div class="muted" style="margin:2px 0 8px">${esc(a.kind)}</div>${steps(a)}
-    <dl class="kv"><dt>Anchor</dt><dd>${esc(a.anchor)}</dd><dt>Facings</dt><dd>${esc(a.facings)}</dd><dt>Clips</dt><dd class="num">${a.clips}${a.to_check ? ` · ${a.to_check} to check` : ""}</dd><dt>Export</dt><dd>${a.exported ? "done" : "not yet"}</dd></dl>
-    ${a.problem ? `<p class="chip bad" style="white-space:normal;border-radius:var(--r2)">${esc(a.problem)}</p>` : ""}
+    <div class="muted" style="margin:2px 0 8px">${esc(kind(a))}</div>${steps(a)}
+    <p style="margin:12px 0 4px"><b>${esc(a.standing)}</b>${needsYou(a) ? ' <span class="chip warn">needs you</span>' : ""}</p>
+    ${guided(a) && a.next.text ? `<p class="muted" style="margin:0">${esc(a.next.text)}</p>` : ""}
+    ${a.row ? `<dl class="kv">${Object.entries(a.row.stages).filter(([k]) => !k.includes(":")).map(([k, v]) => `<dt>${esc(k.replace("_", " "))}</dt><dd>${esc(v)}</dd>`).join("")}
+      ${a.row.project ? `<dt>Project</dt><dd>${esc(a.row.project)}</dd>` : ""}${a.row.base ? `<dt>Built on</dt><dd>${esc(a.row.base)}</dd>` : ""}${a.row.item ? `<dt>Wears</dt><dd>${esc(a.row.item)}</dd>` : ""}${a.row.profile ? `<dt>Profile</dt><dd>${esc(a.row.profile)}</dd>` : ""}
+      ${a.row.tags.length ? `<dt>Tags</dt><dd>${a.row.tags.map(esc).join(", ")}</dd>` : ""}</dl>` : ""}
     <p class="faint">Opening and editing a job is not built in this window yet.</p>`;
 }
 async function loadLibrary() { ASSETS = await invoke("library"); if (!ASSETS.some(a => key(a) === picked)) picked = ASSETS[0] ? key(ASSETS[0]) : null; drawTiles(); pick(picked); }
 $("#tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) pick(t.dataset.key); });
-$("#libSearch").oninput = drawTiles; $("#libReload").onclick = () => { pictures.clear(); loadLibrary(); loadMachine(); };
+$("#libSearch").oninput = drawTiles; $("#libNeeds").onchange = drawTiles; $("#libReload").onclick = () => { pictures.clear(); loadLibrary(); loadMachine(); };
 
 /* ---- ComfyUI, inside the window ---- */
 function showComfy(force) {

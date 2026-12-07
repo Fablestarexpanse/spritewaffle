@@ -1,0 +1,1291 @@
+{
+ "cases": [
+  {
+   "name": "no description",
+   "meta": {
+    "character": "hero",
+    "job_id": "j00",
+    "inputs": {},
+    "stages": {},
+    "provenance": []
+   },
+   "files": [],
+   "tasks": [],
+   "next_step": {
+    "step": 1,
+    "of": 4,
+    "tab": "anchor",
+    "title": "Describe the character",
+    "text": "Write what it looks like (or import a picture), then press Generate anchor.",
+    "action": {
+     "kind": "open"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j00",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {},
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "described, no anchor",
+   "meta": {
+    "character": "hero",
+    "job_id": "j01",
+    "inputs": {
+     "description": "a knight",
+     "asset_type": "character"
+    },
+    "stages": {},
+    "provenance": []
+   },
+   "files": [],
+   "tasks": [],
+   "next_step": {
+    "step": 1,
+    "of": 4,
+    "tab": "anchor",
+    "title": "Draw the starting picture",
+    "text": "Everything else is drawn from this one picture.",
+    "action": {
+     "kind": "run",
+     "stage": "anchor",
+     "args": {
+      "describe": "a knight"
+     },
+     "label": "Draw it"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j01",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {},
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "anchor being drawn",
+   "meta": {
+    "character": "hero",
+    "job_id": "j02",
+    "inputs": {
+     "description": "a knight",
+     "asset_type": "character"
+    },
+    "stages": {},
+    "provenance": []
+   },
+   "files": [],
+   "tasks": [
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "anchor",
+     "status": "running"
+    }
+   ],
+   "next_step": {
+    "step": 1,
+    "of": 4,
+    "tab": "anchor",
+    "title": "Drawing the starting picture",
+    "text": "The GPU is drawing it; it appears here in about a minute.",
+    "action": {
+     "kind": "wait"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j02",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {},
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "anchor to check",
+   "meta": {
+    "character": "hero",
+    "job_id": "j03",
+    "inputs": {
+     "description": "a knight",
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "review",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 1,
+    "of": 4,
+    "tab": "anchor",
+    "title": "Check the starting picture",
+    "text": "If it looks right, approve it and the 8 directions are drawn from it. If not, re-roll it.",
+    "action": {
+     "kind": "approve_and_run",
+     "approve": "anchor",
+     "stage": "facings",
+     "args": {},
+     "label": "Approve and draw 8 directions"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j03",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "review"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "anchor file but no stage",
+   "meta": {
+    "character": "hero",
+    "job_id": "j04",
+    "inputs": {
+     "asset_type": "creature"
+    },
+    "stages": {},
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 1,
+    "of": 4,
+    "tab": "anchor",
+    "title": "Check the starting picture",
+    "text": "If it looks right, approve it and the 8 directions are drawn from it. If not, re-roll it.",
+    "action": {
+     "kind": "approve_and_run",
+     "approve": "anchor",
+     "stage": "facings",
+     "args": {},
+     "label": "Approve and draw 8 directions"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j04",
+    "project": "",
+    "tags": [],
+    "asset_type": "creature",
+    "profile": null,
+    "style": "pixel",
+    "stages": {},
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "anchor approved, no facings",
+   "meta": {
+    "character": "hero",
+    "job_id": "j05",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 2,
+    "of": 4,
+    "tab": "facings",
+    "title": "Draw the 8 directions",
+    "text": "The character seen from every side, from the starting picture.",
+    "action": {
+     "kind": "run",
+     "stage": "facings",
+     "args": {},
+     "label": "Draw 8 directions"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j05",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "facings being drawn",
+   "meta": {
+    "character": "hero",
+    "job_id": "j06",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png"
+   ],
+   "tasks": [
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "facings",
+     "status": "queued"
+    }
+   ],
+   "next_step": {
+    "step": 2,
+    "of": 4,
+    "tab": "facings",
+    "title": "Drawing the 8 directions",
+    "text": "About a minute or two on the GPU.",
+    "action": {
+     "kind": "wait"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j06",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "sheet being drawn",
+   "meta": {
+    "character": "hero",
+    "job_id": "j07",
+    "inputs": {
+     "asset_type": "animal"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png"
+   ],
+   "tasks": [
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "sheet",
+     "status": "running"
+    }
+   ],
+   "next_step": {
+    "step": 2,
+    "of": 4,
+    "tab": "facings",
+    "title": "Drawing the 8 directions",
+    "text": "About a minute or two on the GPU.",
+    "action": {
+     "kind": "wait"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j07",
+    "project": "",
+    "tags": [],
+    "asset_type": "animal",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "facings to check",
+   "meta": {
+    "character": "hero",
+    "job_id": "j08",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "review",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 2,
+    "of": 4,
+    "tab": "facings",
+    "title": "Check the 8 directions",
+    "text": "Each view should be the same character turned the right way. Re-roll any that are wrong, then approve.",
+    "action": {
+     "kind": "approve_and_run",
+     "approve": "facings",
+     "stage": "animate",
+     "args": {
+      "facings": [
+       "S",
+       "SE",
+       "E",
+       "NE",
+       "N",
+       "NW",
+       "W",
+       "SW"
+      ],
+      "actions": [
+       "idle",
+       "walk"
+      ],
+      "mirror": true
+     },
+     "label": "Approve and animate (idle, walk)"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j08",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "review"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "facings to check, picked moves",
+   "meta": {
+    "character": "hero",
+    "job_id": "j09",
+    "inputs": {
+     "guide": {
+      "actions": [
+       "idle",
+       "run",
+       "attack"
+      ]
+     },
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "review",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 2,
+    "of": 4,
+    "tab": "facings",
+    "title": "Check the 8 directions",
+    "text": "Each view should be the same character turned the right way. Re-roll any that are wrong, then approve.",
+    "action": {
+     "kind": "approve_and_run",
+     "approve": "facings",
+     "stage": "animate",
+     "args": {
+      "facings": [
+       "S",
+       "SE",
+       "E",
+       "NE",
+       "N",
+       "NW",
+       "W",
+       "SW"
+      ],
+      "actions": [
+       "idle",
+       "run",
+       "attack"
+      ],
+      "mirror": true
+     },
+     "label": "Approve and animate (idle, run, attack)"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j09",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "review"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "facings approved, no clips",
+   "meta": {
+    "character": "hero",
+    "job_id": "j10",
+    "inputs": {
+     "asset_type": "base_body"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 3,
+    "of": 4,
+    "tab": "animations",
+    "title": "Animate it",
+    "text": "Moves picked: idle, walk, in all 8 directions.",
+    "action": {
+     "kind": "run",
+     "stage": "animate",
+     "args": {
+      "facings": [
+       "S",
+       "SE",
+       "E",
+       "NE",
+       "N",
+       "NW",
+       "W",
+       "SW"
+      ],
+      "actions": [
+       "idle",
+       "walk"
+      ],
+      "mirror": true
+     },
+     "label": "Animate"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j10",
+    "project": "",
+    "tags": [],
+    "asset_type": "base_body",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "no clips, empty picked moves",
+   "meta": {
+    "character": "hero",
+    "job_id": "j11",
+    "inputs": {
+     "guide": {
+      "actions": []
+     },
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 3,
+    "of": 4,
+    "tab": "animations",
+    "title": "Animate it",
+    "text": "Moves picked: idle, walk, in all 8 directions.",
+    "action": {
+     "kind": "run",
+     "stage": "animate",
+     "args": {
+      "facings": [
+       "S",
+       "SE",
+       "E",
+       "NE",
+       "N",
+       "NW",
+       "W",
+       "SW"
+      ],
+      "actions": [
+       "idle",
+       "walk"
+      ],
+      "mirror": true
+     },
+     "label": "Animate"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j11",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "animating, 3 left",
+   "meta": {
+    "character": "hero",
+    "job_id": "j12",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "action",
+     "status": "running"
+    },
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "pixelize",
+     "status": "queued"
+    },
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "qa",
+     "status": "queued"
+    },
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "anchor",
+     "status": "done"
+    }
+   ],
+   "next_step": {
+    "step": 3,
+    "of": 4,
+    "tab": "animations",
+    "title": "Animating",
+    "text": "3 steps left in the queue; clips appear as they finish.",
+    "action": {
+     "kind": "wait"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j12",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "another job's task is not ours",
+   "meta": {
+    "character": "hero",
+    "job_id": "j13",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [
+    {
+     "id": "t",
+     "job": "$BASE/other/y",
+     "stage": "action",
+     "status": "running"
+    }
+   ],
+   "next_step": {
+    "step": 3,
+    "of": 4,
+    "tab": "animations",
+    "title": "Animate it",
+    "text": "Moves picked: idle, walk, in all 8 directions.",
+    "action": {
+     "kind": "run",
+     "stage": "animate",
+     "args": {
+      "facings": [
+       "S",
+       "SE",
+       "E",
+       "NE",
+       "N",
+       "NW",
+       "W",
+       "SW"
+      ],
+      "actions": [
+       "idle",
+       "walk"
+      ],
+      "mirror": true
+     },
+     "label": "Animate"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j13",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "a finished task is not busy",
+   "meta": {
+    "character": "hero",
+    "job_id": "j14",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png",
+    "04_pixel/S/idle/pixel_report.json"
+   ],
+   "tasks": [
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "action",
+     "status": "done"
+    },
+    {
+     "id": "t",
+     "job": "$JOB",
+     "stage": "qa",
+     "status": "failed"
+    }
+   ],
+   "next_step": {
+    "step": 4,
+    "of": 4,
+    "tab": "export",
+    "title": "Check the clips, then export",
+    "text": "Play each clip (Edit timeline); re-render any that look wrong. Export writes the files for your engine.",
+    "action": {
+     "kind": "export",
+     "label": "Export for my engine"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j14",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "clips, not exported",
+   "meta": {
+    "character": "hero",
+    "job_id": "j15",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png",
+    "04_pixel/S/idle/pixel_report.json"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 4,
+    "of": 4,
+    "tab": "export",
+    "title": "Check the clips, then export",
+    "text": "Play each clip (Edit timeline); re-render any that look wrong. Export writes the files for your engine.",
+    "action": {
+     "kind": "export",
+     "label": "Export for my engine"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j15",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "exported",
+   "meta": {
+    "character": "hero",
+    "job_id": "j16",
+    "inputs": {
+     "asset_type": "character"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "export:character": {
+      "status": "done",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png",
+    "04_pixel/S/idle/pixel_report.json",
+    "06_export/character/sheet.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "done": true,
+    "step": 4,
+    "of": 4,
+    "tab": "export",
+    "title": "Done",
+    "text": "Exported. The folder holds Godot, Phaser, Unity and Aseprite files.",
+    "action": {
+     "kind": "none"
+    }
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j16",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved",
+     "export:character": "done"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "item has no guided path",
+   "meta": {
+    "character": "hero",
+    "job_id": "j17",
+    "inputs": {
+     "description": "a cloak",
+     "fits": "human",
+     "asset_type": "item"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "done": true,
+    "text": ""
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j17",
+    "project": "",
+    "tags": [],
+    "asset_type": "item",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "prop",
+   "meta": {
+    "character": "hero",
+    "job_id": "j18",
+    "inputs": {
+     "asset_type": "prop"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "done": true,
+    "text": ""
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j18",
+    "project": "",
+    "tags": [],
+    "asset_type": "prop",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "anchor": "approved"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "effect",
+   "meta": {
+    "character": "hero",
+    "job_id": "j19",
+    "inputs": {
+     "preset": "aura",
+     "asset_type": "effect"
+    },
+    "stages": {
+     "effect:burst": {
+      "status": "done",
+      "time": "2026-01-01T00:00:00"
+     },
+     "effect:loop": {
+      "status": "done",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [],
+   "tasks": [],
+   "next_step": {
+    "done": true,
+    "text": ""
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j19",
+    "project": "",
+    "tags": [],
+    "asset_type": "effect",
+    "profile": null,
+    "style": "pixel",
+    "stages": {
+     "effect:burst": "done",
+     "effect:loop": "done"
+    },
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "tileset",
+   "meta": {
+    "character": "hero",
+    "job_id": "j20",
+    "inputs": {
+     "asset_type": "tileset"
+    },
+    "stages": {},
+    "provenance": []
+   },
+   "files": [],
+   "tasks": [],
+   "next_step": {
+    "done": true,
+    "text": ""
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j20",
+    "project": "",
+    "tags": [],
+    "asset_type": "tileset",
+    "profile": null,
+    "style": "pixel",
+    "stages": {},
+    "base": null,
+    "item": null
+   }
+  },
+  {
+   "name": "variant with project, tags, base and item",
+   "meta": {
+    "character": "hero",
+    "job_id": "j21",
+    "project": "Tanks",
+    "tags": [
+     "player",
+     3,
+     "crew"
+    ],
+    "inputs": {
+     "base_job": "F:\\jobs\\human\\body1",
+     "item_job": "/srv/jobs/blue_cloak/v1",
+     "profile": "human104",
+     "style": "painted",
+     "asset_type": "base_body"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     }
+    },
+    "provenance": []
+   },
+   "files": [
+    "01_anchor/anchor.png",
+    "02_facings/N.png"
+   ],
+   "tasks": [],
+   "next_step": {
+    "step": 3,
+    "of": 4,
+    "tab": "animations",
+    "title": "Animate it",
+    "text": "Moves picked: idle, walk, in all 8 directions.",
+    "action": {
+     "kind": "run",
+     "stage": "animate",
+     "args": {
+      "facings": [
+       "S",
+       "SE",
+       "E",
+       "NE",
+       "N",
+       "NW",
+       "W",
+       "SW"
+      ],
+      "actions": [
+       "idle",
+       "walk"
+      ],
+      "mirror": true
+     },
+     "label": "Animate"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j21",
+    "project": "Tanks",
+    "tags": [
+     "player",
+     "crew"
+    ],
+    "asset_type": "base_body",
+    "profile": "human104",
+    "style": "painted",
+    "stages": {
+     "anchor": "approved",
+     "facings": "approved"
+    },
+    "base": "body1",
+    "item": "blue_cloak/v1"
+   }
+  },
+  {
+   "name": "odd project and tags are ignored",
+   "meta": {
+    "character": "hero",
+    "job_id": "j22",
+    "project": 7,
+    "tags": "player",
+    "inputs": {
+     "style": "",
+     "asset_type": "character"
+    },
+    "stages": {},
+    "provenance": []
+   },
+   "files": [],
+   "tasks": [],
+   "next_step": {
+    "step": 1,
+    "of": 4,
+    "tab": "anchor",
+    "title": "Describe the character",
+    "text": "Write what it looks like (or import a picture), then press Generate anchor.",
+    "action": {
+     "kind": "open"
+    },
+    "done": false
+   },
+   "row": {
+    "character": "hero",
+    "job_id": "j22",
+    "project": "",
+    "tags": [],
+    "asset_type": "character",
+    "profile": null,
+    "style": "pixel",
+    "stages": {},
+    "base": null,
+    "item": null
+   }
+  }
+ ]
+}

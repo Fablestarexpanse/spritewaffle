@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use serde::Serialize;
 use serde_json::Value;
+use sw_job::{guide, plain, Job};
 
 const COMFY_DEFAULT: &str = "http://127.0.0.1:8188";
 const COMFY_WAIT: Duration = Duration::from_secs(3);
@@ -101,87 +102,58 @@ fn machine() -> Machine {
         home: root().display().to_string(),
         jobs_path: dir.display().to_string(),
         jobs_found: dir.is_dir(),
-        jobs: job_folders(&dir).len(),
+        jobs: sw_job::folders_with_jobs(&dir).len(),
         version: env!("CARGO_PKG_VERSION"),
     }
-}
-
-/// A character or job folder name the app will open: not hidden, not a store (`_library`, `_queue`).
-fn plain(name: &str) -> bool {
-    !name.is_empty() && !name.starts_with(['_', '.']) && !name.contains(['/', '\\', ':']) && name != ".."
-}
-
-fn folders(dir: &Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(dir).into_iter().flatten().flatten()
-        .filter(|e| e.path().is_dir())
-        .filter_map(|e| e.file_name().into_string().ok())
-        .filter(|n| plain(n))
-        .collect();
-    names.sort();
-    names
-}
-
-/// Every `jobs/<character>/<job>/job.json`, as (character, job).
-fn job_folders(dir: &Path) -> Vec<(String, String)> {
-    let mut found = Vec::new();
-    for character in folders(dir) {
-        for job in folders(&dir.join(&character)) {
-            if dir.join(&character).join(&job).join("job.json").is_file() {
-                found.push((character.clone(), job));
-            }
-        }
-    }
-    found
 }
 
 #[derive(Serialize)]
 struct Asset {
     character: String,
     job_id: String,
-    kind: String,
-    anchor: String,
-    facings: String,
-    clips: usize,
-    to_check: usize,
-    exported: bool,
+    /// The list row as the Python app gives it: asset_type, project, tags, stages, base, item...
+    row: Value,
+    /// The guided next step (characters and bodies); `{"done": true, "text": ""}` for the rest.
+    next: Value,
+    /// One line saying where the job stands.
+    standing: String,
     has_picture: bool,
     problem: Option<String>,
 }
 
-fn status(stages: &Value, key: &str) -> String {
-    stages[key]["status"].as_str().unwrap_or("not started").to_string()
-}
-
-fn asset(dir: &Path, character: String, job_id: String) -> Asset {
-    let folder = dir.join(&character).join(&job_id);
-    let read = std::fs::read_to_string(folder.join("job.json")).map_err(|e| e.to_string())
-        .and_then(|t| serde_json::from_str::<Value>(&t).map_err(|e| e.to_string()));
-    let (job, problem) = match read {
-        Ok(job) => (job, None),
-        Err(why) => (Value::Null, Some(format!("job.json cannot be read: {why}"))),
-    };
-    let stages = &job["stages"];
-    let (mut clips, mut to_check) = (0, 0);
-    for (key, stage) in stages.as_object().into_iter().flatten() {
-        if key.starts_with("action:") {
-            clips += 1;
-        }
-        // a clip's QA result other than "pass" is one a person should look at
-        if key.starts_with("qa:") && stage["status"].as_str() != Some("pass") {
-            to_check += 1;
+/// Where a job stands, in words. Guided jobs: their next step. The others have no guided path, so
+/// this says what their stages are, as they are.
+fn standing(row: &Value, next: &Value) -> String {
+    if let Some(title) = next["title"].as_str() {
+        return match next["done"].as_bool() {
+            Some(true) => "Done: exported".into(),
+            _ => format!("Step {} of {}: {title}", next["step"], next["of"]),
+        };
+    }
+    let mut whole = Vec::new();                                 // "anchor approved"
+    let mut groups: Vec<(String, usize)> = Vec::new();          // "effect:burst" and "effect:loop" -> ("effect", 2)
+    for (key, status) in row["stages"].as_object().into_iter().flatten() {
+        match key.split_once(':') {
+            None => whole.push(format!("{key} {}", status.as_str().unwrap_or("?"))),
+            Some((group, _)) => match groups.iter_mut().find(|g| g.0 == group) {
+                Some(found) => found.1 += 1,
+                None => groups.push((group.to_string(), 1)),
+            },
         }
     }
-    Asset {
-        kind: job["inputs"]["asset_type"].as_str().unwrap_or("character").replace('_', " "),
-        anchor: status(stages, "anchor"),
-        facings: status(stages, "facings"),
-        clips,
-        to_check,
-        exported: stages["export:character"]["status"].as_str() == Some("done"),
-        has_picture: picture_path(&folder).is_some(),
-        problem,
-        character,
-        job_id,
+    whole.extend(groups.into_iter().map(|(group, n)| format!("{n} {group} step{}", if n == 1 { "" } else { "s" })));
+    if whole.is_empty() { "nothing made yet".into() } else { whole.join(", ") }
+}
+
+fn asset(dir: &Path, character: String, job_id: String, job: Result<Job, String>) -> Asset {
+    let has_picture = picture_path(&dir.join(&character).join(&job_id)).is_some();
+    match job {
+        Ok(job) => {
+            // the queue is not read yet, so a job being worked on shows its step as if idle
+            let (row, next) = (job.row(), guide::next_step(&job, &[]));
+            Asset { standing: standing(&row, &next), row, next, has_picture, problem: None, character, job_id }
+        }
+        Err(why) => Asset { row: Value::Null, next: Value::Null, standing: why.clone(), has_picture, problem: Some(why), character, job_id },
     }
 }
 
@@ -189,29 +161,30 @@ fn asset(dir: &Path, character: String, job_id: String) -> Asset {
 #[tauri::command(async)]
 fn library() -> Vec<Asset> {
     let dir = jobs_dir();
-    job_folders(&dir).into_iter().map(|(c, j)| asset(&dir, c, j)).collect()
+    sw_job::list(&dir).into_iter().map(|(c, j, job)| asset(&dir, c, j, job)).collect()
 }
 
 fn picture_path(folder: &Path) -> Option<PathBuf> {
-    [".anchor.crop128.png", "anchor.png"].iter().map(|n| folder.join("01_anchor").join(n)).find(|p| p.is_file())
+    // the cut-out thumbnails the Python app caches, then the plain anchor
+    ["02_facings/.S.crop128.png", "01_anchor/.anchor.crop128.png", "01_anchor/anchor.png", "01_anchor/item.png"]
+        .iter().map(|n| folder.join(n)).find(|p| p.is_file())
 }
 
-/// The anchor picture of one job, as PNG bytes.
+/// The picture that stands for one job, as PNG bytes.
 #[tauri::command(async)]
 fn picture(character: String, job_id: String) -> Result<tauri::ipc::Response, String> {
     if !plain(&character) || !plain(&job_id) {
         return Err(format!("no job {character}/{job_id}"));
     }
-    let path = picture_path(&jobs_dir().join(&character).join(&job_id)).ok_or(format!("{character}/{job_id} has no anchor picture"))?;
+    let path = picture_path(&jobs_dir().join(&character).join(&job_id)).ok_or(format!("{character}/{job_id} has no picture"))?;
     std::fs::read(&path).map(tauri::ipc::Response::new).map_err(|e| format!("cannot read {}: {e}", path.display()))
 }
 
 fn main() {
     if std::env::args().any(|a| a == "--check") {
-        // the same facts as the Start screen, for a terminal or a test
-        let m = machine();
-        println!("{}", serde_json::to_string_pretty(&m).unwrap());
-        println!("{} jobs listed", library().len());
+        // the same facts as the Start and Library screens: two JSON documents, for a terminal or a test
+        println!("{}", serde_json::to_string_pretty(&machine()).unwrap());
+        println!("{}", serde_json::to_string_pretty(&library()).unwrap());
         return;
     }
     tauri::Builder::default()
@@ -225,16 +198,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stores_hidden_folders_and_paths_are_not_jobs() {
-        for ok in ["human", "body1_vest_cloak", "20261207_113539"] {
-            assert!(plain(ok), "{ok}");
-        }
-        for bad in ["", "_library", "_queue", ".git", "..", "a/b", "a\\b", "c:x"] {
-            assert!(!plain(bad), "{bad}");
-        }
-    }
-
-    #[test]
     fn a_closed_port_is_reported_in_words_not_a_panic() {
         let err = http_get_json("http://127.0.0.1:9", "/system_stats").unwrap_err();
         assert_eq!(err, "nothing is listening there");
@@ -242,19 +205,21 @@ mod tests {
     }
 
     #[test]
-    fn jobs_are_listed_from_disk_and_a_broken_one_says_so() {
-        let dir = std::env::temp_dir().join(format!("sw-app-test-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        for (c, j, text) in [("hero", "a", r#"{"stages":{"anchor":{"status":"approved"},"action:S/idle":{"status":"review"},"qa:S/idle":{"status":"warn"}}}"#),
-                             ("hero", "b", "not json"), ("_library", "x", "{}")] {
-            std::fs::create_dir_all(dir.join(c).join(j)).unwrap();
-            std::fs::write(dir.join(c).join(j).join("job.json"), text).unwrap();
+    fn where_a_job_stands_is_said_for_every_kind() {
+        use serde_json::json;
+        let none = json!({"done": true, "text": ""});
+        assert_eq!(standing(&json!({"stages": {"anchor": "approved", "facings": "review"}}), &none), "anchor approved, facings review");
+        assert_eq!(standing(&json!({"stages": {"effect:burst": "done", "effect:loop": "done"}}), &none), "2 effect steps");
+        assert_eq!(standing(&json!({"stages": {}}), &none), "nothing made yet");
+        let step = json!({"done": false, "step": 2, "of": 4, "title": "Check the 8 directions"});
+        assert_eq!(standing(&json!({"stages": {}}), &step), "Step 2 of 4: Check the 8 directions");
+        assert_eq!(standing(&json!({"stages": {}}), &json!({"done": true, "step": 4, "of": 4, "title": "Done"})), "Done: exported");
+    }
+
+    #[test]
+    fn a_picture_request_with_a_path_in_it_is_refused() {
+        for (c, j) in [("..", "x"), ("a/b", "x"), ("hero", "_x"), ("hero", "..\\x"), ("", "x")] {
+            assert_eq!(picture(c.into(), j.into()).err().unwrap(), format!("no job {c}/{j}"));
         }
-        std::fs::create_dir_all(dir.join("hero").join("no_job_file")).unwrap();
-        assert_eq!(job_folders(&dir), [("hero".to_string(), "a".to_string()), ("hero".to_string(), "b".to_string())]);
-        let a = asset(&dir, "hero".into(), "a".into());
-        assert_eq!((a.anchor.as_str(), a.facings.as_str(), a.clips, a.to_check, a.has_picture), ("approved", "not started", 1, 1, false));
-        assert!(asset(&dir, "hero".into(), "b".into()).problem.unwrap().starts_with("job.json cannot be read"));
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

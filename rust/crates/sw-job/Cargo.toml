@@ -1,0 +1,9 @@
+[package]
+name = "sw-job"
+description = "SpriteWaffle job model: reading jobs from disk, the job list, and the next step (port of core/job.py, core/guide.py and the /api/jobs listing)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = "1"
