@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Layout phases 1 and 2 of docs/PLAN_STUDIO_CLEANUP.md are built (A1-A8) and wait for Ronan to look; see the last two entries. Open from the layout: A9 is only a start (spacing tokens used by the new parts; the rest of index.html is not swept) and the Impeccable critique has not been run; Facings tab unchanged; no Lit stage mode; no Edit prompt in the inspector; dialog count still 27; the guide strip can show a second yellow button beside the action bar's. Next after his word: the ship (B1, B12, B11) or the critique + A9 sweep. Unpushed commits on main; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
+NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9) and critiqued once (single-context, 29/40); see the last three entries. Open findings from that critique: home shows the job list and the library side by side (same jobs twice); Facings is still a card wall beside the Animations grid; Re-render clip is one click with no confirm; a guided job shows two yellow buttons; glyphs stand in for icons. Also open: no Lit stage mode, no Edit prompt in the inspector, dialog count still 27. Next after Ronan's word: those findings, or the ship (B1, B12, B11). The sweep commit is not pushed; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
 
 # SpriteWaffle decisions log
 
@@ -886,3 +886,32 @@ tagged); light theme at 375 px with no sideways scroll.
 Found by looking and fixed: the Facings bar showed two Un-approve buttons (facings and 3D views); the bar
 now takes only the current step's. Known and left: a guided job's guide strip has its own yellow button, so
 two can show at once.
+
+## 2026-12-07: One spacing scale (A9) and a critique of the new layout
+
+**Sweep.** A script put every `gap`, small font size and corner radius in index.html's stylesheet on one scale
+(68 gaps, 29 radii, 6 font sizes, 14 inline gaps, 10 inline radii). Before: gaps of 2, 3, 4, 6, 8, 10, 12, 16, 18
+and 20 px plus eleven rem and em values; radii of 3, 4, 6, 8 and 12 px. After: `--s1` 4, `--s2` 8, `--s3` 12,
+`--s4` 16, `--s5` 24 px (and `--space`, which follows the density setting); `--radius-xs` 4, `-sm` 6, `--radius` 8,
+`-lg` 12 px. DESIGN.md's spacing section now names this scale (it had 6 / 8 / 10 px, three steps too close to
+tell apart). Font sizes stay on DESIGN.md's ramp; .8, .85, .68 and .72 rem folded into .79 and .86. Padding and
+margins are not swept (they are per-control offsets). A test refuses a literal px gap or corner in the stylesheet.
+First try used rem tokens and turned the dialog corner from 12 to 8 px and the welcome heading from 1.43 to 1.36
+rem; both are in DESIGN.md, so both were put back and the tokens are px.
+
+**Critique.** Impeccable critique, run in one context instead of two sub-agents (Ronan's rule: ask before agent
+runs), so its scores are my own reading and not independent. Looked at home, Anchor, Facings, Animations and Export
+at 1440 x 900. Detector: 11 advisory findings before, 7 after (6 colours outside DESIGN.md that were there before
+this work, 1 false positive: the transparency checker reads as decorative stripes).
+
+Nielsen scores: status 3, real-world match 3, control 3, consistency 2, error prevention 3, recognition 3,
+flexibility 3, minimalist design 3, error recovery 3, help 3 = **29/40** (last recorded: 27/40; the plan's bar is 30).
+
+Fixed from it: the step's status badge showed twice (action bar and section heading: the heading's is gone); three
+library cards were all named "human" (a card now adds the job name when a character has several jobs); the grid's
+round / diamond / square marks had no key (one line under the grid).
+
+Left open, each one point of consistency or error prevention: home shows the job list and the library side by
+side; Facings is a card wall while Animations is a grid; Re-render clip is one click on the GPU with no confirm;
+a guided job shows the guide's yellow button and the bar's; "Turn" on the stage and "Turntable…" in Job tools are
+two things with one name; check marks, arrows and carets are glyphs, not drawn icons.

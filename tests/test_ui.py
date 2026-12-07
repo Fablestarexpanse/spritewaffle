@@ -437,3 +437,15 @@ def test_layout_phase_two_context_line_action_bar_export_summary_and_library(cli
     home = page.split("function renderHome", 1)[1].split("// --- queue + library", 1)[0]
     assert "data-lib-type" in home and "data-lib-state" in home and 'id="libSearch"' in home and 'id="libTag"' in home
     assert 'id="homeNew"' in home and 'id="quickChar"' in home and 'id="openSample"' in home
+
+
+def test_gaps_and_corners_use_the_one_scale(client):
+    """A9: a literal px gap or corner in the stylesheet is drift; the scale is --s1..--s5 and --radius-xs..-lg."""
+    import re
+    c, _ = client
+    css = c.get("/").text.split("<style>", 1)[1].split("</style>", 1)[0]
+    assert "--s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px" in css
+    gaps = set(re.findall(r"(?<![-\w])gap: ([^;}]+)", css))
+    assert all(re.fullmatch(r"(var\(--(s[1-5]|space)\) ?)+|2px", gap) for gap in gaps), sorted(gaps)
+    radii = set(re.findall(r"border-radius: ([^;}]+)", css))
+    assert radii <= {"var(--radius)", "var(--radius-sm)", "var(--radius-xs)", "var(--radius-lg)", "50%", "99px", "999px", "0"}, sorted(radii)

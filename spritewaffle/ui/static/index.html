@@ -18,7 +18,7 @@
     --accent: #ffcb42; --accent-ink: #22102e; --link: #dbb4ff;
     --brand-deep: #280b39; --brand-purple: #542073; --brand-gold: #ffcb42; --brand-cream: #fff1d0;
     --ok: #73d997; --bad: #ff938b; --warn: #ffd077; --run: #92c7ff;
-    --radius: 8px; --shadow: 0 8px 30px #0006;
+    --radius: 8px; --radius-sm: 6px; --radius-xs: 4px; --radius-lg: 12px; --shadow: 0 8px 30px #0006;
     --space: 1rem; --control-pad: .43em; --sidebar-width: clamp(14rem, 23vw, 19rem);
     --preview-color: var(--bg);
     --preview-pattern: repeating-conic-gradient(#8884 0 25%, transparent 0 50%);
@@ -55,16 +55,16 @@
   ::selection { background: color-mix(in srgb, var(--link) 38%, transparent); color: var(--text); }
   html { scrollbar-color: var(--line) var(--panel); }
   input { accent-color: var(--link); }
-  header { grid-area: top; display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .8rem; padding: .6rem var(--space); border-bottom: 1px solid var(--line); background: var(--panel); }
-  .wordmark { display: inline-flex; align-items: center; gap: .42em; width: fit-content; font-size: 1.25rem; line-height: 1.3; font-weight: 750;
-    margin: 0; padding: .25em .54em .25em .25em; border-radius: 6px; border: 1px solid var(--brand-purple);
+  header { grid-area: top; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); padding: .6rem var(--space); border-bottom: 1px solid var(--line); background: var(--panel); }
+  .wordmark { display: inline-flex; align-items: center; gap: var(--s2); width: fit-content; font-size: 1.25rem; line-height: 1.3; font-weight: 750;
+    margin: 0; padding: .25em .54em .25em .25em; border-radius: var(--radius-sm); border: 1px solid var(--brand-purple);
     color: var(--brand-cream); background: var(--brand-deep); }
   .wordmark b { color: var(--brand-gold); }
   .wordmark img { display: block; width: 2rem; height: 2rem; }
   .app-title { margin: 0; font-size: inherit; }
   .wordmark { text-decoration: none; }
-  .guide-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; padding: 10px 12px;
-    border: 1px solid var(--accent); border-radius: 8px; background: var(--panel2); }
+  .guide-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 10px 0; padding: 10px 12px;
+    border: 1px solid var(--accent); border-radius: var(--radius); background: var(--panel2); }
   .guide-strip.done { border-color: var(--line); }
   #btnJobs[aria-expanded="true"] { border-color: var(--accent); }
   #btnJobs[aria-expanded="false"]::after { content: " (hidden)"; color: var(--muted); }
@@ -73,16 +73,16 @@
   .project-menu summary::-webkit-details-marker { display: none; }
   .project-menu summary::after { content: " ▾"; }
   .project-menu nav { position: absolute; z-index: 25; top: calc(100% + .3rem); right: 0;
-    display: grid; gap: .25rem; width: max-content; min-width: 11rem; max-width: calc(100vw - 2rem);
+    display: grid; gap: var(--s1); width: max-content; min-width: 11rem; max-width: calc(100vw - 2rem);
     padding: .35rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
   .project-menu nav button { text-align: left; }
   .system-status summary { display: none; }
   .system-status summary .dot { display: inline-block; margin-right: .35em; }
   .system-status .dot.warn { background: var(--warn); }
-  .system-status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+  .system-status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
   .welcome-logo { display: block; width: min(26rem, 100%); height: auto; margin: 0 auto; }
   .about-badge { display: block; width: min(10rem, 100%); height: auto; margin: 0 auto var(--space); }
-  header .ver { color: var(--muted); font-size: .85rem; margin-right: auto; }
+  header .ver { color: var(--muted); font-size: .86rem; margin-right: auto; }
   aside { grid-area: side; border-right: 1px solid var(--line); overflow: auto; padding: var(--space); background: var(--panel); }
 .sidebar-resize { grid-area: side; justify-self: end; align-self: stretch; width: 7px; margin-right: -3px; cursor: col-resize; z-index: 2; touch-action: none; }
 :root[data-sidebar="false"] .sidebar-resize { display: none; }
@@ -95,31 +95,31 @@
   #queue { position: absolute; grid-area: main; top: 0; right: 0; bottom: 0; width: min(28rem, 100vw); border-left: 1px solid var(--line); overflow: auto;
            padding: var(--space); background: var(--panel); box-shadow: var(--shadow); z-index: 20; }
   button.pill { cursor: pointer; font: inherit; font-size: .86rem; color: var(--text); }
-  h2 { font-size: 1.14rem; font-weight: 650; text-wrap: balance; margin: 0 0 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  h2 { font-size: 1.14rem; font-weight: 650; text-wrap: balance; margin: 0 0 12px; display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
   h3 { font-size: .86rem; margin: 12px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
   section, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space); margin-bottom: var(--space); }
-  button, .button-link { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: var(--control-pad) .85em; cursor: pointer; font: inherit; }
+  button, .button-link { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--control-pad) .85em; cursor: pointer; font: inherit; }
   .button-link { display: inline-block; text-decoration: none; }
   button:hover:not(:disabled), .button-link:hover { border-color: var(--muted); }
   button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   button.ghost, .button-link.ghost { background: transparent; border-color: transparent; color: var(--muted); }
   button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
   button:disabled { opacity: .4; cursor: not-allowed; }
-  input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: var(--control-pad) .6em; font: inherit; max-width: 100%; }
+  input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--control-pad) .6em; font: inherit; max-width: 100%; }
   ::placeholder { color: color-mix(in srgb, var(--muted) 82%, var(--bg)); opacity: 1; }   /* the browser grey was ~4.1:1 */
   :root[data-theme="light"] ::placeholder { color: var(--muted); }   /* the mix drops under 4.5:1 on light */
   textarea { width: 100%; min-height: 70px; resize: vertical; }
-  label { color: var(--muted); font-size: .86rem; display: inline-flex; gap: 6px; align-items: center; }
-  .field { display: flex; flex-direction: column; gap: 4px; } .field > span { color: var(--muted); font-size: .86rem; }
+  label { color: var(--muted); font-size: .86rem; display: inline-flex; gap: var(--s2); align-items: center; }
+  .field { display: flex; flex-direction: column; gap: var(--s1); } .field > span { color: var(--muted); font-size: .86rem; }
   label.field { align-items: stretch; }      /* the caption sits left, over its control, like every other field */
   .row:has(> label.field) { align-items: flex-end; }   /* inline labels line up with the fields' controls */
   .walkthrough { margin-top: 10px; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .row { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; margin-top: 10px; }
   .spacer { flex: 1; }
   .muted { color: var(--muted); font-size: .86rem; } .warn { color: var(--warn); font-size: .86rem; } .err { color: var(--bad); font-size: .86rem; white-space: pre-wrap; }
   .hint { color: var(--muted); font-size: .86rem; margin: 10px 0 0; text-wrap: pretty; }
   /* pills & badges */
-  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; padding: 3px 10px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+  .pill { display: inline-flex; align-items: center; gap: var(--s2); font-size: .86rem; padding: 3px 10px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); } .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.run { background: var(--run); }
   .badge { font-size: .79rem; padding: 1px 8px; border-radius: 99px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
   .badge.approved, .badge.pass, .badge.done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
@@ -128,48 +128,48 @@
   .badge.running { color: var(--run); border-color: color-mix(in srgb, var(--run) 45%, transparent); }
   .help { max-height: 70vh; overflow: auto; max-width: none; line-height: 1.5; padding-right: 8px; }
   .help table { border-collapse: collapse; margin: 8px 0; } .help td, .help th { border: 1px solid var(--line); padding: 3px 8px; text-align: left; vertical-align: top; }
-  .help pre { background: var(--panel2); padding: 8px; border-radius: 6px; overflow: auto; }
-  .chip { font-size: .79rem; padding: 1px 7px; border-radius: 4px; background: var(--panel2); color: var(--muted); }
+  .help pre { background: var(--panel2); padding: 8px; border-radius: var(--radius-sm); overflow: auto; }
+  .chip { font-size: .79rem; padding: 1px 7px; border-radius: var(--radius-xs); background: var(--panel2); color: var(--muted); }
   .chip.tag { background: none; border: 1px solid var(--line); border-radius: 999px; }
   .chip.tag::before { content: "#"; opacity: .6; }
-  .recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; max-width: 60rem; margin: 0 auto 18px; text-align: start; }
-  .recent a { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: inherit; text-decoration: none; }
+  .recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s3); max-width: 60rem; margin: 0 auto 18px; text-align: start; }
+  .recent a { display: grid; gap: var(--s1); padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: inherit; text-decoration: none; }
   .recent a:hover, .recent a:focus-visible { border-color: var(--link); }
-  .recent img, .recent .noimg { width: 100%; aspect-ratio: 1; object-fit: contain; image-rendering: pixelated; background: var(--panel2); border-radius: 4px; }
+  .recent img, .recent .noimg { width: 100%; aspect-ratio: 1; object-fit: contain; image-rendering: pixelated; background: var(--panel2); border-radius: var(--radius-xs); }
   .recent b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .recent small { color: var(--muted); }
   .recent small.needs { color: var(--warn, #d9a441); }
   .dialog-foot { position: sticky; bottom: -20px; margin: 14px -20px -20px; padding: 12px 20px; background: var(--panel); border-top: 1px solid var(--line); }
   /* images */
   .smooth img.pix { image-rendering: auto; }
-  img.pix { image-rendering: pixelated; max-width: 100%; height: auto; display: block; border-radius: 4px; }
+  img.pix { image-rendering: pixelated; max-width: 100%; height: auto; display: block; border-radius: var(--radius-xs); }
   /* fitPix() sets whole-number zoom on these; centred in the space they had */
   .card img.pix, .anchor-preview img.pix, img.pix.swayPlay { margin-inline: auto; }
   img.pix.swayPlay { width: 256px; height: 256px; object-fit: contain; }
   /* Review screens: the strip of views or clips stays small, and the selected one plays big beside it on the
      stage, at whole-number zoom. Below 900 px of pane the stage goes and a click opens the viewer instead. */
   #pane { container: pane / inline-size; }
-  .review { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .stage { position: sticky; top: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
-  .stage .pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; align-items: end; }
+  .review { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  .stage { position: sticky; top: 0; margin: 0; display: grid; gap: var(--s2); min-width: 0; }
+  .stage .pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s3); align-items: end; }
   .stage img.pix { width: 100%; height: min(calc(100dvh - 260px), 640px); object-fit: contain; margin-inline: auto; }
   .stage figcaption { color: var(--muted); font-size: .86rem; text-align: center; }
   .stage figcaption b { color: var(--text); font-weight: 600; }
   @container pane (max-width: 900px) { .review { grid-template-columns: minmax(0, 1fr); } .stage { display: none; } }
   .card.sel { border-color: var(--link); }
-  .thumb { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
+  .thumb { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-xs); }
   .thumb:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   img.pix, .tt canvas, .stackview canvas, .fxattach canvas, #viewer img {
     background: var(--preview-color) var(--preview-pattern) 0 0 / 16px 16px;
   }
-  .ph { display: grid; place-items: center; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: 4px; color: var(--muted); font-size: .86rem; }
+  .ph { display: grid; place-items: center; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: var(--radius-xs); color: var(--muted); font-size: .86rem; }
   /* sidebar jobs */
-  .newjob { display: grid; gap: 6px; padding: 10px; background: var(--panel2); border-radius: var(--radius); margin: 8px 0; }
-  .job { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+  .newjob { display: grid; gap: var(--s2); padding: 10px; background: var(--panel2); border-radius: var(--radius); margin: 8px 0; }
+  .job { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: 8px; border-radius: var(--radius-sm); color: inherit; text-decoration: none; }
   .job:hover, .job.on { background: var(--panel2); } .job.on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--link) 55%, transparent); }
   .job > :last-child { min-width: 0; overflow-wrap: anywhere; }   /* folder names can be one long word */
-  .job img, .job .noimg { width: 40px; height: 40px; object-fit: contain; border-radius: 4px; background: var(--bg); image-rendering: pixelated; }
-  .jfilters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; font-size: .86rem; }
+  .job img, .job .noimg { width: 40px; height: 40px; object-fit: contain; border-radius: var(--radius-xs); background: var(--bg); image-rendering: pixelated; }
+  .jfilters { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin: 8px 0 4px; font-size: .86rem; }
   .jfilters select { font-size: .86rem; padding: 2px 4px; max-width: 110px; min-height: 24px; }
   .jf-more { flex-basis: 100%; } .jf-more summary { cursor: pointer; width: fit-content; min-height: 24px; }
   .jf-more > .jfilters { margin: 6px 0 0; }
@@ -177,22 +177,22 @@
   .job .needs { color: var(--warn); font-size: .79rem; }
   .job .name { font-weight: 600; } .job small { color: var(--muted); display: block; font-size: .79rem; }
   /* job header + tabs */
-  .jobhead { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .jobhead { display: flex; align-items: center; gap: var(--s3) var(--s4); flex-wrap: wrap; margin-bottom: 8px; }
   .jobsettings { margin-bottom: var(--space); padding: .5rem .7rem;
                  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
   .jobsettings summary { cursor: pointer; }
-  .jobsettings-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .5rem; }
+  .jobsettings-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--s2); }
   .jobsettings-fields label { min-width: 0; }
   .jobsettings-fields select { max-width: 100%; }
   .job.sub { margin-left: 18px; grid-template-columns: 32px minmax(0, 1fr); } .job.sub img, .job.sub .noimg { width: 32px; height: 32px; }
-  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s2); }
   .types label { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px; border: 1px solid var(--line);
                  border-radius: var(--radius); background: var(--panel2); color: var(--text); font-size: .93rem; cursor: pointer; }
   .types label:has(input:checked) { border-color: var(--link); }
   .types label:has(input:focus-visible), .pick label:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
   .types input, .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .types small { color: var(--muted); font-size: .79rem; }
-  .frontback { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 12px; }
+  .frontback { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: var(--s3); }
   .anchor-layout { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: var(--space); }
   .anchor-preview img, .anchor-preview .ph { width: 100%; height: min(58vw, 18rem); object-fit: contain; }
   .anchor-sources { display: grid; gap: var(--space); min-width: 0; }
@@ -202,22 +202,22 @@
   .anchor-source summary { cursor: pointer; min-height: 24px; }
   .anchor-source > .field { align-items: stretch; }
   .anchor-path input { flex: 1 1 14rem; min-width: 0; }
-  .anim-actions { display: grid; gap: .25rem; }
+  .anim-actions { display: grid; gap: var(--s1); }
   .anim-actions button { min-height: 32px; }
   .anim-action > summary { cursor: pointer; } .anim-action > summary h2 { margin: 0; }
-  .task-raw pre { white-space: pre-wrap; word-break: break-all; font-size: .8rem; margin: 4px 0 0; } .task-raw code { display: block; word-break: break-all; }
+  .task-raw pre { white-space: pre-wrap; word-break: break-all; font-size: .79rem; margin: 4px 0 0; } .task-raw code { display: block; word-break: break-all; }
   .anim-generation > summary { padding-block: .3rem; cursor: pointer; font-weight: 650; }
-  .tt { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
-  .tt canvas { border-radius: 8px; max-width: 100%; }
-  .tt .ctl { display: grid; gap: 8px; min-width: min(240px, 100%); }
-  .animrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; max-width: 900px; }
+  .tt { display: flex; gap: var(--s5); flex-wrap: wrap; align-items: flex-start; }
+  .tt canvas { border-radius: var(--radius); max-width: 100%; }
+  .tt .ctl { display: grid; gap: var(--s2); min-width: min(240px, 100%); }
+  .animrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: var(--s3); max-width: 900px; }
   /* One spacing scale for the job page, the library and the export summary (A9). */
-  :root { --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; }
+  :root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; }
   /* Context line: where you are, then the job's size, palette and style; each opens its setting. */
   .ctx { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-bottom: var(--s3); font-size: .86rem; color: var(--muted); }
   .ctx a { color: var(--link); } .ctx b { color: var(--text); font-weight: 600; }
   .ctx button { display: inline-flex; align-items: center; gap: var(--s2); padding: 2px var(--s2); font-size: .86rem; }
-  .ctx .sw { display: inline-flex; border-radius: 3px; overflow: hidden; } .ctx .sw i { width: 8px; height: 14px; }
+  .ctx .sw { display: inline-flex; border-radius: var(--radius-xs); overflow: hidden; } .ctx .sw i { width: 8px; height: 14px; }
   /* Action bar: the step's state on the left, its one next step on the right, on every tab. */
   .actionbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: 2.6rem; margin: var(--s3) 0 var(--s4); padding: var(--s2) var(--s3);
     border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
@@ -246,7 +246,7 @@
   /* Animations studio: the selected clip on a stage, every clip in an action-by-facing grid, and an
      inspector for the selected one. A narrow pane stacks the three. */
   .studio { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr) minmax(220px, 280px); gap: var(--space); align-items: start; margin-top: var(--space); }
-  .cstage { position: sticky; top: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+  .cstage { position: sticky; top: 0; margin: 0; display: grid; gap: var(--s2); min-width: 0; }
   .cstage .box { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; height: min(calc(100dvh - 330px), 340px); min-height: 180px; overflow: hidden;
     border: 1px solid var(--line); border-radius: var(--radius); background: var(--preview-color) var(--preview-pattern) 0 0 / 16px 16px; }
   .cstage .box img.pix { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; background: none; }
@@ -254,26 +254,28 @@
   .cstage figcaption { color: var(--muted); font-size: .86rem; text-align: center; }
   .cstage figcaption b { color: var(--text); font-weight: 600; }
   .cstage .seg { justify-self: center; } .cstage .seg button { font-size: .86rem; }
-  .clipgrid { display: grid; grid-template-columns: minmax(4.5rem, max-content) repeat(var(--cols), minmax(40px, 76px)); gap: 4px; align-items: center;
+  .clipgrid { display: grid; grid-template-columns: minmax(4.5rem, max-content) repeat(var(--cols), minmax(40px, 76px)); gap: var(--s1); align-items: center;
     min-width: 0; overflow-x: auto; padding: 3px; }
   .clipgrid .colhead { text-align: center; color: var(--muted); font-size: .79rem; }
   .clipgrid .rowhead { padding-right: .6rem; font-weight: 600; overflow-wrap: anywhere; line-height: 1.2; }
   .clipgrid .rowhead small { display: block; color: var(--muted); font-weight: 400; font-size: .79rem; }
-  .cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 2px; border: 1px solid var(--line); border-radius: 6px;
-    background: var(--panel2); color: var(--muted); font-size: .72rem; }
+  .cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--panel2); color: var(--muted); font-size: .79rem; }
   button.cell { cursor: pointer; }
   .cell img.pix { width: 100%; height: 100%; object-fit: contain; background: none; }
   .cell[aria-pressed="true"] { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
   .cell.none { border-style: dashed; background: transparent; }
   .cell.dim { opacity: .28; }
+  .gridkey { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin: var(--s2) 0 0; color: var(--muted); font-size: .79rem; }
+  .gridkey .cell { width: 15px; aspect-ratio: 1; padding: 0; border: 0; background: none; margin-left: var(--s2); } .gridkey .cell .state { position: static; }
   .cell .state { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 1.5px var(--panel2); }
   .cell .state.pass { background: var(--ok); } .cell .state.run { background: var(--run); }
-  .cell .state.warn { background: var(--warn); border-radius: 1px; transform: rotate(45deg); }   /* shape as well as colour */
-  .cell .state.fail { background: var(--bad); border-radius: 1px; }
-  .inspector { position: sticky; top: 0; display: grid; gap: 10px; min-width: 0; padding: var(--space); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-  .inspector h3 { margin: 0; font-size: 1rem; color: var(--text); text-transform: none; letter-spacing: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cell .state.warn { background: var(--warn); border-radius: 0; transform: rotate(45deg); }   /* shape as well as colour */
+  .cell .state.fail { background: var(--bad); border-radius: 0; }
+  .inspector { position: sticky; top: 0; display: grid; gap: var(--s3); min-width: 0; padding: var(--space); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  .inspector h3 { margin: 0; font-size: 1rem; color: var(--text); text-transform: none; letter-spacing: 0; display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
   .inspector p { margin: 0; overflow-wrap: anywhere; }
-  .inspector .acts { display: grid; gap: 6px; } .inspector .acts button { min-height: 32px; }
+  .inspector .acts { display: grid; gap: var(--s2); } .inspector .acts button { min-height: 32px; }
   .inspector ul { margin: 0; padding-left: 1.1rem; font-size: .86rem; }
   @container pane (max-width: 900px) {
     .studio { grid-template-columns: minmax(0, 1fr); }
@@ -282,7 +284,7 @@
   #jobTools nav { min-width: 13rem; display: grid; gap: 2px; padding: .35rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
   /* Job list as a rail: thumbnails only while a job is open, unless the list is pinned open. */
   .rail-head { display: flex; justify-content: flex-end; margin: -.25rem 0 .25rem; }
-  .rail-head button { display: inline-flex; align-items: center; gap: .35em; padding: 2px 6px; font-size: .79rem; }
+  .rail-head button { display: inline-flex; align-items: center; gap: var(--s2); padding: 2px 6px; font-size: .79rem; }
   .rail-head svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @media (min-width: 761px) {
     :root[data-rail="true"] body { grid-template-columns: 4.25rem minmax(0, 1fr); }
@@ -291,60 +293,60 @@
     :root[data-rail="true"] .rail-head span, :root[data-rail="true"] .sidebar-resize { display: none; }
     :root[data-rail="true"] .rail-head { justify-content: center; margin: 0 0 .35rem; }
     :root[data-rail="true"] .job, :root[data-rail="true"] .job.sub { grid-template-columns: 1fr; justify-items: center; padding: 4px; margin-left: 0; }
-    :root[data-rail="true"] .jgroup > summary { list-style: none; padding: 6px 0 2px; font-size: .68rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :root[data-rail="true"] .jgroup > summary { list-style: none; padding: 6px 0 2px; font-size: .79rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     :root[data-rail="true"] .jgroup > summary::-webkit-details-marker, :root[data-rail="true"] .jgroup > summary .muted { display: none; }
     :root[data-rail="true"] .job .noimg::before { content: attr(data-i); display: grid; place-items: center; height: 100%; color: var(--muted); font-size: .79rem; text-transform: uppercase; }
   }
-  .jobhead img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--panel); border-radius: 6px; border: 1px solid var(--line); }
+  .jobhead img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--panel); border-radius: var(--radius-sm); border: 1px solid var(--line); }
   .jobhead h2 { margin: 0; font-size: 1.36rem; }
   #exportStatus { overflow-wrap: anywhere; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: var(--space); }
-  .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: .65em 1em; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
+  .tabs { display: flex; flex-wrap: wrap; gap: var(--s1); border-bottom: 1px solid var(--line); margin-bottom: var(--space); }
+  .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: .65em 1em; color: var(--muted); display: inline-flex; gap: var(--s2); align-items: center; }
   .tab.on { color: var(--text); border-bottom-color: var(--link); }
   @media (max-width: 760px) { .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tab { flex: none; } }
   .tab .n { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: .79rem; background: var(--panel2); }
   .tab .n.ok { background: var(--panel2); color: var(--ok); }
   /* grids */
-  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: var(--s2); }
   .card img, .card .ph { aspect-ratio: 1; object-fit: contain; width: 100%; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 3px; }
-.swatches span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--line); }
-.compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.swatches span { width: 22px; height: 22px; border-radius: var(--radius-xs); border: 1px solid var(--line); }
+.compass { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); max-width: 560px; }
   .compass .center { display: grid; place-items: center; text-align: center; color: var(--muted); font-size: .86rem; }
-  .compass.small { max-width: 420px; gap: 8px; } .compass.small .card { padding: 6px; gap: 4px; }
+  .compass.small { max-width: 420px; gap: var(--s2); } .compass.small .card { padding: 6px; gap: var(--s1); }
   .compass.small .ph { font-size: .79rem; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
-  .pick { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
-  .pick label { justify-content: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; height: 32px; color: var(--text); cursor: pointer; }
+  .pick { display: grid; grid-template-columns: repeat(3, 44px); gap: var(--s1); }
+  .pick label { justify-content: center; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); height: 32px; color: var(--text); cursor: pointer; }
   .pick label:has(input:checked) { border-color: var(--link); color: var(--link); }
   .actrow { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
   .anim { text-align: start; }
   .qa-sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space); }
   .qa-sets > div { min-width: 0; }
-  .qa-findings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: .6rem; margin-top: .6rem; }
+  .qa-findings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: var(--s3); margin-top: .6rem; }
   .qa-findings .card { overflow-wrap: anywhere; }
   .qa-findings img { max-height: 7rem; }
   #dExportStatus { overflow-wrap: anywhere; }
   #timelineDialog { width: min(88rem, 96vw); }
-  .tl-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
-  .tl-group > b { font-weight: 600; font-size: .85rem; }
+  .tl-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .tl-group > b { font-weight: 600; font-size: .86rem; }
   .tileset-navigation [aria-current] { border-color: var(--link); color: var(--link); }
   #timelineControls { border: 0; padding: 0; margin: 0; min-width: 0; }
   .tl-workspace { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); gap: var(--space); }
   .tl-pane { min-width: 0; }
-  .tl-stage { position: relative; height: min(32vh, 18rem); border-radius: 4px;
+  .tl-stage { position: relative; height: min(32vh, 18rem); border-radius: var(--radius-xs);
     background: var(--preview-color) var(--preview-pattern) 0 0 / 16px 16px; }
   #tlPreview { position: relative; width: 100%; height: 100%; object-fit: contain; background: none; }
   .tl-ghost { position: absolute; inset: 0; pointer-events: none; opacity: .55; image-rendering: pixelated;
     mask-size: contain; mask-position: center; mask-repeat: no-repeat; mask-mode: alpha; }
   #tlPrevGhost { background: var(--bad); }
   #tlNextGhost { background: var(--run); }
-  #tlOnionKey { display: inline-flex; flex-wrap: wrap; gap: .7rem; }
+  #tlOnionKey { display: inline-flex; flex-wrap: wrap; gap: var(--s3); }
   #tlOnionKey span:first-child { color: var(--bad); }
   #tlOnionKey span:last-child { color: var(--run); }
   #tlHistory, #tlPlayback, #tlTags, #tlPoses { border-top: 1px solid var(--line); margin-top: var(--space); padding-top: .6rem; }
   #tlHistory summary, #tlPlayback summary, #tlTags summary, #tlPoses summary { cursor: pointer; }
-  #tlPoseChecks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: .45rem;
+  #tlPoseChecks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: var(--s2);
     margin-top: .55rem; }
   #tlPlayback select, #tlTagFirst, #tlTagLast { max-width: 11rem; }
   #tlTags .field { max-width: 100%; align-items: stretch; }
@@ -353,8 +355,8 @@
   #tlHistoryPreview { width: min(100%, 6.5rem); height: 6.5rem; object-fit: contain; }
   #tlReplacement .field { min-width: 0; max-width: 100%; align-items: stretch; }
   #tlDuration { width: 8rem; }
-  #tlStrip { display: flex; gap: .5rem; overflow-x: auto; padding: .4rem; margin-top: .6rem; }
-  #tlStrip button { position: relative; flex: 0 0 4.6rem; padding: .3rem; font-size: .8rem; }
+  #tlStrip { display: flex; gap: var(--s2); overflow-x: auto; padding: .4rem; margin-top: .6rem; }
+  #tlStrip button { position: relative; flex: 0 0 4.6rem; padding: .3rem; font-size: .79rem; }
   #tlStrip button[aria-pressed="true"] { border-color: var(--link); color: var(--link); }
   #tlStrip button[data-in-playback] { box-shadow: inset 0 -3px var(--link); }
   #tlStrip button[data-marked]::after { content: ""; position: absolute; inset: .45rem .45rem auto auto;
@@ -409,14 +411,14 @@
   /* queue */
   .task { border-bottom: 1px solid var(--line); padding: 8px 0; font-size: .86rem; }
   .task code { color: var(--muted); word-break: break-all; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
   .seg button { border: 0; border-radius: 0; padding: 4px 10px; } .seg button.on { background: var(--accent); color: var(--accent-ink); }
   /* dialog + toast */
-  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: var(--shadow); padding: 20px; width: min(900px, 94vw); max-height: 88vh; }
+  dialog { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); color: var(--text); box-shadow: var(--shadow); padding: 20px; width: min(900px, 94vw); max-height: 88vh; }
   dialog::backdrop { background: rgba(0, 0, 0, .55); }
   #viewer { width: auto; max-width: 96vw; max-height: 94vh; padding: 12px; text-align: center; }
   #viewer img { display: block; max-width: calc(96vw - 24px); max-height: calc(94vh - 70px); margin: 0 auto;
-    image-rendering: pixelated; border-radius: 6px; }
+    image-rendering: pixelated; border-radius: var(--radius-sm); }
   #appearanceSettings, #projectStyleDialog, #projectPaletteDialog, #aboutDialog { width: min(38rem, 94vw); }
   #styleCheckDialog { width: min(43rem, 94vw); }
   #styleCheckDialog header { margin: 0; padding: 0; border: 0; background: transparent; }
@@ -431,7 +433,7 @@
   .tileset-navigation { margin: 0 0 var(--space); position: sticky; top: 0; z-index: 3; padding-block: 6px; background: var(--panel); }
   .tileset-navigation button { padding-inline: .65em; }
   #tileWorkspace :is(h2, h3, summary) { scroll-margin-top: 60px; }   /* a jumped-to heading clears the sticky row */
-  .tileset-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tileset-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
   .tileset-form .field { min-width: 0; align-items: stretch; }
   .tileset-form .full { grid-column: 1 / -1; }
   .tileset-form input { width: 100%; min-width: 0; }
@@ -441,9 +443,9 @@
   .tile-animation-layout { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: var(--space); }
   .tile-animation-layout canvas { display: block; max-width: 100%; image-rendering: pixelated; background: var(--panel); border: 1px solid var(--line); }
   .tile-animation-fields, #terrainMapControls, #mapObjectFields { min-width: 0; margin: 0; padding: 0; border: 0; }
-  #tileAnimationFrames { display: grid; gap: .5rem; margin: 0 0 .5rem; padding: 0; }
-  .tile-animation-frame { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
-  .tile-animation-frame label { display: grid; gap: .2rem; }
+  #tileAnimationFrames { display: grid; gap: var(--s2); margin: 0 0 .5rem; padding: 0; }
+  .tile-animation-frame { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s2); }
+  .tile-animation-frame label { display: grid; gap: var(--s1); }
   .tile-animation-frame input { width: 8rem; max-width: 100%; }
   @media (max-width: 720px) { .tile-animation-layout { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 720px) { .tileset-workspace { grid-template-columns: minmax(0, 1fr); } }
@@ -459,12 +461,12 @@
   #terrainCorners select, #terrainNames { width: 100%; }
   #terrainCanvas { display: block; width: min(100%, 28rem); height: auto; cursor: crosshair; image-rendering: pixelated; }
   #terrainCell { max-width: 5rem; }
-  #terrainMapControls label { display: grid; gap: .2rem; min-width: 0; }
+  #terrainMapControls label { display: grid; gap: var(--s1); min-width: 0; }
   #terrainMapList, #terrainMapName { width: min(16rem, 100%); min-width: 0; }
   #terrainObjectPanel { margin-block: .75rem; }
   #mapObjectFields .field, .map-object-state label { min-width: 0; }
   #mapObjectFields input, #mapObjectFields select { max-width: 100%; }
-  .map-object-state label { display: grid; gap: .2rem; }
+  .map-object-state label { display: grid; gap: var(--s1); }
   .map-object-state input[type="number"] { width: 6rem; }
   @media (max-width: 720px) { #terrainPanel .tileset-workspace { grid-template-columns: minmax(0, 1fr); } }
   #appearanceFields, .project-style-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space); }
@@ -482,12 +484,12 @@
   #projectStyleForm footer { margin-top: var(--space); }
   #projectReferenceDialog { width: min(55rem, 94vw); }
   #projectReferenceDialog h2 { margin: 0; }
-  #projectReferenceForm { padding: var(--space); margin: var(--space) 0; border: 1px solid var(--line); border-radius: 8px; }
+  #projectReferenceForm { padding: var(--space); margin: var(--space) 0; border: 1px solid var(--line); border-radius: var(--radius); }
   #projectReferenceList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: var(--space); margin-top: var(--space); }
   #projectReferenceList > p { grid-column: 1 / -1; }
-  .reference-card { display: flex; flex-direction: column; min-width: 0; gap: .45em; padding: var(--space); border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }
+  .reference-card { display: flex; flex-direction: column; min-width: 0; gap: var(--s2); padding: var(--space); border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
   .reference-card p { margin: 0; white-space: pre-wrap; }
-  .reference-card .reference-preview { display: grid; place-items: center; min-height: 7rem; padding: .3em; background: var(--bg); border-radius: 6px; }
+  .reference-card .reference-preview { display: grid; place-items: center; min-height: 7rem; padding: .3em; background: var(--bg); border-radius: var(--radius-sm); }
   .reference-card img { display: block; width: 100%; height: 7rem; object-fit: contain; }
   .reference-card .row { margin-top: auto; }
   #viewer img[src^="/api/project/references/"] { image-rendering: auto; }
@@ -499,7 +501,7 @@
   .takes .take { width: 96px; text-align: center; }
   .takes .take img { width: 96px; height: 96px; object-fit: contain; }
   .prompt { white-space: pre-wrap; font: .86rem/1.45 ui-monospace, Consolas, monospace; background: var(--bg, #0001);
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-height: 220px; overflow: auto; margin: 4px 0 10px; }
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; max-height: 220px; overflow: auto; margin: 4px 0 10px; }
   .pgroup > summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
   .pgroup textarea { width: 100%; min-height: 54px; }
   #dlg .field { align-items: stretch; }
@@ -507,19 +509,19 @@
   .pgroup .field { align-items: stretch; margin: 6px 0; }      /* labels left, inputs full width */
   .fxpane .field { align-items: stretch; }
   .fxpane figure img, .fxpane figure .ph { max-width: 220px; max-height: 220px; }
-  .fxattach { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
-  .fxattach canvas { border-radius: 6px; cursor: crosshair; max-width: 100%; }
-  .stackview { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
-  .stackview canvas { border-radius: 8px; max-width: 100%; cursor: grab; touch-action: none; }
+  .fxattach { display: flex; gap: var(--s4); flex-wrap: wrap; align-items: flex-start; }
+  .fxattach canvas { border-radius: var(--radius-sm); cursor: crosshair; max-width: 100%; }
+  .stackview { display: flex; gap: var(--s5); flex-wrap: wrap; align-items: flex-start; }
+  .stackview canvas { border-radius: var(--radius); max-width: 100%; cursor: grab; touch-action: none; }
   figure { margin: 0; } figcaption { font-size: .86rem; color: var(--muted); margin-top: 4px; }
-  #viewer .bar { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  #toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; pointer-events: none; }
-  .toast { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 8px; padding: 10px 14px; box-shadow: var(--shadow); max-width: min(30rem, calc(100vw - 32px)); }
-  .toast.bad { border-left-color: var(--bad); display: flex; gap: 10px; align-items: flex-start; pointer-events: auto; }
+  #viewer .bar { display: flex; gap: var(--s2); justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: var(--s2); z-index: 50; pointer-events: none; }
+  .toast { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); max-width: min(30rem, calc(100vw - 32px)); }
+  .toast.bad { border-left-color: var(--bad); display: flex; gap: var(--s3); align-items: flex-start; pointer-events: auto; }
   .toast-x { margin-inline-start: auto; flex: none; min-height: 24px; padding: 0 .5em; }
   .empty { text-align: center; color: var(--muted); padding: 60px 20px; }
   /* Opening a job: the shape of the page while its data loads (a 40-clip job takes ~0.5 s) */
-  .opening { display: grid; gap: 12px; max-width: 900px; } .opening p { margin: 0; }
+  .opening { display: grid; gap: var(--s3); max-width: 900px; } .opening p { margin: 0; }
   .sk { display: block; max-width: 100%; border-radius: var(--radius); background: var(--panel2); }
   @media (prefers-reduced-motion: no-preference) { .sk { animation: sk 1.2s ease-in-out infinite alternate; } }
   @keyframes sk { to { opacity: .55; } }
@@ -527,8 +529,8 @@
   .sizes { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; contain: inline-size; }
   .sizes h4 { margin: 8px 0 2px; font-size: .79rem; font-weight: 400; color: var(--muted); }
   .sizes legend { padding: 0; margin-bottom: 4px; }
-  .size-row { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; padding: 2px 2px 6px; }
-  .size-card { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; cursor: pointer;
+  .size-row { display: flex; gap: var(--s2); align-items: flex-end; overflow-x: auto; padding: 2px 2px 6px; }
+  .size-card { display: flex; flex-direction: column; align-items: center; gap: var(--s1); flex: none; cursor: pointer;
     padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel2); text-align: center; }
   .size-card:hover { border-color: var(--muted); }
   .size-card:has(input:checked) { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
@@ -538,20 +540,20 @@
   .size-card b { font-size: .86rem; } .size-card small { font-size: .79rem; color: var(--muted); }
   .size-card .custom-box { width: 48px; height: 48px; display: grid; place-items: center; font-size: 1.4rem; color: var(--muted);
     outline: 1px dashed var(--line); outline-offset: -1px; }
-  .size-custom { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 8px; }
+  .size-custom { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; margin-top: 8px; }
   .size-custom input { width: 6rem; }
   .waiting { max-width: 30rem; margin: 0 auto 18px; text-align: start; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; background: var(--panel); }
-  .proj-now { margin: 0 0 6px; font-size: .86rem; display: flex; gap: 6px; align-items: baseline; }
+  .proj-now { margin: 0 0 6px; font-size: .86rem; display: flex; gap: var(--s2); align-items: baseline; }
   .proj-now b { overflow-wrap: anywhere; } .proj-now button { margin-inline-start: auto; }
   .proj-pick { max-width: 44rem; margin: 0 auto; text-align: start; }
   .proj-pick h2 { justify-content: center; }
-  .proj-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 10px; margin: 12px 0; }
-  .proj-card { display: flex; gap: 10px; align-items: center; text-align: start; padding: 8px; min-height: 64px; }
+  .proj-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--s3); margin: 12px 0; }
+  .proj-card { display: flex; gap: var(--s3); align-items: center; text-align: start; padding: 8px; min-height: 64px; }
   .proj-card img, .proj-card .noimg { width: 48px; height: 48px; flex: none; object-fit: contain; image-rendering: pixelated; }
   .proj-card b { display: block; overflow-wrap: anywhere; } .proj-card small { color: var(--muted); }
-  .proj-new { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; border-top: 1px solid var(--line); padding-top: 12px; }
+  .proj-new { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: end; border-top: 1px solid var(--line); padding-top: 12px; }
   .proj-new .field { flex: 1; min-width: 12rem; }
-  .waiting h3 { margin-top: 0; } .waiting ul { margin: 0; padding-inline-start: 1.1em; display: grid; gap: 4px; }
+  .waiting h3 { margin-top: 0; } .waiting ul { margin: 0; padding-inline-start: 1.1em; display: grid; gap: var(--s1); }
   main, aside, #queue { min-width: 0; }
   @media (max-width: 1100px) {
     .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -559,7 +561,7 @@
     #pane section > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
   }
   @media (max-width: 950px) {
-    header { gap: .4rem .5rem; }
+    header { gap: var(--s2) var(--s2); }
     header button { padding-inline: .55em; }
   }
   @media (max-width: 760px) {
@@ -871,7 +873,7 @@ function takesHtml(list, file, label, current = "") {
   return `<details class="takes"><summary class="muted">${list.length} earlier take${list.length === 1 ? "" : "s"}</summary>
     ${stills ? `<button class="ghost" data-compare="${esc(file)}" data-current="${esc(current)}" data-label="${esc(label)}"
       data-takes="${esc(JSON.stringify(list.map(t => ({take: t.take, url: t.url, kept: t.kept, seed: t.seed}))))}">Compare with current…</button>` : ""}
-    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">${list.map(t => `<div class="take">
+    <div class="row" style="flex-wrap:wrap;gap:var(--s2);margin-top:6px">${list.map(t => `<div class="take">
       ${t.thumb ? `<a href="${esc(t.url)}" data-view="${esc(label)} · ${esc(t.kept || "")}">${img(t.thumb, label + " take")}</a>`
                 : `<a class="button-link ghost" href="${esc(t.url)}" data-view="${esc(label)} · ${esc(t.kept || "")}">Play</a>`}
       <div class="muted" style="font-size:.79rem">${esc((t.kept || "").replace("_", " "))}${t.seed != null ? ` · seed ${esc(String(t.seed))}` : ""}</div>
@@ -886,7 +888,7 @@ document.addEventListener("click", e => {
   const takes = JSON.parse(b.dataset.takes), d = $("#dlg");
   let i = 0, timer = null, showTake = false;
   d.innerHTML = `<h2>Compare: ${esc(b.dataset.label)} <span class="spacer"></span><button class="ghost" id="cmpClose">Close</button></h2>
-    <div class="row" style="justify-content:center;align-items:flex-start;gap:16px;flex-wrap:nowrap">
+    <div class="row" style="justify-content:center;align-items:flex-start;gap:var(--s4);flex-wrap:nowrap">
       <figure style="margin:0;text-align:center"><img class="pix" id="cmpA" alt="Current"><figcaption class="muted" id="cmpCapA">Current</figcaption></figure>
       <figure style="margin:0;text-align:center" id="cmpSide"><img class="pix" id="cmpB" alt="Earlier take"><figcaption class="muted" id="cmpCapB"></figcaption></figure></div>
     <div class="row" style="justify-content:center">
@@ -1042,7 +1044,7 @@ async function showProfiles(name, note = "") {
       <span class="muted">${p.builtin ? "built-in: change the values, then save a copy under a new name · " : ""}used by ${p.used_by.length} job${p.used_by.length === 1 ? "" : "s"}</span>
       ${p.used_by.length ? `<details class="muted" id="pfUsedBy"><summary>Show jobs</summary><ul style="margin:4px 0 0 1.2em;columns:2">${p.used_by.map(u => `<li>${esc(u)}</li>`).join("")}</ul></details>` : ""}</div>
     ${p.error ? `<p class="warn">${esc(p.error)}</p>` : `
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--s3);margin-top:8px">
       ${num("cell_size", "Cell size (px)", 8, 1024, mult > 1 ? `this job's style draws at ×${mult}: ${p.cell_size * mult} px` : "one frame of the sheet")}
       ${num("sprite_height_px", "Sprite height (px)", 4, 1022, mult > 1 ? `×${mult}: ${p.sprite_height_px * mult} px` : "how tall the character is")}
       ${num("palette", "Palette size (colours)", 2, 256, "pixel art only")}
@@ -1731,7 +1733,7 @@ async function showCamera(j) {
   d.innerHTML = `<h2>Camera profile <span class="chip">from: ${esc(eff.source)}</span><span class="spacer"></span><button class="ghost" id="cClose">Close</button></h2>
     <p class="hint" style="margin-top:0">One per project (<b>${esc(proj.id)}</b>), optionally overridden for one asset. With none set, values come from the
       game profile (projection, sprite height) and nothing about generation changes. Every asset's manifest records the profile that made it.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">${proj.fields.map(k => `<label class="field"><span>${esc(k.replace(/_/g, " "))}</span>${field(k)}<span class="hint" style="margin:0">${esc(help[k] || "")}</span></label>`).join("")}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--s3)">${proj.fields.map(k => `<label class="field"><span>${esc(k.replace(/_/g, " "))}</span>${field(k)}<span class="hint" style="margin:0">${esc(help[k] || "")}</span></label>`).join("")}</div>
     <div class="row" style="margin-top:14px">
       <button class="primary" id="cProj">Save for the whole project</button>
       <button id="cAsset">Save for this asset only</button>
@@ -2107,10 +2109,10 @@ function paneAnchor(j, st) {
   const heroes = jobsCache.filter(x => x.stages.anchor === "approved" && !(x.character === j.character && x.job_id === j.job_id));
   const projectRefsAllowed = !["animal", "base_body"].includes(j.asset_type);
   $("#pane").innerHTML = `<section>
-    <h2>Anchor <span class="muted">Starting image</span> ${badge(st("anchor"))}</h2>
+    <h2>Anchor <span class="muted">Starting image</span></h2>
     ${j.asset_type === "item" ? `<p class="muted" style="margin-top:0">Create the item by itself. Review its front and back before exporting. To equip it later, use <b>Fit on…</b> after approving both views.
       ${j.fits.length ? `Worn by: ${j.fits.map(f => `<a href="#${esc(f.character)}/${esc(f.job_id)}">${esc(f.character)} / ${esc(f.job_id)}</a>`).join(", ")}.` : ""}</p>` : ""}
-    ${j.variant ? `<p class="muted" style="margin-top:0">${j.variant.item ? `<a href="${esc(j.variant.item)}" data-view="Item"><img class="pix" src="${esc(j.variant.item)}" style="width:48px;vertical-align:middle;border-radius:4px" alt="item" title="The item fitted on this variant"></a> ` : ""}Variant of <a href="#${esc(j.character)}/${esc(j.variant.base)}">${esc(j.character)} / ${esc(j.variant.base)}</a>: <b>${esc(j.variant.edit)}</b>.
+    ${j.variant ? `<p class="muted" style="margin-top:0">${j.variant.item ? `<a href="${esc(j.variant.item)}" data-view="Item"><img class="pix" src="${esc(j.variant.item)}" style="width:48px;vertical-align:middle;border-radius:var(--radius-xs)" alt="item" title="The item fitted on this variant"></a> ` : ""}Variant of <a href="#${esc(j.character)}/${esc(j.variant.base)}">${esc(j.character)} / ${esc(j.variant.base)}</a>: <b>${esc(j.variant.edit)}</b>.
       Re-roll draws the base anchor with this change again; Facings redraws each base facing with it.
       <button id="vReroll">Re-roll variant anchor</button>${promptButton(j, "01_anchor/anchor.png", "Variant anchor", "anchor")}</p>` : ""}
     <div class="anchor-layout">
@@ -2313,7 +2315,7 @@ function paneFacings(j, st) {
   const redraw = sheet ? `<button id="genFacings" ${canGenerate && j.inputs.description ? "" : "disabled"} title="Draws a new turnaround sheet: anchor and every facing at once">Re-draw sheet</button>`
     : `<button id="genFacings" ${canGenerate && st("anchor") === "approved" ? "" : "disabled"} ${done > 1 ? 'title="Draws every facing again; the current ones are kept as takes"' : ""}>${done > 1 ? (isItem ? "Re-draw back" : "Re-generate all") : (isItem ? "Draw the back" : "Generate facings")}</button>`;
   $("#pane").innerHTML = `<section>
-    <h2>Facings ${badge(st("facings"))} <span class="muted">${done}/${want.length}${isItem ? " · front and back" : sheet ? " · from one turnaround sheet" : want.length === 8 ? " · diagonals from the nearest cardinal" : " · 4-direction profile"}</span>
+    <h2>Facings <span class="muted">${done}/${want.length}${isItem ? " · front and back" : sheet ? " · from one turnaround sheet" : want.length === 8 ? " · diagonals from the nearest cardinal" : " · 4-direction profile"}</span>
       <span class="spacer"></span>
       ${done > 1 && !isItem ? "" : redraw}
       ${approved ? `${unapproveButton("facings")}<button class="primary" id="facingsNext">${isItem ? "Continue to Export" : "Continue to Animations"}</button>`
@@ -2391,7 +2393,7 @@ function views3dHtml(j, st, approved, canGenerate) {
     </div>
     ${!approved ? '<p class="hint">Approve the eight facings first; the extra views go between them.</p>' : ""}
     ${(v.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
-    ${v.views.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${v.views.map(x =>
+    ${v.views.length ? `<div style="display:flex;flex-wrap:wrap;gap:var(--s2)">${v.views.map(x =>
       `<div class="card" style="width:110px"><a href="${esc(x.image)}" data-view="View ${x.yaw}°">${img(x.image, x.yaw + "°")}</a>
         <div class="row" style="margin:0;justify-content:space-between"><b>${x.yaw}°</b><span class="muted">${x.mirrored ? "mirrored" : ""}</span></div>
         ${x.mirrored ? "" : `<button data-v3reroll="${x.yaw}">Re-roll</button>`}</div>`).join("")}</div>
@@ -2462,7 +2464,7 @@ function paneAnimations(j, st) {
         <div class="row" style="margin-top:6px"><button class="ghost" id="fAll" ${available.size ? "" : "disabled"}>Select all</button><button class="ghost" id="fNone" ${selected.length ? "" : "disabled"}>Clear</button></div></div>
       <div class="field"><span>Actions</span>${actionOptions.map(a => `<label><input type="checkbox" data-a="${esc(a)}" ${form.actions.has(a) ? "checked" : ""}> ${esc(a)}</label>`).join("")}
         ${j.inputs.prompt_writer === "ai" ? `<div class="row" style="margin-top:4px"><input id="customAct" aria-label="Custom action name" placeholder="e.g. cast spell" style="width:170px"><button class="ghost" id="addAct">Add action</button></div>` : ""}</div>
-      <div class="field" style="gap:10px">
+      <div class="field" style="gap:var(--s3)">
         <label>Motion source <select id="src"><option value="">Generate with H3</option>
           ${j.motions.map(m => { const rec = (j.motion_methods || {})[m], tag = k => rec === k ? "recommended" : "experimental";
             return `<option value="flow|${esc(m)}" ${source === "flow|" + m ? "selected" : ""}>Optical flow · ${esc(m)} (${tag("flow")})</option>
@@ -2557,6 +2559,8 @@ function paneAnimations(j, st) {
       ${actionNames.map(action => `<span class="rowhead">${esc(action)}<small>${order.filter(f => byAction[action][f]).length} of ${order.length}${
         Object.values(byAction[action]).filter(flagged).length ? ` · <span class="warn">${Object.values(byAction[action]).filter(flagged).length} to check</span>` : ""}</small></span>
         ${order.map(f => cell(action, f)).join("")}`).join("")}
+      <p class="gridkey"><span class="cell"><span class="state pass"></span></span> passes QA <span class="cell"><span class="state warn"></span></span> warning
+        <span class="cell"><span class="state fail"></span></span> fails <span class="cell"><span class="state review"></span></span> not checked yet</p>
     </div>
     ${inspector(selClip)}</div>`;
   $("#pane").innerHTML = `
@@ -2788,7 +2792,7 @@ function showAnim(a) {
       ${(job.effect_jobs || []).length ? `<div class="fxattach">
         <div><canvas id="axCanvas" width="256" height="256" title="click where the effect starts"></canvas>
           <div class="row" style="margin:4px 0"><label>Source frame <input type="range" id="axFrame" min="0" max="${a.sets["12f"].frames.length - 1}" value="${a.attachment?.frame ?? 0}"></label><span id="axFrameN" class="muted"></span></div></div>
-        <div class="field" style="gap:8px;min-width:220px">
+        <div class="field" style="gap:var(--s2);min-width:220px">
           <label class="field"><span>Effect job</span><select id="axJob">${job.effect_jobs.map(e => `<option ${e === a.attachment?.effect_job ? "selected" : ""}>${esc(e)}</option>`).join("")}</select></label>
           <label>Layer <select id="axLayer"><option value="front">in front</option><option value="behind" ${a.attachment?.layer === "behind" ? "selected" : ""}>behind</option></select></label>
           <label>Kind <select id="axKind"><option value="spawn">stays (burst, aura)</option><option value="projectile" ${a.attachment?.kind === "projectile" ? "selected" : ""}>flies (projectile, thrown)</option></select></label>
@@ -2797,7 +2801,7 @@ function showAnim(a) {
           <div class="row" style="margin:0"><button class="primary" id="axSave">Attach + preview</button>${a.attachment ? `<button class="ghost" id="axRemove">Remove</button>` : ""}</div>
           <span class="hint">The effect is drawn at its own size (change it on the effect's tab).</span>
         </div>
-        ${a.fx_preview ? `<figure><img class="pix" src="${esc(a.fx_preview)}" style="max-width:260px;border-radius:6px"><figcaption>with effect</figcaption></figure>` : ""}
+        ${a.fx_preview ? `<figure><img class="pix" src="${esc(a.fx_preview)}" style="max-width:260px;border-radius:var(--radius-sm)"><figcaption>with effect</figcaption></figure>` : ""}
       </div>` : `<p class="muted">No effects yet: make one with <b>New effect</b> on the home page, then attach it here.</p>`}` : ""}
     <div class="row">
       <button id="dRegen" ${job.stages.facings?.status === "approved" ? "" : "disabled"}>Re-render clip</button>
@@ -2918,7 +2922,7 @@ function bindExportFolder() {
 // The exported pictures themselves (up to four PNGs), small ones enlarged by whole steps so the pixels show.
 function exportPictures(files) {
   const shown = (files || []).filter(f => /\.png$/i.test(f.name)).slice(0, 4);
-  return shown.length ? `<div class="row export-pictures" style="align-items:flex-end;gap:18px;margin-top:10px">${shown.map(f =>
+  return shown.length ? `<div class="row export-pictures" style="align-items:flex-end;gap:var(--s5);margin-top:10px">${shown.map(f =>
     `<figure style="min-width:0;max-width:100%"><img class="pix" src="${esc(f.url.replace("&download=1", ""))}" alt="${esc(f.name)}" style="max-width:100%;max-height:260px;object-fit:contain"
       onload="const k = Math.max(1, Math.min(8, Math.floor(160 / Math.max(this.naturalWidth, this.naturalHeight)))); if (k > 1) this.style.width = this.naturalWidth * k + 'px'"><figcaption>${esc(f.name)}</figcaption></figure>`).join("")}</div>` : "";
 }
@@ -2998,7 +3002,7 @@ function paneExport(j) {
         <button class="primary" id="scGo" ${hasShowcaseMedia ? "" : "disabled"}>Make showcase GIF</button>
         ${j.showcase ? `<a class="button-link" href="${esc(j.showcase)}&download=1">Download GIF</a>` : ""}</div>
       ${hasShowcaseMedia ? "" : '<p class="muted">Add a facing or processed 12-frame animation to make a showcase.</p>'}
-      ${j.showcase ? `<img src="${esc(j.showcase)}" alt="showcase" style="margin-top:12px;max-width:min(100%,512px);border-radius:8px;display:block">` : ""}
+      ${j.showcase ? `<img src="${esc(j.showcase)}" alt="showcase" style="margin-top:12px;max-width:min(100%,512px);border-radius:var(--radius);display:block">` : ""}
     </section>
     <section><h2>Files</h2>
     ${Object.keys(groups).length ? `${fileGroups(Object.entries(groups).filter(([g]) => !g.includes("/")))}
@@ -3049,7 +3053,7 @@ function paneEffect(j, st) {
   $("#pane").innerHTML = `<section class="fxpane">
     <h2>Effect <span id="exportFreshnessBadge" class="badge" ${m || st("effect:export") ? "" : "hidden"}>Built</span></h2>
     <p class="muted" style="margin-top:0">A visual effect as its own sprite: spells, fire, explosions, impacts, auras. H3 draws a first frame, then the clip; the background becomes transparency.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--s3)">
       <label class="field"><span>Preset</span><select data-fx="preset"><option value="">(your own)</option>
         ${Object.keys(e.presets).map(k => `<option ${k === v.preset ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
       <label class="field"><span>Plays</span><select data-fx="loop"><option value="1" ${v.loop ? "selected" : ""}>loops</option><option value="0" ${v.loop ? "" : "selected"}>once (one-shot)</option></select></label>
@@ -3073,11 +3077,11 @@ function paneEffect(j, st) {
       <span class="hint">Render ≈ 1–2 min (still + clip); re-process uses the clip you have (size, frames, colours).</span>
     </div>
     <p id="exportStatus" class="muted" role="status" hidden></p>
-    <div class="row" style="align-items:flex-start;margin-top:14px;gap:16px;flex-wrap:wrap">
+    <div class="row" style="align-items:flex-start;margin-top:14px;gap:var(--s4);flex-wrap:wrap">
       ${e.still ? `<figure><a href="${esc(e.still)}" data-view="First frame">${img(e.still, "first frame")}</a><figcaption>first frame</figcaption></figure>` : ""}
       ${e.clip ? `<figure><a class="button-link ghost" href="${esc(e.clip)}" data-view="Effect clip">Play clip</a><figcaption>H3 clip</figcaption></figure>` : ""}
-      ${e.preview ? `<figure><img class="pix" src="${esc(e.preview)}" style="max-width:256px;border-radius:6px"><figcaption>${m.frames} frames · ${m.cell.join("×")} px · ${m.loop ? "loop" : "one-shot"} · ${esc(m.blend)}</figcaption></figure>` : ""}
-      ${e.sheet ? `<figure><a href="${esc(e.sheet)}" data-view="Flipbook sheet"><img class="pix" src="${esc(e.sheet)}" style="max-width:256px;border-radius:6px"></a><figcaption>flipbook sheet ${m.sheet.cols}×${m.sheet.rows}</figcaption></figure>` : ""}
+      ${e.preview ? `<figure><img class="pix" src="${esc(e.preview)}" style="max-width:256px;border-radius:var(--radius-sm)"><figcaption>${m.frames} frames · ${m.cell.join("×")} px · ${m.loop ? "loop" : "one-shot"} · ${esc(m.blend)}</figcaption></figure>` : ""}
+      ${e.sheet ? `<figure><a href="${esc(e.sheet)}" data-view="Flipbook sheet"><img class="pix" src="${esc(e.sheet)}" style="max-width:256px;border-radius:var(--radius-sm)"></a><figcaption>flipbook sheet ${m.sheet.cols}×${m.sheet.rows}</figcaption></figure>` : ""}
     </div>
     ${(j.exports || []).filter(f => f.group.startsWith("effect/")).length ? `<h3 style="margin:14px 0 4px">Files</h3>
       <table>${j.exports.filter(f => f.group.startsWith("effect/")).map(f => `<tr><td><a href="${esc(f.url)}">${esc(f.name)}</a></td><td class="muted" style="width:90px">${kb(f.size)}</td></tr>`).join("")}</table>
@@ -3140,7 +3144,7 @@ function paneStack(j, st) {
     ${s.slices ? `<h3 style="margin:16px 0 6px">Viewer <span class="muted">drag to turn</span></h3>
       <div class="stackview">
         <canvas id="svCanvas" width="360" height="360"></canvas>
-        <div class="field" style="gap:8px;min-width:200px">
+        <div class="field" style="gap:var(--s2);min-width:200px">
           <label><input type="checkbox" id="svSpin" ${sv.spin ? "checked" : ""}> spin</label>
           <label>Speed <input type="range" id="svSpeed" min="5" max="180" value="${sv.speed}"></label>
           <label>Tilt <input type="range" id="svTilt" min="20" max="100" value="${sv.tilt * 100}"> <span class="muted">camera angle</span></label>
@@ -3296,7 +3300,8 @@ function renderHome() {
   const match = ([j]) => !q || [j.character, j.job_id, typeLabel(j.asset_type), ...(j.tags || [])].some(t => String(t).toLowerCase().includes(q));
   const typed = all.filter(([j]) => !lib.type || groupOf(j) === lib.type).filter(match);
   const shown = typed.filter(([, i]) => !lib.state || stateOf(i) === lib.state).sort(([a], [b]) => b.updated - a.updated);
-  const key = j => `${j.character}/${j.job_id}`;
+  const key = j => `${j.character}/${j.job_id}`, dupes = {};
+  all.forEach(([j]) => dupes[j.character] = (dupes[j.character] || 0) + 1);      // several jobs of one character: the card names the job too
   const signature = JSON.stringify([status.comfy, proj, lib.type, lib.state, q, lib.selecting, [...lib.picked],
     all.map(([j, i]) => [key(j), j.thumb, i.done, i.review.length, i.failed, j.tags])]);
   if ($("#workspaceHome") && renderHome.signature === signature) return;
@@ -3326,7 +3331,7 @@ function renderHome() {
       ${shown.length ? `<div class="recent" role="list" aria-label="Assets">${shown.map(([j, i]) => {
         const needs = i.review.length ? "needs review" : i.failed ? `${i.failed} failed QA` : "";
         return `<a role="listitem" href="#${esc(key(j))}" data-lib-job="${esc(key(j))}" ${lib.selecting ? `aria-pressed="${lib.picked.has(key(j))}"` : ""}>${j.thumb ? `<img src="${esc(j.thumb)}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
-          <b>${esc(j.character.replace(/_/g, " "))}</b><small>${esc(j.base ? j.job_id.replace(/_/g, " ") : typeLabel(j.asset_type))} · ${i.done} of ${i.total} steps</small>${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</a>`; }).join("")}</div>`
+          <b title="${esc(key(j))}">${esc((dupes[j.character] > 1 ? `${j.character} · ${j.job_id}` : j.character).replace(/_/g, " "))}</b><small>${esc(j.base ? "variant" : typeLabel(j.asset_type))} · ${i.done} of ${i.total} steps</small>${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</a>`; }).join("")}</div>`
         : `<p class="muted">Nothing matches. <button type="button" class="ghost" id="libClear">Show everything</button></p>`}
       ${lib.selecting ? `<div class="selbar" role="status"><b>${lib.picked.size} selected</b><span class="muted">Click assets to pick them.</span><span class="spacer"></span>
         <button type="button" id="libTag" ${lib.picked.size ? "" : "disabled"}>Add a tag…</button><button type="button" class="ghost" id="libDone">Done</button></div>` : ""}</div>`;
@@ -3421,7 +3426,7 @@ async function showLibrary() {
         <button class="primary" id="mqGo">Make clips</button></div>
     </details>
     <div class="grid4">${ms.map(m => `<div class="card">
-      <video src="${esc(m.clip)}" autoplay loop muted playsinline style="width:100%;border-radius:4px;background:#000"></video>
+      <video src="${esc(m.clip)}" autoplay loop muted playsinline style="width:100%;border-radius:var(--radius-xs);background:#000"></video>
       <b>${esc(m.name)}</b><span class="muted">${esc(m.action)} · ${esc(m.facing)} · ${m.frames}f</span>
       ${m.notes ? `<span class="muted">${esc(m.notes)}</span>` : ""}
       ${m.status === "approved" ? badge("approved") : `<button class="primary" data-mapprove="${esc(m.name)}">Approve</button>`}</div>`).join("")
@@ -3449,8 +3454,8 @@ async function showShadows(j) {
   d.innerHTML = `<h2>Floor shadows <span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
     <p class="hint" style="margin-top:0">Each frame's shadow is cast from the sprite itself onto the floor at its feet, saved beside the frame
       (NNN_shadow.png) and exported as its own sheet. Pixel art gets a hard shadow, other styles a soft one.</p>
-    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
-      <canvas id="shPrev" width="1" height="1" style="image-rendering:pixelated;background:#8a8f7a;border-radius:6px"></canvas>
+    <div style="display:flex;gap:var(--s5);flex-wrap:wrap;align-items:flex-start">
+      <canvas id="shPrev" width="1" height="1" style="image-rendering:pixelated;background:#8a8f7a;border-radius:var(--radius-sm)"></canvas>
       <div class="field" style="min-width:240px">
         <label title="Fills the sliders below. Use the same light for every character of a scene.">Light
           <select id="shLight"><option value="">Custom</option>${Object.keys(lights).map(k => `<option value="${k}" ${k === s.light ? "selected" : ""}>${esc(LIGHT_NAMES[k] || k)}</option>`).join("")}</select></label>
@@ -3505,8 +3510,8 @@ function showSway(j) {
   d.innerHTML = `<h2>Wind sway <span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
     <p class="hint" style="margin-top:0">Bends the prop side to side in a seamless loop: the base stays still, the top moves most and a
       little later. Made from the approved facings (or the anchor) in code, no render. Pixel art moves whole pixels and keeps its colours.</p>
-    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
-      <canvas id="swPrev" width="1" height="1" style="background:#8a8f7a;border-radius:6px;max-width:260px"></canvas>
+    <div style="display:flex;gap:var(--s5);flex-wrap:wrap;align-items:flex-start">
+      <canvas id="swPrev" width="1" height="1" style="background:#8a8f7a;border-radius:var(--radius-sm);max-width:260px"></canvas>
       <div class="field" style="min-width:240px">
         <label>Strength <input type="range" id="swStrength" min="0" max="1" step="0.05" value="${s.strength}"></label>
         <label title="The bottom part that does not move, e.g. a trunk or a pole">Stiff base <input type="range" id="swStiff" min="0" max="0.9" step="0.05" value="${s.stiffness}"></label>
@@ -3773,7 +3778,7 @@ async function showCleanup() {
       <a class="button-link" id="cleanSave" hidden download="cleaned.png">Download PNG</a>
       <span class="spacer"></span><button id="cleanClose">Close</button></div>
     <p id="cleanStatus" class="muted" role="status"></p>
-    <div class="row" style="align-items:flex-start;gap:18px;flex-wrap:nowrap">
+    <div class="row" style="align-items:flex-start;gap:var(--s5);flex-wrap:nowrap">
       <figure style="flex:1;min-width:0"><img class="pix" id="cleanBefore" alt="Before" hidden style="max-width:100%;max-height:52vh;object-fit:contain"><figcaption id="cleanBeforeNote">Before</figcaption></figure>
       <figure style="flex:1;min-width:0"><img class="pix" id="cleanAfter" alt="After" hidden style="max-width:100%;max-height:52vh;object-fit:contain"><figcaption id="cleanAfterNote">After</figcaption></figure>
     </div>`;

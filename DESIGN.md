@@ -62,9 +62,11 @@ rounded:
   pill: "99px"
   sprite: "4px"
 spacing:
-  tight: "6px"
+  s1: "4px"
   card: "8px"
-  gap: "10px"
+  s3: "12px"
+  s4: "16px"
+  s5: "24px"
   space: "1rem"
 components:
   button:
@@ -169,7 +171,7 @@ A header bar, a resizable job-browser sidebar, and a scrolling main pane. Inside
 
 Review screens put a strip of small views or clips beside one big **stage** that shows the selected one at whole-number zoom (Facings: the selected view next to S, the anchor; Animations: the selected clip playing). The stage is sticky and appears only when the pane is at least 900 px wide (a container query); narrower, clicks open the image viewer or the clip details instead.
 
-Spacing follows `--space` (1rem, 0.7rem compact, 1.35rem spacious): sections pad and separate by it; cards use 8 px padding and 6 px inner gaps; grids use 10 px gaps.
+Spacing follows `--space` (1rem, 0.7rem compact, 1.35rem spacious): sections pad and separate by it; every gap is one step of a five-step scale (`--s1` 4 px, `--s2` 8 px, `--s3` 12 px, `--s4` 16 px, `--s5` 24 px): 4 px inside a control, 8 px inside a card and between controls, 12 px between cards, 16 and 24 px between groups. Corners are tokens too: `--radius-xs` 4 px (sprite previews, chips), `--radius-sm` 6 px (controls), `--radius` 8 px (sections, cards), `--radius-lg` 12 px (dialogs).
 
 Under 760 px the sidebar stacks above the main pane, the header fits on two rows (Appearance moves into the Project menu), step tabs scroll sideways, and wide tables scroll inside their dialog. No page scrolls sideways at 375 px.
 
