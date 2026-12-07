@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 pub mod guide;
+pub mod queue;
 pub mod view;
 pub mod write;
 

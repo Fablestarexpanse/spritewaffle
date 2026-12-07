@@ -13,19 +13,6 @@ pub const DEFAULT_ACTIONS: [&str; 2] = ["idle", "walk"];
 const FACINGS: [&str; 8] = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
 const GUIDED: [&str; 4] = ["character", "creature", "animal", "base_body"];
 
-fn resolved(path: &Path) -> PathBuf {
-    std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
-}
-
-/// The queued or running tasks that belong to this job.
-fn busy<'a>(tasks: &'a [Value], job: &Job) -> Vec<&'a Value> {
-    let root = resolved(&job.root);
-    tasks.iter()
-        .filter(|t| t["job"].as_str().is_some_and(|p| resolved(Path::new(p)) == root))
-        .filter(|t| matches!(t["status"].as_str(), Some("queued" | "running")))
-        .collect()
-}
-
 fn step(n: u8, tab: &str, title: &str, text: &str, action: Value) -> Value {
     json!({"step": n, "of": 4, "tab": tab, "title": title, "text": text, "action": action, "done": false})
 }
@@ -43,7 +30,7 @@ pub fn next_step(job: &Job, tasks: &[Value]) -> Value {
     if !GUIDED.contains(&job.asset_type()) {
         return json!({"done": true, "text": ""});
     }
-    let busy = busy(tasks, job);
+    let busy = crate::queue::busy(tasks, &job.root);
     let busy_in = |stages: &[&str]| busy.iter().filter(|b| b["stage"].as_str().is_some_and(|s| stages.contains(&s))).count();
     let actions: Vec<String> = inputs["guide"]["actions"].as_array().filter(|a| !a.is_empty())
         .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())

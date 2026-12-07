@@ -78,12 +78,16 @@
   dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px var(--s3); margin: var(--s3) 0; } dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; }
   .empty { padding: 48px 0; text-align: center; color: var(--muted); }
 
-  #job { grid-template-rows: auto minmax(0, 1fr); }
+  #job, #queue { grid-template-rows: auto minmax(0, 1fr); }
   .path { display: flex; align-items: center; gap: 2px; margin-left: var(--s3); }
   .path button { background: none; border: 0; color: var(--muted); display: flex; gap: 5px; align-items: center; padding: 4px 8px; }
   .path button[aria-current="step"] { color: var(--text); background: var(--raised); font-weight: 600; }
   .path button .i { color: var(--ok); } .path > .i { color: var(--faint); }
   .pane { min-height: 0; overflow: auto; padding: var(--s4); }
+  .decide { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); }
+  .f8 figcaption { min-height: 28px; }
+  .qrow { display: grid; grid-template-columns: 96px 96px minmax(140px, 1fr) minmax(0, 2fr) 150px; gap: var(--s3); align-items: center; padding: 6px var(--s2); border-bottom: 1px solid var(--line-soft); }
+  .qrow .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qrow .err { grid-column: 2 / -1; color: var(--bad); }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s4); height: 100%; }
   .two .thumb { min-height: 0; } .two .thumb img { max-width: 100%; max-height: 100%; }
   .side h2, .insp2 h2 { margin: 0 0 var(--s2); font-size: 12px; color: var(--muted); font-weight: 650; }
@@ -186,7 +190,7 @@
       <button data-go="comfy"><span data-i="graph"></span>ComfyUI</button>
       <button disabled title="Not built yet"><span data-i="tiles"></span>Tiles</button>
       <span class="grow"></span>
-      <button disabled title="Not built yet"><span data-i="queue"></span>Queue</button>
+      <button data-go="queue"><span data-i="queue"></span>Queue</button>
       <button disabled title="Not built yet"><span data-i="settings"></span>Settings</button>
     </nav>
 
@@ -254,6 +258,10 @@
       </div>
     </section>
 
+    <section class="screen" id="queue" aria-label="Queue">
+      <div class="bar"><h1>Queue</h1><span class="chip" id="qWorker"></span><span class="sp"></span><button id="qReload">Reload</button></div>
+      <div class="pane"><p class="next" id="qLead"></p><div id="qList"></div></div>
+    </section>
     <section class="screen" id="comfy" aria-label="ComfyUI">
       <div class="bar"><h1>ComfyUI</h1><span id="comfyChip" class="chip">checking</span><span class="muted">ComfyUI's own page. SpriteWaffle did not start it and will not stop it.</span><span class="sp"></span><button id="comfyReload">Reload</button></div>
       <div id="comfyBody" style="min-height:0;display:grid"></div>
@@ -291,6 +299,7 @@ function go(name) {
   if (name === "comfy") showComfy(false);
   playing = name === "job";
   if (name === "editor") showEditor();
+  if (name === "queue") showQueue();
 }
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
 
@@ -364,7 +373,7 @@ function drawJob() {
   $("#jobBar").innerHTML = `<span class="thumb" style="width:28px;height:28px">${a.picture ? `<img src="${esc(pictureOf(a))}" alt="" style="max-width:28px;max-height:28px">` : ""}</span>
     <h1 class="sel" style="margin-right:4px">${esc(a.character)} · ${esc(a.job_id)}</h1><span class="chip">${esc(kind(a))}</span>
     <nav class="path" aria-label="Stages">${TABS.map(([t, label], i) => `${i ? icon("right", "s") : ""}<button data-tab="${t}" ${t === tab ? 'aria-current="step"' : ""}>${tabDone(t) ? icon("check", "s") : ""}${label}</button>`).join("")}</nav>
-    <span class="sp"></span><span class="muted">${esc(a.standing)}</span>${needsYou(a) ? '<span class="chip warn">needs you</span>' : ""}<span class="chip" title="Changing a job is still done in the browser app">read-only</span><button id="jobReload">Reload</button>`;
+    <span class="sp"></span><span class="muted">${esc(a.standing)}</span>${needsYou(a) ? '<span class="chip warn">needs you</span>' : ""}${J.busy.length ? `<span class="chip" title="${esc(J.busy.map(t => t.stage + " " + t.status).join(", "))}">${J.busy.length} in the queue</span>` : ""}<button id="jobReload">Reload</button>`;
   $("#jobReload").onclick = () => { const keep = tab, c = clip && clip.facing + "/" + clip.action; openJob(a.character, a.job_id).then(() => { tab = keep; clip = J.holds.clips.find(x => x.facing + "/" + x.action === c) || clip; drawJob(); }); };
   ({anchor: drawAnchor, facings: drawFacings, animations: drawAnimations, export: drawExport})[tab]();
 }
@@ -373,14 +382,50 @@ const said = (label, text) => text ? `<h2>${label}</h2><p class="sel">${esc(text
 function drawAnchor() {
   const a = J.asset, src = J.holds.anchor, i = J.inputs;
   $("#jobBody").innerHTML = `<div class="pane"><div class="two"><div class="thumb">${src ? `<img src="${esc(pic(a, src))}" alt="The starting picture">` : `<span class="muted">No starting picture yet.</span>`}</div>
-    <div class="side"><h2>Starting picture</h2><p>${stat(a.row.stages.anchor)}</p>${said("Description", i.description)}${said("Change from the base", i.edit)}${said("Effect preset", i.preset)}
+    <div class="side"><h2>Starting picture</h2><p>${stat(a.row.stages.anchor)}</p>${decide("anchor", src, true)}${said("Description", i.description)}${said("Change from the base", i.edit)}${said("Effect preset", i.preset)}
     ${a.row.base ? said("Built on", a.row.base) : ""}${a.row.item ? said("Wears", a.row.item) : ""}${a.row.profile ? said("Profile", a.row.profile) : ""}</div></div></div>`;
 }
 function drawFacings() {
   const a = J.asset, f = J.holds.facings, any = f.some(x => x.picture);
-  $("#jobBody").innerHTML = `<div class="pane"><p style="margin:0 0 12px">${stat(a.row.stages.facings)} <span class="muted">${any ? `${f.filter(x => x.picture).length} of 8 drawn` : "No facings drawn yet."}</span></p>
-    <div class="f8">${f.map(x => `<figure><div class="thumb">${x.picture ? `<img src="${esc(pic(a, x.picture))}" alt="Facing ${x.facing}">` : `<span class="faint">not drawn</span>`}</div><figcaption>${x.facing}${x.mirrored ? '<span class="chip">mirrored</span>' : ""}</figcaption></figure>`).join("")}</div></div>`;
+  $("#jobBody").innerHTML = `<div class="pane"><p style="margin:0 0 12px">${stat(a.row.stages.facings)} <span class="muted">${any ? `${f.filter(x => x.picture).length} of 8 drawn` : "No facings drawn yet."}</span></p>${decide("facings", any, false)}
+    <div class="f8">${f.map(x => `<figure><div class="thumb">${x.picture ? `<img src="${esc(pic(a, x.picture))}" alt="Facing ${x.facing}">` : `<span class="faint">not drawn</span>`}</div><figcaption>${x.facing}${x.mirrored ? '<span class="chip">mirrored</span>' : ""}${x.facing !== "S" && a.row.stages.anchor === "approved" ? `<span class="sp"></span><button class="quiet" data-reroll="${x.facing}" title="Draw ${x.facing} again. The picture it replaces is kept as a take.">Re-roll</button>` : ""}</figcaption></figure>`).join("")}</div></div>`;
 }
+// What a person may decide about a stage. Every button is one decision; nothing here decides for them.
+function decide(stage, has, reroll) {
+  const a = J.asset, s = a.row.stages[stage], act = guided(a) && !a.next.done ? a.next.action : null;
+  const go = act && act.kind === "approve_and_run" && act.approve === stage;
+  const b = [];
+  if (s === "review" && has) b.push(go ? `<button class="primary" data-do="go">${esc(act.label)}</button><button data-do="approve" data-stage="${stage}">Approve only</button>` : `<button class="primary" data-do="approve" data-stage="${stage}">Approve</button>`);
+  if (s === "approved") b.push(`<button data-do="unapprove" data-stage="${stage}">Take approval back</button>`);
+  if (reroll) b.push(`<button data-reroll="anchor" title="Draw the starting picture again. The one it replaces is kept as a take.">Re-roll</button>`);
+  return b.length ? `<div class="decide">${b.join("")}</div>` : "";
+}
+async function reloadJob() { const keep = tab, a = J.asset; try { J = await invoke("job", {character: a.character, jobId: a.job_id}); } catch (why) { return note(String(why), true); } tab = keep; drawJob(); }
+$("#jobBody").addEventListener("click", async e => {
+  const b = e.target.closest("[data-do],[data-reroll]"); if (!b || !J) return;
+  const a = J.asset, who = {character: a.character, jobId: a.job_id};
+  try {
+    if (b.dataset.reroll) {
+      const t = await invoke("reroll", {...who, what: b.dataset.reroll});
+      note(`${b.dataset.reroll === "anchor" ? "New starting picture" : "Facing " + b.dataset.reroll} queued (${t.id}). ${await workerLine()}`);
+    } else if (b.dataset.do === "approve") { await invoke("approve", {...who, stage: b.dataset.stage}); note(`${b.dataset.stage} approved.`); }
+    else if (b.dataset.do === "unapprove") {
+      const r = await invoke("unapprove", {...who, stage: b.dataset.stage});
+      note(`${r.stage} is back in review.${r.built_from_it.length ? ` Already built from it, unchanged: ${r.built_from_it.join(", ")}.` : ""}`);
+    } else if (b.dataset.do === "go") { const r = await invoke("approve_and_go", who); note(`${r.approved} approved; ${r.task.stage} queued (${r.task.id}). ${await workerLine()}`); }
+  } catch (why) { note(String(why), true); }
+  await reloadJob();
+});
+// A queued task waits for the Python worker; say whether one has the queue's lock.
+async function workerLine() { const q = await invoke("queue_state"); return q.worker ? `A worker holds the queue (${q.worker}).` : "No worker is running: it waits until spritewaffle ui or spritewaffle worker is started."; }
+async function showQueue() {
+  const q = await invoke("queue_state"), live = q.tasks.filter(t => t.status === "queued" || t.status === "running");
+  $("#qWorker").className = "chip " + (q.worker ? "ok" : "warn"); $("#qWorker").textContent = q.worker ? `worker lock: ${q.worker}` : "no worker";
+  $("#qLead").textContent = `${live.length} waiting or running, ${q.tasks.length} in all. Tasks are run by the SpriteWaffle worker (spritewaffle ui or spritewaffle worker); this app adds tasks and does not run them yet.${q.worker ? " A lock is left behind by a worker that crashed, so the lock alone does not prove one is running." : ""}`;
+  const name = t => t.job.split(/[\\/]/).slice(-2).join(" / ");
+  $("#qList").innerHTML = q.tasks.length ? `<div class="qrows">${q.tasks.slice().reverse().map(t => `<div class="qrow"><span>${stat(t.status)}</span><b>${esc(t.stage)}</b><span class="sel">${esc(name(t))}</span><span class="muted sel">${esc(Object.keys(t.args || {}).length ? JSON.stringify(t.args) : "")}</span><span class="faint num">${esc((t.finished || t.started || t.created || "").replace("T", " "))}</span>${t.error ? `<span class="err sel">${esc(t.error)}</span>` : ""}</div>`).join("")}</div>` : `<div class="empty">The queue is empty.</div>`;
+}
+$("#qReload").onclick = showQueue;
 const framesOf = c => c ? c.sets[setName].frames : [];
 const frameUrl = (c, name) => pic(J.asset, `04_pixel/${c.facing}/${c.action}/${setName}/frames/${name}`);
 function drawAnimations() {

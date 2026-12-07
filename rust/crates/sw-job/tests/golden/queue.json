@@ -1,0 +1,159 @@
+{
+ "start": {
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+   "asset_type": "character",
+   "description": "a guard",
+   "profile": "human104"
+  },
+  "stages": {
+   "anchor": {
+    "status": "review",
+    "time": "2026-01-01T00:00:00",
+    "source": "editor"
+   },
+   "facings": {
+    "status": "approved",
+    "time": "2026-01-01T00:00:00",
+    "views": 8
+   },
+   "views": {
+    "status": "done"
+   }
+  },
+  "provenance": []
+ },
+ "submits": [
+  [
+   "anchor",
+   {
+    "describe": "a guard",
+    "asset_type": "character"
+   },
+   "human104"
+  ],
+  [
+   "facings",
+   {
+    "only": [
+     "E"
+    ]
+   },
+   null
+  ],
+  [
+   "facings",
+   {},
+   "human104"
+  ]
+ ],
+ "tasks": [
+  {
+   "id": "ID",
+   "seq": "SEQ",
+   "job": "JOB",
+   "stage": "anchor",
+   "resource": "gpu",
+   "args": {
+    "describe": "a guard",
+    "asset_type": "character"
+   },
+   "profile": "human104",
+   "after": [],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "ID",
+   "seq": "SEQ",
+   "job": "JOB",
+   "stage": "facings",
+   "resource": "gpu",
+   "args": {
+    "only": [
+     "E"
+    ]
+   },
+   "profile": null,
+   "after": [],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "ID",
+   "seq": "SEQ",
+   "job": "JOB",
+   "stage": "facings",
+   "resource": "gpu",
+   "args": {},
+   "profile": "human104",
+   "after": [],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  }
+ ],
+ "after_approve": {
+  "anchor": {
+   "status": "approved",
+   "time": "TIME",
+   "source": "editor"
+  },
+  "facings": {
+   "status": "approved",
+   "time": "TIME",
+   "views": 8
+  },
+  "views": {
+   "status": "done"
+  }
+ },
+ "unapprove": {
+  "stage": "anchor",
+  "status": "review",
+  "built_from_it": [
+   "facings",
+   "views",
+   "3 animation clips"
+  ]
+ },
+ "after_unapprove": {
+  "anchor": {
+   "status": "review",
+   "time": "TIME",
+   "source": "editor"
+  },
+  "facings": {
+   "status": "approved",
+   "time": "TIME",
+   "views": 8
+  },
+  "views": {
+   "status": "done"
+  }
+ },
+ "unapprove_facings": {
+  "stage": "facings",
+  "status": "review",
+  "built_from_it": [
+   "views",
+   "3 animation clips"
+  ]
+ },
+ "refusals": {
+  "approve_missing": "stage ortho has not run",
+  "unapprove_review": "stage anchor is not approved"
+ }
+}

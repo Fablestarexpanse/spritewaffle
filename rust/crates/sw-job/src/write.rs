@@ -152,3 +152,43 @@ pub fn put_anchor(root: &Path, png: &[u8], info: Map<String, Value>) -> Result<O
     set_stage(root, "anchor", "review", Map::from_iter([("source".to_string(), source)]))?;
     Ok(kept.and_then(|p| p.file_name().and_then(|n| n.to_str()).map(str::to_string)))
 }
+
+/// What a stage holds besides its status and time; an approval keeps it.
+fn kept_info(stage: &Value) -> Map<String, Value> {
+    stage.as_object().into_iter().flatten().filter(|(k, _)| *k != "status" && *k != "time").map(|(k, v)| (k.clone(), v.clone())).collect()
+}
+
+/// A person's approval of a stage that has run (port of `generate.approve`). Only ever called for a
+/// person's click: nothing in the app approves by itself.
+pub fn approve(root: &Path, stage: &str) -> Result<(), String> {
+    let job = Job::open(root)?;
+    let Some(now) = job.stages().get(stage) else {
+        return Err(format!("stage {stage} has not run"));
+    };
+    set_stage(root, stage, "approved", kept_info(now))
+}
+
+/// Take an approval back (port of `generate.unapprove`): the stage returns to review, nothing is deleted
+/// or drawn again. Gives what was already built from it, so the person knows what to look at again.
+pub fn unapprove(root: &Path, stage: &str) -> Result<Value, String> {
+    let job = Job::open(root)?;
+    let now = &job.stages()[stage];
+    if now["status"] != "approved" {
+        return Err(format!("stage {stage} is not approved"));
+    }
+    set_stage(root, stage, "review", kept_info(now))?;
+    let later: &[&str] = match stage {
+        "anchor" => &["facings", "ortho", "stack", "views"],
+        "facings" => &["views"],
+        _ => &[],
+    };
+    let mut built: Vec<String> = later.iter().filter(|s| job.stages().get(**s).is_some()).map(|s| s.to_string()).collect();
+    if matches!(stage, "anchor" | "facings") {
+        let dirs = |p: PathBuf| std::fs::read_dir(p).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir());
+        let clips = dirs(root.join("03_actions")).flat_map(dirs).count();
+        if clips > 0 {
+            built.push(format!("{clips} animation clip{}", if clips == 1 { "" } else { "s" }));
+        }
+    }
+    Ok(json!({"stage": stage, "status": "review", "built_from_it": built}))
+}

@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod edit;
+mod work;
 
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
@@ -148,12 +149,11 @@ fn standing(row: &Value, next: &Value) -> String {
     if whole.is_empty() { "nothing made yet".into() } else { whole.join(", ") }
 }
 
-fn asset(dir: &Path, character: String, job_id: String, job: Result<Job, String>) -> Asset {
+fn asset(dir: &Path, tasks: &[Value], character: String, job_id: String, job: Result<Job, String>) -> Asset {
     let picture = view::thumbnail(&dir.join(&character).join(&job_id));
     match job {
         Ok(job) => {
-            // the queue is not read yet, so a job being worked on shows its step as if idle
-            let (row, next) = (job.row(), guide::next_step(&job, &[]));
+            let (row, next) = (job.row(), guide::next_step(&job, tasks));
             Asset { standing: standing(&row, &next), row, next, picture, problem: None, character, job_id }
         }
         Err(why) => Asset { row: Value::Null, next: Value::Null, standing: why.clone(), picture, problem: Some(why), character, job_id },
@@ -164,7 +164,8 @@ fn asset(dir: &Path, character: String, job_id: String, job: Result<Job, String>
 #[tauri::command(async)]
 fn library() -> Vec<Asset> {
     let dir = jobs_dir();
-    sw_job::list(&dir).into_iter().map(|(c, j, job)| asset(&dir, c, j, job)).collect()
+    let tasks = sw_job::queue::list(&dir);
+    sw_job::list(&dir).into_iter().map(|(c, j, job)| asset(&dir, &tasks, c, j, job)).collect()
 }
 
 fn profiles_dir() -> PathBuf {
@@ -181,7 +182,9 @@ fn job(character: String, job_id: String) -> Result<Value, String> {
     let opened = Job::open(dir.join(&character).join(&job_id)).map_err(|why| format!("{character}/{job_id}: {why}"))?;
     let holds = view::job_view(&opened, &profiles_dir());
     let (inputs, export) = (opened.inputs().clone(), opened.stages()["export:character"].clone());
-    Ok(serde_json::json!({"asset": asset(&dir, character, job_id, Ok(opened)), "holds": holds, "inputs": inputs, "export": export}))
+    let tasks = sw_job::queue::list(&dir);
+    let busy: Vec<Value> = sw_job::queue::busy(&tasks, &opened.root).into_iter().cloned().collect();
+    Ok(serde_json::json!({"asset": asset(&dir, &tasks, character, job_id, Ok(opened)), "holds": holds, "inputs": inputs, "export": export, "busy": busy}))
 }
 
 /// `%41` to `A`. A path that is not valid UTF-8 after decoding is refused by the caller.
@@ -230,7 +233,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             machine, library, job,
             edit::edit_open, edit::edit_new, edit::edit_state, edit::edit_pixels, edit::edit_preview, edit::edit_apply,
-            edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor
+            edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor,
+            work::approve, work::unapprove, work::reroll, work::approve_and_go, work::queue_state
         ])
         .run(tauri::generate_context!())
         .expect("SpriteWaffle could not open its window");
