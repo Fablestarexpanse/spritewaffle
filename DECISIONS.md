@@ -780,3 +780,15 @@ rivets). 3 draw calls. Result: clean, on-grid, reads as the ship; plainer than t
 details, body reads as one slab). Then to_job made prospector (prop, anchor in review) and hull-wall
 (tileset, 1 tile of 16 px) in a scratch jobs folder, and the browser's Make a sprite job button made a job
 that opened on its Anchor tab with Approve waiting.
+
+## 2026-12-07 Ship redrawn with five passes (prospector-v2)
+
+Ronan asked for the ship again with more detail passes. Same concept crop, now 64 x 72 (the concept's own
+"pixels" are about 3 px, so its native grid is near 62 x 69) with 20 hand-picked colours, in the real jobs
+folder as the redraw prospector-v2. Passes, one draw call each: 1 shapes and outline (boxes back to front,
+left half mirrored), 2 light from the top left, 3 panels, vents, rivets, pipe, lamp, 4 right side relit as
+shade plus glass streaks and wear, 5 engine bands back to pale lavender. 2,556 pixels filled. Result: reads
+much closer to the concept than the 48 x 54 two-pass ship (name plate, two vents, pods, lamps, pipes are
+all there); still cleaner and more regular than the concept, and the engines are squatter. What made the
+difference: rect/line ops for structure instead of typed rows, a detail pass that is only details, and a
+last pass that breaks the mirror (shade on one side). Left as "still drawing" for Ronan to judge.
