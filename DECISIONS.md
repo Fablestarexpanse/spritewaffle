@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9), critiqued once (single-context, 29/40) and the six open findings are fixed; see the last entries. A second critique has not been run, so no new score. Still open from the layout: no Lit stage mode, no Edit prompt in the Animations inspector, dialog count still 27; the header's Job list button still reads as on while the list is hidden on home. Next after Ronan's word: the ship (B1, B12, B11). Since then (2026-12-07): the Anchor tab can open an agent pixel redraw of a job's own anchor and put it back (see the last entry). Pushed to main through 91af22c on 2026-12-07; later commits wait for his word. Last done: the top of a job page is shorter (see the last entry); samples/layout_compare/index.html holds the side-by-side with Game Asset Studio. Earlier open items: a rough redraw start keeps the concept's background; prospector/20261207_113539 anchor waits for his approval.
+NEXT: (2026-12-07) Ronan asked for a deep audit, a better layout, hand-pixel tools like Aseprite, and a move to Rust with a launcher. The audit and plan are in docs/PLAN_STUDIO_V2.md (nothing built); it waits on his answers to its 7 questions, first of all Rust option A/B/C and which phase goes first. Before that: Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9), critiqued once (single-context, 29/40) and the six open findings are fixed; see the last entries. A second critique has not been run, so no new score. Still open from the layout: no Lit stage mode, no Edit prompt in the Animations inspector, dialog count still 27; the header's Job list button still reads as on while the list is hidden on home. Next after Ronan's word: the ship (B1, B12, B11). Since then (2026-12-07): the Anchor tab can open an agent pixel redraw of a job's own anchor and put it back (see the last entry). Pushed to main through 91af22c on 2026-12-07; later commits wait for his word. Last done: the top of a job page is shorter (see the last entry); samples/layout_compare/index.html holds the side-by-side with Game Asset Studio. Earlier open items: a rough redraw start keeps the concept's background; prospector/20261207_113539 anchor waits for his approval.
 
 # SpriteWaffle decisions log
 
@@ -996,3 +996,14 @@ under the job's name; Job settings and Help are buttons on that row; the size, p
 ride the tabs row; the Job settings panel takes no space while closed and opens from its button or a
 chip. Not changed: the heading and Options row inside Facings (96 px), and the phone layout, where the
 header still wraps (141 px at 400 px wide).
+
+## 2026-12-07 Studio v2 plan written (Ronan: "deep deep audit on our layout and tools ... tools that a sprite tool would have like aseprite ... moved to something like Rust instead with a launcher")
+
+docs/PLAN_STUDIO_V2.md: 12 layout findings, what to take from Game Asset Studio's layout, one app frame
+(left rail, top bar, workbench of list / stage / inspector / strip, bottom action bar), menu and flow
+changes, a pixel editor in three tiers (E1 floor, E2 layers and colour tools, E3 later), and three Rust
+options. My recommendation, his to overrule: a Rust shell and launcher with the Python pipeline kept
+(A), then the editor's core in Rust (B), not a full rewrite (C), because the slow work is in ComfyUI and
+our thresholds were measured against NumPy, Pillow and OpenCV. Nothing was built or measured for this
+plan; their app was not run; Aseprite's feature list is from memory and marked so.
+
