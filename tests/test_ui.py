@@ -491,3 +491,17 @@ def test_status_survives_a_comfyui_that_does_not_answer(client, monkeypatch):
     monkeypatch.setattr(ComfyClient, "system_stats", silent)
     reply = client[0].get("/api/status")
     assert reply.status_code == 200 and reply.json()["comfy"]["ok"] is False and "did not answer" in reply.json()["comfy"]["detail"]
+
+
+def test_the_top_of_a_job_page_stays_short(client):
+    """2026-12-07, beside Game Asset Studio at 1024 px: the first facing sat 510 px down. Now 355."""
+    page = client[0].get("/").text
+    head = page.split("function renderJob", 1)[1].split("function barState", 1)[0]
+    title = head.split('<div class="jobhead">', 1)[1].split('<nav class="tabs"', 1)[0]
+    assert '<nav class="ctx"' in title and 'id="jSettingsBtn"' in title and 'id="jHelp"' in title   # one row: name, where you are, settings, help
+    tabs = head.split('<nav class="tabs"', 1)[1].split("</nav>", 1)[0]
+    assert 'class="ctx chips"' in tabs and "data-ctx=" in tabs and "data-ctx=" not in title          # size, palette, style ride the tabs row
+    assert ".jobsettings:not([open]) { display: none; }" in page                                    # closed settings take no row
+    assert 'aria-controls="jobSettings"' in head and '$("#jobSettings").ontoggle' in head
+    narrow = page.split("@media (max-width: 1180px)", 1)[1].split("}\n  @media", 1)[0].replace("\r", "")
+    assert "header .ver { display: none; }" in narrow                                               # the header keeps one row at 1024 px

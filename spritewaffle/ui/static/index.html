@@ -179,9 +179,11 @@
   .job .name { font-weight: 600; } .job small { color: var(--muted); display: block; font-size: .79rem; }
   /* job header + tabs */
   .jobhead { display: flex; align-items: center; gap: var(--s3) var(--s4); flex-wrap: wrap; margin-bottom: 8px; }
+  .jobhead-text { flex: 1 1 16rem; min-width: 0; display: grid; gap: var(--s1); }
   .jobsettings { margin-bottom: var(--space); padding: .5rem .7rem;
                  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
   .jobsettings summary { cursor: pointer; }
+  .jobsettings:not([open]) { display: none; }          /* closed: the Job settings button on the tabs row opens it */
   .jobsettings-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--s2); }
   .jobsettings-fields label { min-width: 0; }
   .jobsettings-fields select { max-width: 100%; }
@@ -221,7 +223,8 @@
   /* One spacing scale for the job page, the library and the export summary (A9). */
   :root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; }
   /* Context line: where you are, then the job's size, palette and style; each opens its setting. */
-  .ctx { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-bottom: var(--s3); font-size: .86rem; color: var(--muted); }
+  .ctx { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); font-size: .86rem; color: var(--muted); }
+  .ctx.chips { margin-left: auto; align-self: center; }
   .ctx a { color: var(--link); } .ctx b { color: var(--text); font-weight: 600; }
   .ctx button { display: inline-flex; align-items: center; gap: var(--s2); padding: 2px var(--s2); font-size: .86rem; }
   .ctx .sw { display: inline-flex; border-radius: var(--radius-xs); overflow: hidden; } .ctx .sw i { width: 8px; height: 14px; }
@@ -577,8 +580,12 @@
     .anchor-layout { grid-template-columns: minmax(0, 1fr); }
     #pane section > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
   }
-  @media (max-width: 950px) {
+  @media (max-width: 1180px) {                       /* one header row down to 1024 px */
     header { gap: var(--s2) var(--s2); }
+    header .ver { display: none; }
+    header .app-title { margin-right: auto; }
+  }
+  @media (max-width: 950px) {
     header button { padding-inline: .55em; }
   }
   @media (max-width: 760px) {
@@ -1924,23 +1931,24 @@ function renderJob() {
   main.innerHTML = `
     <div class="jobhead">
       ${thumb ? `<img src="${esc(thumb)}" alt="">` : ""}
-      <div><h2>${esc(j.character)} <span class="chip">${esc(j.variant ? (j.variant.item_job ? "wearing " + j.variant.item_job.split("/")[0].replace(/_/g, " ") : "variant") : typeLabel(j.asset_type))}</span></h2>
-</div>
-      <span class="spacer"></span>
-      ${canVary ? `<button id="jVariant" title="This character with one change: fit one of your items, add clothing, swap a weapon. Keeps every pose of this job">Make a variant…</button>` : ""}
-      ${j.asset_type === "item" ? `<button ${itemReady ? 'class="primary"' : "disabled"} id="jFit" title="${itemReady ? "Put this item on a character or base body" : "Approve the front and back first (Facings)"}">Fit on…</button>` : ""}
-    </div>
+      <div class="jobhead-text"><h2>${esc(j.character)} <span class="chip">${esc(j.variant ? (j.variant.item_job ? "wearing " + j.variant.item_job.split("/")[0].replace(/_/g, " ") : "variant") : typeLabel(j.asset_type))}</span></h2>
     <nav class="ctx" aria-label="Where you are">
       <a href="#" title="Back to the library">${esc(named() || (proj === "*" ? "All projects" : "No project"))}</a><span aria-hidden="true">›</span>
       <span>${esc(j.character)} / ${esc(j.job_id)}${j.variant ? ` (from <a href="#${esc(j.character)}/${esc(j.variant.base)}">${esc(j.variant.base)}</a>)` : ""}</span><span aria-hidden="true">›</span>
-      <b>${esc(TITLES[tab] || tab)}</b><span class="spacer"></span>
+      <b>${esc(TITLES[tab] || tab)}</b>
+    </nav></div>
+      <button class="ghost" id="jSettingsBtn" type="button" aria-controls="jobSettings" aria-expanded="${settingsOpen ? "true" : "false"}" title="Size, style, prompts, camera, palette, project, tags, archive">Job settings</button>
+      <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)">Help</button>
+      ${canVary ? `<button id="jVariant" title="This character with one change: fit one of your items, add clothing, swap a weapon. Keeps every pose of this job">Make a variant…</button>` : ""}
+      ${j.asset_type === "item" ? `<button ${itemReady ? 'class="primary"' : "disabled"} id="jFit" title="${itemReady ? "Put this item on a character or base body" : "Approve the front and back first (Facings)"}">Fit on…</button>` : ""}
+    </div>
+    <nav class="tabs" aria-label="Job stages">${steps.map((s, i) => `<button class="tab ${s === tab ? "on" : ""}" data-tab="${s}" ${s === tab ? 'aria-current="step"' : ""}>
+      <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? ICON.check : i + 1}</span>${TITLES[s]}</button>`).join("")}
+      <span class="ctx chips" role="group" aria-label="This job's size, palette and style">
       ${["tileset", "texture"].includes(j.asset_type) ? "" : `<button type="button" data-ctx="jProfile" title="Size (game profile): opens Job settings">${esc(profileLabel(j.inputs.profile || "default"))}</button>
       ${hasPalette(j) && j.palette ? `<button type="button" data-ctx="jobPalette" title="The job's palette: opens Job settings"><span class="sw" aria-hidden="true">${j.palette.colours.slice(0, 16).map(c => `<i style="background:${c}"></i>`).join("")}</span>${j.palette.colours.length} colours${j.palette.stale.length ? ", some clips differ" : ""}</button>` : ""}
       <button type="button" data-ctx="jStyle" title="Art style: opens Job settings">${esc(status.styles.find(x => x.name === j.style)?.label || j.style)}</button>`}
-    </nav>
-    <nav class="tabs" aria-label="Job stages">${steps.map((s, i) => `<button class="tab ${s === tab ? "on" : ""}" data-tab="${s}" ${s === tab ? 'aria-current="step"' : ""}>
-      <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? ICON.check : i + 1}</span>${TITLES[s]}</button>`).join("")}
-      <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)" style="margin-left:auto">Help</button></nav>
+      </span></nav>
     <div class="actionbar"><span id="barState">${barState(j, st)}</span><span id="barActions"></span></div>
     ${guideStrip(j)}
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
@@ -1968,6 +1976,8 @@ function renderJob() {
     <div id="pane"></div>`;
   ({effect: paneEffect, anchor: paneAnchor, facings: paneFacings, animations: paneAnimations, export: paneExport, stack: paneStack, tileset: paneTileset, texture: paneTexture})[tab](j, st);
   fillBar(j);
+  $("#jSettingsBtn").onclick = () => { const s = $("#jobSettings"); s.open = !s.open; if (s.open) $("summary", s).focus(); };
+  $("#jobSettings").ontoggle = e => $("#jSettingsBtn").setAttribute("aria-expanded", e.target.open ? "true" : "false");
   $$("[data-ctx]").forEach(b => b.onclick = () => {
     const target = document.getElementById(b.dataset.ctx) || $("#jobSettings > summary");
     $("#jobSettings").open = true;

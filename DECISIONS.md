@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9), critiqued once (single-context, 29/40) and the six open findings are fixed; see the last entries. A second critique has not been run, so no new score. Still open from the layout: no Lit stage mode, no Edit prompt in the Animations inspector, dialog count still 27; the header's Job list button still reads as on while the list is hidden on home. Next after Ronan's word: the ship (B1, B12, B11). Since then (2026-12-07): the Anchor tab can open an agent pixel redraw of a job's own anchor and put it back (see the last entry). Pushed to main through 91af22c on 2026-12-07; later commits wait for his word. Earlier open items: a rough redraw start keeps the concept's background; prospector/20261207_113539 anchor waits for his approval.
+NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9), critiqued once (single-context, 29/40) and the six open findings are fixed; see the last entries. A second critique has not been run, so no new score. Still open from the layout: no Lit stage mode, no Edit prompt in the Animations inspector, dialog count still 27; the header's Job list button still reads as on while the list is hidden on home. Next after Ronan's word: the ship (B1, B12, B11). Since then (2026-12-07): the Anchor tab can open an agent pixel redraw of a job's own anchor and put it back (see the last entry). Pushed to main through 91af22c on 2026-12-07; later commits wait for his word. Last done: the top of a job page is shorter (see the last entry); samples/layout_compare/index.html holds the side-by-side with Game Asset Studio. Earlier open items: a rough redraw start keeps the concept's background; prospector/20261207_113539 anchor waits for his approval.
 
 # SpriteWaffle decisions log
 
@@ -966,3 +966,33 @@ Seen right after restarting the server: ComfyUI accepted the connection and did 
 3 s limit, the read raised TimeoutError (not ComfyError), and every `/api/status` poll returned 500.
 The status route now treats any OSError there as "running but did not answer; it may be busy" and
 returns 200 with `comfy.ok` false. Only the status route changed; other ComfyUI calls raise as before.
+
+## 2026-12-07 Side by side with Game Asset Studio, and a shorter top of the job page (Ronan: "compare layouts again", then "Fix the tall top")
+
+Four of our pages were put beside the screenshots Game Asset Studio publishes in its repository
+(docs/evidence, commit 39879d6; their app was not run): home / Create hub, library / Asset Library,
+Facings / 4-8 Direction Studio, Animations / Refinement Workbench. The page is
+samples/layout_compare/index.html (gitignored; their pictures load from GitHub).
+
+What it showed at 1024 px wide: our work started far down the page. Measured on Facings of
+human/body1_vest_cloak at 1024 x 640, top of each block in px:
+
+| | before | after |
+|---|---|---|
+| header height | 99 (wrapped, Help on a second row) | 57 |
+| job title row | 113 | 71 |
+| context line | 177 (51 high, wrapped) | inside the title row |
+| tabs | 240 | 135 |
+| action bar | 295 | 190 |
+| Job settings bar | 364 | none while closed |
+| pane | 414 | 258 |
+| first facing | 510 | 355 |
+
+Animations at 1024 x 740: the stage went from about 540 to 379. No sideways scroll at 1440, 1024, 760
+or 400 px.
+
+Changes: below 1180 px the header hides the version number and tightens its gaps; the breadcrumb sits
+under the job's name; Job settings and Help are buttons on that row; the size, palette and style chips
+ride the tabs row; the Job settings panel takes no space while closed and opens from its button or a
+chip. Not changed: the heading and Options row inside Facings (96 px), and the phone layout, where the
+header still wraps (141 px at 400 px wide).

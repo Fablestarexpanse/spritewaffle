@@ -56,7 +56,8 @@ Use **New asset** from any job, or select the SpriteWaffle logo to return home. 
 opens the job browser. Press **/** to focus job search; **Needs attention** shows jobs waiting for
 a review or with failed QA, and **Filters** holds sort, type, style and grouping (it says how many are
 on). The home screen lists what is **Waiting for you**. Stage tabs lead the workflow,
-and **Job settings** holds asset-specific configuration and archive.
+and **Job settings** (a button beside the job's name; the size, palette and style chips on the tabs row open
+it too) holds asset-specific configuration and archive.
 
 **Anchor** has a third way to get the starting image, beside importing and generating: **Redraw as pixel
 art with your agent**. You choose the size of the drawing first: the height in pixels (it starts at the
