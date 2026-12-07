@@ -1,0 +1,9 @@
+[package]
+name = "sw-comfy"
+description = "SpriteWaffle's ComfyUI side: workflow templates with their parameter maps, and a client that uploads, queues, waits and downloads (port of spritewaffle/comfy). It attaches to a running ComfyUI; it never starts or stops one."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
