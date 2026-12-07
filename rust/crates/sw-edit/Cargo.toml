@@ -1,0 +1,13 @@
+[package]
+name = "sw-edit"
+description = "SpriteWaffle pixel editor core: one picture, drawing operations, undo. The same operations serve a person's hand and an agent."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+png = "0.18"
+
+[dev-dependencies]
+serde_json = "1"

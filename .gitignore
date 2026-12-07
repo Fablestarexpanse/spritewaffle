@@ -10,3 +10,4 @@ samples/
 profiles/*.json
 rust/target/
 rust/app/gen/
+drawings/

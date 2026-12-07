@@ -118,6 +118,43 @@
   .fr img { height: 62px; justify-self: center; image-rendering: pixelated; } .fr span { font: 10px var(--num); color: var(--muted); background: var(--panel); }
   .fr.cur { border-color: var(--gold); }
 
+  #editor { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: 76px minmax(0, 1fr) 264px; }
+  #editor .bar { grid-column: 1 / -1; gap: var(--s3); flex-wrap: wrap; }
+  #editor .bar label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+  #editor .bar select { background: var(--app); border: 1px solid var(--line); border-radius: var(--r2); padding: 3px 6px; color: inherit; font: inherit; }
+  #editor[data-empty] { grid-template-columns: minmax(0, 1fr); }
+  #editor[data-empty] > :not(#edEmpty) { display: none; }
+  #editor:not([data-empty]) > #edEmpty { display: none; }
+  #edEmpty { padding: var(--s5) 32px; display: grid; gap: var(--s4); align-content: start; max-width: 720px; }
+  #edEmpty h1 { margin: 0; font-size: 18px; font-weight: 650; } #edEmpty p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .sizes { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .toolbox { background: var(--panel); border-right: 1px solid var(--line); padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-content: start; }
+  .toolbox button { padding: 6px 0; display: grid; place-items: center; background: transparent; border-color: transparent; color: var(--muted); }
+  .toolbox button:hover { color: var(--text); background: var(--hover); }
+  .toolbox button[aria-pressed="true"] { background: var(--raised); border-color: var(--gold); color: var(--gold); }
+  .fgbg { grid-column: 1 / -1; position: relative; height: 50px; margin-top: var(--s2); }
+  .fgbg button { position: absolute; width: 30px; height: 30px; border: 2px solid var(--text); border-radius: var(--r1); padding: 0; }
+  .fgbg #bgc { right: 5px; bottom: 2px; } .fgbg #fgc { left: 5px; top: 2px; }
+  .canvaswrap { background: #101011; overflow: auto; display: grid; place-items: center; position: relative; min-height: 0; padding: var(--s4); }
+  .paper { position: relative; background: var(--check); box-shadow: 0 8px 28px #0009; }
+  .paper canvas { display: block; cursor: crosshair; image-rendering: pixelated; touch-action: none; }
+  .paper .gridl { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(#ffffff14 1px, transparent 1px), linear-gradient(90deg, #ffffff14 1px, transparent 1px); }
+  .paper .axis { position: absolute; pointer-events: none; opacity: .75; }
+  .paper .axis.x { top: 0; bottom: 0; left: 50%; border-left: 1px dashed #dbb4ff; } .paper .axis.y { left: 0; right: 0; top: 50%; border-top: 1px dashed #dbb4ff; }
+  .mini { position: sticky; float: right; right: 0; top: 0; align-self: start; justify-self: end; grid-area: 1 / 1; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r2); padding: 6px; display: grid; gap: 3px; justify-items: center; box-shadow: 0 6px 18px #0008; z-index: 2; }
+  .mini canvas { background: var(--check); image-rendering: pixelated; max-width: 128px; max-height: 128px; }
+  .canvaswrap > .paper { grid-area: 1 / 1; }
+  .edside { display: grid; grid-template-rows: auto minmax(0, 1fr); border-left: 1px solid var(--line); min-height: 0; background: var(--panel); }
+  .edside h2 { margin: 0; padding: 7px var(--s3); font-size: 12px; font-weight: 650; color: var(--muted); border-bottom: 1px solid var(--line-soft); display: flex; gap: var(--s2); align-items: center; }
+  .pal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding: var(--s3); }
+  .pal button { aspect-ratio: 1; padding: 0; border: 1px solid #0006; border-radius: 2px; }
+  .pal button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
+  .hist { overflow: auto; padding: 6px 0; }
+  .hist > div { display: grid; grid-template-columns: 46px 1fr; gap: var(--s2); padding: 3px var(--s3); font-size: 12px; }
+  .hist .who { font-weight: 650; } .hist .ag .who { color: var(--run); } .hist .undone { opacity: .4; }
+  .note { position: fixed; left: 50%; bottom: 40px; translate: -50% 0; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r2); padding: 6px 12px; box-shadow: 0 8px 24px #0009; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 40; max-width: 80vw; }
+  .note.on { opacity: 1; } .note.bad { border-color: var(--bad); color: var(--bad); }
+
   #comfy { grid-template-rows: auto minmax(0, 1fr); }
   #comfy iframe { border: 0; width: 100%; height: 100%; background: #1b1b1b; }
   #comfy .off { display: grid; place-content: center; gap: var(--s3); text-align: center; color: var(--muted); max-width: 60ch; margin: auto; }
@@ -145,7 +182,7 @@
       <button data-go="library"><span data-i="library"></span>Library</button>
       <button disabled title="Not built yet"><span data-i="plus"></span>New</button>
       <button data-go="job" id="railJob" disabled title="Open a job from the library first"><span data-i="film"></span>Job</button>
-      <button disabled title="Not built yet"><span data-i="pencil"></span>Draw</button>
+      <button data-go="editor"><span data-i="pencil"></span>Draw</button>
       <button data-go="comfy"><span data-i="graph"></span>ComfyUI</button>
       <button disabled title="Not built yet"><span data-i="tiles"></span>Tiles</button>
       <span class="grow"></span>
@@ -179,6 +216,43 @@
       <div id="jobBody" style="min-height:0;display:grid"></div>
     </section>
 
+    <section class="screen" id="editor" aria-label="Pixel editor" data-empty>
+      <div id="edEmpty">
+        <h1>Draw</h1>
+        <p>Start an empty picture here, or open a frame from a job: Job, Animations, pick a clip and a frame, then Edit pixels.</p>
+        <div><div class="muted" style="margin-bottom:4px">Height in pixels</div>
+          <div class="sizes" id="newSizes"></div></div>
+        <div class="sizes"><label class="muted">Width <input class="num" id="newW" value="32" style="width:64px" inputmode="numeric" aria-label="Width in pixels"></label>
+          <label class="muted">Height <input class="num" id="newH" value="32" style="width:64px" inputmode="numeric" aria-label="Height in pixels"></label>
+          <button class="primary" id="newGo">Create</button></div>
+        <p class="faint">Saving writes a PNG to the drawings folder. It does not change any job.</p>
+      </div>
+      <div class="bar">
+        <b id="toolName" style="min-width:64px">Pencil</b>
+        <label id="optSize">Size <select id="edSize" aria-label="Brush size"></select></label>
+        <label id="optPP"><input type="checkbox" id="edPP" checked> Pixel-perfect</label>
+        <label id="optFilled"><input type="checkbox" id="edFilled"> Filled</label>
+        <label id="optAll"><input type="checkbox" id="edAll"> Every pixel of that colour</label>
+        <div class="seg" role="group" aria-label="Mirror" id="edMirror"><button data-m="none" aria-pressed="true">No mirror</button><button data-m="x">Across</button><button data-m="y">Down</button><button data-m="both">Both</button></div>
+        <label><input type="checkbox" id="edGrid" checked> Grid</label>
+        <span class="seg" role="group" aria-label="Zoom"><button id="zoomOut" title="Zoom out (-)">−</button><button id="zoomFit" class="num" title="Fit the picture (0)"></button><button id="zoomIn" title="Zoom in (+)">+</button></span>
+        <span class="sp"></span>
+        <span class="muted" id="edTitle"></span>
+        <button id="undoB" title="Undo (Ctrl Z)">Undo</button><button id="redoB" title="Redo (Ctrl Y)">Redo</button>
+        <input id="edName" style="width:150px" aria-label="Name to save as" placeholder="name">
+        <button class="primary" id="saveB" title="Save a PNG to the drawings folder (Ctrl S)">Save</button>
+      </div>
+      <div class="toolbox" role="toolbar" aria-label="Tools" id="toolbox"></div>
+      <div class="canvaswrap" id="edWrap">
+        <div class="paper" id="paper"><canvas id="cv" aria-label="Picture"></canvas><div class="gridl" id="gridl"></div><div class="axis x" id="axisX" hidden></div><div class="axis y" id="axisY" hidden></div></div>
+        <div class="mini"><canvas id="cv1"></canvas><span class="faint num">1×</span></div>
+      </div>
+      <div class="edside">
+        <div><h2>Colours in the picture<span class="sp"></span><input type="color" id="edPick" title="Any colour" aria-label="Pick any colour" style="width:28px;height:22px;padding:0;border:0;background:none"></h2><div class="pal" id="pal"></div></div>
+        <div style="display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0"><h2>History</h2><div class="hist" id="hist"></div></div>
+      </div>
+    </section>
+
     <section class="screen" id="comfy" aria-label="ComfyUI">
       <div class="bar"><h1>ComfyUI</h1><span id="comfyChip" class="chip">checking</span><span class="muted">ComfyUI's own page. SpriteWaffle did not start it and will not stop it.</span><span class="sp"></span><button id="comfyReload">Reload</button></div>
       <div id="comfyBody" style="min-height:0;display:grid"></div>
@@ -186,6 +260,7 @@
   </div>
   <footer class="status"><span id="stComfy"><span class="dot"></span>ComfyUI: checking</span><span id="stJobs"></span><span class="sp"></span><span class="faint sel" id="stHome"></span></footer>
 </div>
+<div class="note" id="note" role="status"></div>
 <div class="veil" id="veil"><div class="palette" role="dialog" aria-label="Search"><input id="cmdIn" placeholder="Type a place or a job" aria-label="Search"><div id="cmdList" role="listbox"></div></div></div>
 
 <script>
@@ -194,6 +269,8 @@ const I = {
   plus: "M12 5v14M5 12h14", pencil: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", tiles: "M3 9l9-5 9 5-9 5zM3 14l9 5 9-5", queue: "M5 6h14M5 12h14M5 18h9",
   settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", film: "M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4",
   graph: "M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h2a2 2 0 0 1 2 2v5", zoom: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  eraser: "M9 20h10M4.5 14.5l8-9 6.5 5.5-7.5 9H8z", fill: "M5 13l7-8 7 7-7 7zM12 5V3M19.5 16c1 1.4 1.3 2.3 0 3.5-1.3-1.2-1-2.1 0-3.5z",
+  line: "M5 19L19 5", rect: "M5 6h14v12H5z", ellipse: "M12 19c4.4 0 8-3.1 8-7s-3.6-7-8-7-8 3.1-8 7 3.6 7 8 7z", picker: "M14 6l4 4M12.5 7.5l4 4L9 19H5v-4z",
   check: "M5 12l5 5 9-10", right: "M9 6l6 6-6 6", play: "M7 5l12 7-12 7z", pause: "M8 5v14M16 5v14",
   ok: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6", no: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6", wait: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
 };
@@ -212,6 +289,7 @@ function go(name) {
   $("#veil").classList.remove("on");
   if (name === "comfy") showComfy(false);
   playing = name === "job";
+  if (name === "editor") showEditor();
 }
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
 
@@ -330,7 +408,9 @@ function drawClip() {
     <dl class="kv"><dt>Render</dt><dd>${stat(c.status)}</dd><dt>Checks</dt><dd>${c.qa ? stat(c.qa) : '<span class="muted">not run</span>'}</dd>
       <dt>Frames</dt><dd class="num">${["12f", "24f"].filter(n => c.sets[n].has_frames).map(n => `${c.sets[n].frames.length} in ${n}`).join(", ") || "none"}</dd>
       <dt>Speed</dt><dd class="num">${c.fps ? `${c.fps} fps · ${Math.round(1000 / c.fps)} ms` : esc(c.fps_problem || "unknown")}</dd><dt>Raw clip</dt><dd>${c.has_clip ? "kept" : "none"}</dd></dl>
-    <p class="faint">Frames are shown as the pipeline made them. Timeline edits, re-render, pixel editing and approval are not built in this window yet.</p>`;
+    ${framesOf(c).length ? `<div style="margin:12px 0"><button id="clipEdit">Edit pixels</button> <span class="faint">frame <span id="clipEditN">1</span></span></div>` : ""}
+    <p class="faint">Frames are shown as the pipeline made them. Timeline edits, re-render and approval are not built in this window yet. Edit pixels opens a copy: the job's frame is not changed.</p>`;
+  if ($("#clipEdit")) $("#clipEdit").onclick = () => { const a = J.asset, n = framesOf(c)[frame]; openInEditor(a, `04_pixel/${c.facing}/${c.action}/${setName}/frames/${n}`, `${a.character} ${a.job_id} ${c.action} ${c.facing} frame ${frame + 1}`); };
   $$(".cell[data-clip]").forEach(x => x.setAttribute("aria-pressed", x.dataset.clip === c.facing + "/" + c.action));
   showFrame(0); tick();
 }
@@ -340,6 +420,7 @@ function showFrame(i) {
   $("#stageImg").src = frameUrl(clip, frames[frame]);
   const on = $("#stageOnion"); on.hidden = !onion; if (onion) on.src = frameUrl(clip, frames[(frame + frames.length - 1) % frames.length]);
   $$(".fr").forEach((f, k) => f.classList.toggle("cur", k === frame));
+  if ($("#clipEditN")) $("#clipEditN").textContent = frame + 1;
   $("#playInfo").textContent = `frame ${frame + 1} / ${frames.length}${clip.fps ? ` · ${clip.fps} fps` : ""}`;
   $("#playBtn").innerHTML = icon(playing ? "pause" : "play", "s");
 }
@@ -358,6 +439,123 @@ function drawExport() {
       <p class="sel muted">${esc(M.jobs_path)}\\${esc(a.character)}\\${esc(a.job_id)}\\06_export</p>` : `<h2>Character export</h2><p class="muted">Not exported yet. ${esc(a.standing)}.</p>`}</div></div>`;
 }
 
+/* ---- the pixel editor: the picture lives in Rust; this draws what Rust says ---- */
+const TOOLS = [["pencil", "Pencil", "b"], ["eraser", "Eraser", "e"], ["fill", "Fill", "g"], ["picker", "Colour picker", "i"], ["line", "Line", "l"], ["rect", "Rectangle", "u"], ["ellipse", "Ellipse", "o"]];
+let E = null, edPixels = null, tool = "pencil", fg = "#ffffff", bg = "#000000", zoom = 8, drag = null, busy = false, waiting = null;
+const note = (text, bad) => { const n = $("#note"); n.textContent = text; n.className = "note on" + (bad ? " bad" : ""); clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove("on"), bad ? 6000 : 2600); };
+const rgba = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).concat(hex.length > 7 ? parseInt(hex.slice(7, 9), 16) : 255);
+$("#toolbox").innerHTML = TOOLS.map(([k, n, key]) => `<button data-tool="${k}" aria-pressed="${k === tool}" title="${n} (${key.toUpperCase()})" aria-label="${n}">${icon(k)}</button>`).join("") +
+  `<div class="fgbg" title="X swaps the two colours"><button id="bgc" aria-label="Second colour"></button><button id="fgc" aria-label="Drawing colour"></button></div>`;
+$("#edSize").innerHTML = [1, 2, 3, 4, 5, 6, 8, 12, 16].map(n => `<option value="${n}">${n} px</option>`).join("");
+$("#newSizes").innerHTML = [16, 24, 32, 48, 64, 96, 128].map(n => `<button class="num" data-size="${n}">${n}</button>`).join("");
+$("#newSizes").onclick = e => { const b = e.target.closest("[data-size]"); if (b) { $("#newH").value = b.dataset.size; $("#newW").value = b.dataset.size; } };
+function setTool(k) {
+  tool = k; $$("#toolbox [data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === k));
+  $("#toolName").textContent = TOOLS.find(t => t[0] === k)[1];
+  $("#optSize").hidden = !["pencil", "eraser", "line"].includes(k); $("#optPP").hidden = k !== "pencil";
+  $("#optFilled").hidden = !["rect", "ellipse"].includes(k); $("#optAll").hidden = k !== "fill";
+  $("#edMirror").hidden = ["fill", "picker"].includes(k);
+}
+$("#toolbox").addEventListener("click", e => { const b = e.target.closest("[data-tool]"); if (b) setTool(b.dataset.tool); else if (e.target.closest(".fgbg")) swapColours(); });
+function setColour(hex) { fg = hex.slice(0, 7); $("#fgc").style.background = fg; $("#bgc").style.background = bg; $("#edPick").value = fg; $$("#pal button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === fg)); }
+function swapColours() { [fg, bg] = [bg, fg]; setColour(fg); }
+$("#pal").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setColour(b.dataset.c); });
+$("#edPick").oninput = e => setColour(e.target.value);
+const mirror = () => $("#edMirror [aria-pressed=true]").dataset.m;
+$("#edMirror").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#edMirror button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#axisX").hidden = !["x", "both"].includes(mirror()); $("#axisY").hidden = !["y", "both"].includes(mirror()); });
+
+function paint(bytes) {
+  const data = new ImageData(new Uint8ClampedArray(bytes), E.width, E.height);
+  for (const id of ["cv", "cv1"]) { const c = $("#" + id); if (c.width !== E.width || c.height !== E.height) { c.width = E.width; c.height = E.height; } c.getContext("2d").putImageData(data, 0, 0); }
+}
+function layout() {
+  const cv = $("#cv"); cv.style.width = E.width * zoom + "px"; cv.style.height = E.height * zoom + "px";
+  $("#gridl").style.backgroundSize = `${zoom}px ${zoom}px`; $("#gridl").hidden = !$("#edGrid").checked || zoom < 4;
+  $("#zoomFit").textContent = zoom + "×";
+}
+const fitZoom = () => { const w = $("#edWrap"); return Math.max(1, Math.min(32, Math.floor(Math.min((w.clientWidth - 48) / E.width, (w.clientHeight - 48) / E.height)))); };
+function setZoom(z) { zoom = Math.max(1, Math.min(48, z)); layout(); }
+$("#zoomIn").onclick = () => setZoom(zoom + (zoom >= 8 ? 2 : 1)); $("#zoomOut").onclick = () => setZoom(zoom - (zoom > 8 ? 2 : 1)); $("#zoomFit").onclick = () => setZoom(fitZoom());
+$("#edGrid").onchange = layout;
+$("#edWrap").addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? 1 : -1)); } }, {passive: false});
+function drawState(state) {
+  E = state; $("#editor").toggleAttribute("data-empty", !E); if (!E) return;
+  $("#edTitle").textContent = `${E.title} · ${E.width} × ${E.height}${E.dirty ? " · not saved" : E.saved_as ? " · saved" : ""}`;
+  $("#undoB").disabled = !E.history.some(x => !x.undone); $("#redoB").disabled = !E.history.some(x => x.undone);
+  $("#hist").innerHTML = E.history.map(x => `<div class="${x.undone ? "undone" : ""} ${x.who === "You" ? "" : "ag"}"><span class="who">${esc(x.who)}</span><span>${esc(x.label)}</span></div>`).join("") || `<div><span></span><span class="faint">Nothing drawn yet.</span></div>`;
+  $("#hist").scrollTop = 1e6;
+  $("#pal").innerHTML = E.colours.map(c => `<button data-c="${c.slice(0, 7)}" style="background:${c}" title="${c}" aria-label="${c}" aria-pressed="${c.slice(0, 7) === fg}"></button>`).join("") || `<span class="faint" style="grid-column:1/-1">No colours yet. Use the colour box above.</span>`;
+}
+async function refresh(state) { drawState(state); if (E) { edPixels = await invoke("edit_pixels"); paint(edPixels); } }
+async function showEditor() { await refresh(await invoke("edit_state")); if (E) { if (!showEditor.fitted) { showEditor.fitted = true; setZoom(fitZoom()); } else layout(); } }
+async function opened(call) {
+  let state;
+  try { state = await call(false); }
+  catch (why) {
+    if (!String(why).includes("not saved")) return note(String(why), true);
+    if (!confirm(`${why}.\n\nOpen the new picture and lose those changes?`)) return;
+    try { state = await call(true); } catch (again) { return note(String(again), true); }
+  }
+  showEditor.fitted = false; go("editor");
+  if (state.colours.length) setColour(state.colours[0]); else setColour(fg);
+  $("#edName").value = state.title.replace(/[^\w \-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+}
+const openInEditor = (a, rel, title) => opened(discard => invoke("edit_open", {character: a.character, jobId: a.job_id, rel, title, discard}));
+$("#newGo").onclick = () => opened(discard => invoke("edit_new", {width: +$("#newW").value || 0, height: +$("#newH").value || 0, discard}));
+
+const cellAt = e => { const r = $("#cv").getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * E.width), Math.floor((e.clientY - r.top) / r.height * E.height)]; };
+function opOf(d) {
+  const colour = d.tool === "eraser" ? [0, 0, 0, 0] : rgba(fg), m = mirror(), size = +$("#edSize").value;
+  if (d.tool === "pencil" || d.tool === "eraser") return {tool: "stroke", points: d.points, colour, size, pixel_perfect: d.tool === "pencil" && $("#edPP").checked, mirror: m};
+  if (d.tool === "line") return {tool: "line", from: d.points[0], to: d.last, colour, size, mirror: m};
+  if (d.tool === "fill") return {tool: "fill", at: d.last, colour, everywhere: $("#edAll").checked};
+  return {tool: d.tool, from: d.points[0], to: d.last, colour, filled: $("#edFilled").checked, mirror: m};
+}
+// one preview in flight at a time; the newest pointer position wins
+async function preview() {
+  if (busy) { waiting = true; return; }
+  busy = true;
+  try { while (drag) { waiting = false; paint(await invoke("edit_preview", {op: opOf(drag)})); if (!waiting) break; } }
+  catch (why) { note(String(why), true); }
+  busy = false;
+}
+async function commit(op) {
+  try { const done = await invoke("edit_apply", {op}); await refresh(done.state); }
+  catch (why) { note(String(why), true); if (edPixels) paint(edPixels); }
+}
+$("#cv").addEventListener("pointerdown", e => {
+  if (!E || e.button !== 0) return;
+  const at = cellAt(e), t = e.altKey ? "picker" : tool;
+  if (t === "picker") { const i = (at[1] * E.width + at[0]) * 4, p = new Uint8Array(edPixels); if (at[0] >= 0 && at[1] >= 0 && at[0] < E.width && at[1] < E.height && p[i + 3]) setColour("#" + [p[i], p[i + 1], p[i + 2]].map(v => v.toString(16).padStart(2, "0")).join("")); return; }
+  if (t === "fill") return commit(opOf({tool: "fill", last: at}));
+  drag = {tool: t, points: [at], last: at}; try { $("#cv").setPointerCapture(e.pointerId); } catch {} preview();
+});
+$("#cv").addEventListener("pointermove", e => {
+  if (!E) return; const at = cellAt(e); $("#stJobs").textContent = `x ${at[0]}  y ${at[1]}`;
+  if (!drag || (at[0] === drag.last[0] && at[1] === drag.last[1])) return;
+  drag.last = at; if (drag.tool === "pencil" || drag.tool === "eraser") drag.points.push(at); preview();
+});
+const endDrag = () => { if (!drag) return; const op = opOf(drag); drag = null; commit(op); };
+$("#cv").addEventListener("pointerup", endDrag); $("#cv").addEventListener("pointercancel", endDrag);
+$("#cv").addEventListener("pointerleave", () => { if (M) $("#stJobs").textContent = M.jobs_found ? `${M.jobs} jobs` : "no jobs folder"; });
+$("#undoB").onclick = async () => { try { await refresh((await invoke("edit_undo")).state); } catch (why) { note(String(why), true); } };
+$("#redoB").onclick = async () => { try { await refresh((await invoke("edit_redo")).state); } catch (why) { note(String(why), true); } };
+$("#saveB").onclick = async () => { try { const done = await invoke("edit_save", {name: $("#edName").value}); drawState(done.state); note(`Saved ${done.path}`); } catch (why) { note(String(why), true); } };
+function editorKey(e) {
+  const k = e.key.toLowerCase();
+  if (e.ctrlKey && k === "z") { e.preventDefault(); return (e.shiftKey ? $("#redoB") : $("#undoB")).click(); }
+  if (e.ctrlKey && k === "y") { e.preventDefault(); return $("#redoB").click(); }
+  if (e.ctrlKey && k === "s") { e.preventDefault(); return $("#saveB").click(); }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = TOOLS.find(t => t[2] === k); if (t) return setTool(t[0]);
+  if (k === "x") return swapColours();
+  if (k === "[" || k === "]") { const s = $("#edSize"); s.selectedIndex = Math.max(0, Math.min(s.options.length - 1, s.selectedIndex + (k === "]" ? 1 : -1))); return; }
+  if (k === "+" || k === "=") return $("#zoomIn").click();
+  if (k === "-") return $("#zoomOut").click();
+  if (k === "0") return $("#zoomFit").click();
+}
+setTool("pencil"); setColour(fg);
+
 /* ---- ComfyUI, inside the window ---- */
 function showComfy(force) {
   const body = $("#comfyBody"), c = M && M.comfy;
@@ -369,7 +567,7 @@ $("#comfyReload").onclick = async () => { await loadMachine(); showComfy(true); 
 
 /* ---- search ---- */
 function fillCmd(q = "") {
-  const all = [["Place", "Start", () => go("start")], ["Place", "Library", () => go("library")], ["Place", "ComfyUI", () => go("comfy")],
+  const all = [["Place", "Start", () => go("start")], ["Place", "Library", () => go("library")], ["Place", "Draw", () => go("editor")], ["Place", "ComfyUI", () => go("comfy")],
     ...ASSETS.map(a => ["Job", `${a.character} · ${a.job_id}`, () => a.problem ? (go("library"), pick(key(a))) : openJob(a.character, a.job_id)])];
   fillCmd.hits = all.filter(c => c[1].toLowerCase().includes(q.trim().toLowerCase())); fillCmd.at = 0; drawCmd();
 }
@@ -379,6 +577,7 @@ $("#cmdOpen").onclick = openCmd; $("#cmdIn").oninput = e => fillCmd(e.target.val
 $("#veil").addEventListener("click", e => { const o = e.target.closest("[data-n]"); if (o) fillCmd.hits[+o.dataset.n][2](); else if (e.target.id === "veil") $("#veil").classList.remove("on"); });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); return openCmd(); }
+  if (!$("#veil").classList.contains("on") && $("#editor").classList.contains("on") && E && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return editorKey(e);
   if (!$("#veil").classList.contains("on")) { if (e.key === " " && $("#job").classList.contains("on") && tab === "animations" && !/^(INPUT|BUTTON)$/.test(e.target.tagName)) { e.preventDefault(); playing = !playing; showFrame(frame); } return; }
   if (e.key === "Escape") $("#veil").classList.remove("on");
   if (e.key === "Enter") fillCmd.hits[fillCmd.at]?.[2]();

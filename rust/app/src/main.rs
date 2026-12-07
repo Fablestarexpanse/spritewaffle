@@ -2,6 +2,8 @@
 //! from the commands here. Nothing in this file starts, stops or changes ComfyUI: it only asks.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod edit;
+
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
@@ -16,7 +18,7 @@ const COMFY_WAIT: Duration = Duration::from_secs(3);
 
 /// The project root, as `spritewaffle/paths.py`: `$SPRITEWAFFLE_HOME`, else the nearest folder
 /// above the program or the current directory that holds `templates/`, else the current directory.
-fn root() -> PathBuf {
+pub(crate) fn root() -> PathBuf {
     if let Some(home) = std::env::var_os("SPRITEWAFFLE_HOME").filter(|v| !v.is_empty()) {
         return PathBuf::from(home);
     }
@@ -30,7 +32,7 @@ fn root() -> PathBuf {
     cwd
 }
 
-fn jobs_dir() -> PathBuf {
+pub(crate) fn jobs_dir() -> PathBuf {
     match std::env::var_os("SPRITEWAFFLE_JOBS").filter(|v| !v.is_empty()) {
         Some(dir) => PathBuf::from(dir),
         None => root().join("jobs"),
@@ -224,7 +226,12 @@ fn main() {
             tauri::http::Response::builder().status(status).header("Content-Type", kind).header("Cache-Control", "no-cache")
                 .body(std::borrow::Cow::Owned(body)).expect("a response")
         })
-        .invoke_handler(tauri::generate_handler![machine, library, job])
+        .manage(edit::Editor::default())
+        .invoke_handler(tauri::generate_handler![
+            machine, library, job,
+            edit::edit_open, edit::edit_new, edit::edit_state, edit::edit_pixels, edit::edit_preview, edit::edit_apply,
+            edit::edit_undo, edit::edit_redo, edit::edit_save
+        ])
         .run(tauri::generate_context!())
         .expect("SpriteWaffle could not open its window");
 }
