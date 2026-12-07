@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use serde::Serialize;
 use serde_json::Value;
-use sw_job::{guide, plain, Job};
+use sw_job::{guide, view, Job};
 
 const COMFY_DEFAULT: &str = "http://127.0.0.1:8188";
 const COMFY_WAIT: Duration = Duration::from_secs(3);
@@ -117,7 +117,8 @@ struct Asset {
     next: Value,
     /// One line saying where the job stands.
     standing: String,
-    has_picture: bool,
+    /// The picture that stands for the job, relative to its folder; the window asks for it as `job://`.
+    picture: Option<String>,
     problem: Option<String>,
 }
 
@@ -146,14 +147,14 @@ fn standing(row: &Value, next: &Value) -> String {
 }
 
 fn asset(dir: &Path, character: String, job_id: String, job: Result<Job, String>) -> Asset {
-    let has_picture = picture_path(&dir.join(&character).join(&job_id)).is_some();
+    let picture = view::thumbnail(&dir.join(&character).join(&job_id));
     match job {
         Ok(job) => {
             // the queue is not read yet, so a job being worked on shows its step as if idle
             let (row, next) = (job.row(), guide::next_step(&job, &[]));
-            Asset { standing: standing(&row, &next), row, next, has_picture, problem: None, character, job_id }
+            Asset { standing: standing(&row, &next), row, next, picture, problem: None, character, job_id }
         }
-        Err(why) => Asset { row: Value::Null, next: Value::Null, standing: why.clone(), has_picture, problem: Some(why), character, job_id },
+        Err(why) => Asset { row: Value::Null, next: Value::Null, standing: why.clone(), picture, problem: Some(why), character, job_id },
     }
 }
 
@@ -164,20 +165,47 @@ fn library() -> Vec<Asset> {
     sw_job::list(&dir).into_iter().map(|(c, j, job)| asset(&dir, c, j, job)).collect()
 }
 
-fn picture_path(folder: &Path) -> Option<PathBuf> {
-    // the cut-out thumbnails the Python app caches, then the plain anchor
-    ["02_facings/.S.crop128.png", "01_anchor/.anchor.crop128.png", "01_anchor/anchor.png", "01_anchor/item.png"]
-        .iter().map(|n| folder.join(n)).find(|p| p.is_file())
+fn profiles_dir() -> PathBuf {
+    root().join("profiles")
 }
 
-/// The picture that stands for one job, as PNG bytes.
+/// One job opened: its list entry, what it holds (anchor, facings, clips) and what was asked for it.
 #[tauri::command(async)]
-fn picture(character: String, job_id: String) -> Result<tauri::ipc::Response, String> {
-    if !plain(&character) || !plain(&job_id) {
+fn job(character: String, job_id: String) -> Result<Value, String> {
+    if !sw_job::plain(&character) || !sw_job::plain(&job_id) {
         return Err(format!("no job {character}/{job_id}"));
     }
-    let path = picture_path(&jobs_dir().join(&character).join(&job_id)).ok_or(format!("{character}/{job_id} has no picture"))?;
-    std::fs::read(&path).map(tauri::ipc::Response::new).map_err(|e| format!("cannot read {}: {e}", path.display()))
+    let dir = jobs_dir();
+    let opened = Job::open(dir.join(&character).join(&job_id)).map_err(|why| format!("{character}/{job_id}: {why}"))?;
+    let holds = view::job_view(&opened, &profiles_dir());
+    let (inputs, export) = (opened.inputs().clone(), opened.stages()["export:character"].clone());
+    Ok(serde_json::json!({"asset": asset(&dir, character, job_id, Ok(opened)), "holds": holds, "inputs": inputs, "export": export}))
+}
+
+/// `%41` to `A`. A path that is not valid UTF-8 after decoding is refused by the caller.
+fn percent_decode(text: &str) -> Option<String> {
+    let bytes = text.as_bytes();
+    let (mut out, mut i) = (Vec::with_capacity(bytes.len()), 0);
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            let hex = text.get(i + 1..i + 3)?;
+            out.push(u8::from_str_radix(hex, 16).ok()?);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// `job://localhost/<character>/<job>/<path inside the job>.png`: the bytes of that picture, or why not.
+fn job_picture(path: &str) -> Result<Vec<u8>, String> {
+    let path = percent_decode(path.trim_start_matches('/')).ok_or("no picture: the address is not readable")?;
+    let mut parts = path.splitn(3, '/');
+    let (character, job_id, rel) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+    let file = view::picture_file(&jobs_dir(), character, job_id, rel)?;
+    std::fs::read(&file).map_err(|e| format!("cannot read {}: {e}", file.display()))
 }
 
 fn main() {
@@ -188,7 +216,15 @@ fn main() {
         return;
     }
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![machine, library, picture])
+        .register_uri_scheme_protocol("job", |_context, request| {
+            let (status, kind, body) = match job_picture(request.uri().path()) {
+                Ok(bytes) => (200, "image/png", bytes),
+                Err(why) => (404, "text/plain; charset=utf-8", why.into_bytes()),
+            };
+            tauri::http::Response::builder().status(status).header("Content-Type", kind).header("Cache-Control", "no-cache")
+                .body(std::borrow::Cow::Owned(body)).expect("a response")
+        })
+        .invoke_handler(tauri::generate_handler![machine, library, job])
         .run(tauri::generate_context!())
         .expect("SpriteWaffle could not open its window");
 }
@@ -217,9 +253,13 @@ mod tests {
     }
 
     #[test]
-    fn a_picture_request_with_a_path_in_it_is_refused() {
-        for (c, j) in [("..", "x"), ("a/b", "x"), ("hero", "_x"), ("hero", "..\\x"), ("", "x")] {
-            assert_eq!(picture(c.into(), j.into()).err().unwrap(), format!("no job {c}/{j}"));
+    fn a_picture_address_with_a_path_in_it_is_refused() {
+        assert_eq!(percent_decode("a%20b/%C3%A9.png").as_deref(), Some("a b/é.png"));
+        assert_eq!(percent_decode("bad%2"), None);
+        assert_eq!(percent_decode("bad%zz"), None);
+        for address in ["/hero/v1/..%2F..%2Fsecret.png", "/hero/v1/%2e%2e/x.png", "/../x/y.png", "/hero/_x/a.png", "/hero/v1/job.json", "/hero", "/"] {
+            assert!(job_picture(address).unwrap_err().starts_with("no picture"), "{address}");
         }
+        assert_eq!(job("..".into(), "x".into()).unwrap_err(), "no job ../x");
     }
 }

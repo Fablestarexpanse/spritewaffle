@@ -78,6 +78,46 @@
   dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px var(--s3); margin: var(--s3) 0; } dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; }
   .empty { padding: 48px 0; text-align: center; color: var(--muted); }
 
+  #job { grid-template-rows: auto minmax(0, 1fr); }
+  .path { display: flex; align-items: center; gap: 2px; margin-left: var(--s3); }
+  .path button { background: none; border: 0; color: var(--muted); display: flex; gap: 5px; align-items: center; padding: 4px 8px; }
+  .path button[aria-current="step"] { color: var(--text); background: var(--raised); font-weight: 600; }
+  .path button .i { color: var(--ok); } .path > .i { color: var(--faint); }
+  .pane { min-height: 0; overflow: auto; padding: var(--s4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s4); height: 100%; }
+  .two .thumb { min-height: 0; } .two .thumb img { max-width: 100%; max-height: 100%; }
+  .side h2, .insp2 h2 { margin: 0 0 var(--s2); font-size: 12px; color: var(--muted); font-weight: 650; }
+  .side p { margin: 0 0 var(--s3); max-width: 60ch; }
+  .f8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+  .f8 figure { margin: 0; border: 1px solid var(--line-soft); border-radius: var(--r3); background: var(--panel); padding: 6px; }
+  .f8 .thumb { aspect-ratio: 1; } .f8 img { max-width: 100%; max-height: 100%; }
+  .f8 figcaption { display: flex; gap: var(--s2); align-items: center; padding-top: 5px; font-weight: 600; }
+  .anim { display: grid; grid-template-columns: 360px minmax(0, 1fr) 280px; grid-template-rows: minmax(0, 1fr) 96px; height: 100%; }
+  .anim .list { border-right: 1px solid var(--line); overflow: auto; padding: var(--s3); background: var(--panel); }
+  .anim .insp2 { border-left: 1px solid var(--line); overflow: auto; padding: var(--s3); background: var(--panel); }
+  .grid { display: grid; grid-template-columns: 62px repeat(8, 1fr); gap: 3px; align-items: center; }
+  .grid .h { font: 11px var(--num); color: var(--faint); text-align: center; }
+  .grid .a { font-weight: 600; overflow: hidden; text-overflow: ellipsis; } .grid .a small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .cell { position: relative; aspect-ratio: 1; background: var(--check); border: 1px solid var(--line-soft); border-radius: var(--r1); padding: 0; display: grid; place-items: center; overflow: hidden; }
+  .cell img { width: 100%; image-rendering: pixelated; } .cell[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .cell.none { background: none; border-style: dashed; }
+  .cell em { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .cell em.w { background: var(--warn); border-radius: 1px; transform: rotate(45deg); }
+  .stage { background: #101011; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
+  .stage .tools { display: flex; gap: var(--s2); align-items: center; padding: 6px var(--s3); }
+  .stage .view { display: grid; place-items: center; background: var(--check); margin: 0 var(--s3) var(--s3); border-radius: var(--r2); overflow: hidden; position: relative; min-height: 0; }
+  .stage .view img { height: 100%; max-height: 100%; aspect-ratio: 1; image-rendering: pixelated; object-fit: contain; grid-area: 1 / 1; }
+  .stage .view img.onion { opacity: .3; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 3px 9px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+  .strip { grid-column: 1 / -1; display: flex; gap: 4px; align-items: stretch; padding: 6px var(--s3); border-top: 1px solid var(--line); background: var(--panel); overflow-x: auto; }
+  .strip .lab { width: 92px; flex: none; color: var(--muted); font-size: 12px; align-self: center; }
+  .fr { width: 64px; flex: none; border: 1px solid var(--line-soft); border-radius: var(--r1); background: var(--check); display: grid; grid-template-rows: 1fr auto; padding: 0; overflow: hidden; }
+  .fr img { height: 62px; justify-self: center; image-rendering: pixelated; } .fr span { font: 10px var(--num); color: var(--muted); background: var(--panel); }
+  .fr.cur { border-color: var(--gold); }
+
   #comfy { grid-template-rows: auto minmax(0, 1fr); }
   #comfy iframe { border: 0; width: 100%; height: 100%; background: #1b1b1b; }
   #comfy .off { display: grid; place-content: center; gap: var(--s3); text-align: center; color: var(--muted); max-width: 60ch; margin: auto; }
@@ -104,7 +144,7 @@
       <button data-go="start" aria-current="page"><span data-i="home"></span>Start</button>
       <button data-go="library"><span data-i="library"></span>Library</button>
       <button disabled title="Not built yet"><span data-i="plus"></span>New</button>
-      <button disabled title="Not built yet"><span data-i="film"></span>Job</button>
+      <button data-go="job" id="railJob" disabled title="Open a job from the library first"><span data-i="film"></span>Job</button>
       <button disabled title="Not built yet"><span data-i="pencil"></span>Draw</button>
       <button data-go="comfy"><span data-i="graph"></span>ComfyUI</button>
       <button disabled title="Not built yet"><span data-i="tiles"></span>Tiles</button>
@@ -134,6 +174,11 @@
       <aside class="insp" aria-label="Selected asset" id="libInsp"></aside>
     </section>
 
+    <section class="screen" id="job" aria-label="Job">
+      <div class="bar" id="jobBar"></div>
+      <div id="jobBody" style="min-height:0;display:grid"></div>
+    </section>
+
     <section class="screen" id="comfy" aria-label="ComfyUI">
       <div class="bar"><h1>ComfyUI</h1><span id="comfyChip" class="chip">checking</span><span class="muted">ComfyUI's own page. SpriteWaffle did not start it and will not stop it.</span><span class="sp"></span><button id="comfyReload">Reload</button></div>
       <div id="comfyBody" style="min-height:0;display:grid"></div>
@@ -149,6 +194,7 @@ const I = {
   plus: "M12 5v14M5 12h14", pencil: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", tiles: "M3 9l9-5 9 5-9 5zM3 14l9 5 9-5", queue: "M5 6h14M5 12h14M5 18h9",
   settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", film: "M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4",
   graph: "M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h2a2 2 0 0 1 2 2v5", zoom: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  check: "M5 12l5 5 9-10", right: "M9 6l6 6-6 6", play: "M7 5l12 7-12 7z", pause: "M8 5v14M16 5v14",
   ok: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6", no: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6", wait: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
 };
 const icon = (n, s = "") => `<svg class="i ${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
@@ -158,13 +204,14 @@ $$("[data-i]").forEach(e => e.outerHTML = icon(e.dataset.i, e.className));
 const invoke = window.__TAURI__.core.invoke;
 
 let M = null, ASSETS = [], picked = null;
-const pictures = new Map();
+const pic = (a, rel) => "http://job.localhost/" + [a.character, a.job_id, ...rel.split("/")].map(encodeURIComponent).join("/");
 
 function go(name) {
   $$(".screen").forEach(s => s.classList.toggle("on", s.id === name));
   $$(".rail [data-go]").forEach(b => b.dataset.go === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   $("#veil").classList.remove("on");
   if (name === "comfy") showComfy(false);
+  playing = name === "job";
 }
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
 
@@ -191,24 +238,19 @@ const steps = a => { if (!guided(a)) return ""; const n = a.next.step, done = a.
 const kind = a => a.row ? a.row.asset_type.replace("_", " ") : "unreadable";
 const needsYou = a => guided(a) && !a.next.done && ["approve_and_run", "export", "open"].includes(a.next.action.kind);
 const key = a => a.character + "/" + a.job_id;
-async function pictureOf(a) {
-  if (!a.has_picture) return null;
-  if (!pictures.has(key(a))) pictures.set(key(a), invoke("picture", {character: a.character, jobId: a.job_id}).then(b => URL.createObjectURL(new Blob([b], {type: "image/png"}))).catch(() => null));
-  return pictures.get(key(a));
-}
+const pictureOf = a => a.picture ? pic(a, a.picture) : null;
 function drawTiles() {
   const q = $("#libSearch").value.trim().toLowerCase();
   const shown = ASSETS.filter(a => key(a).toLowerCase().includes(q) && (!$("#libNeeds").checked || needsYou(a)));
   $("#libCount").textContent = shown.length < ASSETS.length ? `${shown.length} of ${ASSETS.length}` : `${ASSETS.length} jobs`;
-  $("#tiles").innerHTML = shown.map(a => `<button class="tile" data-key="${esc(key(a))}" aria-pressed="${key(a) === picked}"><span class="thumb"></span><b>${esc(a.character)} · ${esc(a.job_id)}</b><span>${esc(kind(a))}${a.row && a.row.base ? " · on " + esc(a.row.base) : ""}</span><span title="${esc(a.standing)}">${esc(a.standing)}</span>${steps(a)}</button>`).join("")
+  $("#tiles").innerHTML = shown.map(a => `<button class="tile" data-key="${esc(key(a))}" aria-pressed="${key(a) === picked}"><span class="thumb">${a.picture ? `<img src="${esc(pictureOf(a))}" alt="">` : `<span class="faint">no picture</span>`}</span><b>${esc(a.character)} · ${esc(a.job_id)}</b><span>${esc(kind(a))}${a.row && a.row.base ? " · on " + esc(a.row.base) : ""}</span><span title="${esc(a.standing)}">${esc(a.standing)}</span>${steps(a)}</button>`).join("")
     || `<div class="empty" style="grid-column:1/-1">${ASSETS.length ? "No job matches." : "No jobs yet. Make one in the browser app; it will show here."}</div>`;
-  shown.forEach(async a => { const url = await pictureOf(a); const t = $(`.tile[data-key="${CSS.escape(key(a))}"] .thumb`); if (t) t.innerHTML = url ? `<img src="${url}" alt="">` : `<span class="faint">no picture</span>`; });
 }
 async function pick(k) {
   picked = k; $$(".tile").forEach(t => t.setAttribute("aria-pressed", t.dataset.key === k));
   const a = ASSETS.find(x => key(x) === k);
   if (!a) { $("#libInsp").innerHTML = `<p class="muted">Pick a job to see where it stands.</p>`; return; }
-  const url = await pictureOf(a);
+  const url = pictureOf(a);
   $("#libInsp").innerHTML = `<div class="thumb big">${url ? `<img src="${url}" alt="">` : `<span class="faint">no picture</span>`}</div><b style="font-size:15px" class="sel">${esc(a.character)} · ${esc(a.job_id)}</b>
     <div class="muted" style="margin:2px 0 8px">${esc(kind(a))}</div>${steps(a)}
     <p style="margin:12px 0 4px"><b>${esc(a.standing)}</b>${needsYou(a) ? ' <span class="chip warn">needs you</span>' : ""}</p>
@@ -216,11 +258,105 @@ async function pick(k) {
     ${a.row ? `<dl class="kv">${Object.entries(a.row.stages).filter(([k]) => !k.includes(":")).map(([k, v]) => `<dt>${esc(k.replace("_", " "))}</dt><dd>${esc(v)}</dd>`).join("")}
       ${a.row.project ? `<dt>Project</dt><dd>${esc(a.row.project)}</dd>` : ""}${a.row.base ? `<dt>Built on</dt><dd>${esc(a.row.base)}</dd>` : ""}${a.row.item ? `<dt>Wears</dt><dd>${esc(a.row.item)}</dd>` : ""}${a.row.profile ? `<dt>Profile</dt><dd>${esc(a.row.profile)}</dd>` : ""}
       ${a.row.tags.length ? `<dt>Tags</dt><dd>${a.row.tags.map(esc).join(", ")}</dd>` : ""}</dl>` : ""}
-    <p class="faint">Opening and editing a job is not built in this window yet.</p>`;
+    ${a.problem ? "" : `<div style="margin-top:12px"><button class="primary" id="libOpen">Open</button></div>`}`;
+  if ($("#libOpen")) $("#libOpen").onclick = () => openJob(a.character, a.job_id);
 }
 async function loadLibrary() { ASSETS = await invoke("library"); if (!ASSETS.some(a => key(a) === picked)) picked = ASSETS[0] ? key(ASSETS[0]) : null; drawTiles(); pick(picked); }
 $("#tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) pick(t.dataset.key); });
-$("#libSearch").oninput = drawTiles; $("#libNeeds").onchange = drawTiles; $("#libReload").onclick = () => { pictures.clear(); loadLibrary(); loadMachine(); };
+$("#tiles").addEventListener("dblclick", e => { const t = e.target.closest(".tile"), a = t && ASSETS.find(x => key(x) === t.dataset.key); if (a && !a.problem) openJob(a.character, a.job_id); });
+$("#libSearch").oninput = drawTiles; $("#libNeeds").onchange = drawTiles; $("#libReload").onclick = () => { loadLibrary(); loadMachine(); };
+
+/* ---- one job, read-only ---- */
+const TABS = [["anchor", "Anchor"], ["facings", "Facings"], ["animations", "Animations"], ["export", "Export"]];
+const COMPASS = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
+let J = null, tab = "anchor", clip = null, setName = "12f", frame = 0, playing = false, onion = false, timer = null;
+const stat = s => `<span class="chip ${s === "approved" || s === "pass" || s === "done" ? "ok" : s === "review" || s === "warn" ? "warn" : s === "failed" || s === "fail" ? "bad" : ""}">${esc(s || "not started")}</span>`;
+async function openJob(character, jobId) {
+  try { J = await invoke("job", {character, jobId}); } catch (why) { J = null; $("#jobBar").innerHTML = `<h1>Job</h1>`; $("#jobBody").innerHTML = `<div class="empty">${esc(why)}</div>`; go("job"); return; }
+  const a = J.asset, h = J.holds;
+  tab = guided(a) && !a.next.done ? a.next.tab : h.clips.length ? "animations" : h.facings.some(f => f.picture) ? "facings" : "anchor";
+  clip = h.clips.find(c => c.sets["12f"].has_frames || c.sets["24f"].has_frames) || h.clips[0] || null;
+  $("#railJob").disabled = false; $("#railJob").title = "";
+  go("job"); drawJob();
+}
+const tabDone = t => { const a = J.asset, n = TABS.findIndex(x => x[0] === t) + 1; return guided(a) ? a.next.done || a.next.step > n : false; };
+function drawJob() {
+  const a = J.asset;
+  $("#jobBar").innerHTML = `<span class="thumb" style="width:28px;height:28px">${a.picture ? `<img src="${esc(pictureOf(a))}" alt="" style="max-width:28px;max-height:28px">` : ""}</span>
+    <h1 class="sel" style="margin-right:4px">${esc(a.character)} · ${esc(a.job_id)}</h1><span class="chip">${esc(kind(a))}</span>
+    <nav class="path" aria-label="Stages">${TABS.map(([t, label], i) => `${i ? icon("right", "s") : ""}<button data-tab="${t}" ${t === tab ? 'aria-current="step"' : ""}>${tabDone(t) ? icon("check", "s") : ""}${label}</button>`).join("")}</nav>
+    <span class="sp"></span><span class="muted">${esc(a.standing)}</span>${needsYou(a) ? '<span class="chip warn">needs you</span>' : ""}<span class="chip" title="Changing a job is still done in the browser app">read-only</span><button id="jobReload">Reload</button>`;
+  $("#jobReload").onclick = () => { const keep = tab, c = clip && clip.facing + "/" + clip.action; openJob(a.character, a.job_id).then(() => { tab = keep; clip = J.holds.clips.find(x => x.facing + "/" + x.action === c) || clip; drawJob(); }); };
+  ({anchor: drawAnchor, facings: drawFacings, animations: drawAnimations, export: drawExport})[tab]();
+}
+$("#jobBar").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; drawJob(); } });
+const said = (label, text) => text ? `<h2>${label}</h2><p class="sel">${esc(text)}</p>` : "";
+function drawAnchor() {
+  const a = J.asset, src = J.holds.anchor, i = J.inputs;
+  $("#jobBody").innerHTML = `<div class="pane"><div class="two"><div class="thumb">${src ? `<img src="${esc(pic(a, src))}" alt="The starting picture">` : `<span class="muted">No starting picture yet.</span>`}</div>
+    <div class="side"><h2>Starting picture</h2><p>${stat(a.row.stages.anchor)}</p>${said("Description", i.description)}${said("Change from the base", i.edit)}${said("Effect preset", i.preset)}
+    ${a.row.base ? said("Built on", a.row.base) : ""}${a.row.item ? said("Wears", a.row.item) : ""}${a.row.profile ? said("Profile", a.row.profile) : ""}</div></div></div>`;
+}
+function drawFacings() {
+  const a = J.asset, f = J.holds.facings, any = f.some(x => x.picture);
+  $("#jobBody").innerHTML = `<div class="pane"><p style="margin:0 0 12px">${stat(a.row.stages.facings)} <span class="muted">${any ? `${f.filter(x => x.picture).length} of 8 drawn` : "No facings drawn yet."}</span></p>
+    <div class="f8">${f.map(x => `<figure><div class="thumb">${x.picture ? `<img src="${esc(pic(a, x.picture))}" alt="Facing ${x.facing}">` : `<span class="faint">not drawn</span>`}</div><figcaption>${x.facing}${x.mirrored ? '<span class="chip">mirrored</span>' : ""}</figcaption></figure>`).join("")}</div></div>`;
+}
+const framesOf = c => c ? c.sets[setName].frames : [];
+const frameUrl = (c, name) => pic(J.asset, `04_pixel/${c.facing}/${c.action}/${setName}/frames/${name}`);
+function drawAnimations() {
+  const a = J.asset, clips = J.holds.clips;
+  if (!clips.length) { $("#jobBody").innerHTML = `<div class="empty">No clips yet. ${esc(a.standing)}.</div>`; return; }
+  const actions = [...new Set(clips.map(c => c.action))].sort(), at = (f, act) => clips.find(c => c.facing === f && c.action === act);
+  const other = [...new Set(clips.map(c => c.facing))].filter(f => !COMPASS.includes(f)), cols = [...COMPASS, ...other];
+  const toCheck = clips.filter(c => c.qa && c.qa !== "pass").length;
+  $("#jobBody").innerHTML = `<div class="anim"><div class="list"><h2 style="margin:0 0 8px;font-size:12px;color:var(--muted)">Clips <span class="num">${clips.length}</span>${toCheck ? ` · <span style="color:var(--warn)">${toCheck} to check</span>` : ""}</h2>
+      <div class="grid" style="grid-template-columns:62px repeat(${cols.length},1fr)"><span></span>${cols.map(f => `<span class="h">${esc(f)}</span>`).join("")}${actions.map(act => `<span class="a" title="${esc(act)}">${esc(act)}<small>${cols.filter(f => at(f, act)).length} of ${cols.length}</small></span>` + cols.map(f => { const c = at(f, act); if (!c) return `<span class="cell none" title="${esc(act)} · ${esc(f)}: not made"></span>`; const first = c.sets["12f"].frames[0] || c.sets["24f"].frames[0], set = c.sets["12f"].frames[0] ? "12f" : "24f";
+        return `<button class="cell" data-clip="${esc(f)}/${esc(act)}" aria-pressed="${c === clip}" title="${esc(act)} · ${esc(f)}">${first ? `<img src="${esc(pic(a, `04_pixel/${f}/${act}/${set}/frames/${first}`))}" alt="">` : `<span class="faint num">raw</span>`}${c.qa ? `<em class="${c.qa === "pass" ? "" : "w"}"></em>` : ""}</button>`; }).join("")).join("")}</div></div>
+    <div class="stage"><div class="tools"><div class="seg" role="group" aria-label="Stage mode"><button data-onion="0" aria-pressed="${!onion}">Play</button><button data-onion="1" aria-pressed="${onion}">Onion</button></div>
+      <div class="seg" role="group" aria-label="Frame set" id="sets"></div><button class="quiet" id="playBtn" title="Space"></button><span class="muted num" id="playInfo"></span></div>
+      <div class="view" id="view"></div></div>
+    <aside class="insp2" id="clipInsp"></aside><div class="strip" id="strip"></div></div>`;
+  drawClip();
+}
+function drawClip() {
+  const c = clip;
+  if (!c.sets[setName].has_frames) setName = c.sets["12f"].has_frames ? "12f" : "24f";
+  const frames = framesOf(c); frame = 0;
+  $("#sets").innerHTML = ["12f", "24f"].map(n => `<button data-set="${n}" aria-pressed="${n === setName}" ${c.sets[n].has_frames ? "" : "disabled"}>${n.replace("f", " frames")}</button>`).join("");
+  $("#view").innerHTML = frames.length ? `<img class="onion" id="stageOnion" alt="" hidden><img id="stageImg" alt="${esc(c.action)}, facing ${esc(c.facing)}, playing">` : `<span class="muted" style="max-width:40ch;text-align:center">${c.has_clip ? "This clip has a raw render but no finished frames yet." : "This clip has no frames yet."}</span>`;
+  $("#strip").innerHTML = `<span class="lab">${esc(c.action)} · ${esc(c.facing)}<br><span class="faint">${frames.length} frames</span></span>` + frames.map((n, i) => `<button class="fr" data-fr="${i}"><img src="${esc(frameUrl(c, n))}" alt=""><span>${i + 1}</span></button>`).join("");
+  $("#clipInsp").innerHTML = `<h2>${esc(c.action)} · ${esc(c.facing)}</h2>
+    <dl class="kv"><dt>Render</dt><dd>${stat(c.status)}</dd><dt>Checks</dt><dd>${c.qa ? stat(c.qa) : '<span class="muted">not run</span>'}</dd>
+      <dt>Frames</dt><dd class="num">${["12f", "24f"].filter(n => c.sets[n].has_frames).map(n => `${c.sets[n].frames.length} in ${n}`).join(", ") || "none"}</dd>
+      <dt>Speed</dt><dd class="num">${c.fps ? `${c.fps} fps · ${Math.round(1000 / c.fps)} ms` : esc(c.fps_problem || "unknown")}</dd><dt>Raw clip</dt><dd>${c.has_clip ? "kept" : "none"}</dd></dl>
+    <p class="faint">Frames are shown as the pipeline made them. Timeline edits, re-render, pixel editing and approval are not built in this window yet.</p>`;
+  $$(".cell[data-clip]").forEach(x => x.setAttribute("aria-pressed", x.dataset.clip === c.facing + "/" + c.action));
+  showFrame(0); tick();
+}
+function showFrame(i) {
+  const frames = framesOf(clip); if (!frames.length || !$("#stageImg")) { $("#playInfo").textContent = ""; $("#playBtn").innerHTML = ""; return; }
+  frame = (i + frames.length) % frames.length;
+  $("#stageImg").src = frameUrl(clip, frames[frame]);
+  const on = $("#stageOnion"); on.hidden = !onion; if (onion) on.src = frameUrl(clip, frames[(frame + frames.length - 1) % frames.length]);
+  $$(".fr").forEach((f, k) => f.classList.toggle("cur", k === frame));
+  $("#playInfo").textContent = `frame ${frame + 1} / ${frames.length}${clip.fps ? ` · ${clip.fps} fps` : ""}`;
+  $("#playBtn").innerHTML = icon(playing ? "pause" : "play", "s");
+}
+function tick() { clearTimeout(timer); timer = setTimeout(() => { if (playing && tab === "animations" && $("#stageImg")) showFrame(frame + 1); tick(); }, 1000 / ((clip && clip.fps) || 12)); }
+$("#jobBody").addEventListener("click", e => {
+  const c = e.target.closest("[data-clip]"), f = e.target.closest("[data-fr]"), s = e.target.closest("[data-set]"), o = e.target.closest("[data-onion]");
+  if (c) { clip = J.holds.clips.find(x => x.facing + "/" + x.action === c.dataset.clip); drawClip(); }
+  else if (f) { playing = false; showFrame(+f.dataset.fr); }
+  else if (s && !s.disabled) { setName = s.dataset.set; drawClip(); }
+  else if (o) { onion = o.dataset.onion === "1"; $$("[data-onion]").forEach(b => b.setAttribute("aria-pressed", b === o)); showFrame(frame); }
+  else if (e.target.closest("#playBtn")) { playing = !playing; showFrame(frame); }
+});
+function drawExport() {
+  const x = J.export, a = J.asset;
+  $("#jobBody").innerHTML = `<div class="pane"><div class="side">${x && x.status ? `<h2>Character export</h2><p>${stat(x.status)}</p><dl class="kv"><dt>When</dt><dd class="num">${esc(x.time || "")}</dd><dt>Animations</dt><dd class="num">${(x.animations || []).length}</dd><dt>Sheet pages</dt><dd class="num">${esc(x.pages ?? "")}</dd><dt>Colours</dt><dd class="num">${esc(x.colours ?? "")}</dd><dt>Mirrored clips</dt><dd>${esc(x.mirror || "")}</dd></dl>
+      <p class="sel muted">${esc(M.jobs_path)}\\${esc(a.character)}\\${esc(a.job_id)}\\06_export</p>` : `<h2>Character export</h2><p class="muted">Not exported yet. ${esc(a.standing)}.</p>`}</div></div>`;
+}
 
 /* ---- ComfyUI, inside the window ---- */
 function showComfy(force) {
@@ -234,7 +370,7 @@ $("#comfyReload").onclick = async () => { await loadMachine(); showComfy(true); 
 /* ---- search ---- */
 function fillCmd(q = "") {
   const all = [["Place", "Start", () => go("start")], ["Place", "Library", () => go("library")], ["Place", "ComfyUI", () => go("comfy")],
-    ...ASSETS.map(a => ["Job", `${a.character} · ${a.job_id}`, () => { go("library"); $("#libSearch").value = ""; drawTiles(); pick(key(a)); }])];
+    ...ASSETS.map(a => ["Job", `${a.character} · ${a.job_id}`, () => a.problem ? (go("library"), pick(key(a))) : openJob(a.character, a.job_id)])];
   fillCmd.hits = all.filter(c => c[1].toLowerCase().includes(q.trim().toLowerCase())); fillCmd.at = 0; drawCmd();
 }
 function drawCmd() { $("#cmdList").innerHTML = fillCmd.hits.map((c, i) => `<div role="option" aria-selected="${i === fillCmd.at}" data-n="${i}"><small>${c[0]}</small><span>${esc(c[1])}</span></div>`).join("") || `<div role="option" class="muted">Nothing matches. Try part of a job's name.</div>`; $("#cmdList [aria-selected=true]")?.scrollIntoView({block: "nearest"}); }
@@ -243,7 +379,7 @@ $("#cmdOpen").onclick = openCmd; $("#cmdIn").oninput = e => fillCmd(e.target.val
 $("#veil").addEventListener("click", e => { const o = e.target.closest("[data-n]"); if (o) fillCmd.hits[+o.dataset.n][2](); else if (e.target.id === "veil") $("#veil").classList.remove("on"); });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); return openCmd(); }
-  if (!$("#veil").classList.contains("on")) return;
+  if (!$("#veil").classList.contains("on")) { if (e.key === " " && $("#job").classList.contains("on") && tab === "animations" && !/^(INPUT|BUTTON)$/.test(e.target.tagName)) { e.preventDefault(); playing = !playing; showFrame(frame); } return; }
   if (e.key === "Escape") $("#veil").classList.remove("on");
   if (e.key === "Enter") fillCmd.hits[fillCmd.at]?.[2]();
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = fillCmd.hits.length; if (n) { fillCmd.at = (fillCmd.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; drawCmd(); } }

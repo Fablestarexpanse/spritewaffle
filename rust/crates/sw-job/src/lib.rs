@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 pub mod guide;
+pub mod view;
 
 /// A character or job folder name that is a job: not hidden, not a store (`_library`, `_queue`,
 /// `_archive`), and not a path.

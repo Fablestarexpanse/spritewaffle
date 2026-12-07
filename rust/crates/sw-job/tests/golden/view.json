@@ -1,0 +1,516 @@
+{
+ "meta": {
+  "character": "hero",
+  "job_id": "v1",
+  "inputs": {
+   "asset_type": "character"
+  },
+  "stages": {
+   "anchor": {
+    "status": "approved"
+   },
+   "facings": {
+    "status": "review"
+   },
+   "action:S/idle": {
+    "status": "review"
+   },
+   "action:E/walk": {
+    "status": "approved"
+   },
+   "qa:E/walk": {
+    "status": "pass"
+   },
+   "qa:S/walk": {
+    "status": "warn"
+   },
+   "action:S/walk": {
+    "status": "failed"
+   }
+  },
+  "provenance": []
+ },
+ "files": {
+  "01_anchor/anchor.png": "",
+  "02_facings/S.png": "",
+  "02_facings/E.png": "",
+  "02_facings/W.png": "",
+  "02_facings/facings_report.json": "{\"mirrored\": {\"W\": \"E\"}, \"warnings\": []}",
+  "03_actions/S/idle/raw.mp4": "",
+  "04_pixel/E/walk/12f/frames/000.png": "",
+  "04_pixel/E/walk/12f/frames/001.png": "",
+  "04_pixel/E/walk/12f/frames/002.png": "",
+  "04_pixel/E/walk/24f/frames/000.png": "",
+  "04_pixel/E/walk/24f/frames/001.png": "",
+  "04_pixel/E/walk/24f/frames/002.png": "",
+  "04_pixel/E/walk/24f/frames/003.png": "",
+  "04_pixel/E/walk/24f/frames/004.png": "",
+  "04_pixel/E/walk/12f/frames/000_depth.png": "",
+  "04_pixel/E/walk/12f/frames/000_normal.png": "",
+  "04_pixel/E/walk/12f/frames/notes.txt": "x",
+  "04_pixel/E/walk/12f/frames/0000.png": "",
+  "03_actions/S/walk/raw.mp4": "",
+  "04_pixel/S/walk/12f/frames/000.png": "",
+  "04_pixel/S/walk/12f/frames/001.png": "",
+  "04_pixel/S/walk/12f/frames/002.png": "",
+  "04_pixel/S/walk/24f/frames/000.png": "",
+  "04_pixel/S/walk/24f/frames/001.png": "",
+  "04_pixel/S/walk/24f/frames/002.png": "",
+  "04_pixel/S/walk/24f/frames/003.png": "",
+  "04_pixel/S/walk/24f/frames/004.png": "",
+  "04_pixel/S/walk/pixel_report.json": "{\"processing\": {\"version\": 1}, \"sets\": {\"12\": {}}}",
+  "04_pixel/N/run/12f/frames/000.png": "",
+  "04_pixel/N/run/12f/frames/001.png": "",
+  "04_pixel/N/run/12f/frames/002.png": "",
+  "04_pixel/N/run/24f/frames/000.png": "",
+  "04_pixel/N/run/24f/frames/001.png": "",
+  "04_pixel/N/run/24f/frames/002.png": "",
+  "04_pixel/N/run/24f/frames/003.png": "",
+  "04_pixel/N/run/24f/frames/004.png": "",
+  "04_pixel/N/run/pixel_report.json": "{\"processing\": {\"version\": 1, \"incomplete\": true}, \"sets\": {\"12\": {}}}",
+  "04_pixel/SE/attack/12f/frames/000.png": "",
+  "04_pixel/SE/attack/12f/frames/001.png": "",
+  "04_pixel/SE/attack/12f/frames/002.png": "",
+  "04_pixel/SE/attack/pixel_report.json": "not json",
+  "04_pixel/W/walk/24f/frames/000.png": "",
+  "04_pixel/W/walk/24f/frames/001.png": "",
+  "04_pixel/W/walk/24f/frames/002.png": "",
+  "04_pixel/W/walk/24f/frames/003.png": "",
+  "04_pixel/W/walk/24f/frames/004.png": "",
+  "04_pixel/W/walk/pixel_report.json": "{\"grid\": {\"size\": 7}}",
+  "04_pixel/NE/jump/pixel_report.json": "{\"processing\": {\"version\": 1}, \"sets\": {\"12\": {}, \"24\": {}, \"x\": {}}}",
+  "04_pixel/NE/jump/12f/frames/readme.txt": "x",
+  "04_pixel/loose_file.txt": "x"
+ },
+ "view": {
+  "anchor": true,
+  "facings": [
+   {
+    "facing": "S",
+    "has": true,
+    "mirrored": false
+   },
+   {
+    "facing": "E",
+    "has": true,
+    "mirrored": false
+   },
+   {
+    "facing": "N",
+    "has": false,
+    "mirrored": false
+   },
+   {
+    "facing": "W",
+    "has": true,
+    "mirrored": true
+   },
+   {
+    "facing": "SE",
+    "has": false,
+    "mirrored": false
+   },
+   {
+    "facing": "NE",
+    "has": false,
+    "mirrored": false
+   },
+   {
+    "facing": "NW",
+    "has": false,
+    "mirrored": false
+   },
+   {
+    "facing": "SW",
+    "has": false,
+    "mirrored": false
+   }
+  ],
+  "clips": [
+   {
+    "facing": "E",
+    "action": "walk",
+    "status": "approved",
+    "has_clip": false,
+    "sets": {
+     "12f": {
+      "has_frames": true,
+      "frames": [
+       "000.png",
+       "001.png",
+       "002.png"
+      ]
+     },
+     "24f": {
+      "has_frames": true
+     }
+    }
+   },
+   {
+    "facing": "N",
+    "action": "run",
+    "status": null,
+    "has_clip": false,
+    "sets": {
+     "12f": {
+      "has_frames": true,
+      "frames": [
+       "000.png",
+       "001.png",
+       "002.png"
+      ]
+     },
+     "24f": {
+      "has_frames": true
+     }
+    }
+   },
+   {
+    "facing": "NE",
+    "action": "jump",
+    "status": null,
+    "has_clip": false,
+    "sets": {
+     "12f": {
+      "has_frames": false,
+      "frames": []
+     },
+     "24f": {
+      "has_frames": false
+     }
+    }
+   },
+   {
+    "facing": "S",
+    "action": "idle",
+    "status": "review",
+    "has_clip": true,
+    "sets": {
+     "12f": {
+      "has_frames": false,
+      "frames": []
+     },
+     "24f": {
+      "has_frames": false
+     }
+    }
+   },
+   {
+    "facing": "S",
+    "action": "walk",
+    "status": "failed",
+    "has_clip": true,
+    "sets": {
+     "12f": {
+      "has_frames": true,
+      "frames": [
+       "000.png",
+       "001.png",
+       "002.png"
+      ]
+     },
+     "24f": {
+      "has_frames": false
+     }
+    }
+   },
+   {
+    "facing": "SE",
+    "action": "attack",
+    "status": null,
+    "has_clip": false,
+    "sets": {
+     "12f": {
+      "has_frames": true,
+      "frames": [
+       "000.png",
+       "001.png",
+       "002.png"
+      ]
+     },
+     "24f": {
+      "has_frames": false
+     }
+    }
+   },
+   {
+    "facing": "W",
+    "action": "walk",
+    "status": null,
+    "has_clip": false,
+    "sets": {
+     "12f": {
+      "has_frames": false,
+      "frames": []
+     },
+     "24f": {
+      "has_frames": true
+     }
+    }
+   }
+  ]
+ },
+ "profiles": {
+  "saved": {
+   "name": "saved",
+   "fps_per_action": {
+    "idle": 6,
+    "walk": 10,
+    "swim": 20
+   }
+  },
+  "std-32": {
+   "name": "std-32",
+   "cell_size": 48,
+   "sprite_height_px": 32,
+   "fps_per_action": {
+    "walk": 9
+   }
+  },
+  "plain": {
+   "name": "plain"
+  }
+ },
+ "fps": [
+  {
+   "profile": null,
+   "action": "idle",
+   "fps": 8
+  },
+  {
+   "profile": null,
+   "action": "walk",
+   "fps": 12
+  },
+  {
+   "profile": null,
+   "action": "run",
+   "fps": 14
+  },
+  {
+   "profile": null,
+   "action": "attack",
+   "fps": 12
+  },
+  {
+   "profile": null,
+   "action": "swim",
+   "fps": 12
+  },
+  {
+   "profile": null,
+   "action": "jump",
+   "fps": 12
+  },
+  {
+   "profile": "",
+   "action": "idle",
+   "fps": 8
+  },
+  {
+   "profile": "",
+   "action": "walk",
+   "fps": 12
+  },
+  {
+   "profile": "",
+   "action": "run",
+   "fps": 14
+  },
+  {
+   "profile": "",
+   "action": "attack",
+   "fps": 12
+  },
+  {
+   "profile": "",
+   "action": "swim",
+   "fps": 12
+  },
+  {
+   "profile": "",
+   "action": "jump",
+   "fps": 12
+  },
+  {
+   "profile": "default",
+   "action": "idle",
+   "fps": 8
+  },
+  {
+   "profile": "default",
+   "action": "walk",
+   "fps": 12
+  },
+  {
+   "profile": "default",
+   "action": "run",
+   "fps": 14
+  },
+  {
+   "profile": "default",
+   "action": "attack",
+   "fps": 12
+  },
+  {
+   "profile": "default",
+   "action": "swim",
+   "fps": 12
+  },
+  {
+   "profile": "default",
+   "action": "jump",
+   "fps": 12
+  },
+  {
+   "profile": "std-16",
+   "action": "idle",
+   "fps": 8
+  },
+  {
+   "profile": "std-16",
+   "action": "walk",
+   "fps": 12
+  },
+  {
+   "profile": "std-16",
+   "action": "run",
+   "fps": 14
+  },
+  {
+   "profile": "std-16",
+   "action": "attack",
+   "fps": 12
+  },
+  {
+   "profile": "std-16",
+   "action": "swim",
+   "fps": 12
+  },
+  {
+   "profile": "std-16",
+   "action": "jump",
+   "fps": 12
+  },
+  {
+   "profile": "std-32",
+   "action": "idle",
+   "fps": 12
+  },
+  {
+   "profile": "std-32",
+   "action": "walk",
+   "fps": 9
+  },
+  {
+   "profile": "std-32",
+   "action": "run",
+   "fps": 12
+  },
+  {
+   "profile": "std-32",
+   "action": "attack",
+   "fps": 12
+  },
+  {
+   "profile": "std-32",
+   "action": "swim",
+   "fps": 12
+  },
+  {
+   "profile": "std-32",
+   "action": "jump",
+   "fps": 12
+  },
+  {
+   "profile": "saved",
+   "action": "idle",
+   "fps": 6
+  },
+  {
+   "profile": "saved",
+   "action": "walk",
+   "fps": 10
+  },
+  {
+   "profile": "saved",
+   "action": "run",
+   "fps": 12
+  },
+  {
+   "profile": "saved",
+   "action": "attack",
+   "fps": 12
+  },
+  {
+   "profile": "saved",
+   "action": "swim",
+   "fps": 20
+  },
+  {
+   "profile": "saved",
+   "action": "jump",
+   "fps": 12
+  },
+  {
+   "profile": "plain",
+   "action": "idle",
+   "fps": 8
+  },
+  {
+   "profile": "plain",
+   "action": "walk",
+   "fps": 12
+  },
+  {
+   "profile": "plain",
+   "action": "run",
+   "fps": 14
+  },
+  {
+   "profile": "plain",
+   "action": "attack",
+   "fps": 12
+  },
+  {
+   "profile": "plain",
+   "action": "swim",
+   "fps": 12
+  },
+  {
+   "profile": "plain",
+   "action": "jump",
+   "fps": 12
+  },
+  {
+   "profile": "missing",
+   "action": "idle",
+   "error": "no profile 'missing' (looked in $PROFILES)"
+  },
+  {
+   "profile": "missing",
+   "action": "walk",
+   "error": "no profile 'missing' (looked in $PROFILES)"
+  },
+  {
+   "profile": "missing",
+   "action": "run",
+   "error": "no profile 'missing' (looked in $PROFILES)"
+  },
+  {
+   "profile": "missing",
+   "action": "attack",
+   "error": "no profile 'missing' (looked in $PROFILES)"
+  },
+  {
+   "profile": "missing",
+   "action": "swim",
+   "error": "no profile 'missing' (looked in $PROFILES)"
+  },
+  {
+   "profile": "missing",
+   "action": "jump",
+   "error": "no profile 'missing' (looked in $PROFILES)"
+  }
+ ]
+}
