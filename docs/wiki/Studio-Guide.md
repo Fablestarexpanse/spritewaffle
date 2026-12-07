@@ -58,6 +58,14 @@ a review or with failed QA, and **Filters** holds sort, type, style and grouping
 on). The home screen lists what is **Waiting for you**. Stage tabs lead the workflow,
 and **Job settings** holds asset-specific configuration and archive.
 
+**Anchor** has a third way to get the starting image, beside importing and generating: **Redraw as pixel
+art with your agent**. You choose the size of the drawing first: the height in pixels (it starts at the
+profile's sprite height; 16 to 128 are one click), the width if you want one (blank follows the figure's
+shape) and the colour count. It then opens a redraw of the anchor you have (the green keyed away) and gives you a short text to hand
+to your own AI agent, one connected to SpriteWaffle's tools. The agent places every pixel; nothing is
+generated. Its drawing shows beside the anchor; **Use as the anchor** puts it in, keeps the old anchor
+as an earlier take, and leaves the anchor waiting for your approval.
+
 On Facings and Animations, a wide window shows the selected view or clip large on a stage beside
 the list, at whole-number zoom; narrower, clicking opens the viewer or the clip details instead.
 **Facings** is laid out the same way as Animations: a small compass of the views on the left (the corner

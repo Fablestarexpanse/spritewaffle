@@ -268,6 +268,12 @@ def cmd_redraw(a):
         _print(redraw.undo(a.name))
     elif a.sub == "colours":
         _print(redraw.add_colours(a.name, a.colours))
+    elif a.sub == "anchor":
+        palette = a.palette.split(",") if a.palette and a.palette.startswith("#") else a.palette
+        options = {"width": a.width, "height": a.height, "colours": a.colours, "palette": palette, "name": a.name}
+        _print(redraw.anchor_start(a.character, a.job_id, rough=a.rough, **{k: v for k, v in options.items() if v is not None}))
+    elif a.sub == "to-anchor":
+        _print(redraw.anchor_use(a.name, a.character, a.job_id))
     elif a.sub == "job":
         _print(redraw.to_job(a.name, a.character, a.kind, asset_type=a.asset_type, job_id=a.job_id, tile=a.tile, project=a.project))
 
@@ -1101,6 +1107,14 @@ def build() -> argparse.ArgumentParser:
     r.add_argument("--kind", choices=("sprite", "tileset"), default="sprite")
     r.add_argument("--asset-type", default="prop"); r.add_argument("--job-id")
     r.add_argument("--tile", type=int, help="tile size in px for a tileset"); r.add_argument("--project")
+    r = rds.add_parser("anchor", help="open a redraw of a job's anchor, for an agent to draw as pixel art")
+    r.add_argument("character"); r.add_argument("job_id")
+    r.add_argument("--width", type=int); r.add_argument("--height", type=int, help="default: the profile's sprite height")
+    r.add_argument("--colours", type=int, help="default: the profile's colour count")
+    r.add_argument("--palette", help="hex list or a preset name"); r.add_argument("--rough", action="store_true")
+    r.add_argument("--name", help="the redraw's name; made from the job's when left out")
+    r = rds.add_parser("to-anchor", help="make a redraw a job's anchor (the old one is kept as a take), for review")
+    r.add_argument("name"); r.add_argument("--character"); r.add_argument("--job-id", dest="job_id")
 
     cu = sub.add_parser("cleanup", help="one clean-up tool on any picture, no job: remove_background, pixelize, reduce_colours, resize")
     cu.set_defaults(fn=cmd_cleanup)

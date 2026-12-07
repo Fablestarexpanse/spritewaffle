@@ -201,6 +201,12 @@
   .anchor-source h3 { margin: 0 0 .35rem; }
   .anchor-source details { margin-top: .6rem; }
   .anchor-source summary { cursor: pointer; min-height: 24px; }
+  .anchor-redraw { border-top: 1px solid var(--line); margin-top: var(--s3); padding-top: var(--s3); display: grid; gap: var(--s2); min-width: 0; }
+  .anchor-redraw h4 { margin: 0; font-size: 1rem; }
+  .ar-sizes { display: flex; flex-wrap: wrap; gap: var(--s1); align-self: end; }
+  .ar-sizes button { min-width: 2.6em; padding-inline: .5em; }
+  .anchor-redraw h4 .muted { font-weight: 400; font-size: .86rem; }
+  .anchor-redraw img { max-width: 100%; border-radius: var(--radius-xs); }
   .anchor-source > .field { align-items: stretch; }
   .anchor-path input { flex: 1 1 14rem; min-width: 0; }
   .anim-actions { display: grid; gap: var(--s1); }
@@ -2120,7 +2126,8 @@ function fillBar(j) {
 
 function paneAnchor(j, st) {
   const fold = st("anchor") === "approved";            // approved: the picture leads, replacing it is one click away
-  const replaceOpen = $("#anchorReplace")?.open && $("#anchorReplace").dataset.job === jobPath();
+  const redraws = j.anchor_redraws || [], stamp = Date.now();
+  const replaceOpen = ($("#anchorReplace")?.open && $("#anchorReplace").dataset.job === jobPath()) || redraws.some(r => !r.used);
   const heroes = jobsCache.filter(x => x.stages.anchor === "approved" && !(x.character === j.character && x.job_id === j.job_id));
   const projectRefsAllowed = !["animal", "base_body"].includes(j.asset_type);
   $("#pane").innerHTML = `<section>
@@ -2136,7 +2143,7 @@ function paneAnchor(j, st) {
           ? `<div class="row"><button class="primary" id="nextStep">Next: ${esc(TITLES[(STEPS[j.asset_type] || STEPS.character)[1]] || "")}</button>${unapproveButton("anchor")}</div>`
           : j.anchor ? '<div class="row"><button class="primary" id="apAnchor">Approve anchor</button></div><p class="hint">Review this image before using it to create the remaining views.</p>' : ""}
         ${takesHtml(j.anchor_takes, "01_anchor/anchor.png", "Anchor", j.anchor_full)}</div>
-      ${fold ? `<details id="anchorReplace" data-job="${esc(jobPath())}" ${replaceOpen ? "open" : ""}><summary>Replace this anchor… <span class="muted">import another picture or draw a new one</span></summary>` : ""}
+      ${fold ? `<details id="anchorReplace" data-job="${esc(jobPath())}" ${replaceOpen ? "open" : ""}><summary>Replace this anchor… <span class="muted">import another picture, draw a new one, or have your agent redraw it as pixel art</span></summary>` : ""}
       <div class="anchor-sources">
         <div class="anchor-source">
           <h3>Import existing artwork</h3>
@@ -2182,9 +2189,60 @@ function paneAnchor(j, st) {
         ${j.inputs.visual_description ? `<p class="muted"><b>AI description:</b> ${esc(j.inputs.visual_description)}</p>` : ""}
         ${j.asset_type === "prop" ? '<p class="hint">Use a straight front view for sprite stacking.</p>' : ""}
         </div>
+        ${j.anchor ? `<div class="anchor-source" id="anchorRedraw">
+          <h3>Redraw as pixel art with your agent</h3>
+          <p class="hint">Your own AI agent (one connected to SpriteWaffle's tools) redraws this anchor by placing every pixel itself. Nothing is generated. You review the drawing here and decide whether it becomes the anchor.</p>
+          <div class="row" role="group" aria-label="Size of the drawing">
+            <label class="field">Height in px <input id="arHeight" type="number" min="4" max="256" value="${j.profile_sprite?.height || 32}" style="width:90px" title="How tall the agent's drawing is, in pixels. It starts at the sprite height of this job's game profile"></label>
+            <span class="ar-sizes">${[16, 24, 32, 48, 64, 96, 128].map(n => `<button type="button" class="ghost" data-ar-size="${n}">${n}</button>`).join("")}</span>
+            <label class="field">Width in px <input id="arWidth" type="number" min="4" max="256" placeholder="Auto" style="width:90px" title="Blank: the width follows the figure's shape at the height you chose"></label>
+          </div>
+          <p class="hint">The agent draws at exactly this size: one pixel of the drawing is one pixel of the sprite. Pick it before you open the redraw; to change it later, open another.</p>
+          <div class="row">
+            <label class="field">Colours <input id="arColours" type="number" min="2" max="36" value="${Math.max(2, Math.min(36, j.profile_sprite?.colours || 16))}" style="width:90px" title="How many colours the drawing may use, fitted to the anchor. It starts at the colour count of this job's game profile"></label>
+            <label title="The canvas starts from the anchor shrunk onto the palette, for the agent to clean up. Off: the canvas starts clear."><input id="arRough" type="checkbox"> Start from a rough shrink</label>
+          </div>
+          <div class="row"><button id="arStart" type="button">Open a redraw for your agent</button></div>
+          ${redraws.map(r => `<div class="anchor-redraw" data-redraw="${esc(r.name)}">
+            <h4>${esc(r.name)} <span class="muted">${r.width} × ${r.height} px · ${r.colours} colours · ${r.status === "finished" ? "finished" : r.passes ? `still drawing, ${r.passes} pass${r.passes === 1 ? "" : "es"}` : "waiting for your agent"}${r.used ? " · used as the anchor" : ""}</span></h4>
+            <img class="pix" src="/api/redraws/${esc(r.name)}/view.png?t=${stamp}" alt="The anchor on the left, the redraw enlarged, then at true size">
+            <label class="field"><span>Give this to your agent</span>
+              <textarea readonly rows="4" data-ar-text>Redraw the anchor of ${esc(j.character)}/${esc(j.job_id)} as real pixel art with SpriteWaffle's redraw tool. The redraw is already open and is named "${esc(r.name)}" (${r.width} x ${r.height} px, ${r.colours} colours). Read it with action read, place the pixels with action draw, and look at redraw_view after each pass to compare with the anchor. Add a colour with add_colours only when the palette misses one. When it matches, call action finish and stop: I review it and put it in as the anchor myself.</textarea></label>
+            <div class="row"><button type="button" data-ar-copy>Copy the text</button>
+              <button type="button" data-ar-refresh>Refresh</button>
+              <button type="button" data-ar-use ${r.passes ? "" : "disabled"} title="${r.passes ? "The current anchor is kept as a take, and the anchor waits for your approval again" : "Nothing is drawn yet"}">Use as the anchor</button></div>
+          </div>`).join("")}
+        </div>` : ""}
       </div>${fold ? "</details>" : ""}
     </div></section>`;
   if ($("#vReroll")) $("#vReroll").onclick = () => run("anchor", {}, "Variant anchor queued");
+  if ($("#arStart")) $("#arStart").onclick = async () => {
+    if (!(+$("#arHeight").value >= 4)) { toast("Choose the height of the drawing first (4 to 256 px).", true); $("#arHeight").focus(); return; }
+    const body = {rough: $("#arRough").checked};
+    for (const [key, id] of [["height", "#arHeight"], ["width", "#arWidth"], ["colours", "#arColours"]]) if ($(id).value) body[key] = +$(id).value;
+    try {
+      const made = await api(jobPath() + "/anchor_redraw", body);
+      toast(`Opened the redraw ${made.name}: give the text to your agent`);
+      loadJob();
+    } catch (err) { /* api() already announced it */ }
+  };
+  $$("[data-ar-size]").forEach(b => b.onclick = () => { $("#arHeight").value = b.dataset.arSize; $("#arWidth").value = ""; });
+  $$(".anchor-redraw").forEach(box => {
+    const name = box.dataset.redraw, words = $("[data-ar-text]", box);
+    $("[data-ar-copy]", box).onclick = async () => {
+      try { await navigator.clipboard.writeText(words.value); toast("Text copied"); }
+      catch (err) { words.select(); toast("Could not reach the clipboard. The text is selected: press Ctrl+C."); }
+    };
+    $("[data-ar-refresh]", box).onclick = () => loadJob();
+    $("[data-ar-use]", box).onclick = async () => {
+      if (!confirm(`Use the redraw ${name} as this job's anchor? The current anchor is kept as a take${st("anchor") === "approved" ? ", and the approval is reset" : ""}.`)) return;
+      try {
+        await api(`/api/redraws/${encodeURIComponent(name)}/anchor`, {});
+        toast("The redraw is the anchor now. Review it, then approve.");
+        loadJob();
+      } catch (err) { /* api() already announced it */ }
+    };
+  });
   $$("[data-prompt-file]").forEach(b => b.onclick = () => showPromptEditor(b.dataset.promptFile, b.dataset.promptLabel,
     () => run("anchor", {}, "Variant anchor re-roll queued with your prompt")));
   const select = $("#styleRef"), generate = $("#genAnchor"), preview = $("#anchorReferencePreview");

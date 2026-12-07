@@ -16,6 +16,8 @@ OPERATIONS = {
     "undo-redraw": ("POST", "/api/redraws/{name}/undo"),
     "add-redraw-colours": ("POST", "/api/redraws/{name}/colours"),
     "redraw-to-job": ("POST", "/api/redraws/{name}/job"),
+    "redraw-anchor": ("POST", JOB + "/anchor_redraw"),
+    "redraw-to-anchor": ("POST", "/api/redraws/{name}/anchor"),
     "help": ("GET", "/api/help"),
     "help-page": ("GET", "/api/help/{page}"),
     "jobs": ("GET", "/api/jobs"),

@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9), critiqued once (single-context, 29/40) and the six open findings are fixed; see the last entries. A second critique has not been run, so no new score. Still open from the layout: no Lit stage mode, no Edit prompt in the Animations inspector, dialog count still 27; the header's Job list button still reads as on while the list is hidden on home. Next after Ronan's word: the ship (B1, B12, B11). Two commits are not pushed; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
+NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9), critiqued once (single-context, 29/40) and the six open findings are fixed; see the last entries. A second critique has not been run, so no new score. Still open from the layout: no Lit stage mode, no Edit prompt in the Animations inspector, dialog count still 27; the header's Job list button still reads as on while the list is hidden on home. Next after Ronan's word: the ship (B1, B12, B11). Since then (2026-12-07): the Anchor tab can open an agent pixel redraw of a job's own anchor and put it back (see the last entry). Three commits are not pushed; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; prospector/20261207_113539 anchor waits for his approval.
 
 # SpriteWaffle decisions log
 
@@ -933,3 +933,29 @@ two things with one name; check marks, arrows and carets are glyphs, not drawn i
 Found by looking and fixed: the compass cells cropped their pictures (the same auto grid row as the stage
 bug in phase 1). Known and left: the header's *Job list* button still reads as on while the list is hidden
 on home. No second critique run, so the score is still the 29/40 from before these fixes.
+
+## 2026-12-07 An agent pixel redraw of a job's own anchor (Ronan: "with anchors put an option to have users llm redraw as a real pixt if they want")
+
+The Anchor tab has a third source, *Redraw as pixel art with your agent*. It opens a redraw of the anchor
+the job has (`redraw.anchor_start`: the green keyed away, the figure cropped, size and colour count from
+the job's profile unless given), shows the text to hand to the user's own agent, and *Use as the anchor*
+(`redraw.anchor_use`) puts the drawing in. The old anchor is kept as a take; the stage goes to review, so
+a person approves it again. Reachable from the UI, HTTP (`POST /api/jobs/{char}/{jid}/anchor_redraw`,
+`POST /api/redraws/{name}/anchor`), studio (`redraw-anchor`, `redraw-to-anchor`), MCP (`redraw` actions
+anchor_start, to_anchor) and CLI (`redraw anchor`, `redraw to-anchor`).
+
+Measured on a scratch copy of human/body1_vest_cloak (anchor 2048 px, figure 444 x 912): opening took
+9.8 s, 9.0 s of it fitting 12 colours on the full-size figure. The palette is now fitted on a copy shrunk
+to at most 256 px on its long side: 2.6 s in the browser, click to drawing shown. Use as the anchor: the
+16 x 32 drawing went in at zoom 28, one earlier take, stage review, Approve button back.
+
+Ronan, same day: "should be able to choose resolution we want the drawing the LLM makes to be before
+hand". The height field is now filled in (the profile's sprite height, from `profile_sprite` in the job
+JSON), with 16/24/32/48/64/96/128 one click away, width beside it (blank follows the shape), colours
+filled in from the profile; the page refuses to open a redraw with no height.
+
+Refuses: a job with no anchor; a redraw with an empty canvas; a redraw not opened from a job when no job
+is named; an effect or tileset job; a missing profile when no size and colours are given (it says to
+give them). Not done: no agent was run on it here, so no real redraw of a real anchor has been judged;
+the test drawing was the rough shrink plus one line. Using a redraw as the anchor does not touch facings
+or clips already made from the old anchor.

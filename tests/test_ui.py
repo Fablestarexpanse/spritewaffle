@@ -466,3 +466,17 @@ def test_critique_findings_stay_fixed(client):
     assert '"Spin"' in page and '"Turn"' not in page           # the stage mode is not the Turntable tool
     body = page.split("</style>", 1)[1]
     assert not any(glyph in page for glyph in ("\u2713", "\u26a0", "\u25be")) and "? Help" not in body   # drawn icons, not glyphs
+
+
+def test_anchor_tab_offers_an_agent_pixel_redraw(client):
+    page = client[0].get("/").text
+    pane = page.split("function paneAnchor", 1)[1].split("function paneFacings", 1)[0]
+    assert 'id="anchorRedraw"' in pane and "Redraw as pixel art with your agent" in pane
+    assert 'jobPath() + "/anchor_redraw"' in pane and "/anchor`, {})" in pane
+    use = pane.split('$("[data-ar-use]", box).onclick', 1)[1][:400]
+    assert "confirm(" in use and use.index("confirm(") < use.index("api(")       # replacing the anchor asks first
+    assert 'data-ar-use ${r.passes ? "" : "disabled"}' in pane                     # nothing drawn: nothing to use
+    assert "approve(" not in pane.split('$$(".anchor-redraw")', 1)[1].split('if ($("#apAnchor"))', 1)[0]   # the person approves
+    assert 'value="${j.profile_sprite?.height || 32}"' in pane and "data-ar-size" in pane          # the size is chosen up front
+    assert pane.index("Choose the height of the drawing first") < pane.index('jobPath() + "/anchor_redraw"')
+    assert client[0].get("/api/jobs/hero/j1").json()["profile_sprite"] == {"height": 48, "colours": 16}

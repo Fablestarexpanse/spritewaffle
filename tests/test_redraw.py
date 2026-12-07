@@ -180,3 +180,96 @@ def test_a_redraw_becomes_a_sprite_job_or_a_tileset(tmp_path):
         with pytest.raises(ValueError, match=match):
             redraw.to_job("floor", **({"character": "new"} | args), base=tmp_path)
     assert not (tmp_path / "new").exists()                                                    # a refusal makes no job
+
+
+def _job_with_anchor(tmp_path, character="knight", job_id="j1"):
+    """A sprite job whose anchor is a 40 x 80 blue block with a red top, on the green canvas."""
+    from spritewaffle.core.job import Job
+    job = Job.create(character, job_id, tmp_path, asset_type="character")
+    art = np.zeros((256, 256, 3), np.uint8)
+    art[...] = (0, 255, 0)
+    art[100:180, 108:148] = (40, 60, 200)
+    art[100:120, 108:148] = (200, 40, 40)
+    Image.fromarray(art).save(job.stage_dir("01_anchor") / "anchor.png")
+    job.set_stage("anchor", "approved")
+    return job
+
+
+def test_a_jobs_anchor_is_redrawn_and_put_back_for_review(tmp_path):
+    job = _job_with_anchor(tmp_path)
+    before = (job.root / "01_anchor" / "anchor.png").read_bytes()
+    info = redraw.anchor_start("knight", "j1", height=16, colours=2, base=tmp_path)
+    assert (info["name"], info["width"], info["height"], info["filled"]) == ("knight-j1-px", 8, 16, 0)   # width follows the shape
+    assert len(info["palette"]) == 2 and not any(h == "#00ff00" for h in info["palette"])       # the green is keyed away first
+    crop = Image.open(tmp_path / "_redraws" / "knight-j1-px" / "crop.png")
+    assert crop.mode == "RGBA" and crop.size == (40, 80)                                         # the figure, not the canvas
+    assert (job.root / "01_anchor" / "anchor.png").read_bytes() == before                        # opening changes nothing
+    assert job.read_meta()["stages"]["anchor"]["status"] == "approved"
+    assert redraw.anchor_start("knight", "j1", height=16, colours=2, base=tmp_path)["name"] == "knight-j1-px2"
+    assert [m["name"] for m in redraw.for_job("knight", "j1", tmp_path)] == ["knight-j1-px2", "knight-j1-px"] or \
+        {m["name"] for m in redraw.for_job("knight", "j1", tmp_path)} == {"knight-j1-px", "knight-j1-px2"}
+
+    with pytest.raises(ValueError, match="empty"):
+        redraw.anchor_use("knight-j1-px", base=tmp_path)                                         # nothing drawn: not an anchor
+    redraw.draw("knight-j1-px", [{"op": "rect", "x": 1, "y": 0, "w": 6, "h": 16, "c": 1, "fill": True}], tmp_path)
+    used = redraw.anchor_use("knight-j1-px", base=tmp_path)
+    assert used["character"] == "knight" and used["job_id"] == "j1" and used["kept_take"]
+    assert (job.root / "01_anchor" / "takes" / used["kept_take"]).read_bytes() == before         # the old anchor is a take
+    stage = job.read_meta()["stages"]["anchor"]
+    assert stage["status"] == "review" and stage["source"] == "redraw"                           # a person approves again
+    anchor = np.array(Image.open(job.root / "01_anchor" / "anchor.png"))
+    assert anchor.shape == (2048, 2048, 3) and tuple(anchor[0, 0]) == (0, 255, 0)
+    ys, xs = np.nonzero((anchor != (0, 255, 0)).any(-1))
+    assert (ys.max() - ys.min() + 1, xs.max() - xs.min() + 1) == (16 * 57, 6 * 57)               # whole-step enlargement
+    assert redraw.read("knight-j1-px", tmp_path)["job"] == "knight/j1"
+
+    concept = _concept(tmp_path)
+    redraw.start(concept, "loose", 8, 8, palette=PALETTE, base=tmp_path)
+    redraw.draw("loose", [{"op": "set", "x": 1, "y": 1, "c": 1}], tmp_path)
+    with pytest.raises(ValueError, match="not opened from a job"):
+        redraw.anchor_use("loose", base=tmp_path)
+    for character, job_id, match in [("knight", "nope", "no job"), ("..", "j1", "plain"), ("_redraws", "loose", "plain")]:
+        with pytest.raises(ValueError, match=match):
+            redraw.anchor_start(character, job_id, height=16, colours=2, base=tmp_path)
+    from spritewaffle.core.job import Job
+    Job.create("bare", "j1", tmp_path, asset_type="prop")
+    with pytest.raises(ValueError, match="no anchor"):
+        redraw.anchor_start("bare", "j1", height=16, colours=2, base=tmp_path)
+    assert redraw.anchor_use("loose", "bare", "j1", base=tmp_path)["kept_take"] is None          # a named job takes any redraw
+
+
+def test_anchor_redraw_over_http_cli_mcp_and_studio(tmp_path, monkeypatch, capsys):
+    from spritewaffle import studio
+    _job_with_anchor(tmp_path)
+    monkeypatch.setenv("SPRITEWAFFLE_JOBS", str(tmp_path))
+    assert studio.OPERATIONS["redraw-anchor"] == ("POST", "/api/jobs/{char}/{jid}/anchor_redraw")
+    assert studio.OPERATIONS["redraw-to-anchor"] == ("POST", "/api/redraws/{name}/anchor")
+    with TestClient(create_app(tmp_path, worker=False)) as client:
+        made = client.post("/api/jobs/knight/j1/anchor_redraw", json={"height": 16, "colours": 2, "name": "web"})
+        assert made.status_code == 200 and made.json()["width"] == 8
+        assert client.post("/api/jobs/knight/j1/anchor_redraw", json={"size": 3}).status_code == 400
+        assert client.post("/api/jobs/knight/missing/anchor_redraw", json={"height": 16, "colours": 2}).status_code == 400
+        listed = client.get("/api/jobs/knight/j1").json()["anchor_redraws"]
+        assert [(r["name"], r["passes"], r["colours"], r["used"]) for r in listed] == [("web", 0, 2, False)]
+        assert client.post("/api/redraws/web/anchor", json={}).status_code == 400                # empty canvas
+        client.post("/api/redraws/web/draw", json={"ops": [{"op": "rect", "x": 0, "y": 0, "w": 8, "h": 16, "c": 0, "fill": True},
+                                                            {"op": "rect", "x": 0, "y": 0, "w": 8, "h": 4, "c": 1, "fill": True}]})
+        assert client.post("/api/redraws/web/anchor", json={"oops": 1}).status_code == 400
+        assert client.post("/api/redraws/web/anchor", json={}).json()["kept_take"]
+        job = client.get("/api/jobs/knight/j1").json()
+        assert job["stages"]["anchor"]["status"] == "review" and job["anchor_redraws"][0]["used"] and len(job["anchor_takes"]) == 1
+
+    assert cli.main(["redraw", "anchor", "knight", "j1", "--height", "16", "--colours", "2", "--name", "term"]) == 0
+    redraw.draw("term", [{"op": "rect", "x": 0, "y": 0, "w": 8, "h": 16, "c": 0, "fill": True},
+                         {"op": "rect", "x": 0, "y": 0, "w": 8, "h": 4, "c": 1, "fill": True}], tmp_path)
+    assert cli.main(["redraw", "to-anchor", "term"]) == 0
+    capsys.readouterr()
+
+    mcp, _ = build(tmp_path)
+    call = lambda tool, **args: asyncio.run(mcp.call_tool(tool, args))
+    call("redraw", action="anchor_start", character="knight", job_id="j1", height=16, colours=2, name="agent")
+    call("redraw", action="draw", name="agent", ops=[{"op": "rows", "y": 0, "rows": ["0110"]}])
+    call("redraw", action="to_anchor", name="agent")
+    assert redraw.read("agent", tmp_path)["job"] == "knight/j1"
+    from spritewaffle.core.job import Job
+    assert Job(tmp_path / "knight" / "j1").read_meta()["stages"]["anchor"]["status"] == "review"   # never approved by a tool

@@ -94,17 +94,21 @@ def _info(meta: dict, canvas: np.ndarray) -> dict:
 
 
 def start(image, name: str, width: int, height: int, *, box=None, colours=16, palette=None,
-          rough: bool = False, base=None) -> dict:
+          rough: bool = False, base=None, picture: Image.Image | None = None, for_job: str | None = None) -> dict:
     """Open a redraw of `image` (a file path), or of the `box` [left, top, right, bottom] inside it.
-    The canvas is width x height and starts clear; rough=True starts from the crop shrunk onto the palette."""
+    The canvas is width x height and starts clear; rough=True starts from the crop shrunk onto the palette.
+    `picture` is the concept already loaded (anchor_start keys the green away first); `image` then only names it."""
     folder = _folder(name, base)
     if folder.exists():
         raise ValueError(f"a redraw named {name!r} already exists; pick another name")
     _whole(width, "width", 4, MAX_SIDE), _whole(height, "height", 4, MAX_SIDE)
     try:
-        with Image.open(image) as source:
-            source.load()
-            crop = source.convert("RGBA")
+        if picture is not None:
+            crop = picture.convert("RGBA")
+        else:
+            with Image.open(image) as source:
+                source.load()
+                crop = source.convert("RGBA")
     except (OSError, SyntaxError, Image.DecompressionBombError) as error:
         raise ValueError(f"could not read the picture {str(image)!r}") from error
     if box is not None:
@@ -125,6 +129,8 @@ def start(image, name: str, width: int, height: int, *, box=None, colours=16, pa
     meta = {"name": name, "source": str(image), "box": list(box) if box else None, "width": width, "height": height,
             "palette": colours_list, "rough": bool(rough), "passes": 0, "status": "drawing",
             "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    if for_job:
+        meta["for_job"] = for_job
     _save(folder, meta, canvas)
     return _info(meta, canvas)
 
@@ -354,13 +360,7 @@ def to_job(name: str, character: str, kind: str = "sprite", *, asset_type: str =
         job = tileset.create(root, character, job_id, project)
         tileset.import_file(job, folder / "result.png", {"tile_width": tile, "tile_height": tile})
     else:
-        ys, xs = np.nonzero(canvas[..., 3])
-        figure = Image.fromarray(canvas[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA")
-        zoom = max(1, min(int(ANCHOR * 0.45) // figure.height, int(ANCHOR * 0.9) // figure.width))
-        figure = figure.resize((figure.width * zoom, figure.height * zoom), Image.Resampling.NEAREST)
-        anchor = Image.new("RGB", (ANCHOR, ANCHOR), (0, 255, 0))
-        foot = int(ANCHOR * (0.5 + 0.45 / 2))                      # the same foot line imported sheets use
-        anchor.paste(figure, ((ANCHOR - figure.width) // 2, foot - figure.height), figure)
+        anchor, zoom = _anchor_picture(canvas)
         job = Job.create(character, job_id, root, asset_type=asset_type,
                          description=f"hand-drawn pixel art, {width} x {height} px, from the redraw '{name}'", **in_project)
         dest = job.stage_dir("01_anchor") / "anchor.png"
@@ -370,6 +370,106 @@ def to_job(name: str, character: str, kind: str = "sprite", *, asset_type: str =
     meta["job"] = f"{character}/{job.root.name}"
     _save(folder, meta, canvas)
     return {"character": character, "job_id": job.root.name, "kind": kind, "redraw": name}
+
+
+def _anchor_picture(canvas: np.ndarray) -> tuple[Image.Image, int]:
+    """The drawn figure enlarged by a whole step onto the green anchor canvas, feet on the usual foot line."""
+    ys, xs = np.nonzero(canvas[..., 3])
+    figure = Image.fromarray(canvas[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA")
+    zoom = max(1, min(int(ANCHOR * 0.45) // figure.height, int(ANCHOR * 0.9) // figure.width))
+    figure = figure.resize((figure.width * zoom, figure.height * zoom), Image.Resampling.NEAREST)
+    anchor = Image.new("RGB", (ANCHOR, ANCHOR), (0, 255, 0))
+    foot = int(ANCHOR * (0.5 + 0.45 / 2))                          # the same foot line imported sheets use
+    anchor.paste(figure, ((ANCHOR - figure.width) // 2, foot - figure.height), figure)
+    return anchor, zoom
+
+
+def _job(character, job_id, base=None):
+    from .job import Job
+    if not all(isinstance(v, str) and v and not v.startswith("_") and v.strip(".") and not any(c in v for c in '/\\:*?"<>|')
+               for v in (character, job_id)):
+        raise ValueError("character and job_id must be plain names")
+    root = (Path(base) if base else paths.jobs()) / character / job_id
+    if not (root / "job.json").exists():
+        raise ValueError(f"no job {character}/{job_id}")
+    return Job.open(root)
+
+
+def anchor_start(character: str, job_id: str, *, width: int | None = None, height: int | None = None,
+                 colours: int | None = None, palette=None, rough: bool = False, name: str | None = None,
+                 base=None) -> dict:
+    """Open a redraw of a job's anchor, so an agent can redraw it as real pixel art. The anchor's green is
+    keyed away and the figure cropped; the canvas defaults to the job's game profile (sprite height, the
+    width following the figure's shape) and the palette to the profile's colour count. Changes nothing in
+    the job; anchor_use puts the finished redraw back."""
+    from ..pixel import chroma
+    from .profile import resolve
+    job = _job(character, job_id, base)
+    source = job.root / "01_anchor" / "anchor.png"
+    if not source.exists():
+        raise ValueError(f"{character}/{job_id} has no anchor to redraw yet")
+    with Image.open(source) as opened:
+        keyed = chroma.key(np.asarray(opened.convert("RGB")))
+    ys, xs = np.nonzero(keyed[..., 3])
+    if not len(ys):
+        raise ValueError("the anchor is all background; there is nothing to redraw")
+    figure = Image.fromarray(keyed[ys.min():ys.max() + 1, xs.min():xs.max() + 1], "RGBA")
+    if height is None or (colours is None and palette is None):    # only then is the profile needed
+        try:
+            profile = resolve(job.read_meta()["inputs"].get("profile"))
+        except FileNotFoundError as error:
+            raise ValueError(f"{error}; give the height and the colours yourself") from error
+    if height is None:
+        height = min(MAX_SIDE, profile.sprite_height_px)
+    _whole(height, "height", 4, MAX_SIDE)
+    if width is None:
+        width = max(4, min(MAX_SIDE, round(height * figure.width / figure.height)))
+    if colours is None and palette is None:
+        colours = max(2, min(MAX_COLOURS, profile.palette_size))
+    if palette is None:                # fitted on a small copy: the full-size anchor took 9 s, this under 1 s
+        step = max(1, max(figure.size) // 256)
+        palette = _palette(colours, None, figure.resize((max(1, figure.width // step), max(1, figure.height // step)),
+                                                        Image.Resampling.BOX))
+    if name is None:
+        stem = re.sub(r"[^a-z0-9_-]+", "-", f"{character}-{job_id}".lower()).strip("-_")[:34] or "anchor"
+        name, n = f"{stem}-px", 2
+        while _folder(name, base).exists():
+            name, n = f"{stem}-px{n}", n + 1
+    return start(str(source), name, width, height, colours=colours if colours is not None else 16, palette=palette,
+                 rough=rough, base=base, picture=figure, for_job=f"{character}/{job_id}")
+
+
+def anchor_use(name: str, character: str | None = None, job_id: str | None = None, base=None) -> dict:
+    """Make a redraw the anchor of an existing job (by default the job it was opened from). The anchor it
+    replaces is kept as a take, and the anchor goes back to waiting for a person: nothing is approved here.
+    The redraw is finished first if it was not."""
+    from . import takes
+    folder, meta, canvas = _load(name, base)
+    if character is None and job_id is None:
+        if not meta.get("for_job"):
+            raise ValueError("this redraw was not opened from a job's anchor; give character and job_id")
+        character, job_id = meta["for_job"].split("/", 1)
+    job = _job(character, job_id, base)
+    if job.read_meta()["inputs"].get("asset_type") == "effect" or (job.root / "01_tileset").exists():
+        raise ValueError("only a sprite job has an anchor to replace")
+    if meta["status"] != "finished":
+        finish(name, base=base)
+        folder, meta, canvas = _load(name, base)
+    anchor, zoom = _anchor_picture(canvas)
+    dest = job.stage_dir("01_anchor") / "anchor.png"
+    kept = takes.stash(job, dest)
+    anchor.save(dest)
+    job.log_provenance(str(dest.relative_to(job.root)), source=str(folder / "result.png"), redraw=name, zoom=zoom)
+    job.set_stage("anchor", "review", source="redraw")             # a person approves it; never approved here
+    meta["job"] = f"{character}/{job.root.name}"
+    _save(folder, meta, canvas)
+    return {"character": character, "job_id": job.root.name, "redraw": name, "zoom": zoom,
+            "kept_take": kept.name if kept else None}
+
+
+def for_job(character: str, job_id: str, base=None) -> list[dict]:
+    """The redraws opened from this job's anchor, newest first."""
+    return [m for m in list_all(base) if m.get("for_job") == f"{character}/{job_id}"]
 
 
 def list_all(base=None) -> list[dict]:

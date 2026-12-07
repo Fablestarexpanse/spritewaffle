@@ -580,7 +580,10 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         list, undo (takes back the last draw call), add_colours (add = hex list, appended to the palette; a
         fitted palette can miss a small accent colour), to_job (character = the new job's name; kind sprite
         makes a job of asset_type with the redraw as its anchor, waiting for a person to approve; kind tileset
-        makes a tileset job from it, `tile` px square). Ops: {op:rows, y, x, rows:[...]} one character per pixel: the palette index 0-9 then a-z, '.'
+        makes a tileset job from it, `tile` px square), anchor_start (character, job_id = an existing job: opens a
+        redraw of its anchor with the green keyed away; width, height, colours default to the job's game
+        profile; changes nothing in the job), to_anchor (name; makes the redraw that job's anchor, the old one
+        kept as a take, waiting for a person to approve; character, job_id only to pick another job). Ops: {op:rows, y, x, rows:[...]} one character per pixel: the palette index 0-9 then a-z, '.'
         clears, a space leaves the pixel; {op:set,x,y,c}; {op:line,x1,y1,x2,y2,c}; {op:rect,x,y,w,h,c,fill};
         {op:fill,x,y,c}; {op:replace,from,to}; {op:mirror,axis:x|y}; {op:clear}. Every reply holds the canvas
         as rows and the palette key. After each draw call redraw_view and compare with the concept; take the
@@ -600,9 +603,16 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
             return tool.undo(name, base)
         if action == "add_colours":
             return tool.add_colours(name, add, base)
+        if action == "anchor_start":
+            options = {"width": width, "height": height, "palette": palette, "name": name}
+            return tool.anchor_start(character, job_id, rough=rough, base=base,
+                                     **{k: v for k, v in options.items() if v is not None},
+                                     **({"colours": colours} if colours != 16 else {}))
+        if action == "to_anchor":
+            return tool.anchor_use(name, character, job_id, base)
         if action == "to_job":
             return tool.to_job(name, character, kind, asset_type=asset_type, job_id=job_id, tile=tile, project=project, base=base)
-        raise ValueError("action: start, draw, read, undo, add_colours, finish, to_job or list")
+        raise ValueError("action: start, draw, read, undo, add_colours, finish, to_job, anchor_start, to_anchor or list")
 
     @mcp.tool()
     def redraw_view(name: str, tile: bool = False) -> Image:

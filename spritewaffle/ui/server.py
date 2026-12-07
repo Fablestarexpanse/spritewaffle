@@ -154,6 +154,12 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
         msg = e.args[0] if isinstance(e, KeyError) and e.args else str(e)
         raise HTTPException(400, msg)
 
+    def anchor_redraws(character: str, job_id: str) -> list[dict]:
+        from ..core import redraw
+        return [{k: m.get(k) for k in ("name", "width", "height", "status", "passes", "created")}
+                | {"colours": len(m.get("palette") or []), "used": m.get("job") == f"{character}/{job_id}"}
+                for m in redraw.for_job(character, job_id, base)]
+
     def job_profile(j: Job, body: dict | None = None) -> str | None:
         return (body or {}).get("profile") or j.read_meta()["inputs"].get("profile")
 
@@ -198,6 +204,14 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             return resolve(job_profile(j)).directions
         except (FileNotFoundError, ValueError):      # a missing profile must not break the job page
             return 8
+
+    def profile_sprite(j: Job) -> dict | None:
+        """The profile's sprite height and colour count: what a pixel redraw of the anchor starts from."""
+        try:
+            found = resolve(job_profile(j))
+            return {"height": found.sprite_height_px, "colours": found.palette_size}
+        except (FileNotFoundError, ValueError):
+            return None
 
     # --- static + files -------------------------------------------------------------------
     class _Revalidated(StaticFiles):
@@ -373,6 +387,31 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             if body.get("project"):
                 options["project"] = project.clean_name(body["project"])
             return redraw.to_job(name, body.get("character"), body.get("kind") or "sprite", base=base, **options)
+        except (ValueError, TypeError, OSError) as error:
+            bad(error)
+
+    @app.post("/api/redraws/{name}/anchor")
+    def redraw_anchor(name: str, body: dict = Body(default={})):
+        """Make a redraw the anchor of an existing job (default: the job it was opened from). The old anchor is
+        kept as a take and the anchor waits for a person again."""
+        from ..core import redraw
+        try:
+            if set(body) - {"character", "job_id"}:
+                raise ValueError("send nothing, or character and job_id")
+            return redraw.anchor_use(name, body.get("character"), body.get("job_id"), base)
+        except (ValueError, TypeError, OSError) as error:
+            bad(error)
+
+    @app.post("/api/jobs/{char}/{jid}/anchor_redraw")
+    def job_anchor_redraw(char: str, jid: str, body: dict = Body(default={})):
+        """Open a redraw of this job's anchor for an agent to draw as pixel art: optional width, height,
+        colours, palette, rough, name. The job is not changed."""
+        from ..core import redraw
+        try:
+            if set(body) - {"width", "height", "colours", "palette", "rough", "name"}:
+                raise ValueError("send any of width, height, colours, palette, rough, name")
+            options = {k: body[k] for k in ("width", "height", "colours", "palette", "name") if body.get(k) is not None}
+            return redraw.anchor_start(char, jid, rough=body.get("rough") is True, base=base, **options)
         except (ValueError, TypeError, OSError) as error:
             bad(error)
 
@@ -636,6 +675,8 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
                 "stages": meta["stages"], "anchor": crop(j.root / "01_anchor" / "anchor.png"),
                 "anchor_full": url(j.root / "01_anchor" / "anchor.png"),
                 "anchor_takes": takes_of("01_anchor/anchor.png"),
+                "anchor_redraws": anchor_redraws(meta["character"], meta["job_id"]),
+                "profile_sprite": profile_sprite(j),
                 "facings": facings, "facings_report": {k: fr.get(k) for k in ("warnings", "mirrored", "diagonals", "turned")}
                 | {"warnings": [plain_facing_warning(w) for w in fr.get("warnings") or []]},
                 "views3d": views3d_info(j),
