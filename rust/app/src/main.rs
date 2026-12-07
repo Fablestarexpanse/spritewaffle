@@ -230,7 +230,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             machine, library, job,
             edit::edit_open, edit::edit_new, edit::edit_state, edit::edit_pixels, edit::edit_preview, edit::edit_apply,
-            edit::edit_undo, edit::edit_redo, edit::edit_save
+            edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor
         ])
         .run(tauri::generate_context!())
         .expect("SpriteWaffle could not open its window");

@@ -1,0 +1,75 @@
+{
+ "start": {
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+   "asset_type": "character",
+   "description": "caf\u00e9 guard"
+  },
+  "stages": {
+   "anchor": {
+    "status": "approved",
+    "time": "2026-01-01T00:00:00"
+   },
+   "facings": {
+    "status": "approved"
+   }
+  },
+  "provenance": [
+   {
+    "output": "01_anchor\\anchor.png",
+    "seed": 7,
+    "model": "m1"
+   },
+   {
+    "output": "02_facings/S.png",
+    "seed": 8
+   }
+  ]
+ },
+ "job": {
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+   "asset_type": "character",
+   "description": "caf\u00e9 guard"
+  },
+  "stages": {
+   "anchor": {
+    "status": "review",
+    "time": "TIME",
+    "source": "editor"
+   },
+   "facings": {
+    "status": "approved"
+   }
+  },
+  "provenance": [
+   {
+    "output": "01_anchor\\anchor.png",
+    "seed": 7,
+    "model": "m1"
+   },
+   {
+    "output": "02_facings/S.png",
+    "seed": 8
+   },
+   {
+    "output": "01_anchor/anchor.png",
+    "source": "editor",
+    "drawing": "made up walk S frame 1",
+    "zoom": 15
+   }
+  ]
+ },
+ "index": [
+  {
+   "take": "STAMP",
+   "of": "anchor.png",
+   "kept": "STAMP",
+   "seed": 7,
+   "model": "m1"
+  }
+ ],
+ "take_holds": "old anchor"
+}

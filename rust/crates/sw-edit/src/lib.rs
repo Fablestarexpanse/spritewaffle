@@ -5,6 +5,8 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod anchor;
+
 pub type Rgba = [u8; 4];
 pub type Point = [i32; 2];
 

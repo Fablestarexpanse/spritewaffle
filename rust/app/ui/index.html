@@ -241,6 +241,7 @@
         <button id="undoB" title="Undo (Ctrl Z)">Undo</button><button id="redoB" title="Redo (Ctrl Y)">Redo</button>
         <input id="edName" style="width:150px" aria-label="Name to save as" placeholder="name">
         <button class="primary" id="saveB" title="Save a PNG to the drawings folder (Ctrl S)">Save</button>
+        <button id="toAnchorB" title="Make this drawing the anchor of a job. The old anchor is kept as a take.">Use as anchor</button>
       </div>
       <div class="toolbox" role="toolbar" aria-label="Tools" id="toolbox"></div>
       <div class="canvaswrap" id="edWrap">
@@ -481,6 +482,7 @@ $("#edWrap").addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(
 function drawState(state) {
   E = state; $("#editor").toggleAttribute("data-empty", !E); if (!E) return;
   $("#edTitle").textContent = `${E.title} · ${E.width} × ${E.height}${E.dirty ? " · not saved" : E.saved_as ? " · saved" : ""}`;
+  const tj = anchorJob(); $("#toAnchorB").disabled = !tj; $("#toAnchorB").title = tj ? `Make this drawing the anchor of ${tj.character} / ${tj.job_id}. The old anchor is kept as a take.` : "Open a job first: the drawing becomes that job's anchor.";
   $("#undoB").disabled = !E.history.some(x => !x.undone); $("#redoB").disabled = !E.history.some(x => x.undone);
   $("#hist").innerHTML = E.history.map(x => `<div class="${x.undone ? "undone" : ""} ${x.who === "You" ? "" : "ag"}"><span class="who">${esc(x.who)}</span><span>${esc(x.label)}</span></div>`).join("") || `<div><span></span><span class="faint">Nothing drawn yet.</span></div>`;
   $("#hist").scrollTop = 1e6;
@@ -541,6 +543,17 @@ $("#cv").addEventListener("pointerleave", () => { if (M) $("#stJobs").textConten
 $("#undoB").onclick = async () => { try { await refresh((await invoke("edit_undo")).state); } catch (why) { note(String(why), true); } };
 $("#redoB").onclick = async () => { try { await refresh((await invoke("edit_redo")).state); } catch (why) { note(String(why), true); } };
 $("#saveB").onclick = async () => { try { const done = await invoke("edit_save", {name: $("#edName").value}); drawState(done.state); note(`Saved ${done.path}`); } catch (why) { note(String(why), true); } };
+// the job a drawing goes into: the one it was opened from, else the one open on the Job screen
+function anchorJob() { return E && E.job ? E.job : J && J.asset && !J.asset.problem ? {character: J.asset.character, job_id: J.asset.job_id} : null; }
+$("#toAnchorB").onclick = async () => {
+  const tj = anchorJob(); if (!tj) return;
+  if (!confirm(`Make this drawing the anchor of ${tj.character} / ${tj.job_id}?\n\nThe anchor it has now is kept as a take. The anchor goes back to waiting for your approval, and the facings and animations made from the old anchor stay as they are.`)) return;
+  try {
+    const done = await invoke("edit_to_anchor", {character: tj.character, jobId: tj.job_id});
+    note(`${done.character} / ${done.job_id} has a new anchor (figure ×${done.zoom}), waiting for approval.${done.kept_take ? ` The old one is kept as ${done.kept_take}.` : ""}`);
+    if (J && J.asset && J.asset.character === done.character && J.asset.job_id === done.job_id) { try { J = await invoke("job", {character: done.character, jobId: done.job_id}); } catch {} }
+  } catch (why) { note(String(why), true); }
+};
 function editorKey(e) {
   const k = e.key.toLowerCase();
   if (e.ctrlKey && k === "z") { e.preventDefault(); return (e.shiftKey ? $("#redoB") : $("#undoB")).click(); }

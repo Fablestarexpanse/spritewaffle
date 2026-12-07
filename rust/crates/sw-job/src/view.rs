@@ -74,8 +74,26 @@ fn subfolders(dir: PathBuf) -> Vec<String> {
         .collect()
 }
 
+/// Is `rel` there to show? A cut-out cache (`.S.crop.png` beside `S.png`) counts only while it is not
+/// older than the picture it was cut from, as in the Python app: after a new anchor it is stale.
+fn usable(root: &Path, rel: &str) -> bool {
+    let file = root.join(rel);
+    if !file.is_file() {
+        return false;
+    }
+    let name = rel.rsplit('/').next().unwrap_or_default();
+    let Some(stem) = name.strip_prefix('.').and_then(|n| n.split_once(".crop")).map(|(stem, _)| stem) else {
+        return true;
+    };
+    let changed = |p: &Path| p.metadata().and_then(|m| m.modified()).ok();
+    match (changed(&file), changed(&file.with_file_name(format!("{stem}.png")))) {
+        (Some(cache), Some(source)) => cache >= source,
+        _ => false,
+    }
+}
+
 fn first_file(root: &Path, candidates: &[String]) -> Value {
-    candidates.iter().find(|rel| root.join(rel.as_str()).is_file()).map_or(Value::Null, |rel| json!(rel))
+    candidates.iter().find(|rel| usable(root, rel)).map_or(Value::Null, |rel| json!(rel))
 }
 
 /// The anchor, the facings and the clips of `job`. `profiles` is the folder that holds the saved profiles.
@@ -134,7 +152,7 @@ pub fn job_view(job: &Job, profiles: &Path) -> Value {
 /// plain pictures. Relative to the job folder.
 pub fn thumbnail(root: &Path) -> Option<String> {
     ["02_facings/.S.crop128.png", "01_anchor/.anchor.crop128.png", "02_facings/S.png", "01_anchor/anchor.png", "01_anchor/item.png"]
-        .iter().find(|rel| root.join(rel).is_file()).map(|rel| rel.to_string())
+        .iter().find(|rel| usable(root, rel)).map(|rel| rel.to_string())
 }
 
 /// The file of one picture inside one job, for showing it. Refuses anything that is not a `.png`
