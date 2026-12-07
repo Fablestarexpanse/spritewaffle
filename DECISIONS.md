@@ -803,3 +803,14 @@ inpaint, a scene assembler and 126 MCP tools; agents can approve there, and it h
 both against our rules. Neither tool does top-down vehicle directions. Its README says the H3 licence
 excludes the EU, UK, US and South Korea without MiniMax's permission: not checked against the licence,
 raised to Ronan as question 1. The top-down ship directions work stays on hold at Ronan's word.
+
+## 2026-12-07 Plan: cleaner layout and the non-AI parts we lack
+
+Ronan asked for a plan from the Game Asset Studio comparison: what we are missing and its best parts,
+leaving the AI-generation parts for now, plus a layout clean-up that does not copy theirs. Written as
+docs/PLAN_STUDIO_CLEANUP.md. Nothing built. Measured in our app at 1280 x 800 on human/body1_vest_cloak:
+the job list is 427 px and the work area 853 px; the Export tab's content is 17,595 px tall (22 screens);
+the Animations tab shows 40 clip cards, each with its own preview and buttons; index.html has 27 dialog
+functions. Main layout proposal: one stage plus an action-by-facing grid and an inspector instead of the
+card wall. Main feature proposal: a Directions step for props (top-down ship headings), which neither
+tool has. Five questions wait for Ronan; the first is layout first or the ship first.
