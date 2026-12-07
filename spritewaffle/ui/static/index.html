@@ -71,7 +71,8 @@
   .project-menu { position: relative; }
   .project-menu summary { list-style: none; }
   .project-menu summary::-webkit-details-marker { display: none; }
-  .project-menu summary::after { content: " ▾"; }
+  .project-menu summary::after { content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .5em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.18em) rotate(45deg); }
+  .ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.12em; }
   .project-menu nav { position: absolute; z-index: 25; top: calc(100% + .3rem); right: 0;
     display: grid; gap: var(--s1); width: max-content; min-width: 11rem; max-width: calc(100vw - 2rem);
     padding: .35rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -266,6 +267,14 @@
   .cell[aria-pressed="true"] { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
   .cell.none { border-style: dashed; background: transparent; }
   .cell.dim { opacity: .28; }
+  a.cell { text-decoration: none; cursor: pointer; } .cell[aria-current="true"] { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
+  .compass.cells { gap: var(--s1); width: 100%; max-width: 300px; align-self: start; align-items: start; }
+  .compass.cells .cell { overflow: hidden; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .compass.cells .center { aspect-ratio: 1; }
+  .compass.cells .cell b { position: absolute; left: 4px; bottom: 2px; color: var(--text); font-size: .79rem; text-shadow: 0 0 3px var(--panel2), 0 0 3px var(--panel2); }
+  .compass.cells .cell.none b { position: static; color: var(--muted); font-weight: 400; text-shadow: none; }
+  .studio.facings { grid-template-columns: 260px minmax(0, 1fr) 260px; margin: 0 0 var(--s4); }
+  .studio.facings .stage img.pix { height: min(calc(100dvh - 380px), 520px); }
+  @container pane (max-width: 900px) { .studio.facings { grid-template-columns: minmax(0, 1fr); } .studio .stage { display: grid; position: static; } .studio.facings .stage img.pix { height: 260px; } }
   .gridkey { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin: var(--s2) 0 0; color: var(--muted); font-size: .79rem; }
   .gridkey .cell { width: 15px; aspect-ratio: 1; padding: 0; border: 0; background: none; margin-left: var(--s2); } .gridkey .cell .state { position: static; }
   .cell .state { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 1.5px var(--panel2); }
@@ -287,6 +296,8 @@
   .rail-head button { display: inline-flex; align-items: center; gap: var(--s2); padding: 2px 6px; font-size: .79rem; }
   .rail-head svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @media (min-width: 761px) {
+    :root[data-rail="home"] aside, :root[data-rail="home"] .sidebar-resize { display: none; }
+    :root[data-rail="home"] body { grid-template-areas: "top top" "main main"; }
     :root[data-rail="true"] body { grid-template-columns: 4.25rem minmax(0, 1fr); }
     :root[data-rail="true"] aside { padding: .5rem .3rem; overflow-x: hidden; }
     :root[data-rail="true"] aside > :not(#jobs):not(.rail-head), :root[data-rail="true"] .job > :last-child,
@@ -572,7 +583,7 @@
     #queue { position: fixed; top: auto; max-height: 65dvh; border-top: 1px solid var(--line); }
     .system-status summary { display: inline-block; list-style: none; }
     .system-status summary::-webkit-details-marker { display: none; }
-    .system-status summary::after { content: " ▾"; }
+    .system-status summary::after { content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .5em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.18em) rotate(45deg); }
     .system-status-pills { position: fixed; z-index: 25; right: var(--space); margin-top: .3rem;
       max-width: calc(100vw - 2 * var(--space)); padding: .5rem; background: var(--panel);
       border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -806,6 +817,9 @@
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const ICON = {check: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  left: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  right: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const COMPASS = ["NW", "N", "NE", "W", null, "E", "SW", "S", "SE"];
 const STEPS = {character: ["anchor", "facings", "animations", "export"], creature: ["anchor", "facings", "animations", "export"],
@@ -892,7 +906,7 @@ document.addEventListener("click", e => {
       <figure style="margin:0;text-align:center"><img class="pix" id="cmpA" alt="Current"><figcaption class="muted" id="cmpCapA">Current</figcaption></figure>
       <figure style="margin:0;text-align:center" id="cmpSide"><img class="pix" id="cmpB" alt="Earlier take"><figcaption class="muted" id="cmpCapB"></figcaption></figure></div>
     <div class="row" style="justify-content:center">
-      <button id="cmpPrev" aria-label="Previous take">←</button><button id="cmpNext" aria-label="Next take">→</button>
+      <button id="cmpPrev" aria-label="Previous take"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button id="cmpNext" aria-label="Next take"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <label title="Shows the current picture and the take in the same place, swapping twice a second, so small differences jump out"><input type="checkbox" id="cmpFlick"> Flicker</label>
       <button class="primary" id="cmpUse">Use this take</button></div>
     <p class="muted" style="text-align:center">Left and right arrow keys step through the takes.</p>`;
@@ -1447,7 +1461,7 @@ async function showQuickCharacter() {
 function guideStrip(j) {
   const g = j.guide;
   if (!g) return "";
-  if (g.done) return `<div class="guide-strip done"><b>✓ ${esc(g.title)}</b> <span class="muted">${esc(g.text)}</span>
+  if (g.done) return `<div class="guide-strip done"><b>${ICON.check} ${esc(g.title)}</b> <span class="muted">${esc(g.text)}</span>
     <button class="ghost" id="gHide">Hide the guide</button></div>`;
   const a = g.action || {};
   const btn = a.kind === "approve_and_run" || a.kind === "run" || a.kind === "export"
@@ -1919,8 +1933,8 @@ function renderJob() {
       <button type="button" data-ctx="jStyle" title="Art style: opens Job settings">${esc(status.styles.find(x => x.name === j.style)?.label || j.style)}</button>`}
     </nav>
     <nav class="tabs" aria-label="Job stages">${steps.map((s, i) => `<button class="tab ${s === tab ? "on" : ""}" data-tab="${s}" ${s === tab ? 'aria-current="step"' : ""}>
-      <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? "✓" : i + 1}</span>${TITLES[s]}</button>`).join("")}
-      <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)" style="margin-left:auto">? Help</button></nav>
+      <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? ICON.check : i + 1}</span>${TITLES[s]}</button>`).join("")}
+      <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)" style="margin-left:auto">Help</button></nav>
     <div class="actionbar"><span id="barState">${barState(j, st)}</span><span id="barActions"></span></div>
     ${guideStrip(j)}
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
@@ -2101,6 +2115,7 @@ function fillBar(j) {
     if (from.matches(".row") && !from.children.length && !from.textContent.trim()) from.remove();
   }));
   if ($("#animNext")) $("#animNext").onclick = () => goToStage("export");
+  if ($("#gGo")) $$("button.primary", box).forEach(b => b.classList.remove("primary"));   // a guided job: the guide's button is the one yellow one
 }
 
 function paneAnchor(j, st) {
@@ -2118,7 +2133,7 @@ function paneAnchor(j, st) {
     <div class="anchor-layout">
       <div>${j.anchor ? `<a class="anchor-preview" href="${esc(j.anchor_full)}" data-view="Anchor" aria-label="Enlarge anchor">${img(j.anchor, "anchor")}</a>` : `<div class="anchor-preview"><div class="ph">No starting image yet</div></div>`}
         ${st("anchor") === "approved"
-          ? `<div class="row"><button class="primary" id="nextStep">Next: ${esc(TITLES[(STEPS[j.asset_type] || STEPS.character)[1]] || "")} →</button>${unapproveButton("anchor")}</div>`
+          ? `<div class="row"><button class="primary" id="nextStep">Next: ${esc(TITLES[(STEPS[j.asset_type] || STEPS.character)[1]] || "")}</button>${unapproveButton("anchor")}</div>`
           : j.anchor ? '<div class="row"><button class="primary" id="apAnchor">Approve anchor</button></div><p class="hint">Review this image before using it to create the remaining views.</p>' : ""}
         ${takesHtml(j.anchor_takes, "01_anchor/anchor.png", "Anchor", j.anchor_full)}</div>
       ${fold ? `<details id="anchorReplace" data-job="${esc(jobPath())}" ${replaceOpen ? "open" : ""}><summary>Replace this anchor… <span class="muted">import another picture or draw a new one</span></summary>` : ""}
@@ -2330,18 +2345,26 @@ function paneFacings(j, st) {
       return `<div class="card">${x.image ? `<a href="${esc(x.full)}" data-view="${label}" title="enlarge">${img(x.image, label)}</a>` : img(null)}
         <b>${label}</b>${f === "N" && x.image && st("anchor") === "approved" ? `<button data-reroll="N">Re-roll</button>${promptButton(j, "02_facings/N.png", label, "N")}` : ""}
         ${takesHtml(x.takes, `02_facings/${f}.png`, label, x.full)}</div>`; }).join("")}</div>` : `
-    <div class="review"><div class="compass">${COMPASS.map(f => {
-      if (!f) return `<div class="center">compass<br>view</div>`;
-      const x = j.facings.find(y => y.facing === f);
-      if (!want.includes(f)) return `<div class="ph" title="${j.asset_type === "item" ? "items have a front and a back" : "this profile uses 4 directions"}">${f}<br><span class="muted">not used</span></div>`;
-      return `<div class="card${f === sel ? " sel" : ""}">${x.image ? `<a href="${esc(x.full)}" id="fz-${f}" data-view="Facing ${esc(f)}" data-facing="${f}" title="Show on the stage" ${f === sel ? 'aria-current="true"' : ""}>${img(x.image, f)}</a>` : img(null)}
-        <div class="row" style="margin:0;justify-content:space-between"><b>${f}</b>
-          <span class="muted ${driftCls(x.drift)}">${driftText(x.drift)}${x.mirrored ? " · mirrored" : ""}</span></div>
-        ${f !== "S" && st("anchor") === "approved" ? `<div class="row" style="margin:0"><button data-reroll="${f}">Re-roll</button>${promptButton(j, `02_facings/${f}.png`, "Facing " + f, f)}</div>`
-          : f === "S" && !sheet ? `<span class="muted">The anchor: change it on Anchor.</span>` : ""}
-        ${takesHtml(x.takes, `02_facings/${f}.png`, "Facing " + f, x.full)}</div>`;
-    }).join("")}</div>${facingStage(j, sel)}</div>`}
-    ${(fr.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
+    <div class="studio facings"><div class="compass cells" role="group" aria-label="Views by direction">${COMPASS.map(f => {
+      // one small cell per direction, laid out as a compass; what you do to a view is in the panel on the right
+      if (!f) return `<div class="center">compass</div>`;
+      const x = j.facings.find(y => y.facing === f) || {};
+      if (!want.includes(f)) return `<span class="cell none" title="${f}: this profile uses 4 directions"><b>${f}</b></span>`;
+      if (!x.image) return `<span class="cell none" title="${f}: not drawn yet"><b>${f}</b></span>`;
+      const mark = {"drift-ok": "pass", "drift-warn": "warn", "drift-bad": "fail"}[driftCls(x.drift)] || "";
+      return `<a class="cell" href="${esc(x.full)}" id="fz-${f}" data-view="Facing ${esc(f)}" data-facing="${f}" title="${f}${x.drift ? ": " + esc(driftText(x.drift)) : ""}${x.mirrored ? " · mirrored" : ""}"
+        ${f === sel ? 'aria-current="true"' : ""}>${mark ? `<span class="state ${mark}"></span>` : ""}${img(x.image, f)}<b>${f}</b></a>`;
+    }).join("")}</div>${facingStage(j, sel)}${(() => {
+      const x = j.facings.find(y => y.facing === sel);
+      if (!x) return "";
+      return `<div class="inspector" role="region" aria-label="Selected view" aria-live="polite">
+        <h3>Facing ${esc(sel)}${x.mirrored ? ' <span class="chip">mirrored</span>' : ""}</h3>
+        ${x.drift ? `<p class="muted ${driftCls(x.drift)}">${esc(driftText(x.drift))}</p>` : ""}
+        ${sel !== "S" && st("anchor") === "approved" ? `<div class="acts"><button type="button" data-reroll="${esc(sel)}">Re-roll</button>${promptButton(j, `02_facings/${sel}.png`, "Facing " + sel, sel)}</div>`
+          : sel === "S" && !sheet ? `<p class="muted">The anchor: change it on Anchor.</p>` : ""}
+        ${takesHtml(x.takes, `02_facings/${sel}.png`, "Facing " + sel, x.full)}</div>`;
+    })()}</div>`}
+    ${(fr.warnings || []).map(w => `<p class="warn">${esc(w)}</p>`).join("")}
     ${views3dHtml(j, st, approved, canGenerate)}
     <p class="hint">${isItem ? "The front is the anchor; the back is drawn from it." : sheet
       ? "All views come from one turnaround sheet (W/NW/SW mirrored). Re-roll a single view, or re-draw the whole sheet."
@@ -2392,7 +2415,7 @@ function views3dHtml(j, st, approved, canGenerate) {
       ${v.render3d ? `<a href="${esc(v.render3d)}" data-view="3D-look render" title="the render the 3D model was built from">3D-look render</a>` : ""}
     </div>
     ${!approved ? '<p class="hint">Approve the eight facings first; the extra views go between them.</p>' : ""}
-    ${(v.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
+    ${(v.warnings || []).map(w => `<p class="warn">${esc(w)}</p>`).join("")}
     ${v.views.length ? `<div style="display:flex;flex-wrap:wrap;gap:var(--s2)">${v.views.map(x =>
       `<div class="card" style="width:110px"><a href="${esc(x.image)}" data-view="View ${x.yaw}°">${img(x.image, x.yaw + "°")}</a>
         <div class="row" style="margin:0;justify-content:space-between"><b>${x.yaw}°</b><span class="muted">${x.mirrored ? "mirrored" : ""}</span></div>
@@ -2547,7 +2570,7 @@ function paneAnimations(j, st) {
     </div>`;
   };
   const modes = [["play", "Play", "The clip, looping"], ["onion", "Onion", "The frame before, faint under each frame"],
-    ["turntable", "Turn", "The first frame of every facing of this action, in a circle"], ["shadow", "Shadow", "The saved floor shadow under each frame"]];
+    ["turntable", "Spin", "The first frame of every facing of this action, round the character"], ["shadow", "Shadow", "The saved floor shadow under each frame"]];
   const studio = !grid ? "" : `<div class="studio">
     <figure class="cstage">
       <div class="box">${selClip ? `<img class="pix ghost" id="stUnder" alt="" hidden><img class="pix" id="stMain" src="${esc(clipSet(selClip).frames[0])}" alt="${esc(selAction + " " + selFacing)}, playing">` : '<span class="muted">Nothing to play yet</span>'}</div>
@@ -2589,7 +2612,9 @@ function paneAnimations(j, st) {
   $$("[data-layout]").forEach(b => b.onclick = () => { form.animView = b.dataset.layout; localStorage.setItem("sw.animView", form.animView); renderJob(); });
   $$("[data-stage-mode]").forEach(b => b.onclick = () => { form.stageMode = b.dataset.stageMode; renderJob(); });
   if ($("#jobTools")) $$("#jobTools nav button").forEach(b => b.addEventListener("click", () => { $("#jobTools").open = false; }));
-  if ($("#insRender")) $("#insRender").onclick = () => run("pipeline", {facing: selClip.facing, action: selClip.action}, "Re-render queued");
+  if ($("#insRender")) $("#insRender").onclick = () => {     // one click from the grid: a GPU render must be meant
+    if (confirm(`Render ${selClip.action} · ${selClip.facing} again? It is a new render on the GPU.`)) run("pipeline", {facing: selClip.facing, action: selClip.action}, "Re-render queued");
+  };
   if ($("#insProcess")) $("#insProcess").onclick = () => run("pipeline", {facing: selClip.facing, action: selClip.action, generate: false}, "Re-processing queued");
   if (grid && selClip) runStage(byAction[selAction], selClip, form.stageMode, 8);
   if ($("#animWarnOnly")) $("#animWarnOnly").onchange = e => { form.warnOnly = e.target.checked; renderJob(); };
@@ -2782,7 +2807,7 @@ function showAnim(a) {
     <div id="dExportStatus" class="muted" role="status" hidden></div>
     ${r.spec ? `<h3>Motion text <span class="chip">${esc(r.spec.writer || "template")}</span></h3>
       <p class="muted" style="margin:0">${esc(r.spec.motion)}<br>first step: ${esc(r.spec.transition)}<br>sound: ${esc(r.spec.sound)}</p>` : ""}
-    ${(r.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
+    ${(r.warnings || []).map(w => `<p class="warn">${esc(w)}</p>`).join("")}
     ${r.fallback ? `<p class="warn">${esc(r.fallback)}</p>` : ""}
     ${r.identity_drift ? `<p class="muted">identity drift ${r.identity_drift.mean} (max ${r.identity_drift.max})</p>` : ""}
     ${a.clip ? `<p><a class="button-link ghost" href="${esc(a.clip)}" data-view="Clip ${esc(a.action)} ${esc(a.facing)}">Play clip</a></p>` : ""}
@@ -3302,7 +3327,7 @@ function renderHome() {
   const shown = typed.filter(([, i]) => !lib.state || stateOf(i) === lib.state).sort(([a], [b]) => b.updated - a.updated);
   const key = j => `${j.character}/${j.job_id}`, dupes = {};
   all.forEach(([j]) => dupes[j.character] = (dupes[j.character] || 0) + 1);      // several jobs of one character: the card names the job too
-  const signature = JSON.stringify([status.comfy, proj, lib.type, lib.state, q, lib.selecting, [...lib.picked],
+  const signature = JSON.stringify([status.comfy, proj, lib.type, lib.state, q, lib.selecting, [...lib.picked], railPinned,
     all.map(([j, i]) => [key(j), j.thumb, i.done, i.review.length, i.failed, j.tags])]);
   if ($("#workspaceHome") && renderHome.signature === signature) return;
   renderHome.signature = signature;
@@ -3327,7 +3352,8 @@ function renderHome() {
       <div class="chipsrow" role="group" aria-label="State">${Object.entries(STATES).map(([k, label]) => { const n = typed.filter(([, i]) => stateOf(i) === k).length;
           return n || lib.state === k ? `<button type="button" data-lib-state="${k}" aria-pressed="${lib.state === k}">${label}<span class="n">${n}</span></button>` : ""; }).join("")}
         <span class="spacer"></span><input id="libSearch" type="search" placeholder="Search this library" aria-label="Search this library" value="${esc(lib.q)}">
-        <button type="button" id="libSelect" aria-pressed="${lib.selecting}" title="Pick several assets to do one thing to all of them">Select</button></div>
+        <button type="button" id="libSelect" aria-pressed="${lib.selecting}" title="Pick several assets to do one thing to all of them">Select</button>
+        ${railPinned ? "" : '<button type="button" class="ghost" id="libList" title="Show the job list on the left as well, with its sort and filters, and keep it open">Job list</button>'}</div>
       ${shown.length ? `<div class="recent" role="list" aria-label="Assets">${shown.map(([j, i]) => {
         const needs = i.review.length ? "needs review" : i.failed ? `${i.failed} failed QA` : "";
         return `<a role="listitem" href="#${esc(key(j))}" data-lib-job="${esc(key(j))}" ${lib.selecting ? `aria-pressed="${lib.picked.has(key(j))}"` : ""}>${j.thumb ? `<img src="${esc(j.thumb)}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
@@ -3341,6 +3367,7 @@ function renderHome() {
     $("#libSearch").oninput = e => { lib.q = e.target.value; again(); };
     if (hadSearch) { $("#libSearch").focus(); $("#libSearch").setSelectionRange(caret, caret); }
     $("#libSelect").onclick = () => { lib.selecting = !lib.selecting; lib.picked.clear(); again(); };
+    if ($("#libList")) $("#libList").onclick = () => $("#railPin").click();
     if ($("#libClear")) $("#libClear").onclick = () => { Object.assign(lib, {type: "", state: "", q: ""}); again(); };
     if ($("#libDone")) $("#libDone").onclick = () => { lib.selecting = false; lib.picked.clear(); again(); };
     if (lib.selecting) $$("[data-lib-job]").forEach(a => a.onclick = e => {
@@ -3388,7 +3415,7 @@ async function loadQueue() {
     const failed = t.error && t.status === "failed";
     return `<div class="task">${badge(t.status)} <b>${esc(STAGE_WORDS[t.stage] || t.stage)}</b>
       · <a href="#${esc(c)}/${esc(j)}" style="color:inherit">${esc(c)}</a>${what ? ` · ${esc(what)}` : ""}
-      ${t.started ? `<div class="muted">${esc(t.started.slice(11))}${t.finished ? " → " + esc(t.finished.slice(11)) : ""}</div>` : ""}
+      ${t.started ? `<div class="muted">${esc(t.started.slice(11))}${t.finished ? " to " + esc(t.finished.slice(11)) : ""}</div>` : ""}
       ${failed ? `<div class="err">${esc(plainError(t.error))}</div>` : ""}
       ${args || failed ? `<details class="task-raw"><summary class="muted">Details</summary>
         <div class="muted">${esc(t.stage)} · ${esc(t.resource)}</div>${args ? `<code>${esc(args)}</code>` : ""}${failed ? `<pre>${esc(t.error)}</pre>` : ""}</details>` : ""}
@@ -3540,7 +3567,7 @@ async function showCast() {
   d.innerHTML = `<h2>Cast heights <span class="muted">in game pixels</span><span class="spacer"></span><button class="ghost" id="dClose">Close</button></h2>
     <p class="hint" style="margin-top:0">Everyone side by side on one floor at the size they will have in the game, so you can see if a cat is as tall as a knight.
       Shown from the first finished frame, or the anchor scaled to its profile before any animation exists.</p>
-    ${(c.warnings || []).map(w => `<p class="warn">⚠ ${esc(w)}</p>`).join("")}
+    ${(c.warnings || []).map(w => `<p class="warn">${esc(w)}</p>`).join("")}
     ${c.entries.length ? `<div style="overflow-x:auto"><img src="/api/cast.png?t=${Date.now()}" alt="Cast height chart" style="image-rendering:pixelated;max-width:none"></div>
       <table class="disk"><tbody>${c.entries.map(e => `<tr><td>${esc(e.id)}</td><td>${esc(e.type)}</td><td style="text-align:right">${e.height_px} px</td>
         <td class="muted">profile ${esc(e.profile)} (${e.profile_height_px} px)</td><td class="muted">${esc(e.source)}</td>
@@ -3643,8 +3670,9 @@ let latestJobRequest = 0, displayedJobRequest = 0;
 let railPinned = (() => { try { return localStorage.getItem("sw.railPinned") === "1"; } catch { return false; } })();
 function syncRail() {
   const rail = !!current && !railPinned, button = $("#railPin");
-  document.documentElement.dataset.rail = String(rail);
-  button.hidden = !current;
+  // no job open: the library is the list, so the job list shows beside it only when it is pinned open
+  document.documentElement.dataset.rail = railPinned ? "false" : current ? "true" : "home";
+  button.hidden = false;
   button.setAttribute("aria-pressed", String(railPinned));
   button.title = rail ? "Show the full job list and keep it open" : "Fold the job list to a rail of thumbnails while a job is open";
   button.setAttribute("aria-label", button.title);
@@ -3655,6 +3683,7 @@ $("#railPin").onclick = () => {
   railPinned = !railPinned;
   try { localStorage.setItem("sw.railPinned", railPinned ? "1" : "0"); } catch {}
   syncRail();
+  if (!current) { renderHome.signature = ""; renderHome(); }
 };
 function setHash() { if (current) history.pushState(null, "", `#${current.character}/${current.job_id}/${tab}`); }
 function fromHash() {

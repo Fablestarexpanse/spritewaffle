@@ -449,3 +449,20 @@ def test_gaps_and_corners_use_the_one_scale(client):
     assert all(re.fullmatch(r"(var\(--(s[1-5]|space)\) ?)+|2px", gap) for gap in gaps), sorted(gaps)
     radii = set(re.findall(r"border-radius: ([^;}]+)", css))
     assert radii <= {"var(--radius)", "var(--radius-sm)", "var(--radius-xs)", "var(--radius-lg)", "50%", "99px", "999px", "0"}, sorted(radii)
+
+
+def test_critique_findings_stay_fixed(client):
+    """2026-12-07 critique: each open finding, as something the page must keep."""
+    c, _ = client
+    page = c.get("/").text
+    facings = page.split("function paneFacings", 1)[1].split("function promptButton", 1)[0]
+    assert 'class="studio facings"' in facings and 'class="compass cells"' in facings and 'class="inspector"' in facings
+    assert facings.count("<button data-reroll=") + facings.count('<button type="button" data-reroll=') == 2   # the item's back and the inspector's: not one per view
+    assert 'dataset.rail = railPinned ? "false" : current ? "true" : "home"' in page
+    assert ':root[data-rail="home"] aside' in page             # home: the library is the list
+    render = page.split('$("#insRender").onclick', 1)[1][:260]
+    assert "confirm(" in render and render.index("confirm(") < render.index("run(")    # a GPU render from the grid asks first
+    assert 'if ($("#gGo")) $$("button.primary", box)' in page  # a guided job: one yellow button
+    assert '"Spin"' in page and '"Turn"' not in page           # the stage mode is not the Turntable tool
+    body = page.split("</style>", 1)[1]
+    assert not any(glyph in page for glyph in ("\u2713", "\u26a0", "\u25be")) and "? Help" not in body   # drawn icons, not glyphs

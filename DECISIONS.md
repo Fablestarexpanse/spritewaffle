@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9) and critiqued once (single-context, 29/40); see the last three entries. Open findings from that critique: home shows the job list and the library side by side (same jobs twice); Facings is still a card wall beside the Animations grid; Re-render clip is one click with no confirm; a guided job shows two yellow buttons; glyphs stand in for icons. Also open: no Lit stage mode, no Edit prompt in the inspector, dialog count still 27. Next after Ronan's word: those findings, or the ship (B1, B12, B11). The sweep commit is not pushed; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
+NEXT: (2026-12-07) Layout part A of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A9), critiqued once (single-context, 29/40) and the six open findings are fixed; see the last entries. A second critique has not been run, so no new score. Still open from the layout: no Lit stage mode, no Edit prompt in the Animations inspector, dialog count still 27; the header's Job list button still reads as on while the list is hidden on home. Next after Ronan's word: the ship (B1, B12, B11). Two commits are not pushed; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
 
 # SpriteWaffle decisions log
 
@@ -915,3 +915,21 @@ Left open, each one point of consistency or error prevention: home shows the job
 side; Facings is a card wall while Animations is a grid; Re-render clip is one click on the GPU with no confirm;
 a guided job shows the guide's yellow button and the bar's; "Turn" on the stage and "Turntable…" in Job tools are
 two things with one name; check marks, arrows and carets are glyphs, not drawn icons.
+
+## 2026-12-07: The six open critique findings, fixed
+
+1. **Home showed the jobs twice.** With no job open the job list is hidden and the library has the width
+   (1440 px of 1440); *Job list* in the library, or the rail's arrow, pins the list open everywhere.
+2. **Facings was a card wall.** Now the same three parts as Animations: a compass of small cells with the
+   drift mark, the selected view beside the anchor on the stage, and one panel with Re-roll, Edit prompt and
+   earlier takes. Tab height at 1440 x 900: 1,792 px before, 1,421 px after (the 3D-views section below is
+   unchanged). The stage now also shows on a phone, so picking a view works there.
+3. **Re-render clip** in the Animations panel asks before it queues a GPU render.
+4. **Two yellow buttons** on a guided job: the action bar's button turns plain when the guide shows its own.
+5. **Turn / Turntable:** the stage mode is now *Spin*.
+6. **Glyphs:** check marks, carets, the next arrow, the take arrows and the warning sign are drawn (SVG or
+   CSS) or gone. Arrows that name keys in the shortcut list and "New -> item" in help text stay.
+
+Found by looking and fixed: the compass cells cropped their pictures (the same auto grid row as the stage
+bug in phase 1). Known and left: the header's *Job list* button still reads as on while the list is hidden
+on home. No second critique run, so the score is still the 29/40 from before these fixes.
