@@ -531,6 +531,7 @@
     <summary class="button-link">Tools</summary>
     <nav aria-label="Tools">
       <button id="btnCleanup" type="button" aria-haspopup="dialog" title="Remove a background, pixelize, reduce colours or resize any picture. No job needed">Clean up a picture…</button>
+      <button id="btnRedraws" type="button" aria-haspopup="dialog" title="Pixel art an agent drew from concept art, beside the concept, for you to check">Agent redraws…</button>
       <button id="btnDisk" type="button" aria-haspopup="dialog">Disk use…</button>
       <button id="btnComfyNodes" type="button" aria-haspopup="dialog" title="Our pixel nodes for people who run SpriteWaffle workflows inside ComfyUI">ComfyUI nodes…</button>
       <button id="btnSettings" type="button" aria-haspopup="dialog">Appearance…</button>
@@ -3671,6 +3672,21 @@ document.addEventListener("keydown", event => {
 });
 $("#btnLib").onclick = showLibrary;
 $("#btnDisk").onclick = showDiskUse;
+// Tools > Agent redraws: what an agent drew from concept art, beside the concept. People look; agents draw.
+async function showRedraws() {
+  const d = $("#dlg");
+  d.innerHTML = `<h2>Agent redraws <span class="spacer"></span><button class="ghost" id="rdClose">Close</button></h2><p class="muted">Loading…</p>`;
+  openWorkspaceDialog(d);
+  $("#rdClose").onclick = () => d.close();
+  const list = await api("/api/redraws"), stamp = Date.now();
+  $("p", d).outerHTML = list.length ? list.map(m => `<section style="margin:0 0 18px">
+      <h3 style="margin:0 0 4px">${esc(m.name)} <span class="muted" style="font-weight:400">${m.width} × ${m.height} px · ${m.palette.length} colours · ${m.status === "finished" ? "finished" : `still drawing, ${m.passes} pass${m.passes === 1 ? "" : "es"}`}</span></h3>
+      <img class="pix" src="/api/redraws/${esc(m.name)}/view.png?t=${stamp}" alt="Concept on the left, the redraw enlarged, then at true size" style="max-width:100%">
+      <div class="row"><a class="button-link" href="/api/redraws/${esc(m.name)}/canvas.png" download="${esc(m.name)}.png">Download PNG</a>
+        <span class="muted">${esc(m.source)}</span></div></section>`).join("")
+    : `<p class="muted" style="max-width:70ch">No redraws yet. An agent makes one with the <code>redraw</code> tool: it is given a piece of concept art, a size and a palette, and places the pixels itself. Each one shows here beside its concept.</p>`;
+}
+$("#btnRedraws").onclick = showRedraws;
 $("#btnCleanup").onclick = showCleanup;
 $("#btnHelp").onclick = () => showHelp();
 document.addEventListener("click", e => { if (e.target.closest("#jHelp")) showHelp(...(HELP_FOR[tab] || HELP_FOR[""])); });

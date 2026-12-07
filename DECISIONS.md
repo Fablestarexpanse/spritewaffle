@@ -1,4 +1,4 @@
-NEXT: (2026-12-05) Projects built and committed (pick at start, sidebar shows one project; see the 2026-12-05 section). Open: project rename/delete; F11 keyboard shortcuts, F16 export payoff preview, F10 badges, F13, F17, F19 from the Impeccable run; /api/jobs 226 KB poll.
+NEXT: (2026-12-07) Agent redraw is built and committed (core/redraw.py; see the 2026-12-07 entries at the end). Open on it: hand-off from a finished redraw into a sprite or tile job, undo, an agent drawing a full ship. Mascot size previews: core/size_preview.py is committed and falls back to the grey mannequin until ui/static/brand/mascot.png exists; 3 mascot anchors wait in jobs/mascot/m1 (seeds 417, 101, 2026). Next there: Ronan picks one -> chroma.key it to ui/static/brand/mascot.png -> add a size_preview test -> restart server.
 
 # SpriteWaffle decisions log
 
@@ -730,3 +730,31 @@ All run in scratch copies (jobs untouched; scratch-only approvals to exercise co
 - Ronan, on New asset's "Profile (sizes)" list of names: it should show standard sizes or a custom option, each represented by a grey mannequin with its size number. Built: standard sizes std-16/24/32/default(48)/64/96/128 (sprite height in a cell of 24/32/48/64/96/128/160, my pick: common pixel-art character heights, cell about 1.33x so a swing or a step fits); built-in and read-only like default; a profiles/<name>.json of the same name still wins. Previews are core/mannequin.still (the existing procedural mannequin, front view, box-downscaled to the exact height, feet 1 px above the cell bottom), served at /api/sizes/<h>/<cell>.png and cached.
 - Shown at 1x so the sizes compare honestly (no fractional scaling of pixel art); each preview is cropped at the sides to the figure so all seven fit in one row; saved profiles get their own row. Measured: 48/64 mannequin bbox exactly 48 px tall; dialog 0 px sideways overflow at 1440 px. Phone width not checked (Ronan closed the test tab); the rows scroll sideways inside the dialog by design.
 - The scratch test server shares the repo's profiles/ folder (SPRITEWAFFLE_HOME was not set): the custom-size test wrote profiles/h40-c56.json into Ronan's real folder; I deleted that one file. Next time set SPRITEWAFFLE_HOME too.
+
+## 2026-12-05 Mascot instead of mannequin in size cards
+
+- Ronan: the size cards should show a real sprite (the logo's character) so the pixels are visible. The logo only has a bust, so (his pick) a full-body mascot is generated with our own anchor step (style ref badge.png) and he approves one. Previews are drawn by the real pixelizer: cut-out resized to 8x the target height, fixed 8 px grid, palette 8/16/24 by size. Measured with the knight as a stand-in: heights 16-128 exact, feet 1 px above the cell bottom.
+
+## 2026-12-07 Agent redraw test (concept art to hand-placed pixels)
+
+Ronan wants an agent tool: give it concept art, it redraws chosen pieces as real pixel art, placing the
+pixels itself, side by side with the concept crop. The user sets the size and palette; grids or swatches
+drawn in the concept art are ignored. Test before building: Claude (Fable 5.2) drew two 16 px pieces from
+Ronan's space-mining style sheet by hand as palette-index rows, 6 colours each: a wall tile and the
+Hull (Corner) part. Two passes each (draw, look at the side-by-side, fix). Pass 1 had rivets and bevels
+too heavy; pass 2 fixed both. Result: readable, on-grid, tiles cleanly; simpler than the concept (less
+surface wear). Not yet tried: anything larger than 16 px. Nothing built. Ronan to judge the side-by-sides.
+
+## 2026-12-07 Agent redraw built (core/redraw.py)
+
+Ronan said build it after the 16 px test. A redraw is a folder in <jobs>/_redraws/<name> (crop.png,
+canvas.png, redraw.json), so it never shows as a job. Ops are all-or-none per call. Rows use one character
+per pixel (0-9 then a-z, so at most 36 colours; '.' clears, a space leaves the pixel). Canvas at most
+256 px a side. Surfaces: MCP `redraw` + `redraw_view`, CLI `redraw`, HTTP /api/redraws, studio ops,
+Tools -> Agent redraws (people look, they do not start one: drawing ops are not a human interface).
+Real run on Ronan's sheet through the module: wall tile 16 x 16 with 6 fitted colours drew and tiled as
+in the hand test. Rough start on the S-01 Prospector at 48 x 56, 16 fitted colours: shape reads, but it is
+mushy, keeps the dark background, and the fitted palette lost the blue of the cockpit (colours are
+weighted by area). So rough is only an underdrawing; a hand-picked palette is better than a fitted one
+for big pieces. Open: finished redraws are PNGs, not jobs (no hand-off into a sprite or tile job yet);
+no undo; a full ship has not been drawn by an agent yet.

@@ -566,6 +566,44 @@ def build(base: str | Path | None = None) -> tuple[FastMCP, Queue]:
         return {"task_id": task["id"], "stage": "fill", "after": frame}
 
     @mcp.tool()
+    def redraw(action: str, name: str | None = None, image: str | None = None, width: int | None = None,
+               height: int | None = None, box: list[int] | None = None, colours: int = 16,
+               palette: list[str] | str | None = None, rough: bool = False, ops: list[dict] | None = None,
+               out: str | None = None) -> dict | list:
+        """Redraw a piece of concept art as real pixel art, placing the pixels yourself. Nothing is generated.
+        action: start (image = file path, name, width, height = the canvas size the user wants; box =
+        [left, top, right, bottom] picks one piece of the picture; palette = hex list or preset name, else
+        `colours` are fitted to the piece; rough=true starts from the piece shrunk onto the palette, else the
+        canvas starts clear), draw (ops, all or none), read, finish (writes result.png, and `out` if given),
+        list. Ops: {op:rows, y, x, rows:[...]} one character per pixel: the palette index 0-9 then a-z, '.'
+        clears, a space leaves the pixel; {op:set,x,y,c}; {op:line,x1,y1,x2,y2,c}; {op:rect,x,y,w,h,c,fill};
+        {op:fill,x,y,c}; {op:replace,from,to}; {op:mirror,axis:x|y}; {op:clear}. Every reply holds the canvas
+        as rows and the palette key. After each draw call redraw_view and compare with the concept; take the
+        size and palette from the user, never from grids or swatches drawn inside the concept art."""
+        from .core import redraw as tool
+        if action == "list":
+            return tool.list_all(base)
+        if action == "start":
+            return tool.start(image, name, width, height, box=box, colours=colours, palette=palette, rough=rough, base=base)
+        if action == "draw":
+            return tool.draw(name, ops, base)
+        if action == "read":
+            return tool.read(name, base)
+        if action == "finish":
+            return tool.finish(name, out, base)
+        raise ValueError("action: start, draw, read, finish or list")
+
+    @mcp.tool()
+    def redraw_view(name: str, tile: bool = False) -> Image:
+        """The side-by-side picture of a redraw: the concept crop, your canvas enlarged (clear pixels show
+        as a checker), then the canvas at true size. tile=true repeats it 3 x 3 to check that edges meet."""
+        from io import BytesIO
+        from .core import redraw as tool
+        buffer = BytesIO()
+        tool.view(name, tile, base).save(buffer, "PNG")
+        return Image(data=buffer.getvalue(), format="png")
+
+    @mcp.tool()
     def cleanup_image(tool: str, image: str, out: str, colours: int = 16, palette: str | None = None,
                       height: int | None = None, scale: int = 2) -> dict:
         """One clean-up tool on any picture on disk; no job, nothing generated. tool: remove_background (flat

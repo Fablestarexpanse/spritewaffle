@@ -248,6 +248,24 @@ def cmd_docs(a):
         print("\n".join(wiki.pages()))
 
 
+def cmd_redraw(a):
+    import json
+    from .core import redraw
+    if a.sub == "list":
+        for m in redraw.list_all():
+            print(f"{m['name']:<24} {m['width']}x{m['height']}  {len(m['palette'])} colours  {m['status']}")
+    elif a.sub == "start":
+        palette = a.palette.split(",") if a.palette and a.palette.startswith("#") else a.palette
+        _print(redraw.start(a.image, a.name, a.width, a.height, box=a.box, colours=a.colours, palette=palette, rough=a.rough))
+    elif a.sub == "draw":
+        _print(redraw.draw(a.name, json.loads(Path(a.ops).read_text(encoding="utf-8"))))
+    elif a.sub == "view":
+        redraw.view(a.name, a.tile).save(a.dest)
+        print(a.dest)
+    elif a.sub == "finish":
+        _print(redraw.finish(a.name, a.out))
+
+
 def cmd_cleanup(a):
     from .core import cleanup_tools
     options = {"colours": a.colours, "palette": a.palette, "height": a.height, "scale": a.scale}
@@ -1052,6 +1070,24 @@ def build() -> argparse.ArgumentParser:
     dc.set_defaults(fn=cmd_docs)
     dc.add_argument("page", nargs="?", help="page name, e.g. Guide")
     dc.add_argument("--search", nargs="+", help="words to find in every page")
+    rd = sub.add_parser("redraw", help="redraw a piece of concept art as pixel art by placing pixels (made for agents)")
+    rd.set_defaults(fn=cmd_redraw)
+    rds = rd.add_subparsers(dest="sub", required=True)
+    rds.add_parser("list", help="every redraw")
+    r = rds.add_parser("start", help="open a redraw of a picture, or of one box inside it")
+    r.add_argument("image"); r.add_argument("name")
+    r.add_argument("--width", type=int, required=True); r.add_argument("--height", type=int, required=True)
+    r.add_argument("--box", type=int, nargs=4, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"))
+    r.add_argument("--colours", type=int, default=16, help="colours fitted to the piece when no palette is given")
+    r.add_argument("--palette", help="a preset name, or hex colours separated by commas")
+    r.add_argument("--rough", action="store_true", help="start from the piece shrunk onto the palette")
+    r = rds.add_parser("draw", help="apply drawing ops from a JSON file")
+    r.add_argument("name"); r.add_argument("ops", help="JSON file holding a list of ops")
+    r = rds.add_parser("view", help="write the side-by-side picture")
+    r.add_argument("name"); r.add_argument("dest"); r.add_argument("--tile", action="store_true")
+    r = rds.add_parser("finish", help="mark it done and write the PNG")
+    r.add_argument("name"); r.add_argument("--out")
+
     cu = sub.add_parser("cleanup", help="one clean-up tool on any picture, no job: remove_background, pixelize, reduce_colours, resize")
     cu.set_defaults(fn=cmd_cleanup)
     cu.add_argument("tool", choices=("remove_background", "pixelize", "reduce_colours", "resize"))

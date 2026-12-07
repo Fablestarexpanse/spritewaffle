@@ -69,9 +69,9 @@ def _anchor_upload(job: Job, encoded: str) -> Path:
 
 @lru_cache(maxsize=64)
 def _size_png(height: int, cell: int) -> bytes:
-    from ..core import mannequin
+    from ..core import size_preview
     buf = io.BytesIO()
-    mannequin.still(height, cell).save(buf, "PNG")
+    size_preview.render(height, cell).save(buf, "PNG")
     return buf.getvalue()
 
 
@@ -296,6 +296,73 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
             out.save(buffer, "PNG")
             return {**info, "png": b64encode(buffer.getvalue()).decode()}
         except (ValueError, TypeError) as error:
+            bad(error)
+
+    # --- agent redraws: concept art redrawn as pixel art, pixel by pixel ----------------------
+    def _png(image) -> Response:
+        buffer = BytesIO()
+        image.save(buffer, "PNG")
+        return Response(buffer.getvalue(), media_type="image/png", headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/redraws")
+    def redraws():
+        from ..core import redraw
+        return redraw.list_all(base)
+
+    @app.post("/api/redraws")
+    def redraw_start(body: dict = Body(...)):
+        """Open a redraw: image (a file path), name, width, height; optional box, colours, palette, rough."""
+        from ..core import redraw
+        try:
+            extra = set(body) - {"image", "name", "width", "height", "box", "colours", "palette", "rough"}
+            if extra or not isinstance(body.get("image"), str):
+                raise ValueError("send image (a file path), name, width, height, and optionally box, colours, palette, rough")
+            options = {k: body[k] for k in ("box", "colours", "palette", "rough") if k in body}
+            return redraw.start(body["image"], body.get("name"), body.get("width"), body.get("height"), base=base, **options)
+        except (ValueError, TypeError) as error:
+            bad(error)
+
+    @app.get("/api/redraws/{name}")
+    def redraw_read(name: str):
+        from ..core import redraw
+        try:
+            return redraw.read(name, base)
+        except ValueError as error:
+            bad(error)
+
+    @app.post("/api/redraws/{name}/draw")
+    def redraw_draw(name: str, body: dict = Body(...)):
+        from ..core import redraw
+        try:
+            return redraw.draw(name, body.get("ops"), base)
+        except (ValueError, TypeError) as error:
+            bad(error)
+
+    @app.post("/api/redraws/{name}/finish")
+    def redraw_finish(name: str, body: dict = Body(default={})):
+        from ..core import redraw
+        try:
+            return redraw.finish(name, body.get("out"), base)
+        except (ValueError, TypeError) as error:
+            bad(error)
+
+    @app.get("/api/redraws/{name}/view.png")
+    def redraw_view(name: str, tile: bool = False):
+        """The side-by-side picture: concept crop, canvas enlarged, canvas at true size."""
+        from ..core import redraw
+        try:
+            return _png(redraw.view(name, tile, base))
+        except ValueError as error:
+            bad(error)
+
+    @app.get("/api/redraws/{name}/canvas.png")
+    def redraw_canvas(name: str):
+        from PIL import Image
+        from ..core import redraw
+        try:
+            folder, _, canvas = redraw._load(name, base)
+            return _png(Image.fromarray(canvas, "RGBA"))
+        except ValueError as error:
             bad(error)
 
     # --- help: the wiki pages --------------------------------------------------------------
@@ -979,7 +1046,7 @@ def create_app(base: str | Path | None = None, worker: bool = True, limits: dict
 
     @app.get("/api/sizes/{height}/{cell}.png")
     def size_preview(height: int, cell: int):
-        """The grey mannequin at a sprite height in a cell (1 px per sprite pixel), for the size pickers."""
+        """The mascot pixelized at a sprite height in its cell (1 px per sprite pixel), for the size pickers."""
         try:
             return Response(_size_png(height, cell), media_type="image/png",
                             headers={"Cache-Control": "max-age=86400"})

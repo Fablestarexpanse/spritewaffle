@@ -8,6 +8,11 @@ from urllib.parse import quote
 JOB = "/api/jobs/{char}/{jid}"
 OPERATIONS = {
     "clean-up-image": ("POST", "/api/tools/cleanup"),
+    "redraws": ("GET", "/api/redraws"),
+    "start-redraw": ("POST", "/api/redraws"),
+    "read-redraw": ("GET", "/api/redraws/{name}"),
+    "draw-redraw": ("POST", "/api/redraws/{name}/draw"),
+    "finish-redraw": ("POST", "/api/redraws/{name}/finish"),
     "help": ("GET", "/api/help"),
     "help-page": ("GET", "/api/help/{page}"),
     "jobs": ("GET", "/api/jobs"),
