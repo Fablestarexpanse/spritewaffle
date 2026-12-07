@@ -8,3 +8,4 @@ samples/
 
 # your own game profiles (Sizes… dialog) stay local
 profiles/*.json
+rust/target/

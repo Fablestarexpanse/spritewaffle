@@ -1,0 +1,8 @@
+[package]
+name = "sw-pixel"
+description = "SpriteWaffle pixel core: colour spaces and palette assignment (port of spritewaffle/pixel)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
