@@ -259,7 +259,11 @@ Each phase ends with a real run shown to you and a commit, as before.
 
 ## 8. Questions for Ronan
 
-1. **Rust:** A then B as recommended, or the full rewrite C?
+1. **Rust:** A then B as recommended, or the full rewrite C? **Answered 2026-12-07: C, the full rewrite.**
+   He also asked for a mockup before any Rust code (`samples/mockups/studio_v2.html`, not in the repo) and
+   for ComfyUI to run inside the app, as in the PromptWaffle rework: a place in the rail that shows
+   ComfyUI's own page, opened on the workflow a step runs, with save-for-this-step and a way back to the
+   stock workflow. The launcher rule is unchanged: attach to a running ComfyUI, never stop one we did not start.
 2. **First phase:** the frame (V1), the editor (V3) or the launcher (V4)? They can go in any order; V1
    first makes the other two easier to place.
 3. **Left rail:** agreed? It replaces the header menus, and the job list stays as the pinned second column.
