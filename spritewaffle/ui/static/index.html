@@ -211,6 +211,38 @@
   .tt canvas { border-radius: 8px; max-width: 100%; }
   .tt .ctl { display: grid; gap: 8px; min-width: min(240px, 100%); }
   .animrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; max-width: 900px; }
+  /* One spacing scale for the job page, the library and the export summary (A9). */
+  :root { --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; }
+  /* Context line: where you are, then the job's size, palette and style; each opens its setting. */
+  .ctx { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-bottom: var(--s3); font-size: .86rem; color: var(--muted); }
+  .ctx a { color: var(--link); } .ctx b { color: var(--text); font-weight: 600; }
+  .ctx button { display: inline-flex; align-items: center; gap: var(--s2); padding: 2px var(--s2); font-size: .86rem; }
+  .ctx .sw { display: inline-flex; border-radius: 3px; overflow: hidden; } .ctx .sw i { width: 8px; height: 14px; }
+  /* Action bar: the step's state on the left, its one next step on the right, on every tab. */
+  .actionbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: 2.6rem; margin: var(--s3) 0 var(--s4); padding: var(--s2) var(--s3);
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  .actionbar #barState { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .actionbar #barActions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-left: auto; }
+  /* Export: what was made, first. */
+  .export-sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s5); margin: var(--s3) 0 var(--s4); }
+  .export-sum dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--s2) var(--s4); margin: 0; flex: 1 1 18rem; }
+  .export-sum dt { color: var(--muted); font-size: .79rem; } .export-sum dd { margin: 0; font-size: 1.14rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .export-sum figure { margin: 0; min-width: 0; } .export-sum figcaption { color: var(--muted); font-size: .79rem; }
+  .export-sum .atlas { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .export-sum .atlas img { max-width: 260px; max-height: 96px; object-fit: contain; }
+  .filegroup > summary { cursor: pointer; padding: var(--s1) 0; }
+  /* Library: the project's assets as a grid, with type tabs and state chips that show counts. */
+  .library { max-width: 76rem; }
+  .library .lib-head { margin: 0 0 var(--s4); } .library .lib-head h2 { margin: 0; font-size: 1.36rem; }
+  .library .tabsrow, .library .chipsrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
+  .library .tabsrow button, .library .chipsrow button { padding: 3px 10px; font-size: .86rem; }
+  .library .tabsrow button[aria-pressed="true"], .library .chipsrow button[aria-pressed="true"] { border-color: var(--link); color: var(--text); box-shadow: 0 0 0 1px var(--link); }
+  .library .tabsrow .n, .library .chipsrow .n { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: .35em; }
+  .library #libSearch { flex: 1 1 12rem; max-width: 20rem; }
+  .library .recent { max-width: none; margin: 0 0 var(--s4); grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s3); }
+  .library .recent a[aria-pressed="true"] { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
+  .library .selbar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3);
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
   /* Animations studio: the selected clip on a stage, every clip in an action-by-facing grid, and an
      inspector for the selected one. A narrow pane stacks the three. */
   .studio { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr) minmax(220px, 280px); gap: var(--space); align-items: start; margin-top: var(--space); }
@@ -1871,17 +1903,26 @@ function renderJob() {
     <div class="jobhead">
       ${thumb ? `<img src="${esc(thumb)}" alt="">` : ""}
       <div><h2>${esc(j.character)} <span class="chip">${esc(j.variant ? (j.variant.item_job ? "wearing " + j.variant.item_job.split("/")[0].replace(/_/g, " ") : "variant") : typeLabel(j.asset_type))}</span></h2>
-        <div class="muted">${esc(j.job_id)}${j.variant ? ` · from <a href="#${esc(j.character)}/${esc(j.variant.base)}">${esc(j.variant.base)}</a>` : ""}</div></div>
+</div>
       <span class="spacer"></span>
       ${canVary ? `<button id="jVariant" title="This character with one change: fit one of your items, add clothing, swap a weapon. Keeps every pose of this job">Make a variant…</button>` : ""}
       ${j.asset_type === "item" ? `<button ${itemReady ? 'class="primary"' : "disabled"} id="jFit" title="${itemReady ? "Put this item on a character or base body" : "Approve the front and back first (Facings)"}">Fit on…</button>` : ""}
     </div>
+    <nav class="ctx" aria-label="Where you are">
+      <a href="#" title="Back to the library">${esc(named() || (proj === "*" ? "All projects" : "No project"))}</a><span aria-hidden="true">›</span>
+      <span>${esc(j.character)} / ${esc(j.job_id)}${j.variant ? ` (from <a href="#${esc(j.character)}/${esc(j.variant.base)}">${esc(j.variant.base)}</a>)` : ""}</span><span aria-hidden="true">›</span>
+      <b>${esc(TITLES[tab] || tab)}</b><span class="spacer"></span>
+      ${["tileset", "texture"].includes(j.asset_type) ? "" : `<button type="button" data-ctx="jProfile" title="Size (game profile): opens Job settings">${esc(profileLabel(j.inputs.profile || "default"))}</button>
+      ${hasPalette(j) && j.palette ? `<button type="button" data-ctx="jobPalette" title="The job's palette: opens Job settings"><span class="sw" aria-hidden="true">${j.palette.colours.slice(0, 16).map(c => `<i style="background:${c}"></i>`).join("")}</span>${j.palette.colours.length} colours${j.palette.stale.length ? ", some clips differ" : ""}</button>` : ""}
+      <button type="button" data-ctx="jStyle" title="Art style: opens Job settings">${esc(status.styles.find(x => x.name === j.style)?.label || j.style)}</button>`}
+    </nav>
     <nav class="tabs" aria-label="Job stages">${steps.map((s, i) => `<button class="tab ${s === tab ? "on" : ""}" data-tab="${s}" ${s === tab ? 'aria-current="step"' : ""}>
       <span aria-hidden="true" class="n ${stepDone(s, j.stages) ? "ok" : ""}">${stepDone(s, j.stages) ? "✓" : i + 1}</span>${TITLES[s]}</button>`).join("")}
       <button class="ghost" id="jHelp" type="button" aria-haspopup="dialog" title="How this step works (opens the guide)" style="margin-left:auto">? Help</button></nav>
+    <div class="actionbar"><span id="barState">${barState(j, st)}</span><span id="barActions"></span></div>
     ${guideStrip(j)}
     <details id="jobSettings" class="jobsettings" data-job="${esc(jobPath())}" ${settingsOpen ? "open" : ""}>
-      <summary>Job settings${["tileset", "texture"].includes(j.asset_type) ? "" : ` <span class="muted" id="jSummary">· ${esc(profileLabel(j.inputs.profile || "default"))} · ${esc(status.styles.find(s => s.name === j.style)?.label || j.style)}${hasPalette(j) && j.palette ? ` · ${j.palette.colours.length} colours${j.palette.stale.length ? ", some clips differ" : ""}` : ""}</span>`}</summary>
+      <summary>Job settings${["tileset", "texture"].includes(j.asset_type) ? "" : ` <span class="muted" id="jSummary">· size, style, prompts, camera, palette, project, tags</span>`}</summary>
       ${["tileset", "texture"].includes(j.asset_type) ? "" : `<div class="jobsettings-fields" style="margin-top:.65rem">
       <label class="field">Size (game profile) <select id="jProfile">
         ${status.profiles.map(p => `<option value="${p === "default" ? "" : esc(p)}" ${p === (j.inputs.profile || "default") ? "selected" : ""}>${esc(profileLabel(p))}</option>`).join("")}</select></label>
@@ -1904,6 +1945,12 @@ function renderJob() {
     <div id="jobProgress" role="status"></div>
     <div id="pane"></div>`;
   ({effect: paneEffect, anchor: paneAnchor, facings: paneFacings, animations: paneAnimations, export: paneExport, stack: paneStack, tileset: paneTileset, texture: paneTexture})[tab](j, st);
+  fillBar(j);
+  $$("[data-ctx]").forEach(b => b.onclick = () => {
+    const target = document.getElementById(b.dataset.ctx) || $("#jobSettings > summary");
+    $("#jobSettings").open = true;
+    target.scrollIntoView({block: "center"}); target.focus();
+  });
   bindGuide(j);
   bindPalette();
   fillJobProject();
@@ -2027,6 +2074,32 @@ function showFitOn(item) {
 }
 
 const anchorReferenceDrafts = new Map();
+
+// The action bar (A6): the step's state in words, and its next-step buttons. The panes still make their
+// own Approve / Continue buttons (same ids, same handlers); fillBar() moves them here after the pane is drawn.
+function barState(j, st) {
+  const steps = STEPS[j.asset_type] || STEPS.character, flagged = (j.actions || []).filter(a => { const qa = clipSet(a).qa; return qa && qa.classification !== "pass"; }).length;
+  const exported = j.stages["export:character"] || j.stages["export:item"];
+  const words = {
+    anchor: () => st("anchor") === "approved" ? "Every other view is built from this image." : j.anchor ? "Look it over, then approve it." : "No anchor yet.",
+    facings: () => `${(j.facings || []).filter(f => f.image).length} view${(j.facings || []).filter(f => f.image).length === 1 ? "" : "s"}${st("facings") === "approved" ? "" : ": approve them when they all look right."}`,
+    animations: () => j.actions?.length ? `${j.actions.length} clip${j.actions.length === 1 ? "" : "s"}${flagged ? ` · ${flagged} to check` : ""}` : "No clips yet.",
+    export: () => exported ? `Last export ${esc(String(exported.time || "").replace("T", " "))}` : "Not exported yet.",
+  }[tab];
+  const state = tab === "export" ? (exported ? "done" : "") : tab === "animations" ? "" : st(tab === "stack" ? "ortho" : tab);
+  return `${badge(state)}<span class="muted">${words ? words() : ""}</span>`;
+}
+function fillBar(j) {
+  const box = $("#barActions"), steps = STEPS[j.asset_type] || STEPS.character;
+  if (tab === "animations" && j.actions?.length && steps.includes("export"))
+    box.innerHTML = '<button class="primary" id="animNext" type="button">Continue to Export</button>';
+  [`[data-unapprove="${tab}"]`, "#apAnchor", "#nextStep", "#apFacings", "#facingsNext", "#v3Approve", "#apViews", "#eGo", "#iGo"].forEach(q => $$(q, $("#pane")).forEach(el => {
+    const from = el.parentElement;
+    box.append(el);
+    if (from.matches(".row") && !from.children.length && !from.textContent.trim()) from.remove();
+  }));
+  if ($("#animNext")) $("#animNext").onclick = () => goToStage("export");
+}
 
 function paneAnchor(j, st) {
   const fold = st("anchor") === "approved";            // approved: the picture leads, replacing it is one click away
@@ -2850,18 +2923,29 @@ function exportPictures(files) {
       onload="const k = Math.max(1, Math.min(8, Math.floor(160 / Math.max(this.naturalWidth, this.naturalHeight)))); if (k > 1) this.style.width = this.naturalWidth * k + 'px'"><figcaption>${esc(f.name)}</figcaption></figure>`).join("")}</div>` : "";
 }
 function exportPreview(j) {
-  const page = (j.exports || []).find(f => /_atlas_0\.png$/.test(f.name));
+  // What was made, first: the numbers, one clip playing, and every atlas page as a small picture that enlarges.
+  const ch = j.stages["export:character"] || {}, files = j.exports || [];
+  const pages = files.filter(f => /_atlas_\d+\.png$/.test(f.name));
   const clip = j.actions.find(a => a.sets?.["12f"]?.frames?.length);
-  if (!page && !clip) return "";
-  return `<div class="row" style="align-items:flex-end;gap:18px;margin-top:10px">
-    ${page ? `<figure style="min-width:0;max-width:100%"><div style="overflow:auto;max-height:280px"><img class="pix" id="atlasPreview" src="${esc(page.url.replace("&download=1", ""))}" alt="First atlas page"
-      onload="const k = Math.max(1, Math.min(4, Math.floor(260 / this.naturalHeight))); this.style.width = this.naturalWidth * k + 'px'; this.style.maxWidth = 'none'; document.getElementById('atlasScale').textContent = k > 1 ? ' · shown at ' + k + '×' : ''"></div><figcaption>${esc(page.name)}<span class="muted" id="atlasScale"></span></figcaption></figure>` : ""}
-    ${clip ? `<figure><img class="pix play" data-frames="${esc(JSON.stringify(clip.sets["12f"].frames))}" src="${esc(clip.sets["12f"].frames[0])}" alt="${esc(clip.action + " " + clip.facing)}, playing" style="height:160px"><figcaption>${esc(clip.action)} ${esc(clip.facing)}, 12 frames</figcaption></figure>` : ""}</div>`;
+  const bundle = files.filter(f => !f.group.includes("/")), size = bundle.reduce((n, f) => n + f.size, 0);
+  const stat = (label, value) => `<div><dt>${label}</dt><dd>${esc(String(value))}</dd></div>`;
+  return `<div class="export-sum">
+    <dl>${stat("Animations", (ch.animations || []).length)}${stat("Colours", `${ch.colours ?? "–"}${ch.mode ? ` (${ch.mode})` : ""}`)}${ch.pages ? stat("Atlas pages", ch.pages) : ""}${stat("Files", bundle.length)}${stat("Size", kb(size))}</dl>
+    ${clip ? `<figure><img class="pix play" data-frames="${esc(JSON.stringify(clip.sets["12f"].frames))}" src="${esc(clip.sets["12f"].frames[0])}" alt="${esc(clip.action + " " + clip.facing)}, playing" style="height:112px"><figcaption>${esc(clip.action)} ${esc(clip.facing)}, 12 frames</figcaption></figure>` : ""}
+    ${pages.length ? `<figure><div class="atlas">${pages.map((f, i) => `<a href="${esc(f.url.replace("&download=1", ""))}" data-view="${esc(f.name)}" title="Enlarge ${esc(f.name)}"><img class="pix" ${i ? "" : 'id="atlasPreview"'} src="${esc(f.url.replace("&download=1", ""))}" alt="${esc(f.name)}" loading="lazy"></a>`).join("")}</div>
+      <figcaption>${pages.length === 1 ? esc(pages[0].name) : `${pages.length} atlas pages`} · click to enlarge</figcaption></figure>` : ""}
+  </div>
+  <p class="muted" style="margin:0">${ch.mirror === "flip" ? "Mirrors are flipped by the engine." : ""}
+    ${(ch.skipped || []).length ? `<br><span class="warn">skipped: ${esc(ch.skipped.join("; "))}</span>` : ""}</p>`;
 }
 function paneExport(j) {
   const groups = {};
   j.exports.forEach(e => (groups[e.group] ??= []).push(e));
   const ch = j.stages["export:character"], it = j.stages["export:item"];
+  // the export itself first; the per-clip working files (one folder a clip) stay folded: 80 folders were 16,000 px of page
+  const clipGroups = Object.entries(groups).filter(([g]) => g.includes("/"));
+  const fileGroups = entries => entries.map(([g, files]) => `<h3>${esc(g)}</h3>
+      <table>${files.map(f => `<tr><td><a href="${esc(f.url)}">${esc(f.name)}</a></td><td class="muted" style="width:90px">${kb(f.size)}</td></tr>`).join("")}</table>`).join("");
   const hasShowcaseMedia = j.facings.some(facing => facing.full) ||
     j.actions.some(action => action.sets["12f"]?.has_frames);
   if (j.asset_type === "item") {
@@ -2882,6 +2966,7 @@ function paneExport(j) {
   }
   $("#pane").innerHTML = `${j.asset_type !== "prop" || swayClips(j).length ? `<section>
     <h2>Export character <span id="exportFreshnessBadge" class="badge" ${ch ? "" : "hidden"}>Built</span></h2>
+    ${ch ? exportPreview(j) : ""}
     <p class="muted" style="margin-top:0;max-width:75ch">Every animation in one .aseprite and atlas pages for your engine. Animations that failed QA are left out unless you include them.</p>
     <details class="export-what"><summary class="muted">What's in the export?</summary>
       <p class="muted" style="max-width:75ch">One .aseprite with a tag per animation (Unity's Aseprite Importer turns each tag into a clip), plus atlas pages:
@@ -2906,8 +2991,6 @@ function paneExport(j) {
     </div>
     <p id="eReadiness" class="muted" role="status" hidden></p>
     <p id="exportStatus" class="muted" role="status" hidden></p>
-    ${ch ? `<p class="muted">Last export: ${(ch.animations || []).length} animations, ${ch.colours} colours (${esc(ch.mode)})${ch.pages ? `, ${ch.pages} atlas page${ch.pages === 1 ? "" : "s"}${ch.mirror === "flip" ? ", mirrors flipped by the engine" : ""}` : ""}
-      ${(ch.skipped || []).length ? `<br><span class="warn">skipped: ${esc(ch.skipped.join("; "))}</span>` : ""}</p>${exportPreview(j)}` : ""}
     </section>` : ""}
     <section><h2>Showcase GIF ${badge(j.stages["export:showcase"]?.status)}</h2>
       <p class="muted" style="margin-top:0">For showing people: a turnaround through every facing, then each saved action with all its facings playing at once.</p>
@@ -2918,8 +3001,9 @@ function paneExport(j) {
       ${j.showcase ? `<img src="${esc(j.showcase)}" alt="showcase" style="margin-top:12px;max-width:min(100%,512px);border-radius:8px;display:block">` : ""}
     </section>
     <section><h2>Files</h2>
-    ${Object.keys(groups).length ? Object.entries(groups).map(([g, files]) => `<h3>${esc(g)}</h3>
-      <table>${files.map(f => `<tr><td><a href="${esc(f.url)}">${esc(f.name)}</a></td><td class="muted" style="width:90px">${kb(f.size)}</td></tr>`).join("")}</table>`).join("")
+    ${Object.keys(groups).length ? `${fileGroups(Object.entries(groups).filter(([g]) => !g.includes("/")))}
+      ${clipGroups.length ? `<details class="filegroup" id="clipFiles"><summary>Per-clip files <span class="muted">· ${clipGroups.length} folders · ${clipGroups.reduce((n, [, files]) => n + files.length, 0)} files · ${kb(clipGroups.reduce((n, [, files]) => n + files.reduce((m, f) => m + f.size, 0), 0))}</span></summary>
+        ${fileGroups(clipGroups)}</details>` : ""}`
       : `<p class="muted">Nothing exported yet.</p>`}
     ${exportFolderRow(j)}</section>`;
   playFrames(12);
@@ -3199,31 +3283,75 @@ async function renderPicker() {
   };
 }
 
+// Home is the project's library: every asset as a thumbnail, type tabs and state chips with counts, a
+// search, and a select mode for doing one thing to many (today: add a tag). An empty project keeps the welcome.
+const lib = {type: "", state: "", q: "", selecting: false, picked: new Set()};
 function renderHome() {
   if (proj === null) { renderPicker(); return; }
-  const kinds = assetTypes();
-  const waiting = jobsCache.filter(inProj).map(j => [j, jobInfo(j)]).filter(([, i]) => i.review.length || i.failed).slice(0, 6);
-  const recent = jobsCache.filter(inProj).sort((a, b) => b.updated - a.updated).slice(0, 12).map(j => [j, jobInfo(j)]);
-  const signature = JSON.stringify([kinds, status.comfy, proj, waiting.map(([j, i]) => [j.character, j.job_id, i.review, i.failed]),
-    recent.map(([j, i]) => [j.character, j.job_id, j.thumb, i.done, i.review.length, i.failed])]);
+  const all = jobsCache.filter(inProj).map(j => [j, jobInfo(j)]);
+  const groupOf = j => (TYPES[j.asset_type] || {}).group || "Other";
+  const stateOf = i => i.review.length ? "review" : i.failed ? "failed" : i.done === i.total ? "done" : "progress";
+  const STATES = {review: "Needs review", failed: "Failed QA", progress: "In progress", done: "Done"};
+  const q = lib.q.trim().toLowerCase();
+  const match = ([j]) => !q || [j.character, j.job_id, typeLabel(j.asset_type), ...(j.tags || [])].some(t => String(t).toLowerCase().includes(q));
+  const typed = all.filter(([j]) => !lib.type || groupOf(j) === lib.type).filter(match);
+  const shown = typed.filter(([, i]) => !lib.state || stateOf(i) === lib.state).sort(([a], [b]) => b.updated - a.updated);
+  const key = j => `${j.character}/${j.job_id}`;
+  const signature = JSON.stringify([status.comfy, proj, lib.type, lib.state, q, lib.selecting, [...lib.picked],
+    all.map(([j, i]) => [key(j), j.thumb, i.done, i.review.length, i.failed, j.tags])]);
   if ($("#workspaceHome") && renderHome.signature === signature) return;
   renderHome.signature = signature;
+  const hadSearch = document.activeElement?.id === "libSearch", caret = hadSearch ? document.activeElement.selectionStart : 0;
   delete $("#main").dataset.job;
   delete $("#main").dataset.stage;
-  $("#main").innerHTML = `<div class="empty" id="workspaceHome"><h2><img class="welcome-logo" src="/static/brand/horizontal-logo.png" width="650" height="220" alt="SpriteWaffle"></h2>
-    ${waiting.length ? `<div class="waiting"><h3>Waiting for you</h3><ul>${waiting.map(([j, i]) => `<li><a href="#${esc(j.character)}/${esc(j.job_id)}">${esc(j.character.replace(/_/g, " "))}</a>
-      <span class="muted">${esc([i.review.length ? "review " + i.review.map(k => ({ortho: "stack views"})[k] || k).join(", ") : "", i.failed ? `${i.failed} clip${i.failed === 1 ? "" : "s"} failed QA` : ""].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul></div>` : ""}
-    <p>${named() ? `Working on <b>${esc(proj)}</b>. ` : ""}Open a job from the job browser, or start a new asset.</p>
-    <p style="margin-top:14px"><button id="homeNew" title="A character, base body, item, effect, prop, tileset or texture">New asset…</button>
+  const start = `<button id="homeNew" title="A character, base body, item, effect, prop, tileset or texture">New asset…</button>
       <button class="primary" id="quickChar" title="Name it, describe it, pick the moves: SpriteWaffle shows you each next step">Quick character…</button>
-      <span class="muted">New here? A guided path from one description to an exported, animated character.</span>
-      <button class="ghost" id="openSample" title="A finished pixel knight to look around every tab before rendering anything">Open the sample</button></p>
-    <p>Import artwork you already have, or generate a starting image with local ComfyUI.</p>
-    ${!status.comfy || status.comfy.ok ? "" : '<p class="warn">ComfyUI is offline. You can still edit and export existing assets.</p>'}
-    ${recent.length ? `<h3 id="recentHead" style="margin-top:26px">Recent work</h3><div class="recent" role="list" aria-labelledby="recentHead">${recent.map(([j, i]) => {
-      const needs = i.review.length ? "needs review" : i.failed ? `${i.failed} failed QA` : "";
-      return `<a role="listitem" href="#${esc(j.character)}/${esc(j.job_id)}">${j.thumb ? `<img src="${esc(j.thumb)}" alt="">` : `<div class="noimg"></div>`}
-        <b>${esc(j.character.replace(/_/g, " "))}</b><small>${esc(typeLabel(j.asset_type))} · ${i.done} of ${i.total} steps</small>${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</a>`; }).join("")}</div>` : ""}</div>`;
+      <button class="ghost" id="openSample" title="A finished pixel knight to look around every tab before rendering anything">Open the sample</button>`;
+  const offline = !status.comfy || status.comfy.ok ? "" : '<p class="warn">ComfyUI is offline. You can still edit and export existing assets.</p>';
+  if (!all.length) {
+    $("#main").innerHTML = `<div class="empty" id="workspaceHome"><h2><img class="welcome-logo" src="/static/brand/horizontal-logo.png" width="650" height="220" alt="SpriteWaffle"></h2>
+      <p>${named() ? `<b>${esc(proj)}</b> has no assets yet. ` : ""}Import artwork you already have, or generate a starting image with local ComfyUI.</p>
+      <p style="margin-top:14px">${start}</p>
+      <p class="muted">New here? Quick character is a guided path from one description to an exported, animated character.</p>${offline}</div>`;
+  } else {
+    const groups = ["Characters", "Base bodies", "Items", "Animals", "Effects", "Props", "Terrain", "Other"].filter(g => all.some(([j]) => groupOf(j) === g));
+    const tabBtn = (value, label, n) => `<button type="button" data-lib-type="${esc(value)}" aria-pressed="${lib.type === value}">${esc(label)}<span class="n">${n}</span></button>`;
+    $("#main").innerHTML = `<div class="library" id="workspaceHome">
+      <div class="row lib-head"><h2>${esc(named() || (proj === "*" ? "All projects" : "Library"))}</h2><span class="spacer"></span>${start}</div>${offline}
+      <div class="tabsrow" role="group" aria-label="Asset type">${tabBtn("", "All", all.filter(match).length)}${groups.map(g => tabBtn(g, g, all.filter(([j]) => groupOf(j) === g).filter(match).length)).join("")}</div>
+      <div class="chipsrow" role="group" aria-label="State">${Object.entries(STATES).map(([k, label]) => { const n = typed.filter(([, i]) => stateOf(i) === k).length;
+          return n || lib.state === k ? `<button type="button" data-lib-state="${k}" aria-pressed="${lib.state === k}">${label}<span class="n">${n}</span></button>` : ""; }).join("")}
+        <span class="spacer"></span><input id="libSearch" type="search" placeholder="Search this library" aria-label="Search this library" value="${esc(lib.q)}">
+        <button type="button" id="libSelect" aria-pressed="${lib.selecting}" title="Pick several assets to do one thing to all of them">Select</button></div>
+      ${shown.length ? `<div class="recent" role="list" aria-label="Assets">${shown.map(([j, i]) => {
+        const needs = i.review.length ? "needs review" : i.failed ? `${i.failed} failed QA` : "";
+        return `<a role="listitem" href="#${esc(key(j))}" data-lib-job="${esc(key(j))}" ${lib.selecting ? `aria-pressed="${lib.picked.has(key(j))}"` : ""}>${j.thumb ? `<img src="${esc(j.thumb)}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
+          <b>${esc(j.character.replace(/_/g, " "))}</b><small>${esc(j.base ? j.job_id.replace(/_/g, " ") : typeLabel(j.asset_type))} · ${i.done} of ${i.total} steps</small>${needs ? `<small class="needs">${esc(needs)}</small>` : ""}</a>`; }).join("")}</div>`
+        : `<p class="muted">Nothing matches. <button type="button" class="ghost" id="libClear">Show everything</button></p>`}
+      ${lib.selecting ? `<div class="selbar" role="status"><b>${lib.picked.size} selected</b><span class="muted">Click assets to pick them.</span><span class="spacer"></span>
+        <button type="button" id="libTag" ${lib.picked.size ? "" : "disabled"}>Add a tag…</button><button type="button" class="ghost" id="libDone">Done</button></div>` : ""}</div>`;
+    const again = () => { renderHome.signature = ""; renderHome(); };
+    $$("[data-lib-type]").forEach(b => b.onclick = () => { lib.type = b.dataset.libType; lib.state = ""; again(); });
+    $$("[data-lib-state]").forEach(b => b.onclick = () => { lib.state = lib.state === b.dataset.libState ? "" : b.dataset.libState; again(); });
+    $("#libSearch").oninput = e => { lib.q = e.target.value; again(); };
+    if (hadSearch) { $("#libSearch").focus(); $("#libSearch").setSelectionRange(caret, caret); }
+    $("#libSelect").onclick = () => { lib.selecting = !lib.selecting; lib.picked.clear(); again(); };
+    if ($("#libClear")) $("#libClear").onclick = () => { Object.assign(lib, {type: "", state: "", q: ""}); again(); };
+    if ($("#libDone")) $("#libDone").onclick = () => { lib.selecting = false; lib.picked.clear(); again(); };
+    if (lib.selecting) $$("[data-lib-job]").forEach(a => a.onclick = e => {
+      e.preventDefault();
+      lib.picked.has(a.dataset.libJob) ? lib.picked.delete(a.dataset.libJob) : lib.picked.add(a.dataset.libJob);
+      again();
+    });
+    if ($("#libTag")) $("#libTag").onclick = async () => {
+      const tag = (prompt(`Tag to add to ${lib.picked.size} asset${lib.picked.size === 1 ? "" : "s"}`) || "").trim();
+      if (!tag) return;
+      for (const [j] of all.filter(([j]) => lib.picked.has(key(j))))
+        await api(`/api/jobs/${encodeURIComponent(j.character)}/${encodeURIComponent(j.job_id)}/tags`, {tags: [...new Set([...(j.tags || []), tag])]});
+      toast(`Tagged ${lib.picked.size} asset${lib.picked.size === 1 ? "" : "s"}: ${tag}`);
+      lib.selecting = false; lib.picked.clear(); await loadJobs(); again();
+    };
+  }
   $("#homeNew").onclick = () => showNew();
   if ($("#quickChar")) $("#quickChar").onclick = showQuickCharacter;
   if ($("#openSample")) $("#openSample").onclick = async () => { const r = await api("/api/sample", {}); await loadJobs(); if (r.open) location.hash = r.open; };

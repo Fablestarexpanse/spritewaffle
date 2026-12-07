@@ -418,3 +418,22 @@ def test_animations_open_as_a_grid_with_a_stage_and_an_inspector(client):
     assert "_shadow.png" in stage and "api(" not in stage                             # a view only: nothing is written
     assert 'id="railPin"' in page and "sw.railPinned" in page and 'data-rail="true"' in page
     assert '<aside class="inspector"' not in page          # "aside" is the job list's element: its CSS would take the panel
+
+
+def test_layout_phase_two_context_line_action_bar_export_summary_and_library(client):
+    """docs/PLAN_STUDIO_CLEANUP.md A5-A8: moved, not removed; the panes keep their own buttons and ids."""
+    c, _ = client
+    page = c.get("/").text
+    head = page.split("function renderJob", 1)[1].split("function barState", 1)[0]
+    assert 'class="ctx"' in head and all(f'data-ctx="{k}"' in head for k in ("jProfile", "jobPalette", "jStyle"))
+    assert 'class="actionbar"' in head and "fillBar(j)" in head
+    bar = page.split("function fillBar", 1)[1].split("function paneAnchor", 1)[0]
+    assert all(q in bar for q in ("#apAnchor", "#nextStep", "#apFacings", "#facingsNext", "#eGo", "#apViews"))
+    assert '[data-unapprove="${tab}"]' in bar                # only this step's Un-approve: Facings has a second one for 3D views
+    assert "api(" not in bar and "approve(" not in bar       # the bar moves buttons; it approves nothing itself
+    export = page.split("function exportPreview", 1)[1].split("function paneExport", 1)[0]
+    assert 'class="export-sum"' in export and "data-view=" in export and 'id="atlasPreview"' in export
+    assert 'id="clipFiles"' in page                          # per-clip working files are folded (80 folders were 16,000 px)
+    home = page.split("function renderHome", 1)[1].split("// --- queue + library", 1)[0]
+    assert "data-lib-type" in home and "data-lib-state" in home and 'id="libSearch"' in home and 'id="libTag"' in home
+    assert 'id="homeNew"' in home and 'id="quickChar"' in home and 'id="openSample"' in home

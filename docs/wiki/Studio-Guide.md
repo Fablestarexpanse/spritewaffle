@@ -68,6 +68,14 @@ clip: **Edit timeline**, **Re-render clip**, **Re-process frames** and **Details
 **Cards** brings back one card per clip. Tools for the whole job (Turntable, Align feet, Shadows,
 Lighting maps) are in **Job tools**. While a job is open the job list folds to a rail of thumbnails;
 the arrow at its top opens the full list and keeps it open.
+Under the job's name, one line shows where you are (project › job › step) and, on the right, the job's
+size, palette and art style; each opens that setting. Below the tabs, a bar shows the step's state on the
+left and its next step on the right (**Approve**, **Continue to…**, **Export**), in the same place on
+every tab. **Export** starts with what was made (animations, colours, atlas pages, files, size), one
+clip playing and the atlas pages as small pictures that enlarge on a click; the per-clip working files
+are folded under **Per-clip files**. With no job open, the page is the project's **library**: every
+asset as a thumbnail, type tabs and state chips with counts, a search, and **Select** to add one tag to
+several assets at once.
 **Re-generate all** asks first (the current views are kept as earlier takes). Error messages stay
 until you close them.
 

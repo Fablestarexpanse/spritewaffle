@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Layout phase 1 of docs/PLAN_STUDIO_CLEANUP.md is built (A1-A4 on the Animations tab: stage, action-by-facing grid, inspector, stage modes, Job tools menu, job list rail) and waits for Ronan to look; see the last entry. Not done from phase 1: the Facings tab keeps its compass layout, no Lit stage mode (no normal maps exist to test with), no Edit prompt in the inspector, and the dialog count is unchanged (27; Turntable and Shadows stay as full tools). Next after his word: phase 2 (A5, A6, A7, A9, A8) or the ship (B1). Unpushed commits on main; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
+NEXT: (2026-12-07) Layout phases 1 and 2 of docs/PLAN_STUDIO_CLEANUP.md are built (A1-A8) and wait for Ronan to look; see the last two entries. Open from the layout: A9 is only a start (spacing tokens used by the new parts; the rest of index.html is not swept) and the Impeccable critique has not been run; Facings tab unchanged; no Lit stage mode; no Edit prompt in the inspector; dialog count still 27; the guide strip can show a second yellow button beside the action bar's. Next after his word: the ship (B1, B12, B11) or the critique + A9 sweep. Unpushed commits on main; push only when Ronan says. Earlier open items: a rough redraw start keeps the concept's background; nothing takes a redraw into an EXISTING job; prospector/20261207_113539 anchor waits for his approval.
 
 # SpriteWaffle decisions log
 
@@ -851,3 +851,38 @@ the box's grid row was auto (now a fixed track).
 Not done, on purpose or for lack of data: the Facings tab is unchanged (it already has a stage and a compass);
 no Lit mode (no job has normal maps to test against); no Edit prompt in the inspector; dialog functions still 27.
 Waits for Ronan before phase 2.
+
+## 2026-12-07: Layout phase 2 (context line, action bar, export summary, library home)
+
+A5 to A8 of docs/PLAN_STUDIO_CLEANUP.md, in index.html only (a view: no server, API, MCP or CLI change).
+
+- **A5 context line.** Under the job name: project (a link to the library) › job › step, then the size, the
+  palette as swatches and the art style as buttons that open Job settings at that field. The Job settings
+  summary no longer repeats them. The Job list button stays (phones need it).
+- **A6 action bar.** One bar under the tabs on every tab: state on the left, the next step on the right. The
+  panes still build their own Approve / Continue / Export buttons with the same ids and handlers; `fillBar()`
+  moves them into the bar after the pane is drawn, so shortcuts and focus keep working and the bar itself
+  approves nothing. Animations gains *Continue to Export*.
+- **A7 export.** Leads with the numbers, one clip playing and atlas pages as thumbnails that enlarge. The
+  per-clip working files (one folder a clip) are folded under *Per-clip files*.
+- **A8 library.** Home is a grid of every asset in the project with type tabs and state chips that show
+  counts, a search that keeps focus, and a Select mode whose one action is *Add a tag* to all picked.
+  An empty project keeps the welcome text.
+- **A9** is only started: five spacing tokens (--s1 to --s5) used by the new parts. Not swept through the
+  rest of the file, and the Impeccable critique is not run yet.
+
+Measured at 1280 x 800 on human/body1_vest_cloak:
+
+| | before | after |
+|---|---|---|
+| Export tab height | 17,595 px (22 screens) | 1,819 px |
+| of which Files | 15,935 px (82 groups, 406 rows) | 382 px (per-clip folded) |
+| Anchor tab height | not measured | 762 px (one screen) |
+
+Checked in the browser: bar contents on Anchor, Facings, Animations, Export; the context buttons open Job
+settings and focus the field; library filters, search, select and batch tag on a scratch copy (two jobs
+tagged); light theme at 375 px with no sideways scroll.
+
+Found by looking and fixed: the Facings bar showed two Un-approve buttons (facings and 3D views); the bar
+now takes only the current step's. Known and left: a guided job's guide strip has its own yellow button, so
+two can show at once.
