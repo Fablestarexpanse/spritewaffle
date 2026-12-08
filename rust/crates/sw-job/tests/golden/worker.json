@@ -1,0 +1,297 @@
+{
+ "names": {
+  "651d96b4cc": "a",
+  "ec974a3ae2": "b",
+  "0ef1326a8f": "c",
+  "820c04ecda": "d",
+  "bcbcacaadf": "e",
+  "a2e1cff14c": "f",
+  "6ffeefec90": "g"
+ },
+ "gone": "ef35c7caa4",
+ "before": [
+  {
+   "id": "651d96b4cc",
+   "seq": 1796759545445585700,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "first"
+   },
+   "profile": null,
+   "after": [],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "ec974a3ae2",
+   "seq": 1796759545445585701,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "second"
+   },
+   "profile": null,
+   "after": [
+    "651d96b4cc"
+   ],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "0ef1326a8f",
+   "seq": 1796759545445585702,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "bad"
+   },
+   "profile": null,
+   "after": [],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "820c04ecda",
+   "seq": 1796759545447597500,
+   "job": "JOB",
+   "stage": "anchor",
+   "resource": "gpu",
+   "args": {
+    "do": "flaky",
+    "seed": 5
+   },
+   "profile": null,
+   "after": [],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "bcbcacaadf",
+   "seq": 1796759545448609500,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "never"
+   },
+   "profile": null,
+   "after": [
+    "0ef1326a8f"
+   ],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "a2e1cff14c",
+   "seq": 1796759545449624600,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "after cleared"
+   },
+   "profile": null,
+   "after": [
+    "ef35c7caa4"
+   ],
+   "status": "queued",
+   "created": "TIME",
+   "started": null,
+   "finished": null,
+   "error": null,
+   "result": null
+  },
+  {
+   "id": "6ffeefec90",
+   "seq": 1796759545449624601,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "left running"
+   },
+   "profile": null,
+   "after": [],
+   "status": "running",
+   "created": "TIME",
+   "started": "TIME",
+   "finished": null,
+   "error": null,
+   "result": null
+  }
+ ],
+ "after": [
+  {
+   "id": "651d96b4cc",
+   "seq": 1796759545445585700,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "first"
+   },
+   "profile": null,
+   "after": [],
+   "status": "done",
+   "created": "TIME",
+   "started": "TIME",
+   "finished": "TIME",
+   "error": null,
+   "result": {
+    "made": "first",
+    "job": "j1"
+   }
+  },
+  {
+   "id": "ec974a3ae2",
+   "seq": 1796759545445585701,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "second"
+   },
+   "profile": null,
+   "after": [
+    "651d96b4cc"
+   ],
+   "status": "done",
+   "created": "TIME",
+   "started": "TIME",
+   "finished": "TIME",
+   "error": null,
+   "result": {
+    "made": "second",
+    "job": "j1"
+   }
+  },
+  {
+   "id": "0ef1326a8f",
+   "seq": 1796759545445585702,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "bad"
+   },
+   "profile": null,
+   "after": [],
+   "status": "failed",
+   "created": "TIME",
+   "started": "TIME",
+   "finished": "TIME",
+   "error": "ValueError: a wrong setting",
+   "result": null
+  },
+  {
+   "id": "820c04ecda",
+   "seq": 1796759545447597500,
+   "job": "JOB",
+   "stage": "anchor",
+   "resource": "gpu",
+   "args": {
+    "do": "flaky"
+   },
+   "profile": null,
+   "after": [],
+   "status": "failed",
+   "created": "TIME",
+   "started": "TIME",
+   "finished": "TIME",
+   "error": "RuntimeError: the GPU fell over",
+   "result": null,
+   "attempt": 2
+  },
+  {
+   "id": "bcbcacaadf",
+   "seq": 1796759545448609500,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "never"
+   },
+   "profile": null,
+   "after": [
+    "0ef1326a8f"
+   ],
+   "status": "failed",
+   "created": "TIME",
+   "started": null,
+   "finished": "TIME",
+   "error": "blocked: dependency 0ef1326a8f failed",
+   "result": null
+  },
+  {
+   "id": "a2e1cff14c",
+   "seq": 1796759545449624600,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "after cleared"
+   },
+   "profile": null,
+   "after": [
+    "ef35c7caa4"
+   ],
+   "status": "done",
+   "created": "TIME",
+   "started": "TIME",
+   "finished": "TIME",
+   "error": null,
+   "result": {
+    "made": "after cleared",
+    "job": "j1"
+   }
+  },
+  {
+   "id": "6ffeefec90",
+   "seq": 1796759545449624601,
+   "job": "JOB",
+   "stage": "export",
+   "resource": "cpu",
+   "args": {
+    "do": "left running"
+   },
+   "profile": null,
+   "after": [],
+   "status": "done",
+   "created": "TIME",
+   "started": "TIME",
+   "finished": "TIME",
+   "error": "re-queued after worker restart",
+   "result": {
+    "made": "left running",
+    "job": "j1"
+   }
+  }
+ ],
+ "timed": {
+  "export": 4
+ }
+}

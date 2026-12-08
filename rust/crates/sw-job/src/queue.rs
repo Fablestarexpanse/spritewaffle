@@ -24,7 +24,8 @@ pub fn list(jobs: &Path) -> Vec<Value> {
         .filter_map(|p| serde_json::from_str::<Value>(&std::fs::read_to_string(p).ok()?).ok())
         .filter(|t| t.is_object() && t.get("seq").is_some())
         .collect();
-    tasks.sort_by(|a, b| a["seq"].as_f64().unwrap_or(0.0).total_cmp(&b["seq"].as_f64().unwrap_or(0.0)));
+    // whole numbers: two tasks a nanosecond apart are the same number as floats
+    tasks.sort_by_key(|t| t["seq"].as_u64().unwrap_or_else(|| t["seq"].as_f64().unwrap_or(0.0) as u64));
     tasks
 }
 

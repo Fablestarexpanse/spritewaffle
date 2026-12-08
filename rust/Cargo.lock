@@ -2919,6 +2919,7 @@ version = "0.0.1"
 dependencies = [
  "chrono",
  "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
