@@ -2925,6 +2925,9 @@ dependencies = [
 [[package]]
 name = "sw-pixel"
 version = "0.0.1"
+dependencies = [
+ "png",
+]
 
 [[package]]
 name = "swift-rs"
