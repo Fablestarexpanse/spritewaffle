@@ -31,7 +31,7 @@ fn made_up(name: &str, tasks: &[Value]) -> (PathBuf, PathBuf) {
 
 /// The made-up stage of the Python generator: fails for good on "bad", fails this time on "flaky".
 fn stage() -> Stage {
-    Box::new(|job, args| match args["do"].as_str().unwrap() {
+    Box::new(|job, task| match task["args"]["do"].as_str().unwrap() {
         "bad" => Err(Failed::for_good("ValueError: a wrong setting")),
         "flaky" => Err(Failed::this_time("RuntimeError: the GPU fell over")),
         made => Ok(json!({"made": made, "job": job.root.file_name().unwrap().to_str().unwrap()})),
@@ -139,6 +139,30 @@ fn one_worker_holds_the_queue_and_a_dead_ones_lock_is_replaced() {
     std::fs::write(&lock, "garbage").unwrap();
     worker::acquire(&jobs, false).unwrap();
     assert!(worker::owns(&jobs));
+    worker::release(&jobs);
+    std::fs::remove_dir_all(jobs).unwrap();
+}
+
+#[test]
+fn a_task_that_is_not_this_workers_is_left_untouched() {
+    let golden = golden();
+    let (jobs, _) = made_up("not_mine", golden["before"].as_array().unwrap());
+    worker::acquire(&jobs, false).unwrap();
+    worker::recover(&jobs).unwrap();
+    let before = queue::list(&jobs);
+    // this worker says no to every anchor: they keep waiting, exactly as they were, for another worker
+    let no_anchors = |task: &Value| task["stage"] != "anchor";
+    let mut ended = 0;
+    while worker::run_one_of(&jobs, &stages(), &no_anchors).unwrap().is_some() {
+        ended += 1;
+    }
+    assert!(ended > 0);
+    let after = queue::list(&jobs);
+    let anchors: Vec<&Value> = before.iter().filter(|t| t["stage"] == "anchor" && t["status"] == "queued").collect();
+    assert!(!anchors.is_empty());
+    for was in anchors {
+        assert_eq!(after.iter().find(|t| t["id"] == was["id"]).unwrap(), was);
+    }
     worker::release(&jobs);
     std::fs::remove_dir_all(jobs).unwrap();
 }

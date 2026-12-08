@@ -1,13 +1,25 @@
 //! What a person decides on the Job screen: approve, take an approval back, re-roll. Every command
 //! here is one click by a person; the app never approves on its own.
 //!
-//! A re-roll is a task added to the queue on disk. The Python worker (`spritewaffle ui` or
-//! `spritewaffle worker`) runs it; this app does not generate anything itself yet.
+//! A re-roll is a task added to the queue on disk. The app runs one kind of task itself, when a
+//! person asks: a plain anchor (a description, nothing else; `sw_gen::anchor`). Everything else is
+//! left queued for the Python worker (`spritewaffle ui` or `spritewaffle worker`).
 
 use std::path::{Path, PathBuf};
 
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
 use serde_json::{json, Map, Value};
+use sw_gen::anchor;
+use sw_job::worker::{self, Failed, Stage};
 use sw_job::{guide, queue, view, write, Job};
+
+/// True while this app is running tasks (one run at a time).
+static RUNNING: AtomicBool = AtomicBool::new(false);
+/// As Python's client: a picture may take this long before the task fails.
+const RENDER_TIMEOUT: Duration = Duration::from_secs(3600);
 
 fn job_root(jobs: &Path, character: &str, job_id: &str) -> Result<PathBuf, String> {
     if !sw_job::plain(character) || !sw_job::plain(job_id) {
@@ -103,11 +115,76 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
     approve_and_run(&jobs, &job_root(&jobs, &character, &job_id)?)
 }
 
-/// The queue as it is on disk, oldest first, and the worker's lock if there is one.
+/// Whether `task` is one this app runs itself: a plain anchor.
+fn mine(task: &Value) -> bool {
+    task["stage"] == "anchor"
+        && Job::open(task["job"].as_str().unwrap_or_default()).is_ok_and(|job| task["args"].as_object().is_some_and(|args| anchor::mine(&job, args)))
+}
+
+/// The stages this app has code for. `home` holds `templates/` and `profiles/`.
+pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stage> {
+    let run: Stage = Box::new(move |job, task| {
+        let profiles = home.join("profiles");
+        let named = task["profile"].as_str().or(job.inputs().get("profile").and_then(Value::as_str)); // the task's profile wins, as in Python
+        let profile = sw_gen::profile::resolve(named, &profiles).map_err(Failed::for_good)?;
+        let client = sw_comfy::Client::new(&comfy).map_err(Failed::this_time)?;
+        let mut comfy = anchor::Comfy { client, templates: home.join("templates"), timeout: RENDER_TIMEOUT };
+        let args = task["args"].as_object().cloned().unwrap_or_default();
+        anchor::anchor(job, &profile, &profiles, &mut comfy, &args).map(|dest| json!(dest.display().to_string()))
+    });
+    HashMap::from([("anchor", run)])
+}
+
+/// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
+/// Refuses when another worker holds the queue: two workers would fight over the GPU.
+pub(crate) fn run_mine(jobs: &Path, home: PathBuf, comfy: String) -> Result<usize, String> {
+    worker::acquire(jobs, false)?;
+    let stages = stages(home, comfy);
+    let mut ended = 0;
+    let outcome = loop {
+        match worker::run_one_of(jobs, &stages, &mine) {
+            Ok(Some(_)) => ended += 1,
+            Ok(None) => break Ok(ended),
+            Err(why) => break Err(why),
+        }
+    };
+    worker::release(jobs);
+    outcome
+}
+
+/// A person's click on "Run here": start the waiting plain anchors in the background.
+#[tauri::command(async)]
+pub fn run_here() -> Result<Value, String> {
+    let jobs = crate::jobs_dir();
+    let waiting = queue::list(&jobs).iter().filter(|t| t["status"] == "queued" && mine(t)).count();
+    if waiting == 0 {
+        return Err("Nothing in the queue is a plain anchor; the other tasks wait for the SpriteWaffle worker.".into());
+    }
+    if let Some(lock) = queue::worker(&jobs) {
+        return Err(format!("A worker already holds the queue ({lock}); it will run these."));
+    }
+    let comfy = crate::comfy_url();
+    sw_comfy::Client::new(&comfy).and_then(|c| c.system_stats()).map_err(|e| format!("ComfyUI is not reachable at {comfy} ({e}). Start it, then try again; nothing was run."))?;
+    if RUNNING.swap(true, Ordering::SeqCst) {
+        return Err("This app is already running tasks.".into());
+    }
+    std::thread::spawn(move || {
+        if let Err(why) = run_mine(&jobs, crate::root(), comfy) {
+            eprintln!("queue run stopped: {why}");
+        }
+        RUNNING.store(false, Ordering::SeqCst);
+    });
+    Ok(json!({"started": waiting}))
+}
+
+/// The queue as it is on disk, oldest first, the worker's lock if there is one, whether this app
+/// is running tasks, and which waiting tasks it could run itself.
 #[tauri::command(async)]
 pub fn queue_state() -> Value {
     let jobs = crate::jobs_dir();
-    json!({"tasks": queue::list(&jobs), "worker": queue::worker(&jobs)})
+    let tasks = queue::list(&jobs);
+    let own: Vec<&Value> = tasks.iter().filter(|t| t["status"] == "queued" && mine(t)).map(|t| &t["id"]).collect();
+    json!({"mine": own, "running": RUNNING.load(Ordering::SeqCst), "worker": queue::worker(&jobs), "tasks": tasks})
 }
 
 #[cfg(test)]

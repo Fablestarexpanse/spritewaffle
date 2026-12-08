@@ -1,0 +1,16 @@
+[package]
+name = "sw-gen"
+description = "SpriteWaffle generation stages in Rust: the game profile, prompt text, camera sentence and the plain anchor stage (port of core/profile.py, prompts/builder.py, core/camera.py, core/prompt_edit.py and the text-to-image path of core/generate.py)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+png = "0.18"
+sw-job = { path = "../sw-job" }
+sw-comfy = { path = "../sw-comfy" }
+sw-pixel = { path = "../sw-pixel" }
+
+[dev-dependencies]
+png = "0.18"

@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use crate::{queue, Job};
 
@@ -35,7 +35,8 @@ impl Failed {
 }
 
 /// The code of one stage: the job and the task's arguments in, the task's result out.
-pub type Stage = Box<dyn Fn(&Job, &Map<String, Value>) -> Result<Value, Failed>>;
+/// A stage's code: it gets the job and the whole task (`args`, `profile`, ...).
+pub type Stage = Box<dyn Fn(&Job, &Value) -> Result<Value, Failed>>;
 
 fn now() -> String {
     chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string()
@@ -167,7 +168,7 @@ fn execute(jobs: &Path, stages: &HashMap<&str, Stage>, task: &Value) -> Result<V
     let started = std::time::Instant::now();
     let outcome = match Job::open(task["job"].as_str().unwrap_or_default()) {
         Err(why) => Err(Failed::for_good(why)),
-        Ok(job) => stages[task["stage"].as_str().unwrap_or_default()](&job, &args),
+        Ok(job) => stages[task["stage"].as_str().unwrap_or_default()](&job, task),
     };
     match outcome {
         Ok(result) => {
@@ -193,6 +194,12 @@ fn execute(jobs: &Path, stages: &HashMap<&str, Stage>, task: &Value) -> Result<V
 /// Tasks whose dependency failed are marked failed on the way, as Python does.
 /// Does nothing unless this process holds the queue's lock.
 pub fn run_one(jobs: &Path, stages: &HashMap<&str, Stage>) -> Result<Option<Value>, String> {
+    run_one_of(jobs, stages, &|_| true)
+}
+
+/// As `run_one`, but only tasks `mine` says yes to. The others stay queued, untouched, for a worker
+/// that can do them (Python's): a stage is ported one kind of task at a time.
+pub fn run_one_of(jobs: &Path, stages: &HashMap<&str, Stage>, mine: &dyn Fn(&Value) -> bool) -> Result<Option<Value>, String> {
     if !owns(jobs) {
         return Ok(None);
     }
@@ -202,7 +209,7 @@ pub fn run_one(jobs: &Path, stages: &HashMap<&str, Stage>) -> Result<Option<Valu
             (_, Some(why)) => {
                 update(jobs, id, json!({"status": "failed", "finished": now(), "error": why}))?;
             }
-            (true, None) if stages.contains_key(task["stage"].as_str().unwrap_or_default()) => {
+            (true, None) if stages.contains_key(task["stage"].as_str().unwrap_or_default()) && mine(&task) => {
                 let running = update(jobs, id, json!({"status": "running", "started": now()}))?;
                 return execute(jobs, stages, &running).map(Some);
             }

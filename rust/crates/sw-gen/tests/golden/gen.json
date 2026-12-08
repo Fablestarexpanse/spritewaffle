@@ -1,0 +1,1183 @@
+{
+ "profiles": {
+  "side48": {
+   "name": "side48"
+  },
+  "top104": {
+   "name": "top104",
+   "projection": "topdown_34",
+   "cell_size": 128,
+   "sprite_height_px": 104,
+   "light_dir": "top_right"
+  },
+  "iso32": {
+   "name": "iso32",
+   "projection": "iso_2to1",
+   "cell_size": 48,
+   "sprite_height_px": 32,
+   "light_dir": "front"
+  }
+ },
+ "prompts": [
+  {
+   "style": "pixel",
+   "profile": "side48",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "side48",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "side48",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "side48",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "side48",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "side48",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "side48",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "top104",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Chunky retro pixel-art style for a top-down RPG, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "top104",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Chunky retro pixel-art style for a top-down RPG, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "top104",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Chunky retro pixel-art style for a top-down RPG, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "top104",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Chunky retro pixel-art style for a top-down RPG, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "top104",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Chunky retro pixel-art style for a top-down RPG, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "top104",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Chunky retro pixel-art style for a top-down RPG, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "top104",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Chunky retro pixel-art style for a top-down RPG, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "iso32",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "iso32",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "iso32",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "iso32",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "iso32",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "iso32",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "pixel",
+   "profile": "iso32",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "side48",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "side48",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "side48",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "side48",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "side48",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "side48",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "side48",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "top104",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "top104",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "top104",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "top104",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "top104",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "top104",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "top104",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "iso32",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "iso32",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "iso32",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "iso32",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "iso32",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "iso32",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "painted",
+   "profile": "iso32",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "side48",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "side48",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "side48",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "side48",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "side48",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "side48",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "side48",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "top104",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "top104",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "top104",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "top104",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "top104",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "top104",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "top104",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "iso32",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "iso32",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "iso32",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "iso32",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "iso32",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "iso32",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "anime",
+   "profile": "iso32",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Anime cel-shaded 2D game art with clean dark line art, flat cel shading with one shadow tone and bright saturated colours. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "side48",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "side48",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "side48",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "side48",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "side48",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "side48",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "side48",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "top104",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "top104",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "top104",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "top104",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "top104",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "top104",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "top104",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "iso32",
+   "asset_type": "character",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "iso32",
+   "asset_type": "creature",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game creature sprite: A made-up thing. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "iso32",
+   "asset_type": "animal",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game animal sprite, a four-legged animal: A made-up thing. Standing on all four legs in a relaxed stance, front view, facing the viewer, all four legs and the tail visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "iso32",
+   "asset_type": "prop",
+   "description": " A made-up thing. ",
+   "prompt": "Single video game prop sprite: A made-up thing. Resting upright on its base, front view, facing the viewer, the whole object visible. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "iso32",
+   "asset_type": "effect",
+   "description": " A made-up thing. ",
+   "prompt": "Game visual effect sprite: A made-up thing. front view, facing the viewer Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "iso32",
+   "asset_type": "base_body",
+   "description": " A made-up thing. ",
+   "prompt": "Full-body video game character sprite, a plain base body for an equipment system: A made-up thing. Standing in a relaxed idle pose, front view, facing the viewer, arms slightly away from the body, feet slightly apart. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  },
+  {
+   "style": "comic",
+   "profile": "iso32",
+   "asset_type": "item",
+   "description": " A made-up thing. ",
+   "prompt": "Single game inventory item sprite, shown on its own: A made-up thing. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Comic book ink 2D game art with bold black ink outlines, hatched shadows and flat colour fills. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text."
+  }
+ ],
+ "cameras": [
+  {
+   "name": "none",
+   "profile": "side48",
+   "project": null,
+   "asset": null,
+   "sentence": "",
+   "snapshot": {
+    "source": "implied",
+    "camera_elevation_degrees": 0.0,
+    "framing": 0.45,
+    "character_scale": 48,
+    "light_yaw": 45.0,
+    "light_elevation": 50.0,
+    "background_mode": "green",
+    "canvas_border_px": 2,
+    "style_notes": ""
+   }
+  },
+  {
+   "name": "project_same",
+   "profile": "top104",
+   "project": {
+    "camera_elevation_degrees": 45.0
+   },
+   "asset": null,
+   "sentence": "",
+   "snapshot": {
+    "source": "project",
+    "camera_elevation_degrees": 45.0,
+    "framing": 0.45,
+    "character_scale": 104,
+    "light_yaw": 315.0,
+    "light_elevation": 50.0,
+    "background_mode": "green",
+    "canvas_border_px": 2,
+    "style_notes": ""
+   }
+  },
+  {
+   "name": "project_raised",
+   "profile": "side48",
+   "project": {
+    "camera_elevation_degrees": 37.5,
+    "framing": 0.455,
+    "style_notes": " soft rim light "
+   },
+   "asset": null,
+   "sentence": "The camera looks down at the character from 37.5 degrees above the horizon. The character occupies about 46 percent of the image height. soft rim light.",
+   "snapshot": {
+    "source": "project",
+    "camera_elevation_degrees": 37.5,
+    "framing": 0.455,
+    "character_scale": 48,
+    "light_yaw": 45.0,
+    "light_elevation": 50.0,
+    "background_mode": "green",
+    "canvas_border_px": 2,
+    "style_notes": " soft rim light "
+   }
+  },
+  {
+   "name": "asset_level",
+   "profile": "top104",
+   "project": {
+    "camera_elevation_degrees": 60
+   },
+   "asset": {
+    "camera_elevation_degrees": 0,
+    "framing": 0.6,
+    "character_scale": 96
+   },
+   "sentence": "The camera is at eye level with the character. The character occupies about 60 percent of the image height.",
+   "snapshot": {
+    "source": "asset",
+    "camera_elevation_degrees": 0,
+    "framing": 0.6,
+    "character_scale": 96,
+    "light_yaw": 315.0,
+    "light_elevation": 50.0,
+    "background_mode": "green",
+    "canvas_border_px": 2,
+    "style_notes": ""
+   }
+  },
+  {
+   "name": "asset_only",
+   "profile": "iso32",
+   "project": null,
+   "asset": {
+    "style_notes": "Thick outlines.",
+    "light_yaw": 90,
+    "background_mode": "black"
+   },
+   "sentence": "Thick outlines.",
+   "snapshot": {
+    "source": "asset",
+    "camera_elevation_degrees": 30.0,
+    "framing": 0.45,
+    "character_scale": 32,
+    "light_yaw": 90,
+    "light_elevation": 30.0,
+    "background_mode": "black",
+    "canvas_border_px": 2,
+    "style_notes": "Thick outlines."
+   }
+  },
+  {
+   "name": "no_profile",
+   "profile": null,
+   "project": {
+    "framing": 0.5
+   },
+   "asset": null,
+   "sentence": "The character occupies about 50 percent of the image height.",
+   "snapshot": {
+    "source": "project",
+    "camera_elevation_degrees": 0.0,
+    "framing": 0.5,
+    "character_scale": 48,
+    "light_yaw": 45.0,
+    "light_elevation": 50.0,
+    "background_mode": "green",
+    "canvas_border_px": 2,
+    "style_notes": ""
+   }
+  },
+  {
+   "name": "missing_profile",
+   "profile": "gone",
+   "project": {
+    "framing": 0.305
+   },
+   "asset": null,
+   "sentence": "The character occupies about 30 percent of the image height.",
+   "snapshot": {
+    "source": "project",
+    "camera_elevation_degrees": 0.0,
+    "framing": 0.305,
+    "character_scale": 48,
+    "light_yaw": 45.0,
+    "light_elevation": 50.0,
+    "background_mode": "green",
+    "canvas_border_px": 2,
+    "style_notes": ""
+   }
+  }
+ ],
+ "stages": [
+  {
+   "name": "first_anchor",
+   "profile": "side48",
+   "args": {
+    "describe": "a made-up guard.",
+    "asset_type": "character",
+    "seed": 7
+   },
+   "inputs": {
+    "asset_type": "character"
+   },
+   "stages": {},
+   "old_anchor": false,
+   "start": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "character",
+     "profile": "side48"
+    },
+    "stages": {},
+    "provenance": []
+   },
+   "sent": [
+    {
+     "slot": "anchor_still",
+     "values": {
+      "prompt": "Full-body video game character sprite: a made-up guard. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "seed": 7
+     }
+    }
+   ],
+   "after": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "character",
+     "profile": "side48",
+     "description": "a made-up guard."
+    },
+    "stages": {
+     "anchor": {
+      "status": "review",
+      "time": "TIME"
+     }
+    },
+    "provenance": [
+     {
+      "output": "01_anchor\\anchor.png",
+      "slot": "anchor_still",
+      "prompt_id": "p-1",
+      "values": {
+       "prompt": "Full-body video game character sprite: a made-up guard. Standing in a relaxed idle pose, front view, facing the viewer, arms at sides, feet slightly apart. Chunky retro pixel-art style with large visible square pixels, bold dark outline, flat cel shading, limited palette. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+       "seed": 7
+      },
+      "files": [
+       "01_anchor\\anchor.png"
+      ],
+      "camera": {
+       "source": "implied",
+       "camera_elevation_degrees": 0.0,
+       "framing": 0.45,
+       "character_scale": 48,
+       "light_yaw": 45.0,
+       "light_elevation": 50.0,
+       "background_mode": "green",
+       "canvas_border_px": 2,
+       "style_notes": ""
+      }
+     }
+    ]
+   },
+   "takes": [],
+   "left_in_01_anchor": [
+    "anchor.png"
+   ]
+  },
+  {
+   "name": "reroll_keeps_take",
+   "profile": "top104",
+   "args": {
+    "describe": "a made-up guard",
+    "seed": 9
+   },
+   "inputs": {
+    "asset_type": "creature",
+    "description": "old words",
+    "style": "painted",
+    "visual_description": "x",
+    "action_specs": {
+     "walk": {}
+    },
+    "project_reference_id": "r1",
+    "project_reference_ids": [
+     "a",
+     "b"
+    ],
+    "style_ref": "kept"
+   },
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "facings": {
+     "status": "approved"
+    }
+   },
+   "old_anchor": true,
+   "project": {
+    "camera_elevation_degrees": 60,
+    "style_notes": "Soft light"
+   },
+   "start": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "creature",
+     "description": "old words",
+     "style": "painted",
+     "visual_description": "x",
+     "action_specs": {
+      "walk": {}
+     },
+     "project_reference_id": "r1",
+     "project_reference_ids": [
+      "a",
+      "b"
+     ],
+     "style_ref": "kept",
+     "profile": "top104"
+    },
+    "stages": {
+     "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+     },
+     "facings": {
+      "status": "approved"
+     }
+    },
+    "provenance": [
+     {
+      "output": "01_anchor\\anchor.png",
+      "seed": 1,
+      "slot": "anchor_still"
+     }
+    ]
+   },
+   "sent": [
+    {
+     "slot": "anchor_still",
+     "values": {
+      "prompt": "Full-body video game creature sprite: a made-up guard. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text. The camera looks down at the character from 60 degrees above the horizon. Soft light.",
+      "seed": 9
+     }
+    }
+   ],
+   "after": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "creature",
+     "description": "a made-up guard",
+     "style": "painted",
+     "style_ref": "kept",
+     "profile": "top104"
+    },
+    "stages": {
+     "anchor": {
+      "status": "review",
+      "time": "TIME"
+     },
+     "facings": {
+      "status": "approved"
+     }
+    },
+    "provenance": [
+     {
+      "output": "01_anchor\\anchor.png",
+      "seed": 1,
+      "slot": "anchor_still"
+     },
+     {
+      "output": "01_anchor\\anchor.png",
+      "slot": "anchor_still",
+      "prompt_id": "p-1",
+      "values": {
+       "prompt": "Full-body video game creature sprite: a made-up guard. Standing in a neutral idle stance, front view, facing the viewer, all limbs visible. Hand-painted 2D game art with soft painterly brushwork, visible brush texture, rich shading and a clean readable silhouette. The camera is high above, tilted down about 45 degrees like a classic top-down RPG: we look down onto the top of the head and the shoulders, the body is foreshortened and the feet tuck under it. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text. The camera looks down at the character from 60 degrees above the horizon. Soft light.",
+       "seed": 9
+      },
+      "files": [
+       "01_anchor\\anchor.png"
+      ],
+      "camera": {
+       "source": "project",
+       "camera_elevation_degrees": 60,
+       "framing": 0.45,
+       "character_scale": 104,
+       "light_yaw": 315.0,
+       "light_elevation": 50.0,
+       "background_mode": "green",
+       "canvas_border_px": 2,
+       "style_notes": "Soft light"
+      }
+     }
+    ]
+   },
+   "takes": [
+    {
+     "take": "STAMP",
+     "of": "anchor.png",
+     "kept": "STAMP",
+     "seed": 1,
+     "slot": "anchor_still"
+    }
+   ],
+   "left_in_01_anchor": [
+    "anchor.png",
+    "takes"
+   ]
+  },
+  {
+   "name": "item",
+   "profile": "iso32",
+   "args": {
+    "describe": "a made-up iron helmet",
+    "seed": 3
+   },
+   "inputs": {
+    "asset_type": "item",
+    "camera": {
+     "framing": 0.5
+    }
+   },
+   "stages": {},
+   "old_anchor": false,
+   "start": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "item",
+     "camera": {
+      "framing": 0.5
+     },
+     "profile": "iso32"
+    },
+    "stages": {},
+    "provenance": []
+   },
+   "sent": [
+    {
+     "slot": "anchor_still",
+     "values": {
+      "prompt": "Single game inventory item sprite, shown on its own: a made-up iron helmet. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text. The character occupies about 50 percent of the image height.",
+      "seed": 3
+     }
+    }
+   ],
+   "after": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "item",
+     "camera": {
+      "framing": 0.5
+     },
+     "profile": "iso32",
+     "description": "a made-up iron helmet"
+    },
+    "stages": {
+     "anchor": {
+      "status": "review",
+      "time": "TIME"
+     }
+    },
+    "provenance": [
+     {
+      "output": "01_anchor\\anchor.png",
+      "slot": "anchor_still",
+      "prompt_id": "p-1",
+      "values": {
+       "prompt": "Single game inventory item sprite, shown on its own: a made-up iron helmet. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. Chunky retro pixel-art style for a tactics game seen from above, large visible square pixels, bold dark outline, flat cel shading, limited palette. The camera is above, tilted down about 30 degrees like a tactics game: we see the top of the head and shoulders and the body is slightly foreshortened. Only the camera is raised: the chest and face point straight down the screen toward us, both shoulders equally visible, not turned left or right. Center it with wide empty margins. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text. The character occupies about 50 percent of the image height.",
+       "seed": 3
+      },
+      "files": [
+       "01_anchor\\anchor.png"
+      ],
+      "camera": {
+       "source": "asset",
+       "camera_elevation_degrees": 30.0,
+       "framing": 0.5,
+       "character_scale": 32,
+       "light_yaw": 0.0,
+       "light_elevation": 30.0,
+       "background_mode": "green",
+       "canvas_border_px": 2,
+       "style_notes": ""
+      }
+     }
+    ]
+   },
+   "takes": [],
+   "left_in_01_anchor": [
+    "anchor.png"
+   ]
+  },
+  {
+   "name": "edited_prompt",
+   "profile": "side48",
+   "args": {
+    "describe": "a made-up guard",
+    "asset_type": "prop",
+    "seed": 11
+   },
+   "inputs": {
+    "asset_type": "character",
+    "prompt_overrides": {
+     "01_anchor/anchor.png": "My own prompt for this picture."
+    }
+   },
+   "stages": {},
+   "old_anchor": true,
+   "project": {
+    "style_notes": "Soft light"
+   },
+   "start": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "character",
+     "prompt_overrides": {
+      "01_anchor/anchor.png": "My own prompt for this picture."
+     },
+     "profile": "side48"
+    },
+    "stages": {},
+    "provenance": [
+     {
+      "output": "01_anchor\\anchor.png",
+      "seed": 1,
+      "slot": "anchor_still"
+     }
+    ]
+   },
+   "sent": [
+    {
+     "slot": "anchor_still",
+     "values": {
+      "prompt": "My own prompt for this picture. Soft light.",
+      "seed": 11
+     }
+    }
+   ],
+   "after": {
+    "character": "made_up",
+    "job_id": "j1",
+    "inputs": {
+     "asset_type": "prop",
+     "prompt_overrides": {
+      "01_anchor/anchor.png": "My own prompt for this picture."
+     },
+     "profile": "side48",
+     "description": "a made-up guard"
+    },
+    "stages": {
+     "anchor": {
+      "status": "review",
+      "time": "TIME"
+     }
+    },
+    "provenance": [
+     {
+      "output": "01_anchor\\anchor.png",
+      "seed": 1,
+      "slot": "anchor_still"
+     },
+     {
+      "output": "01_anchor\\anchor.png",
+      "slot": "anchor_still",
+      "prompt_id": "p-1",
+      "values": {
+       "prompt": "My own prompt for this picture. Soft light.",
+       "seed": 11
+      },
+      "files": [
+       "01_anchor\\anchor.png"
+      ],
+      "prompt_edited": true,
+      "camera": {
+       "source": "project",
+       "camera_elevation_degrees": 0.0,
+       "framing": 0.45,
+       "character_scale": 48,
+       "light_yaw": 45.0,
+       "light_elevation": 50.0,
+       "background_mode": "green",
+       "canvas_border_px": 2,
+       "style_notes": "Soft light"
+      }
+     }
+    ]
+   },
+   "takes": [
+    {
+     "take": "STAMP",
+     "of": "anchor.png",
+     "kept": "STAMP",
+     "seed": 1,
+     "slot": "anchor_still"
+    }
+   ],
+   "left_in_01_anchor": [
+    "anchor.png",
+    "takes"
+   ]
+  }
+ ],
+ "refusals": {
+  "no_description": "anchor needs --describe or --image",
+  "unknown_type": "unknown asset type 'robot'; known: ['animal', 'base_body', 'character', 'creature', 'effect', 'item', 'prop']",
+  "unknown_style": "unknown style 'oil'; known: pixel, painted, anime, comic"
+ }
+}

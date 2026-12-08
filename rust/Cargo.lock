@@ -2849,7 +2849,9 @@ version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
+ "sw-comfy",
  "sw-edit",
+ "sw-gen",
  "sw-job",
  "tauri",
  "tauri-build",
@@ -2911,6 +2913,17 @@ dependencies = [
  "png",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "sw-gen"
+version = "0.0.1"
+dependencies = [
+ "png",
+ "serde_json",
+ "sw-comfy",
+ "sw-job",
+ "sw-pixel",
 ]
 
 [[package]]

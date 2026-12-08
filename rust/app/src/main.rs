@@ -40,7 +40,7 @@ pub(crate) fn jobs_dir() -> PathBuf {
     }
 }
 
-fn comfy_url() -> String {
+pub(crate) fn comfy_url() -> String {
     std::env::var("SPRITEWAFFLE_COMFY").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| COMFY_DEFAULT.into())
 }
 
@@ -234,7 +234,7 @@ fn main() {
             machine, library, job,
             edit::edit_open, edit::edit_new, edit::edit_state, edit::edit_pixels, edit::edit_preview, edit::edit_apply,
             edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor,
-            work::approve, work::unapprove, work::reroll, work::approve_and_go, work::queue_state
+            work::approve, work::unapprove, work::reroll, work::approve_and_go, work::queue_state, work::run_here
         ])
         .run(tauri::generate_context!())
         .expect("SpriteWaffle could not open its window");
