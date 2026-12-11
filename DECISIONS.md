@@ -1132,7 +1132,7 @@ Ronan: "Worker + ComfyUI", then "Yes, continue". Commits 11fb346 (worker engine)
   Screenshots: samples/mockups/rust_step8_*.png (gitignored).
 - **Not done / limits**: no run on the real ComfyUI yet (ask first); manifest.json is not refreshed by the Rust stage;
   no progress while a picture renders (the client polls /history); a missing-node failure is retried once before it
-  fails, as in Python. 78 Rust tests pass.
+  fails, as in Python. 55 Rust tests pass (written as 78 at first; see the correction of 2026-12-11).
 
 ## 2026-12-11: Rust step 8, one real anchor on Ronan's ComfyUI (Ronan: "Real anchor run")
 
@@ -1161,7 +1161,7 @@ Ronan: "Worker + ComfyUI", then "Yes, continue". Commits 11fb346 (worker engine)
 - Changed those 7 templates, the 7 editable graphs in `comfyui/workflows/`, and re-recorded the Rust golden
   `sw-comfy/tests/golden/templates.json`. Docs (COMFYUI_SETUP.md, AGENT_INSTALL.md) now say `diffusion_models/H3/`.
 - Run: a plain anchor from the Rust app with the repo's own template, on his ComfyUI, scratch job: done in 16 s.
-  The second check of all templates against ComfyUI's lists finds nothing missing. 532 Python and 78 Rust tests pass.
+  The second check of all templates against ComfyUI's lists finds nothing missing. 532 Python and 55 Rust tests pass (written as 78 at first; see the correction of 2026-12-11).
   The video templates (fl2va, i2v, tara) were checked by name only, not run.
 - **Cost, known**: the name is one fixed string with a Windows separator. A ComfyUI that has these files at the models
   root (as this repo's docs said until today), or a Linux one (`H3/`), is now refused by ComfyUI with
@@ -1265,7 +1265,7 @@ Ronan: "Worker + ComfyUI", then "Yes, continue". Commits 11fb346 (worker engine)
   a message does); send anything before a person presses Ask. No tools are sent yet, so no model can act.
 - **Tests**: 10 in the crate against a stand-in server in the test (chunked answers cut every 7 bytes, an
   older and a newer LM Studio list, a server that does not stream, errors in six shapes) and 1 in the app.
-  13 of 13 deliberate breaks fail a test. Whole workspace: 99 tests pass.
+  13 of 13 deliberate breaks fail a test. Whole workspace: 72 tests pass.
 - **Run in the app** (scratch home, a stand-in model server on port 8198 added through the screen's own
   form, since nothing real was running): LM Studio and Ollama rows say "not running" with what to do; the
   stand-in's 3 chat models show their badges (its embedding model is not listed); Use marks one as chosen
@@ -1277,3 +1277,14 @@ Ronan: "Worker + ComfyUI", then "Yes, continue". Commits 11fb346 (worker engine)
   work, and starting his server is his to do or to allow.
 - **Known limits**: Ollama's own details (`/api/show`) are not read; the screen exists in the Rust app only
   (no CLI or MCP side yet, the plan's A7); a context size is shown in units of 1024 ("32k").
+
+## 2026-12-11: correction, the Rust test counts were too high
+
+- **What was wrong**: I counted passing Rust tests with a pattern (`^test .* ok`) that also matches every
+  `test result: ok.` line, one per test binary. Every count I reported was too high by the number of binaries.
+- **True counts** (`grep -c "^test .* \.\.\. ok$"`, and the sum of the `test result` lines agrees): 55 where 78
+  was written (the anchor stage and the template fix), 61 where commit 3e1d8e5 says 85 (the facings stage),
+  72 where commit 8796cae says 99 (agent step A1). The two commit messages are left as they are; this entry
+  is the correction.
+- **Not affected**: whether the tests passed. Each run was gated on cargo's exit code, which was 0, and on
+  zero `FAILED` lines.
