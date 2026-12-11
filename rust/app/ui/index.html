@@ -744,6 +744,9 @@ const TOOL_SAYS = {
   set_description: a => `Change the description of ${a && a.job_id || ""}`,
   draw: a => `Draw ${a && a.what || ""} of ${a && a.job_id || ""}`,
   wait: a => `Wait for the drawing of ${a && a.job_id || ""}`,
+  picture: () => "Read the picture on the Draw screen",
+  undo_edit: () => "Took back its last change to the picture",
+  edit_pixels: a => `Change pixels: ${a && a.op || ""}${a && a.op === "replace" ? ` ${a.old_colour || ""} with ${a.colour || ""}` : a && a.colour ? " " + a.colour : ""}`,
 };
 function chatAdd(html) { const log = $("#chatLog"); log.insertAdjacentHTML("beforeend", html); log.scrollTop = log.scrollHeight; return log.lastElementChild; }
 const chatMsg = (kind, text) => { const m = chatAdd(`<p class="msg ${kind}"></p>`); m.textContent = text; return m; };
@@ -754,7 +757,7 @@ function chatHead() {
   $("#chatModel").className = "chip " + (c ? "" : "warn"); $("#chatModel").textContent = c ? c.model : AG ? "no model chosen" : "looking"; $("#chatModel").title = c ? `${c.model} on ${c.provider}. Change it on the Settings screen.` : "";
   $("#chatSend").disabled = chatting || !c; $("#chatIn").disabled = !c;
   if (!CHAT.length && !chatting) $("#chatLog").innerHTML = c
-    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can make a job, change a description and draw; it asks you before it uses your GPU. It cannot approve or delete anything.</p>`
+    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can make a job, change a description, draw, and change pixels of the picture open on Draw; it asks you before it uses your GPU. It cannot approve, save or delete anything.</p>`
     : AG ? `<p class="lead">No model is chosen yet.</p><div><button data-go="settings">Choose one in Settings</button></div>` : `<p class="lead">Looking for the chosen model.</p>`;
 }
 async function chatShow(on) {
@@ -772,7 +775,7 @@ $("#chatLog").addEventListener("click", async e => {
   if (b.dataset.answer) { const card = b.closest(".askcard"); invoke("agent_answer", {answer: b.dataset.answer}); card.outerHTML = `<p class="msg quiet">${esc(card.dataset.q)} You said: ${esc(b.textContent)}.</p>`; }
   if (b.dataset.undo) { e.preventDefault(); b.disabled = true; try { b.replaceWith(document.createTextNode(" · " + await invoke("agent_undo", {change: JSON.parse(b.dataset.undo)}))); chatChanged(); } catch (why) { b.replaceWith(document.createTextNode(" · not taken back: " + why)); } }
 });
-function chatChanged() { loadLibrary(); if ($("#job").classList.contains("on") && J) reloadJob(); if ($("#queue").classList.contains("on")) showQueue(); }
+function chatChanged() { loadLibrary(); if ($("#job").classList.contains("on") && J) reloadJob(); if ($("#queue").classList.contains("on")) showQueue(); if ($("#editor").classList.contains("on")) showEditor(); }
 $("#chatStop").onclick = () => invoke("agent_stop");
 $("#chatForm").addEventListener("submit", async e => {
   e.preventDefault();

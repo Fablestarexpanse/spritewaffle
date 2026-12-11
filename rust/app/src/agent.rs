@@ -141,7 +141,7 @@ const SHOWN: usize = 1500;
 /// One message from the person, answered by the chosen model with the read tools. `messages` is the
 /// conversation so far, the new message last. `tell` gets each step as JSON and gives `false` to stop.
 /// Gives why it ended and the messages to add to the conversation.
-fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, tell: &dyn Fn(Value) -> bool) -> Result<Value, String> {
+fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec<Value>, open: Option<&str>, tell: &dyn Fn(Value) -> bool) -> Result<Value, String> {
     let settings = Settings::load(home)?;
     let (provider, model) = settings.chosen.clone().ok_or("No model is chosen yet. Choose one on the Settings screen.")?;
     let provider = settings.provider(&provider).ok_or(format!("The chosen provider, {provider}, is gone. Choose a model on the Settings screen."))?;
@@ -152,7 +152,7 @@ fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, t
         tell(json!({"kind": "note", "text": format!("{model} is not trained to call tools, so it can talk but cannot look anything up here.")}));
     }
     let asked = messages.len();
-    let mut all = vec![json!({"role": "system", "content": crate::tools::system(open, !tools.is_empty())})];
+    let mut all = vec![json!({"role": "system", "content": crate::tools::system(open, !tools.is_empty(), crate::edit::agent_open(editor).as_deref())})];
     all.extend(messages);
     let stopped = || STOP.load(Ordering::SeqCst);
     let acts = crate::tools::Acts {
@@ -163,6 +163,7 @@ fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, t
         },
         stopped: &stopped,
         pause: Duration::from_secs(1),
+        editor: Some(editor),
     };
     // how the last change can be taken back, and whether anything changed: both go to the panel
     let (undo, changed) = (RefCell::new(None), RefCell::new(false));
@@ -208,12 +209,12 @@ fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, t
 
 /// The chat panel's message. `open` is the job on the Job screen, as `character/job_id`.
 #[tauri::command(async)]
-pub fn agent_chat(messages: Vec<Value>, open: Option<String>, on: Channel<Value>) -> Result<Value, String> {
+pub fn agent_chat(editor: tauri::State<'_, crate::edit::Editor>, messages: Vec<Value>, open: Option<String>, on: Channel<Value>) -> Result<Value, String> {
     if ANSWERING.swap(true, Ordering::SeqCst) {
         return Err("A model is still answering. Stop it first.".into());
     }
     STOP.store(false, Ordering::SeqCst);
-    let done = chat_at(&crate::root(), &crate::jobs_dir(), messages, open.as_deref(), &|step| on.send(step).is_ok() && !STOP.load(Ordering::SeqCst));
+    let done = chat_at(&crate::root(), &crate::jobs_dir(), &editor, messages, open.as_deref(), &|step| on.send(step).is_ok() && !STOP.load(Ordering::SeqCst));
     ANSWERING.store(false, Ordering::SeqCst);
     done
 }
@@ -232,7 +233,10 @@ pub fn agent_new_chat() {
 
 /// The person's click on Undo beside a change the agent made.
 #[tauri::command(async)]
-pub fn agent_undo(change: Value) -> Result<String, String> {
+pub fn agent_undo(editor: tauri::State<'_, crate::edit::Editor>, change: Value) -> Result<String, String> {
+    if change["what"] == "pixels" {
+        return crate::edit::agent_undo(&editor, &change);
+    }
     crate::tools::undo(&crate::jobs_dir(), &change)
 }
 

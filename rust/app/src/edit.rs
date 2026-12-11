@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use serde_json::{json, Value};
-use sw_edit::{hex, Doc, Op};
+use sw_edit::{hex, Doc, Op, Rgba};
 use sw_job::view;
 use tauri::ipc::Response;
 use tauri::State;
@@ -167,6 +167,153 @@ pub fn edit_to_anchor(editor: State<'_, Editor>, character: String, job_id: Stri
     with(&editor, |s| to_anchor(&crate::jobs_dir(), &s.doc, &s.title, &character, &job_id))
 }
 
+// ---- the agent's side (docs/PLAN_AGENT.md, step A4) ----
+// The agent works on the picture that is open, through the same `Op`s as the window. It opens
+// nothing, saves nothing and puts nothing into a job: those stay a person's clicks.
+
+/// The name the agent's changes carry in the history list.
+const AGENT: &str = "Agent";
+const NOTHING_FOR_AGENT: &str = "no picture is open on the Draw screen. The person opens one there: Edit on a job's picture, or New";
+/// A picture up to this many pixels on each side is also given as a grid of letters.
+const GRID_SIDE: u32 = 64;
+const LETTERS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+fn for_agent<T>(editor: Option<&Editor>, work: impl FnOnce(&mut Session) -> Result<T, String>) -> Result<T, String> {
+    let mut slot = editor.ok_or(NOTHING_FOR_AGENT)?.0.lock().map_err(|_| "the editor is stuck; restart the app")?;
+    work(slot.as_mut().ok_or(NOTHING_FOR_AGENT)?)
+}
+
+/// Each colour of the picture, most used first: the colour, how many pixels, and the box they lie in
+/// as (left, right, top, bottom). Fully transparent pixels are left out.
+fn colour_table(doc: &Doc) -> Vec<(Rgba, usize, [u32; 4])> {
+    let mut found: std::collections::HashMap<Rgba, (usize, [u32; 4])> = std::collections::HashMap::new();
+    for (i, pixel) in doc.pixels().iter().enumerate().filter(|(_, p)| p[3] != 0) {
+        let (x, y) = (i as u32 % doc.width(), i as u32 / doc.width());
+        let (count, at) = found.entry(*pixel).or_insert((0, [x, x, y, y]));
+        *count += 1;
+        *at = [at[0].min(x), at[1].max(x), at[2].min(y), at[3].max(y)];
+    }
+    let mut all: Vec<(Rgba, usize, [u32; 4])> = found.into_iter().map(|(colour, (count, at))| (colour, count, at)).collect();
+    all.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    all
+}
+
+/// The open picture as text, for a model that cannot see: its size, its colours with where each lies,
+/// and for a small picture every pixel as a letter.
+pub(crate) fn agent_picture(editor: Option<&Editor>) -> Result<String, String> {
+    for_agent(editor, |s| {
+        let (doc, table) = (&s.doc, colour_table(&s.doc));
+        let grid = doc.width() <= GRID_SIDE && doc.height() <= GRID_SIDE && table.len() <= LETTERS.len();
+        let mut text = format!("The picture open on the Draw screen: {} x {} pixels. x counts from 0 at the left, y from 0 at the top.\n", doc.width(), doc.height());
+        if table.is_empty() {
+            return Ok(text + "It is empty: every pixel is see-through.");
+        }
+        text += &format!("Its {} colours, most used first:{}\n", table.len(), if grid { " letter, colour, pixels, where" } else { " colour, pixels, where" });
+        for (n, (colour, count, at)) in table.iter().enumerate().take(if grid { LETTERS.len() } else { 24 }) {
+            let letter = if grid { format!("{} ", LETTERS[n] as char) } else { String::new() };
+            text += &format!("{letter}{} {count} px, x {} to {}, y {} to {}\n", hex(colour), at[0], at[1], at[2], at[3]);
+        }
+        if !grid {
+            return Ok(text + "It is too large, or has too many colours, to give pixel by pixel. A part of it, such as a tabard, is made of many shades, and one replace changes one shade. Do not guess which colour is which part: ask the person.");
+        }
+        text += "Every pixel, one letter each, a dot where it is see-through. Each line is one y, its leftmost letter is x 0:\n";
+        let letter: std::collections::HashMap<Rgba, char> = table.iter().enumerate().map(|(n, (colour, ..))| (*colour, LETTERS[n] as char)).collect();
+        for (y, row) in doc.pixels().chunks(doc.width() as usize).enumerate() {
+            text += &format!("y {y:<2} {}\n", row.iter().map(|p| if p[3] == 0 { '.' } else { letter[p] }).collect::<String>());
+        }
+        Ok(text)
+    })
+}
+
+/// `#rrggbb` or `#rrggbbaa`; "erase" is see-through.
+fn colour_from(args: &Value, key: &str) -> Result<Rgba, String> {
+    let text = args[key].as_str().map(str::trim).ok_or(format!("give {key} as a colour like #336699"))?;
+    if ["erase", "transparent", "none"].contains(&text.to_lowercase().as_str()) {
+        return Ok([0, 0, 0, 0]);
+    }
+    let digits = text.trim_start_matches('#');
+    let byte = |i: usize| u8::from_str_radix(digits.get(i..i + 2)?, 16).ok();
+    match (digits.len(), byte(0), byte(2), byte(4)) {
+        (6, Some(r), Some(g), Some(b)) => Ok([r, g, b, 255]),
+        (8, Some(r), Some(g), Some(b)) => Ok([r, g, b, byte(6).ok_or(format!("{text} is not a colour"))?]),
+        _ => Err(format!("{text} is not a colour. Write it like #336699, or erase")),
+    }
+}
+
+fn point_from(value: &Value, key: &str) -> Result<sw_edit::Point, String> {
+    let whole = |v: &Value| v.as_i64().and_then(|n| i32::try_from(n).ok());
+    match value.as_array().map(Vec::as_slice) {
+        Some([x, y]) => whole(x).zip(whole(y)).map(|(x, y)| [x, y]),
+        _ => None,
+    }.ok_or(format!("give {key} as [x, y], two whole numbers"))
+}
+
+/// The `Op` a model asked for. Its arguments are flat and its colours are written as text.
+fn op_from(args: &Value) -> Result<Op, String> {
+    let point = |key: &str| point_from(&args[key], key);
+    let flag = |key: &str| args[key] == true;
+    Ok(match args["op"].as_str().map(str::trim) {
+        Some("replace") => Op::Replace { from: colour_from(args, "old_colour")?, to: colour_from(args, "colour")? },
+        Some("fill") => Op::Fill { at: point("at")?, colour: colour_from(args, "colour")?, everywhere: flag("everywhere") },
+        Some("rect") => Op::Rect { from: point("from")?, to: point("to")?, colour: colour_from(args, "colour")?, filled: flag("filled"), mirror: Default::default() },
+        Some("ellipse") => Op::Ellipse { from: point("from")?, to: point("to")?, colour: colour_from(args, "colour")?, filled: flag("filled"), mirror: Default::default() },
+        Some("line") => Op::Line { from: point("from")?, to: point("to")?, colour: colour_from(args, "colour")?, size: 1, mirror: Default::default() },
+        Some("pencil") => {
+            let points = args["points"].as_array().filter(|p| !p.is_empty() && p.len() <= 2000).ok_or("give points as [[x, y], ...]")?;
+            Op::Stroke { points: points.iter().map(|p| point_from(p, "each point")).collect::<Result<_, _>>()?, colour: colour_from(args, "colour")?, size: 1, pixel_perfect: false, mirror: Default::default() }
+        }
+        _ => return Err("op must be one of: replace, fill, rect, ellipse, line, pencil".into()),
+    })
+}
+
+/// One change by the agent to the open picture: one entry in the shared history, under its name.
+/// Gives what to tell the model, and how the chat's Undo takes this one change back.
+pub(crate) fn agent_edit(editor: Option<&Editor>, args: &Value) -> Result<(String, Value), String> {
+    let op = op_from(args)?;
+    for_agent(editor, |s| {
+        let changed = s.doc.apply(&op, AGENT)?;
+        if changed == 0 {
+            return Err(match &op {
+                Op::Replace { from, .. } => format!("nothing changed: no pixel has the colour {}. The picture's colours are: {}", hex(from), colour_table(&s.doc).iter().take(16).map(|(c, ..)| hex(c)).collect::<Vec<_>>().join(", ")),
+                _ => format!("nothing changed: those pixels already have that colour, or the place is outside the picture, which is {} x {}", s.doc.width(), s.doc.height()),
+            });
+        }
+        let label = op.label(changed);
+        let at = s.doc.history().iter().filter(|entry| !entry.undone).count();
+        Ok((format!("Changed {changed} pixels: {label}. The person sees it on the Draw screen and can undo it there. It is not saved: saving is the Save button on the Draw screen, the person's to press."), json!({"what": "pixels", "label": label, "at": at})))
+    })
+}
+
+/// What is open on the Draw screen, for the agent's instructions: its title and size.
+pub(crate) fn agent_open(editor: &Editor) -> Option<String> {
+    let slot = editor.0.lock().ok()?;
+    slot.as_ref().map(|s| format!("{}, {} x {} pixels", s.title, s.doc.width(), s.doc.height()))
+}
+
+/// The agent's own Undo: its last change, while that is still the last thing done to the picture.
+pub(crate) fn agent_undo_last(editor: Option<&Editor>) -> Result<String, String> {
+    for_agent(editor, |s| {
+        let last = s.doc.history().into_iter().filter(|entry| !entry.undone).last();
+        match last {
+            None => Err("nothing has been changed on this picture, so there is nothing to take back".into()),
+            Some(entry) if entry.who != AGENT => Err("the last change to the picture is the person's, not yours; Undo on the Draw screen is theirs to press".into()),
+            Some(_) => s.doc.undo().map(|label| format!("Taken back: {label}. The picture is as it was before that change; Redo on the Draw screen brings it back.")).ok_or("there is nothing to undo".into()),
+        }
+    })
+}
+
+/// The chat's Undo for one change by the agent: only while that change is still the last thing done.
+pub(crate) fn agent_undo(editor: &Editor, change: &Value) -> Result<String, String> {
+    for_agent(Some(editor), |s| {
+        let done: Vec<_> = s.doc.history().into_iter().filter(|entry| !entry.undone).collect();
+        let last = done.last().filter(|entry| entry.who == AGENT && Some(entry.label.as_str()) == change["label"].as_str() && Some(done.len() as u64) == change["at"].as_u64());
+        if last.is_none() {
+            return Err("the picture was changed after that; use Undo on the Draw screen".into());
+        }
+        s.doc.undo().map(|label| format!("Taken back: {label}.")).ok_or("there is nothing to undo".into())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -245,5 +392,98 @@ mod tests {
         assert_eq!(meta["stages"]["anchor"]["status"], "review");
         assert_eq!(meta["provenance"][0], json!({"output": "01_anchor/anchor.png", "source": "editor", "drawing": "made up frame", "zoom": 921}));
         std::fs::remove_dir_all(&jobs).unwrap();
+    }
+
+    fn opened(width: u32, height: u32) -> Editor {
+        let editor = Editor::default();
+        open(&editor, Doc::new(width, height).unwrap(), "made up".into(), None, false).unwrap();
+        editor
+    }
+
+    #[test]
+    fn the_agent_gets_the_open_picture_as_text() {
+        assert_eq!(agent_picture(None).unwrap_err(), NOTHING_FOR_AGENT);
+        assert_eq!(agent_picture(Some(&Editor::default())).unwrap_err(), NOTHING_FOR_AGENT);
+        let editor = opened(6, 4);
+        assert_eq!(agent_picture(Some(&editor)).unwrap(), "The picture open on the Draw screen: 6 x 4 pixels. x counts from 0 at the left, y from 0 at the top.\nIt is empty: every pixel is see-through.");
+        with(&editor, |s| {
+            s.doc.apply(&Op::Rect { from: [1, 0], to: [4, 3], colour: [10, 20, 30, 255], filled: true, mirror: Mirror::None }, "You")?;
+            s.doc.apply(&Op::Line { from: [5, 2], to: [5, 3], colour: [200, 160, 64, 255], size: 1, mirror: Mirror::None }, "You")
+        }).unwrap();
+        assert_eq!(agent_picture(Some(&editor)).unwrap(), "The picture open on the Draw screen: 6 x 4 pixels. x counts from 0 at the left, y from 0 at the top.\n\
+            Its 2 colours, most used first: letter, colour, pixels, where\n\
+            A #0a141e 16 px, x 1 to 4, y 0 to 3\n\
+            B #c8a040 2 px, x 5 to 5, y 2 to 3\n\
+            Every pixel, one letter each, a dot where it is see-through. Each line is one y, its leftmost letter is x 0:\n\
+            y 0  .AAAA.\ny 1  .AAAA.\ny 2  .AAAAB\ny 3  .AAAAB\n");
+
+        // too large to spell out: the colours and where they lie, no grid
+        let large = opened(65, 2);
+        with(&large, |s| s.doc.apply(&Op::Fill { at: [0, 0], colour: [1, 2, 3, 255], everywhere: false }, "You")).unwrap();
+        let text = agent_picture(Some(&large)).unwrap();
+        assert!(text.contains("#010203 130 px, x 0 to 64, y 0 to 1\n") && text.ends_with("Do not guess which colour is which part: ask the person.") && !text.contains("Every pixel"), "{text}");
+        assert_eq!(agent_open(&large).as_deref(), Some("made up, 65 x 2 pixels"));
+        assert_eq!(agent_open(&Editor::default()), None);
+    }
+
+    #[test]
+    fn the_agent_changes_pixels_as_one_undoable_entry() {
+        let editor = opened(6, 4);
+        with(&editor, |s| s.doc.apply(&Op::Rect { from: [1, 0], to: [4, 3], colour: [10, 20, 30, 255], filled: true, mirror: Mirror::None }, "You")).unwrap();
+        let edit = |args: Value| agent_edit(Some(&editor), &args);
+
+        let (said, change) = edit(json!({"op": "replace", "old_colour": "#0A141E", "colour": " #c8a040 "})).unwrap();
+        assert_eq!(said, "Changed 16 pixels: replace #0a141e with #c8a040, 16 px. The person sees it on the Draw screen and can undo it there. It is not saved: saving is the Save button on the Draw screen, the person's to press.");
+        assert_eq!(change, json!({"what": "pixels", "label": "replace #0a141e with #c8a040, 16 px", "at": 2}));
+        let history = with(&editor, |s| Ok(s.doc.history())).unwrap();
+        assert_eq!(history.iter().map(|e| e.who.as_str()).collect::<Vec<_>>(), ["You", "Agent"], "the same history, under its own name");
+        assert!(with(&editor, |s| Ok(s.doc.dirty() && s.saved_as.is_none())).unwrap(), "changed, and not saved by the agent");
+
+        // what it refuses, each leaving no entry
+        assert_eq!(edit(json!({"op": "replace", "old_colour": "#0a141e", "colour": "#ffffff"})).unwrap_err(), "nothing changed: no pixel has the colour #0a141e. The picture's colours are: #c8a040");
+        assert_eq!(edit(json!({"op": "fill", "at": [99, 0], "colour": "#ffffff"})).unwrap_err(), "nothing changed: those pixels already have that colour, or the place is outside the picture, which is 6 x 4");
+        for (args, why) in [
+            (json!({"op": "save"}), "op must be one of: replace, fill, rect, ellipse, line, pencil"),
+            (json!({"colour": "#ffffff"}), "op must be one of: replace, fill, rect, ellipse, line, pencil"),
+            (json!({"op": "fill", "at": [1, 1], "colour": "gold"}), "gold is not a colour. Write it like #336699, or erase"),
+            (json!({"op": "fill", "at": [1, 1], "colour": "#ggg000"}), "#ggg000 is not a colour. Write it like #336699, or erase"),
+            (json!({"op": "fill", "at": [1, 1]}), "give colour as a colour like #336699"),
+            (json!({"op": "replace", "colour": "#ffffff"}), "give old_colour as a colour like #336699"),
+            (json!({"op": "fill", "at": "1,1", "colour": "#ffffff"}), "give at as [x, y], two whole numbers"),
+            (json!({"op": "rect", "from": [0, 0], "to": [1.5, 2], "colour": "#ffffff"}), "give to as [x, y], two whole numbers"),
+            (json!({"op": "pencil", "points": [], "colour": "#ffffff"}), "give points as [[x, y], ...]"),
+            (json!({"op": "pencil", "points": vec![[0, 0]; 2001], "colour": "#ffffff"}), "give points as [[x, y], ...]"),
+            (json!({"op": "pencil", "points": [[0, 0], [1]], "colour": "#ffffff"}), "give each point as [x, y], two whole numbers"),
+        ] {
+            assert_eq!(edit(args.clone()).unwrap_err(), why, "{args}");
+        }
+        assert_eq!(with(&editor, |s| Ok(s.doc.history().len())).unwrap(), 2);
+        assert_eq!(agent_edit(None, &json!({"op": "fill", "at": [0, 0], "colour": "#ffffff"})).unwrap_err(), NOTHING_FOR_AGENT);
+
+        // the other operations, and erasing
+        assert!(edit(json!({"op": "rect", "from": [0, 0], "to": [5, 3], "colour": "#ff0000"})).unwrap().0.starts_with("Changed 16 pixels: rectangle #ff0000"));
+        assert!(edit(json!({"op": "line", "from": [0, 0], "to": [5, 0], "colour": "erase"})).unwrap().0.starts_with("Changed 6 pixels: line erase"));
+        let (_, last) = edit(json!({"op": "pencil", "points": [[2, 2], [3, 2]], "colour": "#00ff0080"})).unwrap();
+        assert_eq!(with(&editor, |s| Ok(s.doc.get(3, 2))).unwrap(), Some([0, 255, 0, 128]));
+
+        // the chat's Undo takes back that one change, and only while it is still the last thing done
+        assert_eq!(agent_undo(&editor, &change).unwrap_err(), "the picture was changed after that; use Undo on the Draw screen");
+        assert_eq!(agent_undo(&editor, &last).unwrap(), "Taken back: pencil #00ff0080, 2 px.");
+        assert_eq!(with(&editor, |s| Ok(s.doc.get(3, 2))).unwrap(), Some([200, 160, 64, 255]));
+        assert_eq!(agent_undo(&editor, &last).unwrap_err(), "the picture was changed after that; use Undo on the Draw screen", "not twice");
+        with(&editor, |s| s.doc.apply(&dot(), "You")).unwrap();
+        let mine = json!({"what": "pixels", "label": with(&editor, |s| Ok(s.doc.history().last().unwrap().label.clone())).unwrap(), "at": 5});
+        assert_eq!(agent_undo(&editor, &mine).unwrap_err(), "the picture was changed after that; use Undo on the Draw screen", "a person's change is not the agent's to take back");
+
+        // the agent's own Undo: its last change only, never the person's
+        assert_eq!(agent_undo_last(Some(&editor)).unwrap_err(), "the last change to the picture is the person's, not yours; Undo on the Draw screen is theirs to press");
+        with(&editor, |s| { s.doc.undo(); Ok(()) }).unwrap();
+        let before = with(&editor, |s| Ok(s.doc.rgba())).unwrap();
+        edit(json!({"op": "replace", "old_colour": "#c8a040", "colour": "#ffffff"})).unwrap();
+        assert_eq!(agent_undo_last(Some(&editor)).unwrap(), "Taken back: replace #c8a040 with #ffffff, 8 px. The picture is as it was before that change; Redo on the Draw screen brings it back.");
+        assert_eq!(with(&editor, |s| Ok(s.doc.rgba())).unwrap(), before, "exactly as it was");
+        let fresh = opened(2, 2);
+        assert_eq!(agent_undo_last(Some(&fresh)).unwrap_err(), "nothing has been changed on this picture, so there is nothing to take back");
+        assert_eq!(agent_undo_last(None).unwrap_err(), NOTHING_FOR_AGENT);
     }
 }

@@ -172,6 +172,10 @@ stand-in ComfyUI, then once on Ronan's real one (town guard drawn, left in revie
 each forced by a real run on the 4B model: `new_job` always draws the starting picture too (a card asks first; no switch to skip it), `draw`
 is one tool for anchor, directions and one direction and waits for the result, and `ask_user` is left out.
 Reaching the Python worker's stages waits for question 4.
+A4 is built: `picture` (the open picture as text), `edit_pixels` (one undoable change per call, in the shared
+history as "Agent") and `undo_edit` (its own last change only). It works on the picture already open and cannot
+open, save or use one as an anchor. On the 4B text model naming a part ("the shield rim") was right 2 of 7;
+recolouring by colour, undo, and questions about the Draw screen's buttons work. Numbers: DECISIONS.md, A4.
 
 | Step | What | Real run that ends it |
 |---|---|---|
