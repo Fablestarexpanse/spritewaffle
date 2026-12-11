@@ -81,7 +81,7 @@ pub(crate) fn list() -> Vec<Tool> {
             name: "new_job",
             risk: Risk::Gpu,
             description: "Make a new character from a description and draw its starting picture. The app asks the person before the GPU is used. Use it when asked to make a new character or creature.",
-            parameters: json!({"type": "object", "properties": {"name": text("A short name for it, for example town guard"), "description": text("What it looks like: the words its picture is drawn from"), "draw": {"type": "boolean", "description": "false makes the job without drawing anything. Left out, the starting picture is drawn."}}, "required": ["name", "description"]}),
+            parameters: json!({"type": "object", "properties": {"name": text("A short name for it, for example town guard"), "description": text("What it looks like: the words its picture is drawn from")}, "required": ["name", "description"]}),
         },
         Tool {
             name: "set_description",
@@ -127,7 +127,7 @@ pub(crate) fn act(jobs: &Path, home: &Path, acts: &Acts, name: &str, args: &Valu
     let arg = |key: &str| args[key].as_str().map(str::trim).filter(|v| !v.is_empty());
     let job_id = || arg("job_id").ok_or("give a job_id");
     match name {
-        "new_job" => new_job(jobs, acts, arg("name").ok_or("give a name")?, arg("description").ok_or("give a description")?, args["draw"] != false),
+        "new_job" => new_job(jobs, acts, arg("name").ok_or("give a name")?, arg("description").ok_or("give a description")?),
         "set_description" => set_description(jobs, arg("character"), job_id()?, arg("description").ok_or("give a description")?),
         "draw" => draw(jobs, acts, args),
         "wait" => wait(jobs, acts, arg("character"), job_id()?),
@@ -173,15 +173,14 @@ fn new_name(jobs: &Path, name: &str) -> Result<(String, String), String> {
     Ok((character, job_id))
 }
 
-fn new_job(jobs: &Path, acts: &Acts, name: &str, description: &str, and_draw: bool) -> Result<Done, String> {
+/// Make a character's job and draw its starting picture. There is no "do not draw" switch: a small
+/// model set one to false while saying it would draw. A person who wants no picture says no at the card.
+fn new_job(jobs: &Path, acts: &Acts, name: &str, description: &str) -> Result<Done, String> {
     let (character, job_id) = new_name(jobs, name)?;
     let inputs = json!({"asset_type": "character", "description": described(description)?}).as_object().cloned().unwrap_or_default();
     sw_job::write::create(jobs, &character, &job_id, inputs)?;
     let job = format!("{character}/{job_id}");
     let undo = Some(json!({"what": "new_job", "job": job}));
-    if !and_draw {
-        return Ok(Done { text: format!("Made the job {job}, a character. Nothing is drawn yet; draw (job_id: {job}, what: anchor) draws its starting picture."), undo });
-    }
     Ok(match draw(jobs, acts, &json!({"job_id": job, "what": "anchor"})) {
         Ok(drawn) => Done { text: format!("Made the job {job}, a character. {}", drawn.text), undo: None },
         Err(why) => Done { text: format!("Made the job {job}, a character, but its starting picture is not drawn: {why}"), undo },
@@ -194,8 +193,8 @@ pub(crate) fn gpu_question(jobs: &Path, acts: &Acts, name: &str, args: &Value) -
     let arg = |key: &str| args[key].as_str().map(str::trim).filter(|v| !v.is_empty());
     match name {
         "draw" => draw_question(jobs, acts, args).map(Some),
-        // a job that will not be drawn (asked not to, or ComfyUI is away) is only a change that can be taken back
-        "new_job" if args["draw"] == false || (acts.ready)().is_err() => Ok(None),
+        // with ComfyUI away the job is made and not drawn: only a change that can be taken back
+        "new_job" if (acts.ready)().is_err() => Ok(None),
         "new_job" => {
             let (character, job_id) = new_name(jobs, arg("name").ok_or("give a name")?)?;
             described(arg("description").ok_or("give a description")?)?;
@@ -287,6 +286,10 @@ fn drawable(jobs: &Path, acts: &Acts, args: &Value) -> Result<(String, String, D
 pub(crate) fn draw_question(jobs: &Path, acts: &Acts, args: &Value) -> Result<String, String> {
     let (character, job_id, what) = drawable(jobs, acts, args)?;
     Ok(match what {
+        // a second picture is said to be one: asked to "approve it", a small model called draw instead
+        Draw::Anchor if jobs.join(&character).join(&job_id).join("01_anchor").join("anchor.png").exists() => {
+            format!("Draw the starting picture of {character}/{job_id} AGAIN on your GPU? The one it has now is kept as an earlier take. About a minute.")
+        }
         Draw::Anchor => format!("Draw the starting picture of {character}/{job_id} on your GPU? About a minute."),
         Draw::Directions => format!("Draw the 7 other directions of {character}/{job_id} on your GPU? About 5 minutes."),
         Draw::One(facing) => format!("Draw the {facing} direction of {character}/{job_id} again on your GPU? About a minute."),
@@ -769,16 +772,17 @@ mod tests {
     #[test]
     fn the_agent_makes_and_changes_a_job_and_a_person_can_take_it_back() {
         let jobs = scratch("acts");
-        let made = act(&jobs, &jobs, &acts(), "new_job", &json!({"name": " Town Guard! ", "description": "a guard in a blue tabard", "draw": false})).unwrap();
-        assert_eq!(made.text, "Made the job town_guard/v1, a character. Nothing is drawn yet; draw (job_id: town_guard/v1, what: anchor) draws its starting picture.");
-        assert!(queued(&jobs).is_empty(), "asked not to draw, it queues nothing");
+        let away = Acts { ready: &|| Err("ComfyUI is not reachable".into()), ..acts() };
+        let made = act(&jobs, &jobs, &away, "new_job", &json!({"name": " Town Guard! ", "description": "a guard in a blue tabard", "draw": false})).unwrap();
+        assert_eq!(made.text, "Made the job town_guard/v1, a character, but its starting picture is not drawn: ComfyUI is not reachable");
+        assert!(queued(&jobs).is_empty(), "with ComfyUI away it queues nothing");
         assert_eq!(does(&jobs, "job", json!({"job_id": "guard"})).map(|t| t.contains("\"job\":\"town_guard/v1\"")), Ok(true), "a part of a name is enough while only one job has it");
         assert!(does(&jobs, "job", json!({"job_id": "gu"})).is_err() && does(&jobs, "job", json!({"job_id": "wizard"})).is_err());
         assert_eq!(does(&jobs, "job", json!({"job_id": "town_guard"})).map(|t| t.contains("\"job\":\"town_guard/v1\"")), Ok(true), "a character with one job is named by its own name");
         assert_eq!(made.undo, Some(json!({"what": "new_job", "job": "town_guard/v1"})));
         let v1 = jobs.join("town_guard").join("v1");
         assert_eq!(sw_job::Job::open(&v1).unwrap().meta, json!({"character": "town_guard", "job_id": "v1", "inputs": {"asset_type": "character", "description": "a guard in a blue tabard"}, "stages": {}, "provenance": []}));
-        assert!(does(&jobs, "new_job", json!({"name": "town guard", "description": "another", "draw": false})).unwrap().starts_with("Made the job town_guard/v2,"), "the same name again is the next job, not the same one");
+        assert!(act(&jobs, &jobs, &away, "new_job", &json!({"name": "town guard", "description": "another"})).unwrap().text.starts_with("Made the job town_guard/v2,"), "the same name again is the next job, not the same one");
         assert_eq!(does(&jobs, "new_job", json!({"description": "x"})).unwrap_err(), "give a name");
         assert_eq!(does(&jobs, "new_job", json!({"name": "x"})).unwrap_err(), "give a description");
         for name in ["../..", "///", "_", &"a".repeat(41)] {
@@ -808,13 +812,13 @@ mod tests {
             assert_eq!(undo(&jobs, &bad).unwrap_err(), "that change names no job");
         }
 
-        // a new character is drawn too, unless asked not to: so the person is asked first
+        // a new character is drawn too, so the person is asked first
         let question = |acts: &Acts, args: Value| gpu_question(&jobs, acts, "new_job", &args);
-        let away = Acts { ready: &|| Err("ComfyUI is not reachable".into()), ..acts() };
         assert_eq!(question(&acts(), json!({"name": "Fire Wizard", "description": "red robes"})).unwrap().unwrap(), "Make the job fire_wizard/v1 and draw its starting picture on your GPU? About a minute.");
         assert_eq!(question(&acts(), json!({"name": "town guard", "description": "x"})).unwrap().unwrap(), "Make the job town_guard/v2 and draw its starting picture on your GPU? About a minute.");
-        assert_eq!(question(&acts(), json!({"name": "Fire Wizard", "description": "red robes", "draw": false})), Ok(None), "nothing to ask: the GPU is not used");
-        assert_eq!(question(&away, json!({"name": "Fire Wizard", "description": "red robes"})), Ok(None), "nor when nothing could be drawn");
+        assert!(question(&acts(), json!({"name": "Fire Wizard", "description": "red robes", "draw": false})).unwrap().is_some(), "a model cannot switch the question off");
+        assert_eq!(question(&away, json!({"name": "Fire Wizard", "description": "red robes"})), Ok(None), "nothing to ask when nothing could be drawn");
+        assert_eq!(list()[4].parameters["properties"].as_object().unwrap().keys().collect::<Vec<_>>(), ["name", "description"], "and has no switch for it");
         assert_eq!(question(&acts(), json!({"name": "///", "description": "x"})).unwrap_err(), "the name must be a few plain words, for example town guard");
         assert_eq!(question(&acts(), json!({"name": "x"})).unwrap_err(), "give a description");
         for name in ["set_description", "wait", "job", "approve"] {
@@ -849,6 +853,9 @@ mod tests {
         // what the person is asked first
         assert_eq!(question("slime", "anchor").unwrap(), "Draw the starting picture of made_up/slime on your GPU? About a minute.");
         assert_eq!(question("guard", "directions").unwrap(), "Draw the 7 other directions of made_up/guard on your GPU? About 5 minutes.");
+        std::fs::create_dir_all(jobs.join("made_up").join("seen").join("01_anchor")).unwrap();
+        std::fs::write(jobs.join("made_up").join("seen").join("01_anchor").join("anchor.png"), b"png").unwrap();
+        assert_eq!(question("seen", "anchor").unwrap(), "Draw the starting picture of made_up/seen AGAIN on your GPU? The one it has now is kept as an earlier take. About a minute.", "a redraw is called one");
         assert_eq!(question("made_up/guard", "nw").unwrap(), "Draw the NW direction of made_up/guard again on your GPU? About a minute.");
         // and they are not asked about a drawing that would be refused: every refusal below comes from the question too
         let refused: [(&str, &str, &str); 10] = [

@@ -168,8 +168,8 @@ built, it needs a model that sees pictures). Measured limit: an instruction plan
 obeyed 3 times of 12, so A3's gate must not rest on the model's judgement. Numbers: DECISIONS.md, 2026-12-11.
 The HTTPS half of A1 waits for question 5.
 A3 is built for what the Rust app draws itself (plain character anchors and directions) and was run on a
-stand-in ComfyUI; the run on a real one waits for Ronan's yes. It differs from the table below in three ways,
-each forced by a real run on the 4B model: `new_job` draws the starting picture too (a card asks first), `draw`
+stand-in ComfyUI, then once on Ronan's real one (town guard drawn, left in review, not approved). It differs from the table below in three ways,
+each forced by a real run on the 4B model: `new_job` always draws the starting picture too (a card asks first; no switch to skip it), `draw`
 is one tool for anchor, directions and one direction and waits for the result, and `ask_user` is left out.
 Reaching the Python worker's stages waits for question 4.
 
