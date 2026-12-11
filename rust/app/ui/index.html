@@ -98,7 +98,7 @@
   .mrow .facts { display: flex; gap: var(--s1); flex-wrap: wrap; justify-content: flex-end; }
   .line { display: flex; gap: var(--s2); align-items: center; margin-top: var(--s2); } .line input { min-width: 0; }
   .said { margin: var(--s3) 0 0; max-width: 75ch; min-height: 4.2em; white-space: pre-wrap; user-select: text; }
-  .said .think { display: block; color: var(--faint); } .said .think:not(:empty) { margin-bottom: var(--s2); } .said .bad { color: var(--bad); }
+  .said .think { display: block; color: var(--faint); max-height: 7em; overflow: auto; } .said .think:not(:empty) { margin-bottom: var(--s2); } .said .bad { color: var(--bad); }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s4); height: 100%; }
   .two .thumb { min-height: 0; } .two .thumb img { max-width: 100%; max-height: 100%; }
   .side h2, .insp2 h2 { margin: 0 0 var(--s2); font-size: 12px; color: var(--muted); font-weight: 650; }
@@ -659,11 +659,12 @@ $("#comfyReload").onclick = async () => { await loadMachine(); showComfy(true); 
 
 /* ---- settings: the agent's models ---- */
 let AG = null, asking = false;
-const kilo = n => n >= 1024 ? Math.round(n / 1024) + "k" : String(n);  // context sizes are powers of two: 32768 is "32k"
+const kilo = n => n >= 1048576 ? Math.round(n / 104857.6) / 10 + "M" : n >= 1024 ? Math.round(n / 1024) + "k" : String(n);  // context sizes are powers of two: 32768 is "32k"
 function modelRow(p, m) {
   const on = AG.chosen && AG.chosen.provider === p.name && AG.chosen.model === m.id;
   const facts = [m.tools === true ? `<span class="chip ok">tools</span>` : m.tools === false ? `<span class="chip warn" title="Not trained to call tools: it can talk, but the agent cannot act through it">no tools</span>` : `<span class="chip" title="The server does not say whether this model can call tools">tools not stated</span>`,
-    m.vision ? `<span class="chip">sees pictures</span>` : "", m.context ? `<span class="chip num" title="The longest conversation it can hold, in tokens">${kilo(m.context)}</span>` : "", m.loaded ? `<span class="chip ok" title="In memory now">loaded</span>` : ""].join("");
+    m.vision ? `<span class="chip">sees pictures</span>` : "", m.loaded_context ? `<span class="chip ok" title="In memory now, with room for a conversation of ${m.loaded_context} tokens${m.context ? `. The model can go to ${m.context}; that is set where it is loaded` : ""}">loaded, ${kilo(m.loaded_context)}</span>` : m.loaded ? `<span class="chip ok" title="In memory now">loaded</span>` : "",
+    m.context && !m.loaded_context ? `<span class="chip num" title="The longest conversation this model can hold, in tokens. What it loads with is set in the server">up to ${kilo(m.context)}</span>` : ""].join("");
   return `<div class="mrow" aria-current="${on}">${on ? `<span class="chip ok">chosen</span>` : `<button data-use="${esc(m.id)}" data-of="${esc(p.name)}">Use</button>`}<span class="sel">${esc(m.id)}</span><span class="facts">${facts}</span></div>`;
 }
 function drawSettings() {
@@ -697,7 +698,7 @@ $("#tryForm").addEventListener("submit", async e => {
   const q = $("#tryIn").value.trim(); if (!q || asking) return;
   const think = $("#trySaid .think"), words = $("#trySaid .words"), stream = new window.__TAURI__.core.Channel();
   think.textContent = ""; words.className = "words"; words.textContent = "";
-  stream.onmessage = m => { (m.kind === "thinking" ? think : words).textContent += m.text; };
+  stream.onmessage = m => { (m.kind === "thinking" ? think : words).textContent += m.text; think.scrollTop = think.scrollHeight; };  // long thinking scrolls in its own few lines
   asking = true; $("#tryAsk").disabled = true; $("#tryStop").hidden = false;
   try {
     const r = await invoke("agent_ask", {messages: [{role: "user", content: q}], on: stream});

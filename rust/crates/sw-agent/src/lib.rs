@@ -42,8 +42,10 @@ pub struct Model {
     pub tools: Option<bool>,
     /// Takes pictures as input.
     pub vision: Option<bool>,
-    /// The longest conversation it can hold, in tokens.
+    /// The longest conversation the model can hold, in tokens.
     pub context: Option<u64>,
+    /// The context it is loaded with now, which is what a conversation gets; often far below `context`.
+    pub loaded_context: Option<u64>,
     /// In memory now, so the first answer does not wait for it to load.
     pub loaded: Option<bool>,
 }
@@ -128,6 +130,7 @@ impl Provider {
                 tools: caps["trained_for_tool_use"].as_bool().or(caps.as_array().map(|list| list.iter().any(|c| c == "tool_use"))),
                 vision: caps["vision"].as_bool().or((!kind.is_empty()).then_some(kind == "vlm")),
                 context: d["max_context_length"].as_u64(),
+                loaded_context: d["loaded_instances"][0]["config"]["context_length"].as_u64().or(d["loaded_context_length"].as_u64()),
                 loaded: d["loaded_instances"].as_array().map(|l| !l.is_empty()).or(d["state"].as_str().map(|s| s == "loaded")),
             });
         }

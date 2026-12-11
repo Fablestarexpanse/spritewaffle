@@ -129,7 +129,7 @@ const OPENAI_LIST: &str = r#"{"object": "list", "data": [{"id": "qwen/qwen3-4b",
 #[test]
 fn models_carry_what_lm_studio_says_about_them() {
     let native = json!({"models": [
-        {"type": "llm", "key": "qwen/qwen3-4b", "max_context_length": 32768, "loaded_instances": [{"id": "qwen/qwen3-4b"}],
+        {"type": "llm", "key": "qwen/qwen3-4b", "max_context_length": 32768, "loaded_instances": [{"id": "qwen/qwen3-4b", "engine": "llama.cpp", "config": {"context_length": 8192}}],
          "capabilities": {"vision": false, "trained_for_tool_use": true}},
         {"type": "llm", "key": "google/gemma-3-12b", "max_context_length": 131072, "loaded_instances": [],
          "capabilities": {"vision": true, "trained_for_tool_use": false}},
@@ -141,9 +141,9 @@ fn models_carry_what_lm_studio_says_about_them() {
     ]);
     let models = serde_json::to_value(provider.models().unwrap()).unwrap();
     assert_eq!(models, json!([
-        {"id": "qwen/qwen3-4b", "tools": true, "vision": false, "context": 32768, "loaded": true},
-        {"id": "google/gemma-3-12b", "tools": false, "vision": true, "context": 131072, "loaded": false},
-        {"id": "mystery", "tools": null, "vision": null, "context": null, "loaded": null},
+        {"id": "qwen/qwen3-4b", "tools": true, "vision": false, "context": 32768, "loaded_context": 8192, "loaded": true},
+        {"id": "google/gemma-3-12b", "tools": false, "vision": true, "context": 131072, "loaded_context": null, "loaded": false},
+        {"id": "mystery", "tools": null, "vision": null, "context": null, "loaded_context": null, "loaded": null},
     ]), "the embedding model cannot chat and is left out; a model the details do not name keeps its unknowns");
     assert_eq!(seen.lock().unwrap().iter().map(|r| r.0.clone()).collect::<Vec<_>>(), ["GET /v1/models HTTP/1.1", "GET /api/v1/models HTTP/1.1"]);
 }
@@ -152,7 +152,7 @@ fn models_carry_what_lm_studio_says_about_them() {
 fn models_read_lm_studios_older_list_too() {
     let older = json!({"object": "list", "data": [
         {"id": "qwen/qwen3-4b", "type": "llm", "state": "not-loaded", "max_context_length": 32768, "capabilities": ["tool_use"]},
-        {"id": "google/gemma-3-12b", "type": "vlm", "state": "loaded", "max_context_length": 131072},
+        {"id": "google/gemma-3-12b", "type": "vlm", "state": "loaded", "max_context_length": 131072, "loaded_context_length": 4096},
         {"id": "text-embedding-nomic", "type": "embeddings", "state": "not-loaded", "max_context_length": 2048},
     ]});
     let (provider, _) = stand_in(vec![
@@ -160,16 +160,16 @@ fn models_read_lm_studios_older_list_too() {
         ("/api/v0/models", json_route(200, older)),
     ]);
     assert_eq!(serde_json::to_value(provider.models().unwrap()).unwrap(), json!([
-        {"id": "qwen/qwen3-4b", "tools": true, "vision": false, "context": 32768, "loaded": false},
-        {"id": "google/gemma-3-12b", "tools": null, "vision": true, "context": 131072, "loaded": true},
-        {"id": "mystery", "tools": null, "vision": null, "context": null, "loaded": null},
+        {"id": "qwen/qwen3-4b", "tools": true, "vision": false, "context": 32768, "loaded_context": null, "loaded": false},
+        {"id": "google/gemma-3-12b", "tools": null, "vision": true, "context": 131072, "loaded_context": 4096, "loaded": true},
+        {"id": "mystery", "tools": null, "vision": null, "context": null, "loaded_context": null, "loaded": null},
     ]));
 }
 
 #[test]
 fn a_server_with_only_the_openai_list_gives_names_and_unknowns() {
     let (provider, _) = stand_in(vec![("/v1/models", json_route(200, json!({"data": [{"id": "llama3.2:3b"}]})))]);
-    assert_eq!(serde_json::to_value(provider.models().unwrap()).unwrap(), json!([{"id": "llama3.2:3b", "tools": null, "vision": null, "context": null, "loaded": null}]));
+    assert_eq!(serde_json::to_value(provider.models().unwrap()).unwrap(), json!([{"id": "llama3.2:3b", "tools": null, "vision": null, "context": null, "loaded_context": null, "loaded": null}]));
 }
 
 #[test]
