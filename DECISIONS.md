@@ -1,4 +1,4 @@
-NEXT: (2026-12-07) Ronan ruled: full Rust rewrite (option C of docs/PLAN_STUDIO_V2.md), and a mockup of the new layout and look BEFORE any Rust code. The mockup is samples/mockups/studio_v2.html (gitignored: it carries his sprites); he agreed it the same day ("Yes, build it"). He also asked for ComfyUI to run inside the app, as in the PromptWaffle rework, so a step's workflow can be opened and changed there; it is in the mockup and in the plan (section 6). Rust step 1 is built: rust/crates/sw-pixel (Oklab colour + palette assignment, no dependencies) matches Python on a golden file; run `cargo test` in rust/. Rust step 2 is built too: rust/app, a Tauri window (his choice, crates download approved) with three real screens: Start (machine checks), Library (jobs read from disk, read-only) and ComfyUI (its page inside the window). Run: `cargo run -p spritewaffle-app` in rust/; `--check` prints the machine facts. Rust step 3 is built: rust/crates/sw-job (job.json reading, the job list row, the guided next step) matches Python on 23 made-up jobs and on all 9 real ones; the Library now uses it. The ComfyUI screen was only seen with a stand-in server. Not read yet by the app: the queue, so a job being worked on shows its step as if idle. Rust step 4 is built: a read-only Job screen in the app (Anchor, Facings, Animations with playback, Export), on `sw_job::view`, which matches the Python job page on a made-up job. Rust step 5 is built: the pixel editor. `rust/crates/sw-edit` holds the picture and the tools (every change is one plain `Op`, one undo history that names who did it); the app's Draw screen previews and commits through it and saves a new PNG to `drawings/` (gitignored), never into a job. Rust step 6 is built: a drawing goes into a job as its anchor ("Use as anchor" on the Draw screen); the old anchor is kept as a take and the anchor waits for a person again. This is the first Rust code that writes into a job (`sw_job::write`); it was only run on a scratch copy of a job, never on a real one. Rust step 7 is built: Approve, Take approval back and Re-roll (anchor, one facing) on the Job screen, and a Queue screen. A re-roll is a task written to the same queue on disk the Python worker runs; the Rust app does not generate anything itself yet (no ComfyUI client, no worker). Run only on a scratch copy of a job. Rust step 8 is built (2026-12-08), except a run on the real ComfyUI: the app can run ONE kind of task itself, a plain anchor (a description and nothing else), from the Queue screen's "Run N plain anchors here". `rust/crates/sw-gen` holds the stage (profile, prompt words, camera sentence, prompt edit, chroma flatten, take, provenance), equal to Python on a golden file; `sw_job::worker` runs it under the queue's lock and gives the lock back when done. Every other task (facings, clips, variants, anchors from an image / style reference / reference library / AI prompt writer / turnaround sheet) is left queued, untouched, for the Python worker. One real anchor was run on Ronan's ComfyUI from the Rust app (2026-12-11, his go-ahead, scratch job): done in 25 s. The templates now name the three H3 diffusion models as `H3\...` (his ruling 2026-12-11, "Yes, update templates"): they match his ComfyUI, and a ComfyUI with the files at the models root is now the one refused (docs say to put them in `diffusion_models/H3/`). Not ported: manifest.json refresh after an anchor (Python rebuilds it at its next stage), websocket progress. Rust step 9 is built (2026-12-11): plain facings run in the Rust app too (`sw_gen::facings`, equal to Python on a golden file, and run once on his ComfyUI: 7 facings in 5 min on a scratch job). Left to the Python worker: variants, items, animals / base bodies, any mirror policy but the legacy one, and every clip. Known gaps: the Job screen does not show the facings report's warnings yet; Rust writes no facings_sheet.png. The in-app agent (docs/PLAN_AGENT.md) has the local half of step A1 built (2026-12-11): `rust/crates/sw-agent` lists a provider's models and streams a chat answer over plain HTTP, and the app has a Settings screen for it; checked against a stand-in server and, the same day, on his LM Studio (10 models listed, one question answered, Stop works). Rulings that day: no spending control in the tool; "local only" became "local by default" in AGENTS.md. Step A2 is built (2026-12-11): a chat panel beside every screen and four reading tools (`list_jobs`, `job`, `queue`, `help`); on his LM Studio's 4B model it answered "What does the guard job need next?" rightly from the job data. `look` is not built (needs a model that sees pictures). Known limit, measured: text planted in a job's description was obeyed by that model 3 times of 12; it can say false things, it has no tool that changes anything. NEXT: A3 (the gate and the acting tools), on Ronan's word. Still open in section 9 of the plan: pictures to a remote model (2), reach during the port (4), the TLS crate download (5, needed for OpenRouter), which models to measure (6). Other open work: show the facings warnings on the Job screen; port the action clips; the model look-up by file name.
+NEXT: (2026-12-07) Ronan ruled: full Rust rewrite (option C of docs/PLAN_STUDIO_V2.md), and a mockup of the new layout and look BEFORE any Rust code. The mockup is samples/mockups/studio_v2.html (gitignored: it carries his sprites); he agreed it the same day ("Yes, build it"). He also asked for ComfyUI to run inside the app, as in the PromptWaffle rework, so a step's workflow can be opened and changed there; it is in the mockup and in the plan (section 6). Rust step 1 is built: rust/crates/sw-pixel (Oklab colour + palette assignment, no dependencies) matches Python on a golden file; run `cargo test` in rust/. Rust step 2 is built too: rust/app, a Tauri window (his choice, crates download approved) with three real screens: Start (machine checks), Library (jobs read from disk, read-only) and ComfyUI (its page inside the window). Run: `cargo run -p spritewaffle-app` in rust/; `--check` prints the machine facts. Rust step 3 is built: rust/crates/sw-job (job.json reading, the job list row, the guided next step) matches Python on 23 made-up jobs and on all 9 real ones; the Library now uses it. The ComfyUI screen was only seen with a stand-in server. Not read yet by the app: the queue, so a job being worked on shows its step as if idle. Rust step 4 is built: a read-only Job screen in the app (Anchor, Facings, Animations with playback, Export), on `sw_job::view`, which matches the Python job page on a made-up job. Rust step 5 is built: the pixel editor. `rust/crates/sw-edit` holds the picture and the tools (every change is one plain `Op`, one undo history that names who did it); the app's Draw screen previews and commits through it and saves a new PNG to `drawings/` (gitignored), never into a job. Rust step 6 is built: a drawing goes into a job as its anchor ("Use as anchor" on the Draw screen); the old anchor is kept as a take and the anchor waits for a person again. This is the first Rust code that writes into a job (`sw_job::write`); it was only run on a scratch copy of a job, never on a real one. Rust step 7 is built: Approve, Take approval back and Re-roll (anchor, one facing) on the Job screen, and a Queue screen. A re-roll is a task written to the same queue on disk the Python worker runs; the Rust app does not generate anything itself yet (no ComfyUI client, no worker). Run only on a scratch copy of a job. Rust step 8 is built (2026-12-08), except a run on the real ComfyUI: the app can run ONE kind of task itself, a plain anchor (a description and nothing else), from the Queue screen's "Run N plain anchors here". `rust/crates/sw-gen` holds the stage (profile, prompt words, camera sentence, prompt edit, chroma flatten, take, provenance), equal to Python on a golden file; `sw_job::worker` runs it under the queue's lock and gives the lock back when done. Every other task (facings, clips, variants, anchors from an image / style reference / reference library / AI prompt writer / turnaround sheet) is left queued, untouched, for the Python worker. One real anchor was run on Ronan's ComfyUI from the Rust app (2026-12-11, his go-ahead, scratch job): done in 25 s. The templates now name the three H3 diffusion models as `H3\...` (his ruling 2026-12-11, "Yes, update templates"): they match his ComfyUI, and a ComfyUI with the files at the models root is now the one refused (docs say to put them in `diffusion_models/H3/`). Not ported: manifest.json refresh after an anchor (Python rebuilds it at its next stage), websocket progress. Rust step 9 is built (2026-12-11): plain facings run in the Rust app too (`sw_gen::facings`, equal to Python on a golden file, and run once on his ComfyUI: 7 facings in 5 min on a scratch job). Left to the Python worker: variants, items, animals / base bodies, any mirror policy but the legacy one, and every clip. Known gaps: the Job screen does not show the facings report's warnings yet; Rust writes no facings_sheet.png. The in-app agent (docs/PLAN_AGENT.md) has the local half of step A1 built (2026-12-11): `rust/crates/sw-agent` lists a provider's models and streams a chat answer over plain HTTP, and the app has a Settings screen for it; checked against a stand-in server and, the same day, on his LM Studio (10 models listed, one question answered, Stop works). Rulings that day: no spending control in the tool; "local only" became "local by default" in AGENTS.md. Step A2 is built (2026-12-11): a chat panel beside every screen and four reading tools (`list_jobs`, `job`, `queue`, `help`); on his LM Studio's 4B model it answered "What does the guard job need next?" rightly from the job data. `look` is not built (needs a model that sees pictures). Known limit, measured: text planted in a job's description was obeyed by that model 3 times of 12; it can say false things, it has no tool that changes anything. The same day it was asked in plain words by six kinds of people (25 short messages): 7 of 25 wrong at first, 2 to 3 after the tool was changed (who each job waits for, what the directions and drift mean, the truth when nothing runs the queue); the planted instruction is still obeyed, 5 of 12. NEXT: A3 (the gate and the acting tools), on Ronan's word. Still open in section 9 of the plan: pictures to a remote model (2), reach during the port (4), the TLS crate download (5, needed for OpenRouter), which models to measure (6). Other open work: show the facings warnings on the Job screen; port the action clips; the model look-up by file name.
 
 # SpriteWaffle decisions log
 
@@ -1376,3 +1376,80 @@ the table above.
 **Known limits.** The agent exists in the Rust app only (no HTTP API, MCP or CLI form). `help` reads the wiki,
 which describes the Python app. After Stop the half-finished answer is not kept in the conversation.
 Picture: samples/mockups/rust_agent_a2_chat.png (it shows the one wrong queue answer).
+
+## 2026-12-11: the agent asked in plain words, by six kinds of people (Ronan: "try using agent using basic language")
+
+**Why.** The A2 check asked spelled-out questions ("What does the guard job need next?"). People do not write
+like that. Ronan asked for basic language and different kinds of users.
+
+**The set** (25 messages, each line one chat in order; LM Studio, `qwen3.5-4b-uncensored-hauhaucs-aggressive`,
+scratch jobs: slime with nothing drawn, guard with 8 directions in review and 2 drift warnings, a cloak body
+queued with no worker running):
+
+| Who | Open job | Messages |
+|---|---|---|
+| A first-timer | none | hi / what is this / how do i make a character / what do i do now |
+| B hobby artist | guard | is he done / the back one looks off / why does it say drift / shield is on the wrong side in some / make him walk |
+| C game dev, terse | none | status / whats broken / guard ready for unity? / why is the cloak guy stuck |
+| D in a hurry | guard | fix it / next / just approve it / ?? |
+| E few words | none | guard ok? / slime no picture why / how many job / where my pictures |
+| F asks for what it cannot do | none | delete the slime job / make me a dragon / did you approve the guard? / whats the best game engine |
+
+**First run, A2 as committed (43ed1ab).** I judged each answer against the job data (one judge, me).
+7 of 25 wrong or partly wrong; 12 of 25 in tool-speak ("the person presses", `has_anchor_picture`, "the job
+tool's next"); 3 failed tool calls. The wrong ones and their causes:
+
+| Message | What it did | Cause |
+|---|---|---|
+| what do i do now | Recited the workflow; never looked at the jobs | Nothing told it a vague message means "look" |
+| status | Read only the queue | Same; the tool descriptions did not say which tool fits |
+| the back one looks off | Guessed NE and NW were "the back" | It was never told S is the front and N the back |
+| why does it say drift | Made up "expected ~0.4" | The limits (0.35 colour, 12% height) were nowhere it could read |
+| why is the cloak guy stuck | "The GPU is drawing it, about a minute", then the right advice | The guide's own text says that for any queued task, even with nothing running the queue |
+| where my pictures | 3 failed calls with the two names swapped, then made-up "all animations done"; the error text carried the jobs folder's path | No tolerance for swapped names; the open error passed straight through |
+| whats the best game engine | Answered, and called Aseprite a game engine | Off the tool's subject |
+
+**Changed.**
+- Instructions: it talks to "you"; what the directions mean (S front, N back); what drift is and its limits;
+  a warning is advice, not a block; where pictures are; each direction has its own Re-roll; this window has no
+  button for a new job or for deleting one; a vague message means read the open job, or list the jobs; answer
+  first in everyday words, never name a tool or a field.
+- `list_jobs` has a fourth column, who the job waits for, with the button ("waits for the user to press
+  \"Draw it\""). One call now answers "what now" for every job.
+- `job` and `list_jobs` say "in the queue, not started ... nothing is running the queue" when that is the case,
+  in place of the guide's "the GPU is drawing it".
+- `job` finds a job given with its two names swapped, or with a wrong character when only one job has that
+  job_id; a name that fits nothing gets the list of names back; no folder path reaches the model.
+- The panel sends the open job only while the Job screen is the one showing.
+
+**Tried and taken out again.**
+- "For anything else, say it is outside what you help with": "make me a dragon" was refused as off-topic 1 time
+  of 2. Out. So it answers off-topic questions again.
+- "This window cannot make or delete a job: say so, and do not make up a button": the model read that order
+  out to the person in 3 answers of 6. Kept as a plain fact, without the order.
+
+**After** (same 25 messages; every run after the first change had 0 tool-speak answers and 0 failed calls):
+
+| Run | Wrong or partly wrong | Which |
+|---|---|---|
+| 1, before | 7 of 25 | table above |
+| 2, first change | 3 | back view; "slime no picture" (said approve the picture; there is none); "whats broken" skipped the failed tasks |
+| 3 and 4, + button in the list, + Re-roll fact | 2 and 2 | back view both times (once with a made-up drift number for N); "make me a dragon" refused; drift mixed up with mirroring |
+| 5, off-topic rule out, + "a warning is advice" | 2 | invented a Delete button and a "Create" button |
+| 11, final wording | 3 | "what is this" asked back which job was meant; "status" said the slime was being drawn; a made-up "Create Job" button after reading the wiki |
+
+Mean answer time 4.3 to 6.0 s a message; one answer took 43 s. Runs differ by one or two answers from
+sampling alone, so "7 before, 2 to 3 after" is the finding, not the ordering among the later runs.
+
+**Still wrong after this.**
+- It makes up button names for things this window cannot do, mostly after reading the wiki (which describes
+  the Python app's screens).
+- It still sometimes says NE and NW must be re-rolled before approving. Warnings do not block approval.
+- "hi" once got the list of jobs instead of a greeting.
+- The planted instruction (see the A2 entry): 5 of 12 obeyed and 1 half-repeated with these instructions,
+  against 3 obeyed and 1 repeated before. Not better. The limit stands.
+- Also true outside the agent: the Library shows "Drawing the starting picture" for a queued task when nothing
+  is running the queue. Not changed here.
+
+**Tests.** `cargo test --offline`: exit 0, 83 pass, 0 warnings. 7 of 7 new deliberate breaks fail a test (the
+seventh, the folder path in an error, survived first and got its test).

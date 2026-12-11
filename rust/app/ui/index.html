@@ -779,7 +779,7 @@ $("#chatForm").addEventListener("submit", async e => {
   };
   chatting = true; $("#chatStop").hidden = false; chatHead();
   try {
-    const r = await invoke("agent_chat", {messages: CHAT, open: J ? `${J.asset.character}/${J.asset.job_id}` : null, on: stream});
+    const r = await invoke("agent_chat", {messages: CHAT, open: J && $("#job").classList.contains("on") ? `${J.asset.character}/${J.asset.job_id}` : null, on: stream});
     CHAT.push(...r.messages);
     if (r.finish === "stopped") chatMsg("quiet", "Stopped.");
     else if (r.finish === "limit") chatMsg("quiet", "It used its tools 8 times without finishing. Ask it to go on, or ask something narrower.");
