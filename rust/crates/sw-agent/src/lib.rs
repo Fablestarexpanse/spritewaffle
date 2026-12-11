@@ -7,6 +7,7 @@
 
 pub mod http;
 pub mod settings;
+pub mod tools;
 
 use std::io::{BufRead, BufReader, Read};
 use std::time::Duration;

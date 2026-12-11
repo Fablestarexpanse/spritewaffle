@@ -40,6 +40,22 @@
   .cmd { margin: 0 auto; display: flex; align-items: center; gap: var(--s2); width: min(44vw, 440px); background: #140b1c; border: 1px solid var(--plum-line); border-radius: var(--r2); padding: 3px 8px; color: #b9a9c9; cursor: text; }
   .cmd span { flex: 1; text-align: left; }
   .body { display: grid; grid-template-columns: 68px minmax(0, 1fr); min-height: 0; }
+  .top .ask { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--plum-line); color: #d9cbe6; padding: 2px 10px; }
+  .top .ask:hover { background: #26163480; color: #fff; } .top .ask[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+  .body.chatting { grid-template-columns: 68px minmax(0, 1fr) clamp(300px, 25vw, 380px); }
+  #chat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; border-left: 1px solid var(--line); background: var(--panel); min-height: 0; min-width: 0; }
+  #chat[hidden] { display: none; }
+  #chat .chip { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; display: inline-block; } #chat .bar h1 { flex: none; }
+  .talk { overflow: auto; padding: var(--s3); display: flex; flex-direction: column; gap: var(--s3); user-select: text; }
+  .talk .lead { color: var(--muted); margin: 0; } .talk .lead + .lead { margin-top: calc(var(--s2) - var(--s3)); }
+  .msg { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .msg.you { align-self: flex-end; max-width: 88%; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r3); padding: 5px 9px; }
+  .msg code { font: 12px var(--num); background: var(--app); border-radius: var(--r1); padding: 0 3px; } #chatNew { white-space: nowrap; }
+  .msg.bad { color: var(--bad); } .msg.quiet { color: var(--muted); }
+  .talk details { color: var(--muted); font-size: 12px; } .talk summary { cursor: pointer; border-radius: var(--r1); }
+  .talk summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; } .talk details.failed summary { color: var(--warn); }
+  .talk details pre { margin: var(--s1) 0 0; padding: var(--s2); background: var(--app); border: 1px solid var(--line-soft); border-radius: var(--r2); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; font: 12px/1.4 var(--num); }
+  #chatForm { margin: 0; padding: var(--s2) var(--s3); border-top: 1px solid var(--line); } #chatIn { flex: 1; }
   .rail { background: var(--plum); border-right: 1px solid var(--plum-line); display: flex; flex-direction: column; padding: var(--s2) 0; gap: 2px; }
   .rail button { background: none; border: 0; border-radius: 0; display: grid; justify-items: center; gap: 2px; padding: 7px 0; color: #b9a9c9; font-size: 11px; }
   .rail button:hover:not(:disabled) { color: #fff; background: #26163480; }
@@ -189,6 +205,7 @@
   <header class="top">
     <span class="mark" aria-hidden="true"></span><b>SpriteWaffle</b>
     <button class="cmd" id="cmdOpen" title="Jump to a place or a job"><span data-i="zoom" class="s"></span><span>Search places and jobs</span><kbd>Ctrl K</kbd></button>
+    <button class="ask" id="chatOpen" aria-pressed="false" title="Ask the agent about your jobs"><span data-i="chat" class="s"></span>Agent</button>
     <span class="faint num" id="ver"></span>
   </header>
   <div class="body">
@@ -292,6 +309,11 @@
       <div class="bar"><h1>ComfyUI</h1><span id="comfyChip" class="chip">checking</span><span class="muted">ComfyUI's own page. SpriteWaffle did not start it and will not stop it.</span><span class="sp"></span><button id="comfyReload">Reload</button></div>
       <div id="comfyBody" style="min-height:0;display:grid"></div>
     </section>
+    <aside id="chat" aria-label="Agent" hidden>
+      <div class="bar"><h1>Agent</h1><span class="chip" id="chatModel"></span><span class="sp"></span><button class="quiet" id="chatNew">New chat</button></div>
+      <div class="talk" id="chatLog" aria-live="polite"></div>
+      <form class="line" id="chatForm"><input id="chatIn" placeholder="Ask about your jobs" aria-label="Message to the agent" autocomplete="off"><button class="primary" id="chatSend">Send</button><button type="button" id="chatStop" hidden>Stop</button></form>
+    </aside>
   </div>
   <footer class="status"><span id="stComfy"><span class="dot"></span>ComfyUI: checking</span><span id="stJobs"></span><span class="sp"></span><span class="faint sel" id="stHome"></span></footer>
 </div>
@@ -300,7 +322,7 @@
 
 <script>
 const I = {
-  home: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z", library: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  chat: "M4 5h16v11H10l-5 4v-4H4z", home: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z", library: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   plus: "M12 5v14M5 12h14", pencil: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", tiles: "M3 9l9-5 9 5-9 5zM3 14l9 5 9-5", queue: "M5 6h14M5 12h14M5 18h9",
   settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", film: "M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4",
   graph: "M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h2a2 2 0 0 1 2 2v5", zoom: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
@@ -679,7 +701,7 @@ function drawSettings() {
 }
 async function showSettings(state) {
   if (!AG && !state) { $("#setChip").className = "chip"; $("#setChip").textContent = "looking"; $("#setProviders").innerHTML = `<div class="empty">Looking for model servers on this machine.</div>`; }
-  try { AG = state || await invoke("agent_state"); drawSettings(); } catch (e) { $("#setChip").className = "chip bad"; $("#setChip").textContent = "settings problem"; $("#setProviders").innerHTML = `<div class="empty sel">${esc(e)}</div>`; }
+  try { AG = state || await invoke("agent_state"); drawSettings(); chatHead(); } catch (e) { $("#setChip").className = "chip bad"; $("#setChip").textContent = "settings problem"; $("#setProviders").innerHTML = `<div class="empty sel">${esc(e)}</div>`; }
 }
 $("#setReload").onclick = () => showSettings();
 $("#setProviders").addEventListener("click", async e => {
@@ -708,6 +730,64 @@ $("#tryForm").addEventListener("submit", async e => {
   asking = false; $("#tryStop").hidden = true; $("#tryAsk").disabled = !AG || !AG.chosen;
 });
 $("#tryStop").onclick = () => invoke("agent_stop");
+
+/* ---- the agent's chat panel ---- */
+let CHAT = [], chatting = false;
+const TOOL_SAYS = {
+  list_jobs: a => a && a.search ? `Looked for jobs named "${a.search}"` : "Listed the jobs",
+  job: a => `Read the job ${a && a.job_id ? (a.character && !String(a.job_id).includes("/") ? a.character + "/" : "") + a.job_id : ""}`.trim(),
+  queue: () => "Read the queue",
+  help: a => a && a.page ? `Read the guide: ${a.page}${a.section ? ", " + a.section : ""}` : "Read the guide's list of pages",
+};
+function chatAdd(html) { const log = $("#chatLog"); log.insertAdjacentHTML("beforeend", html); log.scrollTop = log.scrollHeight; return log.lastElementChild; }
+const chatMsg = (kind, text) => { const m = chatAdd(`<p class="msg ${kind}"></p>`); m.textContent = text; return m; };
+// models write **bold** and `code`; the text is escaped first, so nothing a model writes becomes markup
+const chatWords = (m, more) => { m.dataset.raw = (m.dataset.raw || "") + more; m.innerHTML = esc(m.dataset.raw).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>"); };
+function chatHead() {
+  const c = AG && AG.chosen;
+  $("#chatModel").className = "chip " + (c ? "" : "warn"); $("#chatModel").textContent = c ? c.model : AG ? "no model chosen" : "looking"; $("#chatModel").title = c ? `${c.model} on ${c.provider}. Change it on the Settings screen.` : "";
+  $("#chatSend").disabled = chatting || !c; $("#chatIn").disabled = !c;
+  if (!CHAT.length && !chatting) $("#chatLog").innerHTML = c
+    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can only read for now. It cannot draw, approve or change anything.</p>`
+    : AG ? `<p class="lead">No model is chosen yet.</p><div><button data-go="settings">Choose one in Settings</button></div>` : `<p class="lead">Looking for the chosen model.</p>`;
+}
+async function chatShow(on) {
+  $("#chat").hidden = !on; $(".body").classList.toggle("chatting", on); $("#chatOpen").setAttribute("aria-pressed", on);
+  if (!on) return;
+  chatHead();
+  if (!AG) { try { AG = await invoke("agent_state"); } catch (why) { note(String(why), true); } chatHead(); }
+  $("#chatIn").focus();
+}
+$("#chatOpen").onclick = () => chatShow($("#chat").hidden);
+$("#chatNew").onclick = () => { if (chatting) return note("Stop the answer first."); CHAT = []; chatHead(); $("#chatIn").focus(); };
+$("#chatStop").onclick = () => invoke("agent_stop");
+$("#chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("#chatIn").value.trim(); if (!q || chatting) return;
+  if (!CHAT.length) $("#chatLog").innerHTML = "";
+  $("#chatIn").value = ""; chatMsg("you", q); CHAT.push({role: "user", content: q});
+  let think = null, words = null, tool = null;
+  const stream = new window.__TAURI__.core.Channel();
+  stream.onmessage = m => {
+    const log = $("#chatLog");
+    if (m.kind === "thinking") { if (!think) think = chatAdd(`<details><summary>Thinking</summary><pre></pre></details>`); $("pre", think).textContent += m.text; }
+    else if (m.kind === "text") { if (!words) words = chatMsg("agent", ""); chatWords(words, m.text); }
+    else if (m.kind === "call") { tool = chatAdd(`<details><summary>${esc((TOOL_SAYS[m.name] || (() => "Asked for " + m.name))(m.arguments))}</summary><pre></pre></details>`); tool.dataset.sent = m.arguments ? JSON.stringify(m.arguments) : ""; think = words = null; }
+    else if (m.kind === "result" && tool) { if (!m.ok) { tool.classList.add("failed"); $("summary", tool).textContent += ": it did not work"; } $("pre", tool).textContent = (tool.dataset.sent && tool.dataset.sent !== "{}" ? "asked: " + tool.dataset.sent + "\n\n" : "") + m.text + (m.cut ? "\n[more was given to the model than is shown here]" : ""); tool = null; }
+    else if (m.kind === "note") chatMsg("quiet", m.text);
+    log.scrollTop = log.scrollHeight;
+  };
+  chatting = true; $("#chatStop").hidden = false; chatHead();
+  try {
+    const r = await invoke("agent_chat", {messages: CHAT, open: J ? `${J.asset.character}/${J.asset.job_id}` : null, on: stream});
+    CHAT.push(...r.messages);
+    if (r.finish === "stopped") chatMsg("quiet", "Stopped.");
+    else if (r.finish === "limit") chatMsg("quiet", "It used its tools 8 times without finishing. Ask it to go on, or ask something narrower.");
+    else if (r.finish === "length") chatMsg("quiet", "The model reached its length limit before it finished.");
+    else if (!words) chatMsg("quiet", "The model answered with nothing.");
+  } catch (why) { CHAT.pop(); chatMsg("bad", String(why)); }
+  chatting = false; $("#chatStop").hidden = true; chatHead(); $("#chatIn").focus();
+});
 
 /* ---- search ---- */
 function fillCmd(q = "") {

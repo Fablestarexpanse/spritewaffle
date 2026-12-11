@@ -4,6 +4,7 @@
 
 mod agent;
 mod edit;
+mod tools;
 mod work;
 
 use std::io::{Read, Write};
@@ -164,9 +165,12 @@ fn asset(dir: &Path, tasks: &[Value], character: String, job_id: String, job: Re
 /// Every job on disk, read as it is. Nothing is written.
 #[tauri::command(async)]
 fn library() -> Vec<Asset> {
-    let dir = jobs_dir();
-    let tasks = sw_job::queue::list(&dir);
-    sw_job::list(&dir).into_iter().map(|(c, j, job)| asset(&dir, &tasks, c, j, job)).collect()
+    library_at(&jobs_dir())
+}
+
+pub(crate) fn library_at(dir: &Path) -> Vec<Asset> {
+    let tasks = sw_job::queue::list(dir);
+    sw_job::list(dir).into_iter().map(|(c, j, job)| asset(dir, &tasks, c, j, job)).collect()
 }
 
 fn profiles_dir() -> PathBuf {
@@ -176,16 +180,24 @@ fn profiles_dir() -> PathBuf {
 /// One job opened: its list entry, what it holds (anchor, facings, clips) and what was asked for it.
 #[tauri::command(async)]
 fn job(character: String, job_id: String) -> Result<Value, String> {
+    job_at(&jobs_dir(), character, job_id)
+}
+
+pub(crate) fn job_at(dir: &Path, character: String, job_id: String) -> Result<Value, String> {
     if !sw_job::plain(&character) || !sw_job::plain(&job_id) {
         return Err(format!("no job {character}/{job_id}"));
     }
-    let dir = jobs_dir();
     let opened = Job::open(dir.join(&character).join(&job_id)).map_err(|why| format!("{character}/{job_id}: {why}"))?;
     let holds = view::job_view(&opened, &profiles_dir());
     let (inputs, export) = (opened.inputs().clone(), opened.stages()["export:character"].clone());
-    let tasks = sw_job::queue::list(&dir);
+    let tasks = sw_job::queue::list(dir);
     let busy: Vec<Value> = sw_job::queue::busy(&tasks, &opened.root).into_iter().cloned().collect();
-    Ok(serde_json::json!({"asset": asset(&dir, &tasks, character, job_id, Ok(opened)), "holds": holds, "inputs": inputs, "export": export, "busy": busy}))
+    // what each stage warned about when it ran (a facing that drifted, a lopsided anchor)
+    let warnings: serde_json::Map<String, Value> = opened.stages().as_object().into_iter().flatten()
+        .filter(|(_, stage)| stage["warnings"].as_array().is_some_and(|w| !w.is_empty()))
+        .map(|(name, stage)| (name.clone(), stage["warnings"].clone()))
+        .collect();
+    Ok(serde_json::json!({"asset": asset(dir, &tasks, character, job_id, Ok(opened)), "holds": holds, "inputs": inputs, "export": export, "busy": busy, "warnings": warnings}))
 }
 
 /// `%41` to `A`. A path that is not valid UTF-8 after decoding is refused by the caller.
@@ -236,7 +248,7 @@ fn main() {
             edit::edit_open, edit::edit_new, edit::edit_state, edit::edit_pixels, edit::edit_preview, edit::edit_apply,
             edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor,
             work::approve, work::unapprove, work::reroll, work::approve_and_go, work::queue_state, work::run_here,
-            agent::agent_state, agent::agent_add, agent::agent_remove, agent::agent_choose, agent::agent_ask, agent::agent_stop
+            agent::agent_state, agent::agent_add, agent::agent_remove, agent::agent_choose, agent::agent_ask, agent::agent_stop, agent::agent_chat
         ])
         .run(tauri::generate_context!())
         .expect("SpriteWaffle could not open its window");

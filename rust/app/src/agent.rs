@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{json, Value};
 use sw_agent::settings::Settings;
+use sw_agent::tools::{converse, Step};
 use sw_agent::{Piece, Reply};
 use tauri::ipc::Channel;
 
@@ -93,6 +94,50 @@ pub fn agent_ask(messages: Vec<Value>, on: Channel<Value>) -> Result<Reply, Stri
     });
     ANSWERING.store(false, Ordering::SeqCst);
     reply
+}
+
+/// The most answers a model may give to one message: each use of tools costs one.
+const MAX_TURNS: usize = 8;
+/// How much of a tool's result the chat panel shows; the model gets all of it.
+const SHOWN: usize = 1500;
+
+/// One message from the person, answered by the chosen model with the read tools. `messages` is the
+/// conversation so far, the new message last. `tell` gets each step as JSON and gives `false` to stop.
+/// Gives why it ended and the messages to add to the conversation.
+fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, tell: &mut dyn FnMut(Value) -> bool) -> Result<Value, String> {
+    let settings = Settings::load(home)?;
+    let (provider, model) = settings.chosen.clone().ok_or("No model is chosen yet. Choose one on the Settings screen.")?;
+    let provider = settings.provider(&provider).ok_or(format!("The chosen provider, {provider}, is gone. Choose a model on the Settings screen."))?;
+    // a model the server says is not trained for tools gets none: sent anyway, some servers refuse and some models make calls up
+    let trained = provider.models().ok().and_then(|all| all.into_iter().find(|m| m.id == model)).and_then(|m| m.tools);
+    let tools = if trained == Some(false) { Vec::new() } else { crate::tools::list() };
+    if tools.is_empty() {
+        tell(json!({"kind": "note", "text": format!("{model} is not trained to call tools, so it can talk but cannot look anything up here.")}));
+    }
+    let asked = messages.len();
+    let mut all = vec![json!({"role": "system", "content": crate::tools::system(open, !tools.is_empty())})];
+    all.extend(messages);
+    let finish = converse(&provider, &model, &mut all, &tools, MAX_TURNS,
+        &mut |name, arguments| crate::tools::run(jobs, home, name, arguments),
+        &mut |step| tell(match step {
+            Step::Piece(Piece::Text(text)) => json!({"kind": "text", "text": text}),
+            Step::Piece(Piece::Thinking(text)) => json!({"kind": "thinking", "text": text}),
+            Step::Call { name, arguments } => json!({"kind": "call", "name": name, "arguments": arguments}),
+            Step::Result { name, ok, text } => json!({"kind": "result", "name": name, "ok": ok, "text": text.chars().take(SHOWN).collect::<String>(), "cut": text.chars().count() > SHOWN}),
+        }))?;
+    Ok(json!({"finish": finish, "messages": all[1 + asked..]}))
+}
+
+/// The chat panel's message. `open` is the job on the Job screen, as `character/job_id`.
+#[tauri::command(async)]
+pub fn agent_chat(messages: Vec<Value>, open: Option<String>, on: Channel<Value>) -> Result<Value, String> {
+    if ANSWERING.swap(true, Ordering::SeqCst) {
+        return Err("A model is still answering. Stop it first.".into());
+    }
+    STOP.store(false, Ordering::SeqCst);
+    let done = chat_at(&crate::root(), &crate::jobs_dir(), messages, open.as_deref(), &mut |step| on.send(step).is_ok() && !STOP.load(Ordering::SeqCst));
+    ANSWERING.store(false, Ordering::SeqCst);
+    done
 }
 
 /// A person's click on Stop: the answer ends at its next piece.

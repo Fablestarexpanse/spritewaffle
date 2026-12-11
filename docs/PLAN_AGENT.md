@@ -162,8 +162,11 @@ Two uses, in this order:
 
 Each step ends as the others have: stop, a real run, DECISIONS.md, a commit.
 
-**Where it stands (2026-12-11):** A1's local half is built and tested against a stand-in server; its real run
-on LM Studio is still to do (LM Studio was not running). The HTTPS half of A1 waits for question 5.
+**Where it stands (2026-12-11):** A1's local half is built and was run on LM Studio. A2 is built and was run
+on LM Studio's 4B model: the chat panel and four reading tools (`next_step` is part of `job`; `look` is not
+built, it needs a model that sees pictures). Measured limit: an instruction planted in a job's description was
+obeyed 3 times of 12, so A3's gate must not rest on the model's judgement. Numbers: DECISIONS.md, 2026-12-11.
+The HTTPS half of A1 waits for question 5.
 
 | Step | What | Real run that ends it |
 |---|---|---|

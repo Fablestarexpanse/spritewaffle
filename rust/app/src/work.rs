@@ -194,10 +194,13 @@ pub fn run_here() -> Result<Value, String> {
 /// is running tasks, and which waiting tasks it could run itself.
 #[tauri::command(async)]
 pub fn queue_state() -> Value {
-    let jobs = crate::jobs_dir();
-    let tasks = queue::list(&jobs);
+    queue_at(&crate::jobs_dir())
+}
+
+pub(crate) fn queue_at(jobs: &Path) -> Value {
+    let tasks = queue::list(jobs);
     let own: Vec<&Value> = tasks.iter().filter(|t| t["status"] == "queued" && mine(t)).map(|t| &t["id"]).collect();
-    json!({"mine": own, "running": RUNNING.load(Ordering::SeqCst), "worker": queue::worker(&jobs), "tasks": tasks})
+    json!({"mine": own, "running": RUNNING.load(Ordering::SeqCst), "worker": queue::worker(jobs), "tasks": tasks})
 }
 
 #[cfg(test)]
