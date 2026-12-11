@@ -49,6 +49,32 @@ fn object<'a>(of: &'a mut Map<String, Value>, key: &str, empty: Value) -> &'a mu
     slot
 }
 
+/// The folders every job has (Python's `STAGE_DIRS`).
+pub const STAGE_DIRS: [&str; 6] = ["01_anchor", "02_facings", "03_actions", "04_pixel", "05_qa", "06_export"];
+
+/// Make a new job outside any project (port of `Job.create` for that case): its folders and a
+/// `job.json` with `inputs`, no stages and no provenance. Refuses a name that is not a plain folder
+/// name, a job that is already there, and a jobs folder with a `project.json`: a new job there takes
+/// its project's style and palette, which only the Python app works out.
+pub fn create(jobs: &Path, character: &str, job_id: &str, inputs: Map<String, Value>) -> Result<PathBuf, String> {
+    if !crate::plain(character) || !crate::plain(job_id) {
+        return Err(format!("{character}/{job_id} is not a name a job can have"));
+    }
+    if jobs.join("project.json").exists() {
+        return Err("this jobs folder has a project; a new job takes its project's style, which only the browser app applies, so make the job there".into());
+    }
+    let root = jobs.join(character).join(job_id);
+    if root.join("job.json").exists() {
+        return Err(format!("the job {character}/{job_id} already exists"));
+    }
+    for dir in STAGE_DIRS {
+        std::fs::create_dir_all(root.join(dir)).map_err(|e| format!("cannot make {}: {e}", root.join(dir).display()))?;
+    }
+    let meta = json!({"character": character, "job_id": job_id, "inputs": inputs, "stages": {}, "provenance": []});
+    replace(&root.join("job.json"), &pretty(&meta))?;
+    Ok(root)
+}
+
 pub fn set_stage(root: &Path, stage: &str, status: &str, info: Map<String, Value>) -> Result<(), String> {
     let time = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
     mutate(root, |meta| {

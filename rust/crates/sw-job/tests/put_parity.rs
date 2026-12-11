@@ -100,3 +100,28 @@ fn a_cut_out_cache_older_than_its_picture_is_not_shown() {
     assert_eq!(sw_job::view::thumbnail(&root).as_deref(), Some("01_anchor/anchor.png"));
     std::fs::remove_dir_all(root.parent().unwrap().parent().unwrap()).unwrap();
 }
+
+#[test]
+fn a_new_job_is_made_as_python_makes_it() {
+    let jobs = std::env::temp_dir().join(format!("sw-create-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&jobs);
+    std::fs::create_dir_all(&jobs).unwrap();
+    let inputs = || json!({"asset_type": "character", "description": "a made-up guard"}).as_object().cloned().unwrap();
+    let root = sw_job::write::create(&jobs, "made_up", "guard", inputs()).unwrap();
+    assert_eq!(root, jobs.join("made_up").join("guard"));
+    let mut folders: Vec<String> = std::fs::read_dir(&root).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+    folders.sort();
+    assert_eq!(folders, ["01_anchor", "02_facings", "03_actions", "04_pixel", "05_qa", "06_export", "job.json"]);
+    // what Python's Job.create("made_up", "guard", asset_type="character", description=...) writes
+    assert_eq!(sw_job::Job::open(&root).unwrap().meta, json!({"character": "made_up", "job_id": "guard", "inputs": {"asset_type": "character", "description": "a made-up guard"}, "stages": {}, "provenance": []}));
+    assert_eq!(sw_job::list(&jobs).len(), 1, "and the library lists it");
+
+    assert_eq!(sw_job::write::create(&jobs, "made_up", "guard", inputs()).unwrap_err(), "the job made_up/guard already exists");
+    for (character, job_id) in [("..", "x"), ("made_up", "a/b"), ("_queue", "x"), ("made_up", ""), ("C:", "x"), ("made_up", "..")] {
+        assert_eq!(sw_job::write::create(&jobs, character, job_id, inputs()).unwrap_err(), format!("{character}/{job_id} is not a name a job can have"));
+    }
+    std::fs::write(jobs.join("project.json"), "{}").unwrap();
+    assert!(sw_job::write::create(&jobs, "made_up", "other", inputs()).unwrap_err().starts_with("this jobs folder has a project;"));
+    assert!(!jobs.join("made_up").join("other").exists(), "a refused job leaves nothing behind");
+    std::fs::remove_dir_all(&jobs).unwrap();
+}

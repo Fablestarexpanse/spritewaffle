@@ -5,15 +5,15 @@ mod common;
 
 use common::*;
 use serde_json::{json, Value};
-use sw_agent::tools::{converse, Step, Tool, RESULT_LIMIT};
+use sw_agent::tools::{converse, Risk, Step, Tool, RESULT_LIMIT};
 use sw_agent::{Piece, Provider};
 
 const CHAT: &str = "/v1/chat/completions";
 
 fn tools() -> Vec<Tool> {
     vec![
-        Tool { name: "job", description: "One job.", parameters: json!({"type": "object", "properties": {"job_id": {"type": "string"}}, "required": ["job_id"]}) },
-        Tool { name: "queue", description: "The queue.", parameters: json!({"type": "object", "properties": {}}) },
+        Tool { name: "job", risk: Risk::Read, description: "One job.", parameters: json!({"type": "object", "properties": {"job_id": {"type": "string"}}, "required": ["job_id"]}) },
+        Tool { name: "queue", risk: Risk::Read, description: "The queue.", parameters: json!({"type": "object", "properties": {}}) },
     ]
 }
 
@@ -44,9 +44,13 @@ struct Ran {
 /// One request: the person says "what next?", tools answer `{tool} ran`, and `stop_at` (a step line)
 /// ends it there.
 fn request(provider: &Provider, max_turns: usize, stop_at: Option<&str>, result: &dyn Fn(&str) -> Result<String, String>) -> Ran {
+    request_with(provider, &tools(), max_turns, stop_at, &mut |tool, _| panic!("the gate was asked about {}, a tool that only reads", tool.name), result)
+}
+
+fn request_with(provider: &Provider, tools: &[Tool], max_turns: usize, stop_at: Option<&str>, gate: &mut dyn FnMut(&Tool, &Value) -> Result<(), String>, result: &dyn Fn(&str) -> Result<String, String>) -> Ran {
     let mut messages = vec![json!({"role": "user", "content": "what next?"})];
     let (mut run, mut steps) = (Vec::new(), Vec::new());
-    let finish = converse(provider, "m1", &mut messages, &tools(), max_turns,
+    let finish = converse(provider, "m1", &mut messages, tools, max_turns, gate,
         &mut |name, arguments| {
             run.push((name.to_string(), arguments.clone()));
             result(name)
@@ -166,4 +170,37 @@ fn a_provider_error_ends_the_request_with_its_sentence() {
     let r = request(&provider, 8, None, &ran);
     assert_eq!(r.finish.unwrap_err(), format!("Stand-in at {}: HTTP 400 This model does not support tools.", provider.base));
     assert_eq!(r.run.len(), 1);
+}
+
+#[test]
+fn a_tool_that_acts_runs_only_after_the_gate_says_yes() {
+    let acting = || {
+        let mut all = tools();
+        all.push(Tool { name: "draw", risk: Risk::Gpu, description: "Draw.", parameters: json!({"type": "object", "properties": {"what": {"type": "string"}}}) });
+        all.push(Tool { name: "note", risk: Risk::Write, description: "Write.", parameters: json!({"type": "object", "properties": {}}) });
+        all
+    };
+    let script = || vec![
+        (CHAT, asks(&[("c1", "job", "{}"), ("c2", "draw", "{\"what\": \"anchor\"}"), ("c3", "note", "{}"), ("c4", "draw", "{\"what\": \"N\"}"), ("c5", "draw", "not json")])),
+        (CHAT, says(&["Done."])),
+    ];
+
+    // the gate is asked about each acting call, with its arguments, and about nothing else
+    let (provider, _) = stand_in(script());
+    let mut asked = Vec::new();
+    let r = request_with(&provider, &acting(), 8, None, &mut |tool, arguments| {
+        asked.push(format!("{} {:?} {arguments}", tool.name, tool.risk));
+        if arguments["what"] == "N" { Err("the person said no".into()) } else { Ok(()) }
+    }, &ran);
+    assert_eq!(r.finish.unwrap(), "stop");
+    assert_eq!(asked, ["draw Gpu {\"what\":\"anchor\"}", "note Write {}", "draw Gpu {\"what\":\"N\"}"], "a reading tool and a call that cannot be read never reach the gate");
+    assert_eq!(r.run.iter().map(|(name, arguments)| format!("{name} {arguments}")).collect::<Vec<_>>(), ["job {}", "draw {\"what\":\"anchor\"}", "note {}"], "the refused call was not run");
+    assert_eq!(r.messages[5], json!({"role": "tool", "tool_call_id": "c4", "content": "error: not run: the person said no"}), "and the model is told why");
+    assert_eq!(r.messages[6]["content"], "error: the arguments must be one JSON object");
+    assert!(r.steps.contains(&"result draw false error: not run: the person said no".to_string()), "{:?}", r.steps);
+
+    // a gate that says no to everything: nothing that acts is run
+    let (provider, _) = stand_in(script());
+    let r = request_with(&provider, &acting(), 8, None, &mut |_, _| Err("no".into()), &ran);
+    assert_eq!(r.run.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["job"]);
 }

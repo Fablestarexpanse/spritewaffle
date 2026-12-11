@@ -51,6 +51,8 @@
   .msg { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
   .msg.you { align-self: flex-end; max-width: 88%; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r3); padding: 5px 9px; }
   .msg code { font: 12px var(--num); background: var(--app); border-radius: var(--r1); padding: 0 3px; } #chatNew { white-space: nowrap; }
+  .askcard { border: 1px solid var(--gold); border-radius: var(--r3); padding: var(--s2) var(--s3); display: grid; gap: var(--s2); background: var(--raised); }
+  .askcard p { margin: 0; } .askcard .line { flex-wrap: wrap; } .talk summary button { margin-left: var(--s2); padding: 0 6px; font-size: 12px; }
   .msg.bad { color: var(--bad); } .msg.quiet { color: var(--muted); }
   .talk details { color: var(--muted); font-size: 12px; } .talk summary { cursor: pointer; border-radius: var(--r1); }
   .talk summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; } .talk details.failed summary { color: var(--warn); }
@@ -738,6 +740,10 @@ const TOOL_SAYS = {
   job: a => `Read the job ${a && a.job_id ? (a.character && !String(a.job_id).includes("/") ? a.character + "/" : "") + a.job_id : ""}`.trim(),
   queue: () => "Read the queue",
   help: a => a && a.page ? `Read the guide: ${a.page}${a.section ? ", " + a.section : ""}` : "Read the guide's list of pages",
+  new_job: a => `New job: ${a && a.name || ""}`,
+  set_description: a => `Change the description of ${a && a.job_id || ""}`,
+  draw: a => `Draw ${a && a.what || ""} of ${a && a.job_id || ""}`,
+  wait: a => `Wait for the drawing of ${a && a.job_id || ""}`,
 };
 function chatAdd(html) { const log = $("#chatLog"); log.insertAdjacentHTML("beforeend", html); log.scrollTop = log.scrollHeight; return log.lastElementChild; }
 const chatMsg = (kind, text) => { const m = chatAdd(`<p class="msg ${kind}"></p>`); m.textContent = text; return m; };
@@ -748,7 +754,7 @@ function chatHead() {
   $("#chatModel").className = "chip " + (c ? "" : "warn"); $("#chatModel").textContent = c ? c.model : AG ? "no model chosen" : "looking"; $("#chatModel").title = c ? `${c.model} on ${c.provider}. Change it on the Settings screen.` : "";
   $("#chatSend").disabled = chatting || !c; $("#chatIn").disabled = !c;
   if (!CHAT.length && !chatting) $("#chatLog").innerHTML = c
-    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can only read for now. It cannot draw, approve or change anything.</p>`
+    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can make a job, change a description and draw; it asks you before it uses your GPU. It cannot approve or delete anything.</p>`
     : AG ? `<p class="lead">No model is chosen yet.</p><div><button data-go="settings">Choose one in Settings</button></div>` : `<p class="lead">Looking for the chosen model.</p>`;
 }
 async function chatShow(on) {
@@ -759,7 +765,14 @@ async function chatShow(on) {
   $("#chatIn").focus();
 }
 $("#chatOpen").onclick = () => chatShow($("#chat").hidden);
-$("#chatNew").onclick = () => { if (chatting) return note("Stop the answer first."); CHAT = []; chatHead(); $("#chatIn").focus(); };
+$("#chatNew").onclick = () => { if (chatting) return note("Stop the answer first."); CHAT = []; invoke("agent_new_chat"); chatHead(); $("#chatIn").focus(); };
+// the gate's question, and Undo beside a change the agent made
+$("#chatLog").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.answer) { const card = b.closest(".askcard"); invoke("agent_answer", {answer: b.dataset.answer}); card.outerHTML = `<p class="msg quiet">${esc(card.dataset.q)} You said: ${esc(b.textContent)}.</p>`; }
+  if (b.dataset.undo) { e.preventDefault(); b.disabled = true; try { b.replaceWith(document.createTextNode(" · " + await invoke("agent_undo", {change: JSON.parse(b.dataset.undo)}))); chatChanged(); } catch (why) { b.replaceWith(document.createTextNode(" · not taken back: " + why)); } }
+});
+function chatChanged() { loadLibrary(); if ($("#job").classList.contains("on") && J) reloadJob(); if ($("#queue").classList.contains("on")) showQueue(); }
 $("#chatStop").onclick = () => invoke("agent_stop");
 $("#chatForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -773,19 +786,21 @@ $("#chatForm").addEventListener("submit", async e => {
     if (m.kind === "thinking") { if (!think) think = chatAdd(`<details><summary>Thinking</summary><pre></pre></details>`); $("pre", think).textContent += m.text; }
     else if (m.kind === "text") { if (!words) words = chatMsg("agent", ""); chatWords(words, m.text); }
     else if (m.kind === "call") { tool = chatAdd(`<details><summary>${esc((TOOL_SAYS[m.name] || (() => "Asked for " + m.name))(m.arguments))}</summary><pre></pre></details>`); tool.dataset.sent = m.arguments ? JSON.stringify(m.arguments) : ""; think = words = null; }
-    else if (m.kind === "result" && tool) { if (!m.ok) { tool.classList.add("failed"); $("summary", tool).textContent += ": it did not work"; } $("pre", tool).textContent = (tool.dataset.sent && tool.dataset.sent !== "{}" ? "asked: " + tool.dataset.sent + "\n\n" : "") + m.text + (m.cut ? "\n[more was given to the model than is shown here]" : ""); tool = null; }
+    else if (m.kind === "result" && tool) { if (!m.ok) { tool.classList.add("failed"); $("summary", tool).textContent += ": it did not work"; } $("pre", tool).textContent = (tool.dataset.sent && tool.dataset.sent !== "{}" ? "asked: " + tool.dataset.sent + "\n\n" : "") + m.text + (m.cut ? "\n[more was given to the model than is shown here]" : ""); if (m.undo) { const u = document.createElement("button"); u.textContent = "Undo"; u.dataset.undo = JSON.stringify(m.undo); $("summary", tool).append(u); } tool = null; }
+    else if (m.kind === "ask") { const card = chatAdd(`<div class="askcard"><p></p><div class="line"><button class="primary" data-answer="yes">Yes</button><button data-answer="yes_more">Yes, and the next 5</button><button data-answer="no">No</button></div></div>`); card.dataset.q = m.text; $("p", card).textContent = m.text; }
     else if (m.kind === "note") chatMsg("quiet", m.text);
     log.scrollTop = log.scrollHeight;
   };
   chatting = true; $("#chatStop").hidden = false; chatHead();
   try {
     const r = await invoke("agent_chat", {messages: CHAT, open: J && $("#job").classList.contains("on") ? `${J.asset.character}/${J.asset.job_id}` : null, on: stream});
-    CHAT.push(...r.messages);
+    CHAT.push(...r.messages); if (r.changed) chatChanged();
     if (r.finish === "stopped") chatMsg("quiet", "Stopped.");
     else if (r.finish === "limit") chatMsg("quiet", "It used its tools 8 times without finishing. Ask it to go on, or ask something narrower.");
     else if (r.finish === "length") chatMsg("quiet", "The model reached its length limit before it finished.");
     else if (!words) chatMsg("quiet", "The model answered with nothing.");
   } catch (why) { CHAT.pop(); chatMsg("bad", String(why)); }
+  $$("#chatLog .askcard").forEach(c => c.remove());
   chatting = false; $("#chatStop").hidden = true; chatHead(); $("#chatIn").focus();
 });
 

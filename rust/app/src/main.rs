@@ -248,7 +248,7 @@ fn main() {
             edit::edit_open, edit::edit_new, edit::edit_state, edit::edit_pixels, edit::edit_preview, edit::edit_apply,
             edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor,
             work::approve, work::unapprove, work::reroll, work::approve_and_go, work::queue_state, work::run_here,
-            agent::agent_state, agent::agent_add, agent::agent_remove, agent::agent_choose, agent::agent_ask, agent::agent_stop, agent::agent_chat
+            agent::agent_state, agent::agent_add, agent::agent_remove, agent::agent_choose, agent::agent_ask, agent::agent_stop, agent::agent_chat, agent::agent_answer, agent::agent_new_chat, agent::agent_undo
         ])
         .run(tauri::generate_context!())
         .expect("SpriteWaffle could not open its window");

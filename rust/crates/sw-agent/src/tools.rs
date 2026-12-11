@@ -4,6 +4,9 @@
 //! caller and its result is sent back, until the model answers in words, a person stops it, or the
 //! limit on turns is reached. What a tool may do is the caller's decision: this loop runs nothing
 //! itself, and a tool the caller did not list cannot be called.
+//!
+//! The gate: every tool has a `Risk`, and a tool that is not `Risk::Read` runs only after the caller's
+//! `gate` said yes to that call. The check is here, in the loop, so nothing a model writes skips it.
 
 use serde_json::{json, Value};
 
@@ -12,9 +15,21 @@ use crate::{Piece, Provider};
 /// The most characters of a tool's result that are sent back to the model.
 pub const RESULT_LIMIT: usize = 6000;
 
+/// What a tool can do to the person's work and machine.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Risk {
+    /// Looks; changes nothing.
+    Read,
+    /// Changes words or files in a way that can be taken back.
+    Write,
+    /// Makes the person's GPU work for a minute or more.
+    Gpu,
+}
+
 /// Something the model can ask for.
 pub struct Tool {
     pub name: &'static str,
+    pub risk: Risk,
     /// What it gives and when to use it. The model reads this.
     pub description: &'static str,
     /// The JSON schema of its arguments, an object.
@@ -32,13 +47,15 @@ pub enum Step<'a> {
 
 /// Send `messages` to `model` and let it use `tools` until it answers in words. The model's messages
 /// and the tools' results are added to `messages`, which stays a conversation that can be sent again.
-/// `run` runs one tool: its name and its arguments (always a JSON object). `on` is told each step;
-/// when it gives `false` the request ends there.
+/// `gate` is asked before every call of a tool that is not `Risk::Read`; on `Err(why)` the tool is not
+/// run and the model is told why. `run` runs one tool: its name and its arguments (always a JSON
+/// object). `on` is told each step; when it gives `false` the request ends there.
 ///
 /// Gives why it ended: the provider's finish reason ("stop", "length"), "stopped" (`on` said so), or
 /// "limit" (the model still wanted tools after `max_turns` answers).
 pub fn converse(
     provider: &Provider, model: &str, messages: &mut Vec<Value>, tools: &[Tool], max_turns: usize,
+    gate: &mut dyn FnMut(&Tool, &Value) -> Result<(), String>,
     run: &mut dyn FnMut(&str, &Value) -> Result<String, String>, on: &mut dyn FnMut(Step) -> bool,
 ) -> Result<String, String> {
     let specs: Vec<Value> = tools.iter()
@@ -70,21 +87,25 @@ pub fn converse(
         for call in &calls {
             let result = if stopped {
                 Err("not run: the person stopped the answer".to_string())
-            } else if !tools.iter().any(|t| t.name == call.name) {
-                on(Step::Call { name: &call.name, arguments: &Value::Null });
-                Err(format!("there is no tool named {}. The tools are: {}", call.name, tools.iter().map(|t| t.name).collect::<Vec<_>>().join(", ")))
-            } else {
+            } else if let Some(tool) = tools.iter().find(|t| t.name == call.name) {
                 let text = if call.arguments.trim().is_empty() { "{}" } else { call.arguments.as_str() };
                 match serde_json::from_str::<Value>(text) {
                     Ok(arguments) if arguments.is_object() => {
                         on(Step::Call { name: &call.name, arguments: &arguments });
-                        run(&call.name, &arguments)
+                        let allowed = if tool.risk == Risk::Read { Ok(()) } else { gate(tool, &arguments) };
+                        match allowed {
+                            Ok(()) => run(&call.name, &arguments),
+                            Err(why) => Err(format!("not run: {why}")),
+                        }
                     }
                     _ => {
                         on(Step::Call { name: &call.name, arguments: &Value::Null });
                         Err("the arguments must be one JSON object".into())
                     }
                 }
+            } else {
+                on(Step::Call { name: &call.name, arguments: &Value::Null });
+                Err(format!("there is no tool named {}. The tools are: {}", call.name, tools.iter().map(|t| t.name).collect::<Vec<_>>().join(", ")))
             };
             let ok = result.is_ok();
             let text = match result {

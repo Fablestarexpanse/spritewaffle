@@ -49,19 +49,80 @@ fn object(value: Value) -> Map<String, Value> {
 /// arguments, anything else is drawn again from its description.
 fn reroll_anchor(jobs: &Path, root: &Path) -> Result<Value, String> {
     let job = Job::open(root)?;
+    submit(jobs, root, "anchor", anchor_args(&job)?)
+}
+
+fn anchor_args(job: &Job) -> Result<Map<String, Value>, String> {
     let inputs = job.inputs();
     if matches!(job.asset_type(), "effect" | "tileset") {
         return Err("this kind of job has no anchor to re-roll".into());
     }
-    let args = if inputs["base_job"].as_str().is_some_and(|b| !b.is_empty()) {
-        Map::new()
-    } else {
-        let Some(describe) = inputs["description"].as_str().filter(|d| !d.trim().is_empty()) else {
-            return Err("this job has no description to draw the anchor from".into());
-        };
-        object(json!({"describe": describe, "asset_type": job.asset_type()}))
+    if inputs["base_job"].as_str().is_some_and(|b| !b.is_empty()) {
+        return Ok(Map::new());
+    }
+    let Some(describe) = inputs["description"].as_str().filter(|d| !d.trim().is_empty()) else {
+        return Err("this job has no description to draw the anchor from".into());
     };
-    submit(jobs, root, "anchor", args)
+    Ok(object(json!({"describe": describe, "asset_type": job.asset_type()})))
+}
+
+/// What the agent may ask to have drawn (docs/PLAN_AGENT.md, step A3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Draw<'a> {
+    Anchor,
+    /// The directions, all drawn from the approved anchor.
+    Directions,
+    /// One direction again.
+    One(&'a str),
+}
+
+const NOT_PLAIN: &str = "the app cannot draw this job itself yet (it draws plain character anchors and directions); the SpriteWaffle worker draws this one, from the browser app";
+
+/// Whether the agent may have this drawn, and the task for it: the stage and its arguments.
+/// Narrower than a person's click: nothing that is approved is drawn again (only a person takes an
+/// approval back), one drawing per job at a time, and nothing that this app cannot run itself,
+/// since whether the agent may queue the Python worker's stages is not decided.
+pub(crate) fn agent_task(jobs: &Path, root: &Path, what: Draw) -> Result<(&'static str, Map<String, Value>), String> {
+    let job = Job::open(root)?;
+    if !queue::busy(&queue::list(jobs), root).is_empty() {
+        return Err("this job already has a drawing in the queue; wait says how it ends".into());
+    }
+    let approved = |stage: &str| job.stages()[stage]["status"] == "approved";
+    match what {
+        Draw::Anchor => {
+            if approved("anchor") {
+                return Err("the anchor is approved, so it is not drawn again. Only the person can take an approval back, on the Anchor tab".into());
+            }
+            let args = anchor_args(&job)?;
+            if !anchor::mine(&job, &args) {
+                return Err(NOT_PLAIN.into());
+            }
+            Ok(("anchor", args))
+        }
+        Draw::Directions | Draw::One(_) => {
+            if !approved("anchor") {
+                return Err("the anchor is not approved yet. The person approves it on the Anchor tab; the directions are drawn from an approved anchor".into());
+            }
+            if approved("facings") {
+                return Err("the directions are approved, so they are not drawn again. Only the person can take an approval back, on the Facings tab".into());
+            }
+            if !facings::mine(&job, &Map::new()) {
+                return Err(NOT_PLAIN.into());
+            }
+            match what {
+                Draw::One(_) if job.stages()["facings"].is_null() => Err("the directions are not drawn yet. what: directions draws them all at once".into()),
+                Draw::One(facing) if facing == "S" || !view::FACINGS.contains(&facing) => Err(format!("{facing} cannot be drawn on its own")),
+                Draw::One(facing) => Ok(("facings", object(json!({"only": [facing]})))),
+                _ => Ok(("facings", Map::new())),
+            }
+        }
+    }
+}
+
+/// Queue a drawing for the agent, when `agent_task` allows it.
+pub(crate) fn draw_for_agent(jobs: &Path, root: &Path, what: Draw) -> Result<Value, String> {
+    let (stage, args) = agent_task(jobs, root, what)?;
+    submit(jobs, root, stage, args)
 }
 
 /// Queue one facing again. As in the browser app: not S (that is the anchor), and only from an approved anchor.
@@ -168,7 +229,22 @@ pub(crate) fn run_mine(jobs: &Path, home: PathBuf, comfy: String) -> Result<usiz
 /// A person's click on "Run here": start the waiting tasks this app can run, in the background.
 #[tauri::command(async)]
 pub fn run_here() -> Result<Value, String> {
-    let jobs = crate::jobs_dir();
+    start(crate::jobs_dir())
+}
+
+/// Whether ComfyUI answers. The error is a sentence for a person.
+pub(crate) fn comfy_ready() -> Result<(), String> {
+    let comfy = crate::comfy_url();
+    sw_comfy::Client::new(&comfy).and_then(|c| c.system_stats()).map(|_| ()).map_err(|e| format!("ComfyUI is not reachable at {comfy} ({e}). Start it, then try again; nothing was run."))
+}
+
+/// Whether this app is running tasks now.
+pub(crate) fn running() -> bool {
+    RUNNING.load(Ordering::SeqCst)
+}
+
+/// Start the waiting tasks this app can run, in the background.
+pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting = queue::list(&jobs).iter().filter(|t| t["status"] == "queued" && mine(t)).count();
     if waiting == 0 {
         return Err("Nothing in the queue is a plain anchor or plain facings; the other tasks wait for the SpriteWaffle worker.".into());
@@ -176,8 +252,8 @@ pub fn run_here() -> Result<Value, String> {
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
     }
+    comfy_ready()?;
     let comfy = crate::comfy_url();
-    sw_comfy::Client::new(&comfy).and_then(|c| c.system_stats()).map_err(|e| format!("ComfyUI is not reachable at {comfy} ({e}). Start it, then try again; nothing was run."))?;
     if RUNNING.swap(true, Ordering::SeqCst) {
         return Err("This app is already running tasks.".into());
     }

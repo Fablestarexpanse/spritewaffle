@@ -4,11 +4,15 @@
 //! a model loads only when a person sends it a message.
 
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::cell::RefCell;
+use std::collections::HashSet;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::Mutex;
+use std::time::Duration;
 
 use serde_json::{json, Value};
 use sw_agent::settings::Settings;
-use sw_agent::tools::{converse, Step};
+use sw_agent::tools::{converse, Risk, Step};
 use sw_agent::{Piece, Reply};
 use tauri::ipc::Channel;
 
@@ -16,6 +20,39 @@ use tauri::ipc::Channel;
 static ANSWERING: AtomicBool = AtomicBool::new(false);
 /// A person asked for the answer to stop.
 static STOP: AtomicBool = AtomicBool::new(false);
+/// How many more GPU drawings the person allowed without being asked, in this conversation.
+static GPU_FREE: AtomicUsize = AtomicUsize::new(0);
+/// The person's answer to the question the gate is asking now.
+static ANSWER: Mutex<Option<String>> = Mutex::new(None);
+/// "Yes, and the next ones too" allows this many more.
+const GPU_AHEAD: usize = 5;
+
+/// One acting call, once in an answer: a small model that repeats itself does not draw twice, and
+/// does not ask the person again after a no.
+fn once(seen: &mut HashSet<String>, name: &str, arguments: &Value) -> Result<(), String> {
+    if seen.insert(format!("{name} {arguments}")) {
+        Ok(())
+    } else {
+        Err("that same call was already made in this answer; it is not made twice".into())
+    }
+}
+
+/// Whether a drawing on the GPU may run: from what the person allowed ahead, or by asking them now.
+/// `ask` gives their answer: "yes", "yes_more" (and the next `GPU_AHEAD` without asking) or anything
+/// else for no; its error is why there was no answer.
+fn permit(free: &AtomicUsize, ask: &mut dyn FnMut() -> Result<String, String>) -> Result<(), String> {
+    if free.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1)).is_ok() {
+        return Ok(());
+    }
+    match ask()?.as_str() {
+        "yes" => Ok(()),
+        "yes_more" => {
+            free.store(GPU_AHEAD, Ordering::SeqCst);
+            Ok(())
+        }
+        _ => Err("the person said no. Do not ask again in this answer; tell them nothing was drawn".into()),
+    }
+}
 
 /// Every provider with its models, or with why it cannot be reached, and what is chosen.
 /// The providers are asked at the same time, so one that is away does not hold up the rest.
@@ -104,7 +141,7 @@ const SHOWN: usize = 1500;
 /// One message from the person, answered by the chosen model with the read tools. `messages` is the
 /// conversation so far, the new message last. `tell` gets each step as JSON and gives `false` to stop.
 /// Gives why it ended and the messages to add to the conversation.
-fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, tell: &mut dyn FnMut(Value) -> bool) -> Result<Value, String> {
+fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, tell: &dyn Fn(Value) -> bool) -> Result<Value, String> {
     let settings = Settings::load(home)?;
     let (provider, model) = settings.chosen.clone().ok_or("No model is chosen yet. Choose one on the Settings screen.")?;
     let provider = settings.provider(&provider).ok_or(format!("The chosen provider, {provider}, is gone. Choose a model on the Settings screen."))?;
@@ -117,15 +154,56 @@ fn chat_at(home: &Path, jobs: &Path, messages: Vec<Value>, open: Option<&str>, t
     let asked = messages.len();
     let mut all = vec![json!({"role": "system", "content": crate::tools::system(open, !tools.is_empty())})];
     all.extend(messages);
+    let stopped = || STOP.load(Ordering::SeqCst);
+    let acts = crate::tools::Acts {
+        ready: &crate::work::comfy_ready,
+        start: &|| match crate::work::start(jobs.to_path_buf()) {
+            Err(why) if !crate::work::running() => Err(why),
+            _ => Ok(()),
+        },
+        stopped: &stopped,
+        pause: Duration::from_secs(1),
+    };
+    // how the last change can be taken back, and whether anything changed: both go to the panel
+    let (undo, changed) = (RefCell::new(None), RefCell::new(false));
+    let mut seen = HashSet::new();
     let finish = converse(&provider, &model, &mut all, &tools, MAX_TURNS,
-        &mut |name, arguments| crate::tools::run(jobs, home, name, arguments),
+        &mut |tool, arguments| {
+            once(&mut seen, tool.name, arguments)?;
+            if tool.risk != Risk::Gpu {
+                return Ok(()); // a change that can be taken back runs, and is shown with Undo
+            }
+            let Some(question) = crate::tools::gpu_question(jobs, &acts, tool.name, arguments)? else {
+                return Ok(()); // this call will not use the GPU
+            };
+            permit(&GPU_FREE, &mut || {
+                *ANSWER.lock().unwrap() = None;
+                tell(json!({"kind": "ask", "text": question}));
+                loop {
+                    if let Some(answer) = ANSWER.lock().unwrap().take() {
+                        return Ok(answer);
+                    }
+                    if stopped() {
+                        return Err("the person stopped the answer before saying yes or no".into());
+                    }
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+            })
+        },
+        &mut |name, arguments| {
+            let done = crate::tools::act(jobs, home, &acts, name, arguments)?;
+            *changed.borrow_mut() |= tools.iter().any(|t| t.name == name && t.risk != Risk::Read) || name == "wait";
+            *undo.borrow_mut() = done.undo;
+            Ok(done.text)
+        },
         &mut |step| tell(match step {
             Step::Piece(Piece::Text(text)) => json!({"kind": "text", "text": text}),
             Step::Piece(Piece::Thinking(text)) => json!({"kind": "thinking", "text": text}),
             Step::Call { name, arguments } => json!({"kind": "call", "name": name, "arguments": arguments}),
-            Step::Result { name, ok, text } => json!({"kind": "result", "name": name, "ok": ok, "text": text.chars().take(SHOWN).collect::<String>(), "cut": text.chars().count() > SHOWN}),
+            Step::Result { name, ok, text } => json!({"kind": "result", "name": name, "ok": ok, "text": text.chars().take(SHOWN).collect::<String>(), "cut": text.chars().count() > SHOWN, "undo": undo.borrow_mut().take()}),
         }))?;
-    Ok(json!({"finish": finish, "messages": all[1 + asked..]}))
+    let changed = *changed.borrow();
+    Ok(json!({"finish": finish, "messages": all[1 + asked..], "changed": changed}))
 }
 
 /// The chat panel's message. `open` is the job on the Job screen, as `character/job_id`.
@@ -135,9 +213,27 @@ pub fn agent_chat(messages: Vec<Value>, open: Option<String>, on: Channel<Value>
         return Err("A model is still answering. Stop it first.".into());
     }
     STOP.store(false, Ordering::SeqCst);
-    let done = chat_at(&crate::root(), &crate::jobs_dir(), messages, open.as_deref(), &mut |step| on.send(step).is_ok() && !STOP.load(Ordering::SeqCst));
+    let done = chat_at(&crate::root(), &crate::jobs_dir(), messages, open.as_deref(), &|step| on.send(step).is_ok() && !STOP.load(Ordering::SeqCst));
     ANSWERING.store(false, Ordering::SeqCst);
     done
+}
+
+/// The person's answer to the gate's question: "yes", "yes_more" or "no".
+#[tauri::command]
+pub fn agent_answer(answer: String) {
+    *ANSWER.lock().unwrap() = Some(answer);
+}
+
+/// A new conversation starts with nothing allowed ahead.
+#[tauri::command]
+pub fn agent_new_chat() {
+    GPU_FREE.store(0, Ordering::SeqCst);
+}
+
+/// The person's click on Undo beside a change the agent made.
+#[tauri::command(async)]
+pub fn agent_undo(change: Value) -> Result<String, String> {
+    crate::tools::undo(&crate::jobs_dir(), &change)
 }
 
 /// A person's click on Stop: the answer ends at its next piece.
@@ -149,6 +245,37 @@ pub fn agent_stop() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_acting_call_is_made_once_in_an_answer() {
+        let mut seen = HashSet::new();
+        assert_eq!(once(&mut seen, "draw", &json!({"job_id": "a", "what": "anchor"})), Ok(()));
+        assert_eq!(once(&mut seen, "draw", &json!({"job_id": "a", "what": "anchor"})), Err("that same call was already made in this answer; it is not made twice".to_string()));
+        assert_eq!(once(&mut seen, "draw", &json!({"job_id": "b", "what": "anchor"})), Ok(()), "another job is another call");
+        assert_eq!(once(&mut seen, "new_job", &json!({"job_id": "a", "what": "anchor"})), Ok(()), "and so is another tool");
+    }
+
+    #[test]
+    fn the_gpu_is_used_only_after_a_yes() {
+        let free = AtomicUsize::new(0);
+        let asked = RefCell::new(0);
+        let says = |answer: &'static str| permit(&free, &mut || { *asked.borrow_mut() += 1; Ok(answer.to_string()) });
+        assert_eq!(says("yes"), Ok(()));
+        assert_eq!(says("yes"), Ok(()), "a plain yes is for that one drawing");
+        assert_eq!(*asked.borrow(), 2);
+        assert!(says("no").unwrap_err().starts_with("the person said no."));
+        assert!(says("").is_err() && says("YES").is_err() && says("maybe").is_err(), "only an exact yes is a yes");
+        assert_eq!(*asked.borrow(), 6);
+
+        assert_eq!(says("yes_more"), Ok(()));
+        for _ in 0..GPU_AHEAD {
+            assert_eq!(says("no"), Ok(()), "allowed ahead: the person is not asked");
+        }
+        assert_eq!(*asked.borrow(), 7);
+        assert!(says("no").is_err(), "and after those, asked again");
+        assert_eq!(*asked.borrow(), 8);
+        assert_eq!(permit(&free, &mut || Err("the person stopped".into())), Err("the person stopped".to_string()), "no answer is a no");
+    }
 
     #[test]
     fn a_provider_that_is_away_is_a_row_with_the_reason_not_a_failure() {
