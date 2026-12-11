@@ -7,6 +7,70 @@ const VIEW_S: &str = "front view, facing the viewer";
 pub const KEY_BACKGROUND: &str = "Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.";
 const FRAMING: &str = "The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame.";
 
+pub const CARDINALS: [&str; 4] = ["S", "E", "N", "W"];
+pub const DIAGONALS: [&str; 4] = ["SE", "NE", "NW", "SW"];
+
+/// What the viewer sees; E and W are screen right and left. Diagonals use words, not angles (rule 4).
+pub fn view(facing: &str) -> &'static str {
+    match facing {
+        "S" => VIEW_S,
+        "N" => "back view, facing directly away from the viewer",
+        "E" => "side view (profile), facing screen right",
+        "W" => "side view (profile), facing screen left",
+        "NE" => "mostly back, plus right side: three-quarter back view turned toward screen right",
+        "NW" => "mostly back, plus left side: three-quarter back view turned toward screen left",
+        "SE" => "mostly front, plus right side: three-quarter front view turned toward screen right",
+        "SW" => "mostly front, plus left side: three-quarter front view turned toward screen left",
+        _ => "",
+    }
+}
+
+/// The view's words under this camera: a raised one (top-down, isometric) is said again for every turned view.
+fn view_words(facing: &str, raised: bool) -> String {
+    if raised && facing != "S" { format!("{}, still seen from the same high camera above, looking down on the top of the head", view(facing)) } else { view(facing).to_string() }
+}
+
+/// The cardinal a diagonal is drawn from when it gets one picture ("nearest", the default).
+pub fn diagonal_nearest(facing: &str) -> &'static str {
+    if facing.starts_with('N') { "N" } else { "S" }
+}
+
+/// The extra pictures a diagonal gets in "multi" mode, after the anchor.
+pub fn diagonal_refs(facing: &str) -> &'static [&'static str] {
+    match facing {
+        "NE" => &["N", "E"],
+        "NW" => &["N", "W"],
+        "SE" => &["E"],
+        "SW" => &["W"],
+        _ => &[],
+    }
+}
+
+/// How a style is named inside a sentence ("... pixel-art style and outline").
+fn noun(style_name: &str) -> Result<&'static str, String> {
+    style(style_name)?;
+    Ok(match style_name {
+        "painted" => "hand-painted",
+        "anime" => "anime cel-shaded",
+        "comic" => "comic ink",
+        _ => "pixel-art",
+    })
+}
+
+/// The edit prompt for one facing. <Picture 1> shows facing `first` (the anchor when S); `refs` are
+/// the facings shown in <Picture 2..n>; `note` is the person's extra detail for this view.
+pub fn facing(target: &str, refs: &[&str], first: &str, note: &str, raised: bool, style_name: &str) -> Result<String, String> {
+    let mut parts = vec![format!("<Picture 1> shows the character, {}.", view_words(first, raised))];
+    for (i, f) in refs.iter().enumerate() {
+        parts.push(format!("<Picture {}> shows the same character, {}.", i + 2, view_words(f, raised)));
+    }
+    let note = note.trim();
+    let detail = if note.is_empty() { String::new() } else { format!("{}. ", note.trim_end_matches('.')) };
+    parts.push(format!("Draw this exact character again, {}, in the same relaxed idle pose. Keep the identical outfit, colors, proportions, size, {} style and outline as <Picture 1>. {detail}Same camera angle, scale and position in the frame as <Picture 1>. {FRAMING} {KEY_BACKGROUND}",
+        view_words(target, raised), noun(style_name)?));
+    Ok(parts.join(" "))
+}
+
 /// name -> the look sentence; `None` = pixel art, whose wording depends on the projection.
 pub const STYLES: [(&str, Option<&str>); 4] = [
     ("pixel", None),

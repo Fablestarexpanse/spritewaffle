@@ -1,9 +1,10 @@
 //! What a person decides on the Job screen: approve, take an approval back, re-roll. Every command
 //! here is one click by a person; the app never approves on its own.
 //!
-//! A re-roll is a task added to the queue on disk. The app runs one kind of task itself, when a
-//! person asks: a plain anchor (a description, nothing else; `sw_gen::anchor`). Everything else is
-//! left queued for the Python worker (`spritewaffle ui` or `spritewaffle worker`).
+//! A re-roll is a task added to the queue on disk. The app runs two kinds of task itself, when a
+//! person asks: a plain anchor (a description, nothing else; `sw_gen::anchor`) and plain facings
+//! (`sw_gen::facings`). Everything else is left queued for the Python worker (`spritewaffle ui` or
+//! `spritewaffle worker`).
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use serde_json::{json, Map, Value};
-use sw_gen::anchor;
+use sw_gen::{anchor, facings};
 use sw_job::worker::{self, Failed, Stage};
 use sw_job::{guide, queue, view, write, Job};
 
@@ -115,24 +116,36 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
     approve_and_run(&jobs, &job_root(&jobs, &character, &job_id)?)
 }
 
-/// Whether `task` is one this app runs itself: a plain anchor.
+/// Whether `task` is one this app runs itself: a plain anchor or plain facings.
 fn mine(task: &Value) -> bool {
-    task["stage"] == "anchor"
-        && Job::open(task["job"].as_str().unwrap_or_default()).is_ok_and(|job| task["args"].as_object().is_some_and(|args| anchor::mine(&job, args)))
+    let Some(args) = task["args"].as_object() else { return false };
+    let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
+    match task["stage"].as_str() {
+        Some("anchor") => anchor::mine(&job, args),
+        Some("facings") => facings::mine(&job, args),
+        _ => false,
+    }
 }
 
 /// The stages this app has code for. `home` holds `templates/` and `profiles/`.
 pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stage> {
-    let run: Stage = Box::new(move |job, task| {
-        let profiles = home.join("profiles");
-        let named = task["profile"].as_str().or(job.inputs().get("profile").and_then(Value::as_str)); // the task's profile wins, as in Python
-        let profile = sw_gen::profile::resolve(named, &profiles).map_err(Failed::for_good)?;
-        let client = sw_comfy::Client::new(&comfy).map_err(Failed::this_time)?;
-        let mut comfy = anchor::Comfy { client, templates: home.join("templates"), timeout: RENDER_TIMEOUT };
-        let args = task["args"].as_object().cloned().unwrap_or_default();
-        anchor::anchor(job, &profile, &profiles, &mut comfy, &args).map(|dest| json!(dest.display().to_string()))
-    });
-    HashMap::from([("anchor", run)])
+    let stage = |facings: bool| -> Stage {
+        let (home, comfy) = (home.clone(), comfy.clone());
+        Box::new(move |job, task| {
+            let profiles = home.join("profiles");
+            let named = task["profile"].as_str().or(job.inputs().get("profile").and_then(Value::as_str)); // the task's profile wins, as in Python
+            let profile = sw_gen::profile::resolve(named, &profiles).map_err(Failed::for_good)?;
+            let client = sw_comfy::Client::new(&comfy).map_err(Failed::this_time)?;
+            let mut comfy = anchor::Comfy { client, templates: home.join("templates"), timeout: RENDER_TIMEOUT };
+            let args = task["args"].as_object().cloned().unwrap_or_default();
+            if facings {
+                facings::facings(job, &profile, &profiles, &mut comfy, &args)
+            } else {
+                anchor::anchor(job, &profile, &profiles, &mut comfy, &args).map(|dest| json!(dest.display().to_string()))
+            }
+        })
+    };
+    HashMap::from([("anchor", stage(false)), ("facings", stage(true))])
 }
 
 /// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
@@ -152,13 +165,13 @@ pub(crate) fn run_mine(jobs: &Path, home: PathBuf, comfy: String) -> Result<usiz
     outcome
 }
 
-/// A person's click on "Run here": start the waiting plain anchors in the background.
+/// A person's click on "Run here": start the waiting tasks this app can run, in the background.
 #[tauri::command(async)]
 pub fn run_here() -> Result<Value, String> {
     let jobs = crate::jobs_dir();
     let waiting = queue::list(&jobs).iter().filter(|t| t["status"] == "queued" && mine(t)).count();
     if waiting == 0 {
-        return Err("Nothing in the queue is a plain anchor; the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is a plain anchor or plain facings; the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));

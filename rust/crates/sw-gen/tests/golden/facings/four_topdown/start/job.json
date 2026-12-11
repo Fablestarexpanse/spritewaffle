@@ -1,0 +1,15 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "character",
+    "profile": "top4"
+  },
+  "stages": {
+    "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

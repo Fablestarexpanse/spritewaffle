@@ -16,11 +16,13 @@ pub struct Profile {
     pub cell_size: i64,
     pub sprite_height_px: i64,
     pub light_dir: String,
+    pub directions: i64,
+    pub mirror_allowed: bool,
 }
 
 impl Default for Profile {
     fn default() -> Profile {
-        Profile { name: "default".into(), projection: "side".into(), cell_size: 64, sprite_height_px: 48, light_dir: "top_left".into() }
+        Profile { name: "default".into(), projection: "side".into(), cell_size: 64, sprite_height_px: 48, light_dir: "top_left".into(), directions: 8, mirror_allowed: true }
     }
 }
 
@@ -35,7 +37,12 @@ fn load(path: &Path) -> Result<Profile, String> {
         cell_size: d.get("cell_size").and_then(Value::as_i64).unwrap_or(base.cell_size),
         sprite_height_px: d.get("sprite_height_px").and_then(Value::as_i64).unwrap_or(base.sprite_height_px),
         light_dir: text_of("light_dir", &base.light_dir),
+        directions: d.get("directions").and_then(Value::as_i64).unwrap_or(base.directions),
+        mirror_allowed: d.get("mirror_allowed").and_then(Value::as_bool).unwrap_or(base.mirror_allowed),
     };
+    if ![4, 8].contains(&p.directions) {
+        return Err("directions must be 4 or 8".into());
+    }
     if !PROJECTIONS.contains(&p.projection.as_str()) {
         return Err(format!("projection must be one of {PROJECTIONS:?}"));
     }

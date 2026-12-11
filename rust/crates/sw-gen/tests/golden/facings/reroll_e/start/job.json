@@ -1,0 +1,28 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "creature",
+    "style": "painted",
+    "facing_notes": {
+      "*": "The shield stays on the left arm.",
+      "E": " A sword hangs at the hip "
+    },
+    "profile": "side48"
+  },
+  "stages": {
+    "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": [
+    {
+      "output": "02_facings\\E.png",
+      "slot": "facing_multiref",
+      "values": {
+        "seed": 1
+      }
+    }
+  ]
+}

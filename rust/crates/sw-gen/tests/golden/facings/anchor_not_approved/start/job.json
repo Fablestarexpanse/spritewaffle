@@ -1,0 +1,13 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "profile": null
+  },
+  "stages": {
+    "anchor": {
+      "status": "review"
+    }
+  },
+  "provenance": []
+}
