@@ -111,7 +111,7 @@
         "Node name for S&R": "UNETLoader"
       },
       "widgets_values": [
-        "minimax_h3_image_pruned_int8_convrot.safetensors",
+        "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
         "default"
       ],
       "title": "Load Diffusion Model: minimax_h3_image_pruned_int8_con",

@@ -345,7 +345,7 @@
     "29": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -570,7 +570,7 @@
     "29": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -794,7 +794,7 @@
     "29": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -1013,7 +1013,7 @@
     "29": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -1289,7 +1289,7 @@
     "29": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -1576,7 +1576,7 @@
     "29": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -1914,7 +1914,7 @@
     "119": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -2204,7 +2204,7 @@
     "119": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_fl2va_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },
@@ -2479,7 +2479,7 @@
     "29": {
      "class_type": "UNETLoader",
      "inputs": {
-      "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "unet_name": "H3\\minimax_h3_image_pruned_int8_convrot.safetensors",
       "weight_dtype": "default"
      }
     },

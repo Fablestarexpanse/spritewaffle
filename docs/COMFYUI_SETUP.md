@@ -22,11 +22,11 @@ measured on disk.
 
 | File | Folder | Size | Used by | Source |
 |---|---|---|---|---|
-| `minimax_h3_image_pruned_int8_convrot.safetensors` | `diffusion_models/` | 20.0 GB | anchor, facings, transition pose, bridge | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors) |
+| `minimax_h3_image_pruned_int8_convrot.safetensors` | `diffusion_models/H3/` | 20.0 GB | anchor, facings, transition pose, bridge | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors) |
 | `minimax_h3_image_vae_fp16.safetensors` | `vae/` | 1.1 GB | image templates | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors) |
 | `qwen3vl_32b_minimax_h3_int8_convrot.safetensors` | `text_encoders/` | 25.9 GB | image templates | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) |
 | `qwen3.5_9b_w4a8_gptq.safetensors` | `text_encoders/` | 7.0 GB | image templates (prompt enhancer, switched off but must exist) | [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |
-| `minimax_h3_fl2va_pruned_int8_convrot.safetensors` | `diffusion_models/` | 20.0 GB | action clips (FL2VA, I2V) | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) |
+| `minimax_h3_fl2va_pruned_int8_convrot.safetensors` | `diffusion_models/H3/` | 20.0 GB | action clips (FL2VA, I2V) | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) |
 | `minimax_h3_video_vae_int8_convrot.safetensors` | `vae/` | 3.0 GB | action clips | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) |
 | `minimax_h3_audio_vae_fp32.safetensors` | `vae/` | 0.6 GB | all video templates | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |
 | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | `text_encoders/` | 15.0 GB | all video templates | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) |
@@ -40,7 +40,7 @@ About 94 GB in total.
 |---|---|---|---|---|
 | `qwen3vl_4b_bf16.safetensors` | `text_encoders/` | 8.5 GB | AI prompt writer (`Prompts → AI`) | [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) |
 | `sam3.1_multiplex_fp16.safetensors` | `checkpoints/` | 1.7 GB | character-sheet import | [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) |
-| `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | `diffusion_models/` | 20.0 GB | TARA motion transfer (experimental) | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) |
+| `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | `diffusion_models/H3/` | 20.0 GB | TARA motion transfer (experimental) | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) |
 | `minimax_h3_video_vae_fp16.safetensors` | `vae/` | 5.0 GB | TARA | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors) |
 | `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors` | `loras/MiniMax H3/` | 1.9 GB | TARA | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors) |
 | `minimax_h3_motion_transfer_tara_v1.0_ref2va.safetensors` | `loras/MiniMax H3/` | 0.1 GB | TARA (community) | [Alissonerdx/Minimax-H3-ComfyUI](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI) |

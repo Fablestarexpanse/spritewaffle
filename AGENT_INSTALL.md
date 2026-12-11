@@ -60,6 +60,8 @@ curl.exe -L -C - -o "$models\$f" $url
 ```
 
 LoRAs go in `models\loras\MiniMax H3\`, with the space, because the workflows reference that subfolder.
+The three `minimax_h3_*_pruned_int8_convrot` diffusion models go in `models\diffusion_models\H3\` for the same reason
+(the templates name them `H3\...` since 2026-12-11); the download address above stays without `H3/`.
 TARA needs one custom node pack too, if they want it:
 
 ```powershell
