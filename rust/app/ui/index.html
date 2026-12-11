@@ -78,7 +78,7 @@
   dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px var(--s3); margin: var(--s3) 0; } dl.kv dt { color: var(--muted); } dl.kv dd { margin: 0; }
   .empty { padding: 48px 0; text-align: center; color: var(--muted); }
 
-  #job, #queue { grid-template-rows: auto minmax(0, 1fr); }
+  #job, #queue, #settings { grid-template-rows: auto minmax(0, 1fr); }
   .path { display: flex; align-items: center; gap: 2px; margin-left: var(--s3); }
   .path button { background: none; border: 0; color: var(--muted); display: flex; gap: 5px; align-items: center; padding: 4px 8px; }
   .path button[aria-current="step"] { color: var(--text); background: var(--raised); font-weight: 600; }
@@ -88,6 +88,17 @@
   .f8 figcaption { min-height: 28px; }
   .qrow { display: grid; grid-template-columns: 96px 96px minmax(140px, 1fr) minmax(0, 2fr) 150px; gap: var(--s3); align-items: center; padding: 6px var(--s2); border-bottom: 1px solid var(--line-soft); }
   .qrow .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qrow .err { grid-column: 2 / -1; color: var(--bad); }
+  .set { max-width: 880px; }
+  .set h2 { margin: var(--s5) 0 var(--s1); font-size: 12px; color: var(--muted); font-weight: 650; } .set h2:first-child { margin-top: 0; }
+  .prov { border-top: 1px solid var(--line-soft); padding: var(--s3) 0 var(--s2); }
+  .prov header { display: flex; align-items: center; gap: var(--s2); min-height: 26px; }
+  .prov .why { margin: var(--s1) 0 0; color: var(--muted); max-width: 70ch; }
+  .mrow { display: grid; grid-template-columns: 76px minmax(160px, 1fr) auto; gap: var(--s3); align-items: center; padding: 3px var(--s2) 3px 0; border-radius: var(--r2); }
+  .mrow[aria-current="true"] { background: var(--raised); } .mrow[aria-current="true"] > .chip { justify-self: start; margin-left: var(--s2); }
+  .mrow .facts { display: flex; gap: var(--s1); flex-wrap: wrap; justify-content: flex-end; }
+  .line { display: flex; gap: var(--s2); align-items: center; margin-top: var(--s2); } .line input { min-width: 0; }
+  .said { margin: var(--s3) 0 0; max-width: 75ch; min-height: 4.2em; white-space: pre-wrap; user-select: text; }
+  .said .think { display: block; color: var(--faint); } .said .think:not(:empty) { margin-bottom: var(--s2); } .said .bad { color: var(--bad); }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s4); height: 100%; }
   .two .thumb { min-height: 0; } .two .thumb img { max-width: 100%; max-height: 100%; }
   .side h2, .insp2 h2 { margin: 0 0 var(--s2); font-size: 12px; color: var(--muted); font-weight: 650; }
@@ -191,7 +202,7 @@
       <button disabled title="Not built yet"><span data-i="tiles"></span>Tiles</button>
       <span class="grow"></span>
       <button data-go="queue"><span data-i="queue"></span>Queue</button>
-      <button disabled title="Not built yet"><span data-i="settings"></span>Settings</button>
+      <button data-go="settings"><span data-i="settings"></span>Settings</button>
     </nav>
 
     <section class="screen on" id="start" aria-label="Start">
@@ -262,6 +273,21 @@
       <div class="bar"><h1>Queue</h1><span class="chip" id="qWorker"></span><span class="sp"></span><button class="primary" id="qRun" hidden></button><button id="qReload">Reload</button></div>
       <div class="pane"><p class="next" id="qLead"></p><div id="qList"></div></div>
     </section>
+    <section class="screen" id="settings" aria-label="Settings">
+      <div class="bar"><h1>Settings</h1><span class="chip" id="setChip"></span><span class="sp"></span><button id="setReload">Look again</button></div>
+      <div class="pane"><div class="set">
+        <h2>Models for the agent</h2>
+        <p class="next">The agent talks to a model server that is already running, such as LM Studio or Ollama. SpriteWaffle does not start one, and a model loads only when you send it a message.</p>
+        <div id="setProviders"></div>
+        <h2>Add a server</h2>
+        <p class="next">Any server with an OpenAI-style API on an http:// address. Servers on https://, such as OpenRouter, are not built yet.</p>
+        <form class="line" id="setAdd"><input id="setName" placeholder="Name" aria-label="Name of the server" maxlength="40" style="width:180px"><input id="setBase" placeholder="http://192.168.1.20:1234/v1" aria-label="Address of the server" class="num" style="flex:1"><button>Add</button></form>
+        <h2>Try the chosen model</h2>
+        <p class="next" id="tryLead"></p>
+        <form class="line" id="tryForm"><input id="tryIn" placeholder="Ask it anything short" aria-label="Question for the model" style="flex:1"><button class="primary" id="tryAsk">Ask</button><button type="button" id="tryStop" hidden>Stop</button></form>
+        <p class="said" id="trySaid" aria-live="polite"><span class="think"></span><span class="words"></span></p>
+      </div></div>
+    </section>
     <section class="screen" id="comfy" aria-label="ComfyUI">
       <div class="bar"><h1>ComfyUI</h1><span id="comfyChip" class="chip">checking</span><span class="muted">ComfyUI's own page. SpriteWaffle did not start it and will not stop it.</span><span class="sp"></span><button id="comfyReload">Reload</button></div>
       <div id="comfyBody" style="min-height:0;display:grid"></div>
@@ -302,6 +328,7 @@ function go(name) {
   playing = name === "job";
   if (name === "editor") showEditor();
   if (name === "queue") showQueue();
+  if (name === "settings") showSettings();
 }
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
 
@@ -630,9 +657,60 @@ function showComfy(force) {
 }
 $("#comfyReload").onclick = async () => { await loadMachine(); showComfy(true); };
 
+/* ---- settings: the agent's models ---- */
+let AG = null, asking = false;
+const kilo = n => n >= 1024 ? Math.round(n / 1024) + "k" : String(n);  // context sizes are powers of two: 32768 is "32k"
+function modelRow(p, m) {
+  const on = AG.chosen && AG.chosen.provider === p.name && AG.chosen.model === m.id;
+  const facts = [m.tools === true ? `<span class="chip ok">tools</span>` : m.tools === false ? `<span class="chip warn" title="Not trained to call tools: it can talk, but the agent cannot act through it">no tools</span>` : `<span class="chip" title="The server does not say whether this model can call tools">tools not stated</span>`,
+    m.vision ? `<span class="chip">sees pictures</span>` : "", m.context ? `<span class="chip num" title="The longest conversation it can hold, in tokens">${kilo(m.context)}</span>` : "", m.loaded ? `<span class="chip ok" title="In memory now">loaded</span>` : ""].join("");
+  return `<div class="mrow" aria-current="${on}">${on ? `<span class="chip ok">chosen</span>` : `<button data-use="${esc(m.id)}" data-of="${esc(p.name)}">Use</button>`}<span class="sel">${esc(m.id)}</span><span class="facts">${facts}</span></div>`;
+}
+function drawSettings() {
+  const found = AG.providers.filter(p => p.models), n = found.reduce((sum, p) => sum + p.models.length, 0);
+  $("#setChip").className = "chip " + (n ? "ok" : "warn"); $("#setChip").textContent = n ? `${n} model${n === 1 ? "" : "s"} on ${found.length} server${found.length === 1 ? "" : "s"}` : "no model server found";
+  $("#setProviders").innerHTML = AG.providers.map(p => `<div class="prov"><header><b>${esc(p.name)}</b><span class="num muted sel">${esc(p.base)}</span>${p.local ? "" : `<span class="chip warn" title="What you send to this model goes to another machine">leaves this machine</span>`}<span class="sp"></span>${p.models ? `<span class="chip ok">running</span>` : `<span class="chip">${p.error === "nothing is listening there" ? "not running" : "no answer"}</span>`}${p.preset ? "" : `<button class="quiet" data-remove="${esc(p.name)}">Remove</button>`}</header>${
+    p.models ? (p.models.length ? p.models.map(m => modelRow(p, m)).join("") : `<p class="why">It is running but lists no model. Load or download one there, then look again.</p>`)
+    : `<p class="why">${p.error === "nothing is listening there" ? `Nothing is listening at this address. Start ${esc(p.name)}'s server, then look again.` : esc(p.error)}</p>`}</div>`).join("");
+  const c = AG.chosen, ready = c && AG.providers.some(p => p.name === c.provider && p.models && p.models.some(m => m.id === c.model));
+  $("#tryLead").textContent = !c ? "Choose a model above first." : ready ? `${c.model} on ${c.provider} answers. If it is not loaded yet, the first answer waits for it to load.` : `${c.model} on ${c.provider} is chosen, but that server does not list it now.`;
+  $("#tryAsk").disabled = !c || asking; $("#tryIn").disabled = !c;
+}
+async function showSettings(state) {
+  if (!AG && !state) { $("#setChip").className = "chip"; $("#setChip").textContent = "looking"; $("#setProviders").innerHTML = `<div class="empty">Looking for model servers on this machine.</div>`; }
+  try { AG = state || await invoke("agent_state"); drawSettings(); } catch (e) { $("#setChip").className = "chip bad"; $("#setChip").textContent = "settings problem"; $("#setProviders").innerHTML = `<div class="empty sel">${esc(e)}</div>`; }
+}
+$("#setReload").onclick = () => showSettings();
+$("#setProviders").addEventListener("click", async e => {
+  const use = e.target.closest("[data-use]"), gone = e.target.closest("[data-remove]");
+  try {
+    if (use) showSettings(await invoke("agent_choose", {provider: use.dataset.of, model: use.dataset.use}));
+    if (gone) showSettings(await invoke("agent_remove", {name: gone.dataset.remove}));
+  } catch (why) { note(String(why), true); }
+});
+$("#setAdd").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { showSettings(await invoke("agent_add", {name: $("#setName").value, base: $("#setBase").value})); $("#setName").value = $("#setBase").value = ""; } catch (why) { note(String(why), true); }
+});
+$("#tryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("#tryIn").value.trim(); if (!q || asking) return;
+  const think = $("#trySaid .think"), words = $("#trySaid .words"), stream = new window.__TAURI__.core.Channel();
+  think.textContent = ""; words.className = "words"; words.textContent = "";
+  stream.onmessage = m => { (m.kind === "thinking" ? think : words).textContent += m.text; };
+  asking = true; $("#tryAsk").disabled = true; $("#tryStop").hidden = false;
+  try {
+    const r = await invoke("agent_ask", {messages: [{role: "user", content: q}], on: stream});
+    if (r.finish === "stopped") note("Stopped."); else if (r.finish === "length") note("The model reached its length limit before it finished.");
+    else if (!r.text) { words.className = "words muted"; words.textContent = "The model answered with nothing."; }
+  } catch (why) { words.className = "words bad"; words.textContent = String(why); }
+  asking = false; $("#tryStop").hidden = true; $("#tryAsk").disabled = !AG || !AG.chosen;
+});
+$("#tryStop").onclick = () => invoke("agent_stop");
+
 /* ---- search ---- */
 function fillCmd(q = "") {
-  const all = [["Place", "Start", () => go("start")], ["Place", "Library", () => go("library")], ["Place", "Draw", () => go("editor")], ["Place", "ComfyUI", () => go("comfy")],
+  const all = [["Place", "Start", () => go("start")], ["Place", "Library", () => go("library")], ["Place", "Draw", () => go("editor")], ["Place", "ComfyUI", () => go("comfy")], ["Place", "Settings", () => go("settings")],
     ...ASSETS.map(a => ["Job", `${a.character} · ${a.job_id}`, () => a.problem ? (go("library"), pick(key(a))) : openJob(a.character, a.job_id)])];
   fillCmd.hits = all.filter(c => c[1].toLowerCase().includes(q.trim().toLowerCase())); fillCmd.at = 0; drawCmd();
 }

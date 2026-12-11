@@ -20,3 +20,4 @@ sw-job = { path = "../crates/sw-job" }
 sw-edit = { path = "../crates/sw-edit" }
 sw-gen = { path = "../crates/sw-gen" }
 sw-comfy = { path = "../crates/sw-comfy" }
+sw-agent = { path = "../crates/sw-agent" }

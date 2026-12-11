@@ -11,3 +11,5 @@ profiles/*.json
 rust/target/
 rust/app/gen/
 drawings/
+# the agent's providers and chosen model (Settings screen) stay local
+/agent.json

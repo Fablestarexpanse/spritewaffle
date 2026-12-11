@@ -1,0 +1,10 @@
+[package]
+name = "sw-agent"
+description = "SpriteWaffle's in-app agent, first part: model providers that speak the OpenAI-style chat API (LM Studio, Ollama and the like), the models they offer, and a chat call that streams. Plain HTTP only so far; it attaches to a server that is already running and never starts one."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

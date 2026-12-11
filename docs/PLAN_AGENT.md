@@ -162,6 +162,9 @@ Two uses, in this order:
 
 Each step ends as the others have: stop, a real run, DECISIONS.md, a commit.
 
+**Where it stands (2026-12-11):** A1's local half is built and tested against a stand-in server; its real run
+on LM Studio is still to do (LM Studio was not running). The HTTPS half of A1 waits for question 5.
+
 | Step | What | Real run that ends it |
 |---|---|---|
 | **A1** | `sw-agent`: the provider client (chat, tools, streaming), presets, finding local servers, the model list with badges. Settings screen: providers and the key. Tested against a stand-in server. | Models listed from his LM Studio; one tool-less question answered by a local model; with a key, the same from OpenRouter. |
