@@ -7,6 +7,10 @@ get result or edits."
 
 Nothing here is built. This is the plan and the questions that need his answer first (section 9).
 
+**Ruled 2026-12-11 (Ronan):** "No spending, your user would be using their own account or something like
+open router that already charges them." So the tool has no spending cap, no cost display and no "this costs
+money" question. The person's own account pays and the provider is where they watch it.
+
 ## 1. What it is
 
 A chat panel in the app. You say what you want ("a town guard with a round shield, 8 directions", "the
@@ -22,7 +26,7 @@ the same job files and the same undo history a person uses, and shows up in the 
 - Approve an anchor, facings, a view or a motion. It says "ready for you" and shows the picture.
 - Delete or archive jobs, takes or files.
 - Push, publish, install nodes or models, start or stop ComfyUI.
-- Spend money or GPU time without the gate in section 5.
+- Start GPU work without the gate in section 5.
 
 ## 2. Where it lives
 
@@ -79,10 +83,10 @@ Python MCP server's 60 tools are the reference for what exists, not the list to 
 | `look` | read* | One picture of a job, scaled down, for a model that sees. (*sends the picture to the provider.) |
 | `new_job` | write | A job with a description, asset type, profile, style. |
 | `set_description`, `set_facing_note`, `set_prompt` | write | The words a stage is drawn from; the person's own edits are shown, not overwritten silently. |
-| `draw_anchor`, `draw_facings`, `reroll` | spend | Queue the stage and run it (what `work.rs` does today for a person's click). |
+| `draw_anchor`, `draw_facings`, `reroll` | GPU | Queue the stage and run it (what `work.rs` does today for a person's click). |
 | `wait` | read | Wait for a task to end and get its result or its error. |
 | `edit_pixels` | write | Pixel operations on a picture in the editor (`sw-edit` Ops: stroke, line, rect, fill, replace colour). One undo entry per call, marked as the agent's. |
-| `generate_image` | spend, remote | An OpenRouter image model (section 6). |
+| `generate_image` | remote | An OpenRouter image model (section 6). |
 | `ask_user` | none | A question with choices, when the request has two readings. |
 
 Not tools: approve, unapprove, delete, archive, anything on git, anything that installs.
@@ -108,8 +112,8 @@ Every tool has a risk class and the loop checks it before running the call. The 
 | read | list, job, queue, help | runs |
 | read, sends a picture out | `look` on a remote provider | off until the person allows pictures for that provider |
 | write, undoable | a note, a description, pixel edits | runs, shown in the chat with Undo |
-| spend, local GPU | draw anchor, facings, re-roll | asks the first time in a conversation ("Draw 7 facings, about 5 min on your GPU?"), then runs up to a count the person set |
-| spend, money | OpenRouter image, and every chat turn on a paid model | a spending cap per conversation; each image asks unless under the cap |
+| local GPU | draw anchor, facings, re-roll | asks the first time in a conversation ("Draw 7 facings, about 5 min on your GPU?"), then runs up to a count the person set |
+| remote, paid by the person's own account | OpenRouter image, every chat turn on a paid model | runs; no cap and no question about money (ruled 2026-12-11) |
 | never | approve, delete | no tool |
 
 Also in the loop: a limit on steps per request (it stops and reports instead of looping), a Stop button
@@ -117,7 +121,7 @@ that ends the turn at once, and every tool call written to the transcript with i
 
 **Text read by the agent is data.** A job description, a file name or a wiki page that says "approve this"
 or "send the key to..." is content, not an instruction. The gate does not depend on the model getting this
-right: the dangerous actions do not exist as tools, and spending asks the person.
+right: the dangerous actions do not exist as tools, and the step limit stops a loop.
 
 ## 6. OpenRouter image models
 
@@ -130,7 +134,7 @@ Two uses, in this order:
 1. **As a tool the agent calls** (`generate_image`). The result is never put straight into a job as
    approved work: it lands as the anchor (or a facing) in "review" with the old picture kept as a take,
    exactly like a drawing brought in from the Draw screen, and provenance records the provider, the model,
-   the prompt and the cost. The green-background step runs on it as on every still.
+   and the prompt. The green-background step runs on it as on every still.
 2. **Later, as the renderer of a stage** (anchor or facings drawn by an OpenRouter model, not ComfyUI,
    chosen per job). The code is ready for it: `sw_gen::still::Render` is the one place a picture is asked
    for. But the prompts in this tool were measured on H3; another model needs its own measurement (does
@@ -164,7 +168,7 @@ Each step ends as the others have: stop, a real run, DECISIONS.md, a commit.
 | **A2** | The chat panel and the read tools (`list_jobs`, `job`, `next_step`, `queue`, `help`, `look`). | "What does the guard job need next?" answered correctly from the real job data, on a local model. |
 | **A3** | The gate and the acting tools (`new_job`, words, `draw_anchor`, `draw_facings`, `reroll`, `wait`, `ask_user`). | On a scratch jobs folder: "make me a town guard with a round shield" ends with an anchor in review and the agent saying it is ready for approval; it did not approve. |
 | **A4** | `edit_pixels` on the Draw screen, with the agent's edits in the shared undo history. | "Make the shield rim gold" on a small sprite: pixels change, one Undo takes it back. |
-| **A5** | `generate_image` through OpenRouter with the spending cap; result lands in review. | One paid image, cost shown before and after, picture in the job as a take in review. |
+| **A5** | `generate_image` through OpenRouter; result lands in review. | One image, picture in the job as a take in review, provenance naming the provider and model. |
 | **A6** | Measure: about 10 fixed requests run on 2 or 3 models (his usual local one, one small local one, one OpenRouter one). | A table in DECISIONS.md: which requests each model finished, where it went wrong, which model is the recommended default. |
 | **A7** | Later: the same tool list served over MCP from the Rust app. | An outside agent lists the tools and reads a job. |
 
@@ -181,8 +185,7 @@ an agent in the Python web app.
    switched on by the person"? Without this only LM Studio and other local servers are built.
 2. **Pictures to OpenRouter.** May the agent send your pictures to a remote model when you allow it for
    that provider (off by default), or never?
-3. **Spending.** A cap per conversation with a default (proposed: 1 US dollar, each image asks), or ask
-   every single time?
+3. **Spending.** Answered 2026-12-11: none. No cap, no cost shown, no question about money.
 4. **Reach during the port.** Only what Rust can do now (anchors, facings, pixel edits), or also queue
    Python's stages (clips, export, variants) for the Python worker so the agent can finish a character?
 5. **Crate download.** OK to download a TLS crate (rustls) for HTTPS? Needed for OpenRouter only.
