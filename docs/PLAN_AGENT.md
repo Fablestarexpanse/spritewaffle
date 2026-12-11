@@ -154,9 +154,9 @@ Two uses, in this order:
 - **Nothing personal is added by the app:** no name, no e-mail, no machine name; the optional OpenRouter
   attribution headers are not sent.
 - **Transcripts** are local files under the jobs folder (`_agent/`), gitignored with the rest of `jobs/`.
-- **Rule change needed.** AGENTS.md says "Local only. No new third-party services; ComfyUI is the only
-  external dependency." OpenRouter is a third-party service. This plan needs Ronan's word that the rule
-  becomes "local by default; a remote model provider only when the person switches it on" (question 1).
+- **Rule changed 2026-12-11.** AGENTS.md said "Local only. No new third-party services". On Ronan's word
+  ("Yes, change the rule") it now says local by default, with a remote model provider allowed for the
+  in-app agent once the user adds it and switches it on. PRODUCT.md says the same.
 
 ## 8. Steps
 
@@ -181,8 +181,7 @@ an agent in the Python web app.
 
 ## 9. Questions for Ronan
 
-1. **Rule change.** OK to change "local only" to "local by default; a remote model provider only when
-   switched on by the person"? Without this only LM Studio and other local servers are built.
+1. **Rule change.** Answered 2026-12-11: yes. AGENTS.md and PRODUCT.md are changed.
 2. **Pictures to OpenRouter.** May the agent send your pictures to a remote model when you allow it for
    that provider (off by default), or never?
 3. **Spending.** Answered 2026-12-11: none. No cap, no cost shown, no question about money.

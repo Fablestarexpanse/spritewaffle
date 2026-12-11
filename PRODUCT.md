@@ -26,8 +26,9 @@ consistent palette, size and foot point across every view and action.
 
 ## Positioning
 
-Local only: everything runs on the user's machine; ComfyUI is the only external dependency, and no third-party
-services are added. A human approves every anchor, facing, view and motion; the tool never approves on its own
+Local by default: everything runs on the user's machine and ComfyUI is the only external dependency. The one
+exception is a remote model provider for the in-app agent (OpenRouter or the like, on the user's own account),
+used only after the user adds it and switches it on; no other third-party services are added. A human approves every anchor, facing, view and motion; the tool never approves on its own
 judgement, and Ronan prefers human review and re-rolls over automatic AI checkers.
 
 ## Operating Context

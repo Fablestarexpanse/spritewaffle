@@ -17,8 +17,11 @@ into game-ready sprites. The owner is Ronan. Start with the wiki: [docs/wiki/Hom
 
 - **Additive and backward-compatible.** Existing jobs in `jobs/` must keep loading; give new
   fields defaults. Don't change existing outputs unless asked.
-- **Local only.** No new third-party services; ComfyUI is the only external dependency. No
-  heavy defaults (LoRAs, new big models) without a proven improvement.
+- **Local by default.** Everything runs on the user's machine and ComfyUI is the only external
+  dependency, with one exception (Ronan, 2026-12-11): a remote model provider (OpenRouter or the like,
+  on the user's own account) for the in-app agent, used only after the user adds it and switches it on.
+  Nothing is sent anywhere until then. No other third-party services. No heavy defaults (LoRAs, new big
+  models) without a proven improvement.
 - **Humans approve** anchors and facings; never approve on your own judgement.
 - **Measure, then decide.** Prompt or threshold changes need a real run; log the numbers
   in DECISIONS.md with the date.
