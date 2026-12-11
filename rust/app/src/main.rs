@@ -226,7 +226,7 @@ fn main() {
                 Ok(bytes) => (200, "image/png", bytes),
                 Err(why) => (404, "text/plain; charset=utf-8", why.into_bytes()),
             };
-            tauri::http::Response::builder().status(status).header("Content-Type", kind).header("Cache-Control", "no-cache")
+            tauri::http::Response::builder().status(status).header("Content-Type", kind).header("Cache-Control", "no-store")
                 .body(std::borrow::Cow::Owned(body)).expect("a response")
         })
         .manage(edit::Editor::default())

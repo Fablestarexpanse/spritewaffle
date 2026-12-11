@@ -290,7 +290,9 @@ $$("[data-i]").forEach(e => e.outerHTML = icon(e.dataset.i, e.className));
 const invoke = window.__TAURI__.core.invoke;
 
 let M = null, ASSETS = [], picked = null;
-const pic = (a, rel) => "http://job.localhost/" + [a.character, a.job_id, ...rel.split("/")].map(encodeURIComponent).join("/");
+// A picture keeps its address when it is re-rolled, and the web view keeps old bytes for an address: every load of a job or the library asks afresh.
+let picV = Date.now();
+const pic = (a, rel) => "http://job.localhost/" + [a.character, a.job_id, ...rel.split("/")].map(encodeURIComponent).join("/") + "?v=" + picV;
 
 function go(name) {
   $$(".screen").forEach(s => s.classList.toggle("on", s.id === name));
@@ -349,7 +351,7 @@ async function pick(k) {
     ${a.problem ? "" : `<div style="margin-top:12px"><button class="primary" id="libOpen">Open</button></div>`}`;
   if ($("#libOpen")) $("#libOpen").onclick = () => openJob(a.character, a.job_id);
 }
-async function loadLibrary() { ASSETS = await invoke("library"); if (!ASSETS.some(a => key(a) === picked)) picked = ASSETS[0] ? key(ASSETS[0]) : null; drawTiles(); pick(picked); }
+async function loadLibrary() { picV = Date.now(); ASSETS = await invoke("library"); if (!ASSETS.some(a => key(a) === picked)) picked = ASSETS[0] ? key(ASSETS[0]) : null; drawTiles(); pick(picked); }
 $("#tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) pick(t.dataset.key); });
 $("#tiles").addEventListener("dblclick", e => { const t = e.target.closest(".tile"), a = t && ASSETS.find(x => key(x) === t.dataset.key); if (a && !a.problem) openJob(a.character, a.job_id); });
 $("#libSearch").oninput = drawTiles; $("#libNeeds").onchange = drawTiles; $("#libReload").onclick = () => { loadLibrary(); loadMachine(); };
@@ -360,7 +362,7 @@ const COMPASS = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
 let J = null, tab = "anchor", clip = null, setName = "12f", frame = 0, playing = false, onion = false, timer = null;
 const stat = s => `<span class="chip ${s === "approved" || s === "pass" || s === "done" ? "ok" : s === "review" || s === "warn" ? "warn" : s === "failed" || s === "fail" ? "bad" : ""}">${esc(s || "not started")}</span>`;
 async function openJob(character, jobId) {
-  try { J = await invoke("job", {character, jobId}); } catch (why) { J = null; $("#jobBar").innerHTML = `<h1>Job</h1>`; $("#jobBody").innerHTML = `<div class="empty">${esc(why)}</div>`; go("job"); return; }
+  picV = Date.now(); try { J = await invoke("job", {character, jobId}); } catch (why) { J = null; $("#jobBar").innerHTML = `<h1>Job</h1>`; $("#jobBody").innerHTML = `<div class="empty">${esc(why)}</div>`; go("job"); return; }
   const a = J.asset, h = J.holds;
   tab = guided(a) && !a.next.done ? a.next.tab : h.clips.length ? "animations" : h.facings.some(f => f.picture) ? "facings" : "anchor";
   clip = h.clips.find(c => c.sets["12f"].has_frames || c.sets["24f"].has_frames) || h.clips[0] || null;
@@ -400,7 +402,7 @@ function decide(stage, has, reroll) {
   if (reroll) b.push(`<button data-reroll="anchor" title="Draw the starting picture again. The one it replaces is kept as a take.">Re-roll</button>`);
   return b.length ? `<div class="decide">${b.join("")}</div>` : "";
 }
-async function reloadJob() { const keep = tab, a = J.asset; try { J = await invoke("job", {character: a.character, jobId: a.job_id}); } catch (why) { return note(String(why), true); } tab = keep; drawJob(); }
+async function reloadJob() { const keep = tab, a = J.asset; picV = Date.now(); try { J = await invoke("job", {character: a.character, jobId: a.job_id}); } catch (why) { return note(String(why), true); } tab = keep; drawJob(); }
 $("#jobBody").addEventListener("click", async e => {
   const b = e.target.closest("[data-do],[data-reroll]"); if (!b || !J) return;
   const a = J.asset, who = {character: a.character, jobId: a.job_id};
@@ -601,7 +603,7 @@ $("#toAnchorB").onclick = async () => {
   try {
     const done = await invoke("edit_to_anchor", {character: tj.character, jobId: tj.job_id});
     note(`${done.character} / ${done.job_id} has a new anchor (figure ×${done.zoom}), waiting for approval.${done.kept_take ? ` The old one is kept as ${done.kept_take}.` : ""}`);
-    if (J && J.asset && J.asset.character === done.character && J.asset.job_id === done.job_id) { try { J = await invoke("job", {character: done.character, jobId: done.job_id}); } catch {} }
+    if (J && J.asset && J.asset.character === done.character && J.asset.job_id === done.job_id) { picV = Date.now(); try { J = await invoke("job", {character: done.character, jobId: done.job_id}); } catch {} }
   } catch (why) { note(String(why), true); }
 };
 function editorKey(e) {
