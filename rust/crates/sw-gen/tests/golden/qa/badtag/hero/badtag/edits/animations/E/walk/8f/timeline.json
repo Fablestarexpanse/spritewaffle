@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "frames": {},
+  "tags": [
+    {
+      "id": "e52165db5316406ab952ec3a59b68253",
+      "name": "swing's arc",
+      "start_frame": "002.png",
+      "end_frame": "004.png",
+      "loop": false
+    }
+  ],
+  "undo": [
+    null
+  ],
+  "redo": [],
+  "order": [
+    "004.png",
+    "000.png",
+    "001.png",
+    "002.png",
+    "003.png",
+    "005.png",
+    "006.png",
+    "007.png"
+  ]
+}

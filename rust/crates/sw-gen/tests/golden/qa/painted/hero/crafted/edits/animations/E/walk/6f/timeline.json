@@ -1,0 +1,1 @@
+{"version": 1, "frames": {}, "playback": {"mode": "source", "start_frame": "002.png", "end_frame": "004.png"}, "tags": [{"id": "t1", "name": "jump", "start_frame": "000.png", "end_frame": "005.png", "loop": true}, {"id": "t2", "name": "once", "start_frame": "000.png", "end_frame": "005.png", "loop": false}]}

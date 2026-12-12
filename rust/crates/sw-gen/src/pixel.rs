@@ -113,7 +113,7 @@ fn strings(v: &Value) -> Option<Vec<String>> {
 
 /// The fixed palette in force, without fitting or writing anything: the profile's locked one, the job's
 /// `palette.json`, else the project palette captured when the job was made.
-fn current(job: &Job, profile: &Profile) -> Result<Option<Vec<String>>, String> {
+pub(crate) fn current(job: &Job, profile: &Profile) -> Result<Option<Vec<String>>, String> {
     if let Some(locked) = profile.locked_palette() {
         return Ok(Some(locked));
     }

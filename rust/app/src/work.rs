@@ -177,8 +177,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
     approve_and_run(&jobs, &job_root(&jobs, &character, &job_id)?)
 }
 
-/// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames, or
-/// pixelizing a pixel-art clip.
+/// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames,
+/// pixelizing a pixel-art clip, or checking a clip (qa).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -187,6 +187,7 @@ fn mine(task: &Value) -> bool {
         Some("facings") => facings::mine(&job, args),
         Some("select") => true,
         Some("pixelize") => sw_gen::pixel::style(&job) == "pixel", // the painted styles stay with Python
+        Some("qa") => true,
         _ => false,
     }
 }
@@ -236,12 +237,15 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
             }
         })
     };
-    let profiles = home.join("profiles");
-    let pixelize: Stage = Box::new(move |job, task| {
-        let args = clip_args(task)?;
-        sw_gen::pixel::pixelize(job, &task_profile(job, task, &profiles)?, &args)
-    });
-    HashMap::from([("anchor", stage(false)), ("facings", stage(true)), ("select", clip_stage(sw_gen::clip::select)), ("pixelize", pixelize)])
+    let with_profile = |run: fn(&Job, &sw_gen::profile::Profile, &Map<String, Value>) -> Result<Value, Failed>| -> Stage {
+        let profiles = home.join("profiles");
+        Box::new(move |job, task| {
+            let args = clip_args(task)?;
+            run(job, &task_profile(job, task, &profiles)?, &args)
+        })
+    };
+    HashMap::from([("anchor", stage(false)), ("facings", stage(true)), ("select", clip_stage(sw_gen::clip::select)),
+                   ("pixelize", with_profile(sw_gen::pixel::pixelize)), ("qa", with_profile(sw_gen::qa::qa))])
 }
 
 /// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
@@ -412,6 +416,15 @@ mod tests {
             assert!(root.join(format!("04_pixel/E/walk/{set}/indices.npy")).is_file(), "{set}");
         }
         assert!(root.join("04_pixel/palette.json").is_file(), "the first clip locks the job's palette");
+
+        // and checking it
+        let qa = queue::submit(&jobs, &root, "qa", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+        assert!(mine(&qa) && !draws(&qa), "a qa task is the app's");
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 1);
+        let qa = queue::list(&jobs).into_iter().find(|t| t["id"] == qa["id"]).unwrap();
+        assert_eq!(qa["status"], "done", "{qa}");
+        assert!(matches!(status(&root, "qa:E/walk").as_str(), Some("pass" | "fail")));
+        assert!(root.join("05_qa/E/walk/24f/report.json").is_file());
         let painted = jobs.join("made_up").join("j2");
         std::fs::create_dir_all(&painted).unwrap();
         std::fs::write(painted.join("job.json"), json!({"inputs": {"asset_type": "character", "style": "anime"}, "stages": {}, "provenance": []}).to_string()).unwrap();

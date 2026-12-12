@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "frames": {
+    "001.png": {
+      "duration_ms": 150
+    },
+    "003.png": {
+      "replacement": {
+        "digest": "5b98c5d8282497faf9306f2e0d3699f8ed0f5aa15e922adc232f5a18353a0635",
+        "source": "649d993a6d1bf71c80b2afb89d82cc2de29fdffa3f6f952cdb59705fabad5061"
+      },
+      "history": [
+        {
+          "digest": "5b98c5d8282497faf9306f2e0d3699f8ed0f5aa15e922adc232f5a18353a0635",
+          "source": "649d993a6d1bf71c80b2afb89d82cc2de29fdffa3f6f952cdb59705fabad5061"
+        }
+      ]
+    },
+    "002.png": {
+      "pose_markers": [
+        "contact"
+      ]
+    }
+  },
+  "undo": [
+    null,
+    [
+      "000.png",
+      "001.png",
+      "002.png",
+      "copy-1",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png"
+    ],
+    [
+      "000.png",
+      "006.png",
+      "001.png",
+      "002.png",
+      "copy-1",
+      "003.png",
+      "004.png",
+      "005.png",
+      "007.png"
+    ],
+    {
+      "order": [
+        "000.png",
+        "006.png",
+        "001.png",
+        "002.png",
+        "copy-1",
+        "003.png",
+        "004.png",
+        "005.png",
+        "007.png"
+      ],
+      "removed": [
+        "005.png"
+      ]
+    }
+  ],
+  "redo": [],
+  "copies": {
+    "copy-1": "002.png"
+  },
+  "order": [
+    "000.png",
+    "insert-1",
+    "006.png",
+    "001.png",
+    "002.png",
+    "copy-1",
+    "003.png",
+    "004.png",
+    "005.png",
+    "007.png"
+  ],
+  "removed": [
+    "005.png"
+  ],
+  "insertions": {
+    "insert-1": "a76ae49ab5c9d0a3d6b550eeb4335d3fdd9a91b340b448b5ad1b4439b7aa23b7"
+  },
+  "playback": {
+    "mode": "loop",
+    "start_frame": "001.png",
+    "end_frame": "007.png"
+  },
+  "tags": [
+    {
+      "id": "64209f2526fe4a5a8661d449ec3f1263",
+      "name": "it's a step",
+      "start_frame": "000.png",
+      "end_frame": "004.png",
+      "loop": true
+    },
+    {
+      "id": "211c5be679904fc4b9721b944f7bec7f",
+      "name": "still",
+      "start_frame": "003.png",
+      "end_frame": "003.png",
+      "loop": true
+    }
+  ]
+}

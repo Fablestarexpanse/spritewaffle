@@ -9,5 +9,7 @@ pub mod facings;
 pub mod measure;
 pub mod pixel;
 pub mod profile;
+pub mod qa;
 pub mod prompt;
 pub mod still;
+pub mod timeline;
