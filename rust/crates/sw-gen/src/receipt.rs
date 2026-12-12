@@ -1,9 +1,11 @@
 //! Receipts: the exact inputs and output files of a finished write (port of `export/receipt.py`), so a reader
 //! can tell whether what is on disk is still what that write made.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
+use sw_job::pyjson::dumps;
+use sw_job::write;
 
 use crate::clip::hex_sha256;
 
@@ -49,6 +51,50 @@ fn changed(previous: &Value, current: &Value) -> Vec<String> {
     names.sort();
     names.dedup();
     names
+}
+
+/// `receipt.input_changes`: the input files and the settings that differ, each sorted.
+pub fn input_changes(previous: &Value, current: &Value) -> (Vec<String>, Vec<String>) {
+    (changed(&previous["files"], &current["files"]), changed(&previous["settings"], &current["settings"]))
+}
+
+/// Mark a write as begun: a reader sees "incomplete" until `save` replaces it. Keeps the last outputs so the
+/// next write can still prune what it made.
+pub fn incomplete(path: &Path) -> Result<(), String> {
+    let outputs = load(path).map(|r| r["outputs"].clone()).filter(|o| !o.is_null()).unwrap_or(json!({}));
+    write::replace(path, &dumps(&json!({"version": 1, "incomplete": true, "outputs": outputs}), None))
+}
+
+/// The finished write: its inputs and the sha256 of every file it made, by path inside `out_dir`.
+pub fn save(path: &Path, out_dir: &Path, inputs: &Value, files: &[PathBuf]) -> Result<(), String> {
+    let mut outputs = Map::new();
+    for file in files {
+        let digest = hex_sha256(file).ok_or("An export file disappeared before the bundle finished. Export again.")?;
+        outputs.insert(rel(out_dir, file), json!(digest));
+    }
+    if outputs.is_empty() {
+        return Err("An export file disappeared before the bundle finished. Export again.".into());
+    }
+    write::replace(path, &dumps(&json!({"version": 1, "options": {}, "inputs": inputs, "outputs": outputs}), Some(2)))
+}
+
+/// Remove frames the previous write made that this one did not, when their bytes are still what it made.
+pub fn prune_exported_frames(out_dir: &Path, previous: &Value, files: &[PathBuf]) {
+    let Some(recorded) = previous["outputs"].as_object() else { return };
+    let expected: Vec<String> = files.iter().map(|f| rel(out_dir, f)).collect();
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let frame_dirs: Vec<PathBuf> = files.iter().filter(|f| f.parent().is_some_and(|d| d.file_name().is_some_and(|n| n == "frames")))
+        .filter_map(|f| f.parent().map(canon)).collect();
+    for (name, want) in recorded {
+        if expected.contains(name) {
+            continue;
+        }
+        let path = out_dir.join(name);
+        let in_frames = path.parent().is_some_and(|d| frame_dirs.contains(&canon(d)));
+        if path.extension().is_some_and(|e| e == "png") && in_frames && want.as_str().is_some() && hex_sha256(&path).as_deref() == want.as_str() {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
 }
 
 /// `receipt.compare`: what changed since the receipt was written.

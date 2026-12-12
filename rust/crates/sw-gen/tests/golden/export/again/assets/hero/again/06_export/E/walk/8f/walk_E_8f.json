@@ -1,0 +1,101 @@
+{
+  "name": "walk_E_8f",
+  "cell": [
+    32,
+    32
+  ],
+  "frame_count": 8,
+  "fps": 12,
+  "loop": true,
+  "pivot": [
+    16.0,
+    31.0
+  ],
+  "pivot_norm": [
+    0.5,
+    0.03125
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    },
+    {
+      "index": 1,
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    },
+    {
+      "index": 2,
+      "rect": [
+        64,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    },
+    {
+      "index": 3,
+      "rect": [
+        96,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    },
+    {
+      "index": 4,
+      "rect": [
+        128,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    },
+    {
+      "index": 5,
+      "rect": [
+        160,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    },
+    {
+      "index": 6,
+      "rect": [
+        192,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    },
+    {
+      "index": 7,
+      "rect": [
+        224,
+        0,
+        32,
+        32
+      ],
+      "duration_ms": 83
+    }
+  ],
+  "events": []
+}

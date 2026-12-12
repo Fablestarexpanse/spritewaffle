@@ -1,0 +1,31 @@
+{
+  "character": "hero",
+  "job_id": "badformat",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+  },
+  "stages": {
+    "pixelize:E/walk": {
+      "status": "done",
+      "time": "2026-12-12T08:10:23",
+      "grid": {
+        "size": 3,
+        "ox": 0,
+        "oy": 0,
+        "source": "fallback",
+        "score": 0.0,
+        "resample": 0.9056603773584906
+      },
+      "palette_size": 5
+    }
+  },
+  "provenance": [
+    {
+      "output": "04_pixel/palette.json",
+      "method": "job palette",
+      "source": "first pixelized clip (E/walk)",
+      "colours": 5
+    }
+  ]
+}

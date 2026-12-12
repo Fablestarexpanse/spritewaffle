@@ -188,6 +188,7 @@ fn mine(task: &Value) -> bool {
         Some("select") => true,
         Some("pixelize") => sw_gen::pixel::style(&job) == "pixel", // the painted styles stay with Python
         Some("qa") => true,
+        Some("export") => sw_gen::export::mine(&job, args), // frames made by flow or sway stay with Python
         _ => false,
     }
 }
@@ -254,7 +255,8 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         })
     };
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
-                   ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa))])
+                   ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
+                   ("export", manifest(with_profile(sw_gen::export::export)))])
 }
 
 /// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
@@ -295,7 +297,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, picking frames, pixelizing a pixel-art clip or QA); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, picking frames, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -436,6 +438,18 @@ mod tests {
         assert_eq!(qa["status"], "done", "{qa}");
         assert!(matches!(status(&root, "qa:E/walk").as_str(), Some("pass" | "fail")));
         assert!(root.join("05_qa/E/walk/24f/report.json").is_file());
+
+        // and writing the game files
+        let ex = queue::submit(&jobs, &root, "export", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+        assert!(mine(&ex) && !draws(&ex), "an export task is the app's");
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 1);
+        let ex = queue::list(&jobs).into_iter().find(|t| t["id"] == ex["id"]).unwrap();
+        assert_eq!(ex["status"], "done", "{ex}");
+        assert_eq!(status(&root, "export:E/walk"), "done");
+        for file in ["24f/walk_E_24f.png", "24f/walk_E_24f.json", "24f/walk_E_24f_preview.gif", "24f/walk_E_24f.aseprite", "24f/frames/walk_E_24f_023.png"] {
+            assert!(root.join("06_export/E/walk").join(file).is_file(), "{file}");
+        }
+        assert!(root.join("06_export/E/.walk.png.receipt").is_file() && root.join("06_export/E/.walk.aseprite.receipt").is_file());
         let painted = jobs.join("made_up").join("j2");
         std::fs::create_dir_all(&painted).unwrap();
         std::fs::write(painted.join("job.json"), json!({"inputs": {"asset_type": "character", "style": "anime"}, "stages": {}, "provenance": []}).to_string()).unwrap();

@@ -1,0 +1,18 @@
+{
+  "character": "hero",
+  "job_id": "painted",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "style": "painted"
+  },
+  "stages": {
+    "pixelize:E/walk": {
+      "status": "done",
+      "time": "2026-12-12T08:10:21",
+      "style": "painted",
+      "scale": 1.2152
+    }
+  },
+  "provenance": []
+}

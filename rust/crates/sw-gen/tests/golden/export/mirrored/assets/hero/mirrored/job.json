@@ -1,0 +1,56 @@
+{
+  "character": "hero",
+  "job_id": "mirrored",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "attachments": {
+      "walk_W": {
+        "effect_job": "hero/fx",
+        "effect": "fireball",
+        "frame": 1,
+        "point": [
+          3,
+          4
+        ],
+        "layer": "behind",
+        "kind": "projectile",
+        "speed": 0.0,
+        "direction": [
+          -1,
+          0
+        ]
+      }
+    }
+  },
+  "stages": {
+    "pixelize:E/walk": {
+      "status": "done",
+      "time": "2026-12-12T08:10:21",
+      "grid": {
+        "size": 3,
+        "ox": 0,
+        "oy": 0,
+        "source": "fallback",
+        "score": 0.0,
+        "resample": 0.9113924050632912
+      },
+      "palette_size": 5
+    },
+    "action:W/walk": {
+      "status": "review",
+      "time": "2026-12-12T08:10:21",
+      "mode": "mirror",
+      "source": "E",
+      "warnings": []
+    }
+  },
+  "provenance": [
+    {
+      "output": "04_pixel/palette.json",
+      "method": "job palette",
+      "source": "first pixelized clip (E/walk)",
+      "colours": 5
+    }
+  ]
+}

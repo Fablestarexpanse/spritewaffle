@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "options": {},
+  "inputs": {
+    "settings": {
+      "fps": 12,
+      "sets": [
+        "4f",
+        "8f"
+      ],
+      "loop": true,
+      "indexed_sets": [
+        "4f",
+        "8f"
+      ],
+      "events": []
+    },
+    "files": {
+      "04_pixel/E/walk/4f/placements.json": "7e26034c19276aaf8e01d776c149c1baeb652ebc8d4516f37c7067da04cde0d4",
+      "04_pixel/E/walk/8f/placements.json": "e83c16377514cf18d52565e24c2bc1878a9c6913f16395f0b7e48c8b6c983a30",
+      "04_pixel/E/walk/4f/frames/000.png": "cc60cd5a14c2c2412682a415b408e0c6728631c13938d3cad099fb06b877b408",
+      "04_pixel/E/walk/4f/frames/001.png": "bd1542ea225edf5f26ed2d1b66421827a875a54914f307e9be5289e248653a84",
+      "04_pixel/E/walk/4f/frames/002.png": "cc60cd5a14c2c2412682a415b408e0c6728631c13938d3cad099fb06b877b408",
+      "04_pixel/E/walk/4f/frames/003.png": "4dece87387ef5152263b662f5d53d2f39697d4bb479f1eb2dbd98c8631e30a95",
+      "04_pixel/E/walk/8f/frames/000.png": "ca699e15708b2f8054788666acf02bdef2f990f1016baf64792e9a8cde1108ac",
+      "04_pixel/E/walk/8f/frames/001.png": "4af114a06e2c92bfc7757a71a15bd500d42b9509440525e9e7d9ca7cc0d5d6f6",
+      "04_pixel/E/walk/8f/frames/002.png": "dfc15c6e58b56ae51c05148acb69bbbfe28ea77ec4c14c75856028e8b84eb60e",
+      "04_pixel/E/walk/8f/frames/003.png": "4af114a06e2c92bfc7757a71a15bd500d42b9509440525e9e7d9ca7cc0d5d6f6",
+      "04_pixel/E/walk/8f/frames/004.png": "ca699e15708b2f8054788666acf02bdef2f990f1016baf64792e9a8cde1108ac",
+      "04_pixel/E/walk/8f/frames/005.png": "bf99ec9b588ab016f9b332d2aa83c48a6d13075b1b8841e7828d40bf78f6b979",
+      "04_pixel/E/walk/8f/frames/006.png": "aefca0dd2aebc455c15d63616b8a4fda054931127c00c340c6ed0a9eae52d0ba",
+      "04_pixel/E/walk/8f/frames/007.png": "bf99ec9b588ab016f9b332d2aa83c48a6d13075b1b8841e7828d40bf78f6b979"
+    }
+  },
+  "outputs": {
+    "4f/frames/walk_E_4f_000.png": "cc60cd5a14c2c2412682a415b408e0c6728631c13938d3cad099fb06b877b408",
+    "4f/frames/walk_E_4f_001.png": "bd1542ea225edf5f26ed2d1b66421827a875a54914f307e9be5289e248653a84",
+    "4f/frames/walk_E_4f_002.png": "cc60cd5a14c2c2412682a415b408e0c6728631c13938d3cad099fb06b877b408",
+    "4f/frames/walk_E_4f_003.png": "4dece87387ef5152263b662f5d53d2f39697d4bb479f1eb2dbd98c8631e30a95",
+    "4f/walk_E_4f.png": "ce498725f72753923f211043ff08c577bc5cda54d4a547f0a7f585a9cb05f357",
+    "4f/walk_E_4f.json": "4c14f14b19c6419148b226e5d2afb0c7243a9ab33c494ce84d7293deda33a629",
+    "4f/walk_E_4f_preview.gif": "fcce153aa0cfa57a52105658c4b58c589720be205d6b26171de77dc7151f135f",
+    "4f/walk_E_4f_preview.png": "16489918ec73edc06d0978e59957ee4435607b4e11d92723494b4e5c6e15138c",
+    "8f/frames/walk_E_8f_000.png": "ca699e15708b2f8054788666acf02bdef2f990f1016baf64792e9a8cde1108ac",
+    "8f/frames/walk_E_8f_001.png": "4af114a06e2c92bfc7757a71a15bd500d42b9509440525e9e7d9ca7cc0d5d6f6",
+    "8f/frames/walk_E_8f_002.png": "dfc15c6e58b56ae51c05148acb69bbbfe28ea77ec4c14c75856028e8b84eb60e",
+    "8f/frames/walk_E_8f_003.png": "4af114a06e2c92bfc7757a71a15bd500d42b9509440525e9e7d9ca7cc0d5d6f6",
+    "8f/frames/walk_E_8f_004.png": "ca699e15708b2f8054788666acf02bdef2f990f1016baf64792e9a8cde1108ac",
+    "8f/frames/walk_E_8f_005.png": "bf99ec9b588ab016f9b332d2aa83c48a6d13075b1b8841e7828d40bf78f6b979",
+    "8f/frames/walk_E_8f_006.png": "aefca0dd2aebc455c15d63616b8a4fda054931127c00c340c6ed0a9eae52d0ba",
+    "8f/frames/walk_E_8f_007.png": "bf99ec9b588ab016f9b332d2aa83c48a6d13075b1b8841e7828d40bf78f6b979",
+    "8f/walk_E_8f.png": "8a3170238210f474a9e575eab465e36fcb9d64bf93bb867aa5debff4e08d8418",
+    "8f/walk_E_8f.json": "25185c0c5b17f5725782b514bed0ca9a6d38ed1cd0a84a6e4f68db67c5837eb4",
+    "8f/walk_E_8f_preview.gif": "6b1ab2af606a739edc2f8a4e0dfd6ce83a030f4372bd2d020e18ac2329a3d7d6",
+    "8f/walk_E_8f_preview.png": "90a933cb9ee51cd33669c6e35a7558c6b93fb37bb4d964add73066253ad7006d"
+  }
+}

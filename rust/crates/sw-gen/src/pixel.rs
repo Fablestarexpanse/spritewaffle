@@ -194,7 +194,7 @@ fn resolve(job: &Job, profile: &Profile) -> Result<Value, String> {
 // ---- inputs and freshness (core/processing.py, export/receipt.py) ----
 
 /// The selected sets in report order, whether the clip loops, and every source frame the sets use.
-fn selection(dir: &Path) -> Result<(Map<String, Value>, bool, BTreeMap<usize, PathBuf>), String> {
+pub(crate) fn selection(dir: &Path) -> Result<(Map<String, Value>, bool, BTreeMap<usize, PathBuf>), String> {
     let report = read_json(&dir.join("selection_report.json"))?;
     let mut sets = Map::new();
     for (n, rows) in report["sets"].as_object().ok_or("the selection report has no sets")? {
@@ -213,7 +213,7 @@ fn selection(dir: &Path) -> Result<(Map<String, Value>, bool, BTreeMap<usize, Pa
 }
 
 /// The saved clip the frames came from, when its record is one Python reads.
-fn extracted_source(dir: &Path) -> Option<PathBuf> {
+pub(crate) fn extracted_source(dir: &Path) -> Option<PathBuf> {
     let report = read_json(&dir.join("extracted/extraction_report.json")).ok()?;
     let source = &report["clip_source"];
     let name = source["name"].as_str()?;
@@ -222,7 +222,7 @@ fn extracted_source(dir: &Path) -> Option<PathBuf> {
     (named && (source["incomplete"] == true || digest)).then(|| dir.join(name))
 }
 
-fn effective_palette(palette: &Value) -> Value {
+pub(crate) fn effective_palette(palette: &Value) -> Value {
     match palette {
         Value::Array(l) => Value::Array(l.iter().map(|c| json!(c.as_str().unwrap_or_default().to_lowercase())).collect()),
         other => other.clone(),
@@ -230,8 +230,12 @@ fn effective_palette(palette: &Value) -> Value {
 }
 
 /// `receipt.snapshot` of the clip's inputs: the settings and each input file's sha256 by its path in the job.
-fn snapshot(job: &Job, dir: &Path, sets: &Map<String, Value>, looped: bool, paths: &BTreeMap<usize, PathBuf>, palette: &Value) -> Value {
-    let settings = json!({"selection": sets, "loop": looped, "style": "pixel", "palette": effective_palette(palette)});
+/// `palette` is None for the painted styles, which keep no palette.
+pub(crate) fn snapshot(job: &Job, dir: &Path, sets: &Map<String, Value>, looped: bool, paths: &BTreeMap<usize, PathBuf>, style: &str, palette: Option<&Value>) -> Value {
+    let mut settings = json!({"selection": sets, "loop": looped, "style": style});
+    if let Some(palette) = palette {
+        settings["palette"] = effective_palette(palette);
+    }
     let mut files = Map::new();
     for p in paths.values().cloned().chain(extracted_source(dir)) {
         if let Some(digest) = hex_sha256(&p) {
@@ -264,7 +268,7 @@ fn require_current(job: &Job, profile: &Profile, dir: &Path, out: &Path, clip: &
             current(job, profile)?.map(|c| json!(c)).unwrap_or(json!(profile.palette_size()))
         };
         let (sets, looped, paths) = selection(dir)?;
-        let now = snapshot(job, dir, &sets, looped, &paths, &palette);
+        let now = snapshot(job, dir, &sets, looped, &paths, "pixel", Some(&palette));
         let before = &record["inputs"];
         Ok(before["files"] == now["files"] && before["settings"] == now["settings"])
     };
@@ -430,7 +434,7 @@ pub fn pixelize(job: &Job, profile: &Profile, args: &Map<String, Value>) -> Resu
     let overridden = override_.as_u64().is_some_and(|n| n != 0);
     let pal = if overridden { override_.clone() } else { resolve(job, profile).map_err(Failed::for_good)? };
     let mut tracked = json!({"version": 1, "palette_override": override_, "profile_palette": profile.locked_palette().is_some(),
-                             "inputs": snapshot(job, &dir, &sets, looped, &paths, &pal)});
+                             "inputs": snapshot(job, &dir, &sets, looped, &paths, "pixel", Some(&pal))});
     let frames: Vec<Rgba> = paths.values().map(|p| read_png(p)).collect::<Result<_, _>>().map_err(Failed::for_good)?;
     let pos: BTreeMap<usize, usize> = paths.keys().enumerate().map(|(n, s)| (*s, n)).collect();
     let gaps = green_gaps(job, &facing).map_err(Failed::for_good)?;

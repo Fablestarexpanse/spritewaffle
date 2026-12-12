@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "frames": {},
+  "undo": [
+    null,
+    {
+      "order": null,
+      "removed": [
+        "006.png"
+      ]
+    }
+  ],
+  "redo": [],
+  "removed": [
+    "006.png",
+    "007.png"
+  ]
+}

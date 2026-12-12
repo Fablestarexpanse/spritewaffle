@@ -4,6 +4,7 @@
 
 pub mod anchor;
 pub mod clip;
+pub mod export;
 pub mod camera;
 pub mod facings;
 pub mod manifest;
@@ -12,6 +13,7 @@ pub mod pixel;
 pub mod profile;
 pub mod qa;
 pub mod receipt;
+pub mod sheet;
 pub mod prompt;
 pub mod still;
 pub mod timeline;

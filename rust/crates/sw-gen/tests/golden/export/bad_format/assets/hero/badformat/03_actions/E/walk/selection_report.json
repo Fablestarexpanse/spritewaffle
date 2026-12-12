@@ -1,0 +1,27 @@
+{
+  "loop": true,
+  "sets": {
+    "4": [
+      {
+        "out": 0,
+        "source": 0,
+        "reason": "made up"
+      },
+      {
+        "out": 1,
+        "source": 2,
+        "reason": "made up"
+      },
+      {
+        "out": 2,
+        "source": 4,
+        "reason": "made up"
+      },
+      {
+        "out": 3,
+        "source": 6,
+        "reason": "made up"
+      }
+    ]
+  }
+}

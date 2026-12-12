@@ -3,3 +3,5 @@
 *.png binary
 *.aseprite binary
 *.mp4 binary
+# the export golden: receipts hash these files, so their CRLF (Python on Windows wrote them) must survive a checkout
+rust/crates/sw-gen/tests/golden/export/** -text

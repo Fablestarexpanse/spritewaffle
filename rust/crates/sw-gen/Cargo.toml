@@ -13,6 +13,9 @@ sw-comfy = { path = "../sw-comfy" }
 sw-pixel = { path = "../sw-pixel" }
 sw-frames = { path = "../sw-frames" }
 sha2 = "0.11"
+# the export's GIF preview and .aseprite cels (both were already in the cargo cache; no download)
+gif = { version = "0.14", default-features = false, features = ["std"] }
+miniz_oxide = "0.8"
 
 [dev-dependencies]
 png = "0.18"
