@@ -1,7 +1,7 @@
 //! Reading an animation's timeline: the processed frames of one set with the person's non-destructive
 //! edits applied (order, removed frames, copies, inserted and replaced pictures, durations, pose markers,
-//! the playback range and animation tags). Port of the read half of `core/timeline.py`; editing stays
-//! with the Python app for now.
+//! the playback range and animation tags). Port of the read half of `core/timeline.py`; the edits are in
+//! `timeline_edit`.
 
 use std::path::{Path, PathBuf};
 
@@ -83,11 +83,11 @@ pub struct Clip {
     pub tags: Vec<Tag>,
 }
 
-fn name(p: &Path) -> String {
+pub(crate) fn name(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-fn stem(p: &Path) -> String {
+pub(crate) fn stem(p: &Path) -> String {
     p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
@@ -148,16 +148,16 @@ pub fn colour_frames(folder: &Path) -> Vec<PathBuf> {
     out
 }
 
-fn edit_directory(root: &Path, frame_set: &Path) -> PathBuf {
+pub(crate) fn edit_directory(root: &Path, frame_set: &Path) -> PathBuf {
     root.join("edits").join("animations").join(frame_set.strip_prefix(root.join("04_pixel")).unwrap_or(frame_set))
 }
 
-fn replacement_path(root: &Path, frame_set: &Path, digest: &Value) -> Option<PathBuf> {
+pub(crate) fn replacement_path(root: &Path, frame_set: &Path, digest: &Value) -> Option<PathBuf> {
     let d = digest.as_str()?;
     (d.len() == 64 && d.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'))).then(|| edit_directory(root, frame_set).join("replacements").join(format!("{d}.png")))
 }
 
-fn state(path: &Path) -> Result<Value, String> {
+pub(crate) fn state(path: &Path) -> Result<Value, String> {
     let text = match std::fs::read_to_string(path) {
         Ok(t) => t,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(json!({"version": 1, "frames": {}})),
@@ -170,7 +170,7 @@ fn state(path: &Path) -> Result<Value, String> {
     Ok(record)
 }
 
-fn png_size(path: &Path) -> Option<(u32, u32)> {
+pub(crate) fn png_size(path: &Path) -> Option<(u32, u32)> {
     let file = std::fs::File::open(path).ok()?;
     let reader = png::Decoder::new(std::io::BufReader::new(file)).read_info().ok()?;
     Some((reader.info().width, reader.info().height))
@@ -188,11 +188,11 @@ fn insertion_path(root: &Path, frame_set: &Path, digest: &Value, size: Option<(u
     Ok(path)
 }
 
-fn strings(v: &Value) -> Vec<String> {
+pub(crate) fn strings(v: &Value) -> Vec<String> {
     v.as_array().map(|l| l.iter().filter_map(|s| s.as_str().map(str::to_string)).collect()).unwrap_or_default()
 }
 
-fn frames(root: &Path, frame_set: &Path, sources: &[PathBuf], state: &Value) -> (Vec<Frame>, Vec<(String, String)>) {
+pub(crate) fn frames(root: &Path, frame_set: &Path, sources: &[PathBuf], state: &Value) -> (Vec<Frame>, Vec<(String, String)>) {
     let copies = state["copies"].as_object().cloned().unwrap_or_default();
     let removed = strings(&state["removed"]);
     let insertions = state["insertions"].as_object().cloned().unwrap_or_default();
@@ -250,7 +250,7 @@ fn frames(root: &Path, frame_set: &Path, sources: &[PathBuf], state: &Value) -> 
     (result, unavailable)
 }
 
-fn range_positions(items: &[Frame], first: &Value, last: &Value) -> Result<(usize, usize), String> {
+pub(crate) fn range_positions(items: &[Frame], first: &Value, last: &Value) -> Result<(usize, usize), String> {
     let at = |v: &Value| v.as_str().and_then(|id| items.iter().position(|f| f.id == id));
     let (Some(s), Some(e)) = (at(first), at(last)) else { return Err("A range endpoint is missing. Choose available first and last frames.".into()) };
     if s > e {
@@ -259,7 +259,7 @@ fn range_positions(items: &[Frame], first: &Value, last: &Value) -> Result<(usiz
     Ok((s, e))
 }
 
-fn playback(root: &Path, frame_set: &Path, items: &[Frame], settings: &Value, source_loop: Option<bool>) -> Result<Playback, String> {
+pub(crate) fn playback(root: &Path, frame_set: &Path, items: &[Frame], settings: &Value, source_loop: Option<bool>) -> Result<Playback, String> {
     let mode = settings.get("mode").and_then(Value::as_str).unwrap_or("source").to_string();
     let looped = if mode != "source" {
         mode == "loop"

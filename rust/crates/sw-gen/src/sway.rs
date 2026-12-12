@@ -305,6 +305,7 @@ pub(crate) fn pixel_still(job: &Job, profile: &Profile, rgb: &[u8], w: usize, h:
         despill_all: profile.despill == "all",
         green_gaps: false,
         base_palette: None,
+        locked_grid: None,
     };
     // Python opens the facing as RGB: any alpha it has is dropped and the green keyed instead
     let opaque = Rgba { w, h, px: rgb.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect() };

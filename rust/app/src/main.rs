@@ -4,6 +4,7 @@
 
 mod agent;
 mod edit;
+mod timeline;
 mod tools;
 mod work;
 
@@ -173,7 +174,7 @@ pub(crate) fn library_at(dir: &Path) -> Vec<Asset> {
     sw_job::list(dir).into_iter().map(|(c, j, job)| asset(dir, &tasks, c, j, job)).collect()
 }
 
-fn profiles_dir() -> PathBuf {
+pub(crate) fn profiles_dir() -> PathBuf {
     root().join("profiles")
 }
 
@@ -246,7 +247,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             machine, library, job,
             edit::edit_open, edit::edit_new, edit::edit_state, edit::edit_pixels, edit::edit_preview, edit::edit_apply,
-            edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor,
+            edit::edit_undo, edit::edit_redo, edit::edit_save, edit::edit_to_anchor, edit::edit_open_frame, edit::edit_to_frame,
+            timeline::timeline_view, timeline::timeline_edit, timeline::timeline_compare,
             work::approve, work::unapprove, work::reroll, work::approve_and_go, work::queue_state, work::run_here,
             agent::agent_state, agent::agent_add, agent::agent_remove, agent::agent_switch, agent::agent_pictures, agent::agent_key, agent::agent_forget_key, agent::agent_choose, agent::agent_ask, agent::agent_stop, agent::agent_chat, agent::agent_answer, agent::agent_new_chat, agent::agent_undo
         ])

@@ -486,6 +486,7 @@ pub fn pixelize(job: &Job, profile: &Profile, args: &Map<String, Value>) -> Resu
         despill_all: profile.despill == "all",
         green_gaps: gaps,
         base_palette: None,
+        locked_grid: None,
     };
     let res = pipeline::pixelize(&frames, &params).map_err(Failed::for_good)?;
     if !overridden && !pal.is_array() {

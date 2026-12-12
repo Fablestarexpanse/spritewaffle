@@ -7,6 +7,7 @@
 rust/crates/sw-gen/tests/golden/export/** -text
 rust/crates/sw-gen/tests/golden/extract/** -text
 rust/crates/sw-gen/tests/golden/actions/** -text
+rust/crates/sw-gen/tests/golden/timeline/** -text
 # raw little-endian arrays and their manifest, as the generator wrote them
 rust/crates/sw-frames/tests/golden/dis/** -text
 rust/crates/sw-frames/tests/golden/smooth/** -text

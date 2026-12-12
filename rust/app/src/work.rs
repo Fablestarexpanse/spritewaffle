@@ -22,7 +22,7 @@ static RUNNING: AtomicBool = AtomicBool::new(false);
 /// As Python's client: a picture may take this long before the task fails.
 const RENDER_TIMEOUT: Duration = Duration::from_secs(3600);
 
-fn job_root(jobs: &Path, character: &str, job_id: &str) -> Result<PathBuf, String> {
+pub(crate) fn job_root(jobs: &Path, character: &str, job_id: &str) -> Result<PathBuf, String> {
     if !sw_job::plain(character) || !sw_job::plain(job_id) {
         return Err(format!("no job {character}/{job_id}"));
     }

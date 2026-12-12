@@ -101,7 +101,7 @@ fn facing_mirrors(job: &Job) -> Vec<(String, String)> {
     out
 }
 
-fn downscale_record(rep: &Value, placement: Value, profile: &Profile) -> Value {
+pub(crate) fn downscale_record(rep: &Value, placement: Value, profile: &Profile) -> Value {
     let style = rep.get("style").filter(|s| truthy(s));
     let method = rep.get("method").filter(|m| truthy(m)).cloned().unwrap_or_else(|| {
         json!(if style.is_some_and(|s| s != "pixel") && !rep.get("grid").is_some_and(truthy) { "smooth" } else { "pixelize" })

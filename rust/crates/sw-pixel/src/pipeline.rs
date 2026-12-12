@@ -28,12 +28,15 @@ pub struct Params {
     pub looped: bool,
     /// none | dark_1px | selout
     pub outline: String,
+    /// A grid and nearest-neighbour pre-scale already chosen (Python's `locked_grid`): no detection, no
+    /// fallback. Frame repair redoes one frame with the clip's recorded grid.
+    pub locked_grid: Option<(Grid, f64)>,
 }
 
 impl Default for Params {
     fn default() -> Params {
         Params { palette: Palette::Size(16), base_palette: None, pixel_size: None, target_height: None,
-                 despill_all: true, green_gaps: false, looped: false, outline: "none".into() }
+                 despill_all: true, green_gaps: false, looped: false, outline: "none".into(), locked_grid: None }
     }
 }
 
@@ -121,9 +124,10 @@ pub fn frame_lab(f: &Rgba) -> Vec<[f64; 3]> {
 pub fn pixelize(frames: &[Rgba], p: &Params) -> std::result::Result<Result, String> {
     assert!(!frames.is_empty(), "no frames to pixelize");
     let mut rgba: Vec<Rgba> = frames.iter().map(|f| ensure_rgba(f, p.despill_all, p.green_gaps)).collect();
-    let (g, scale) = match p.pixel_size {
-        Some(size) => (Grid::plain(size, "override"), 1.0),
-        None => {
+    let (g, scale) = match (&p.locked_grid, p.pixel_size) {
+        (Some((g, scale)), _) => (g.clone(), *scale),
+        (None, Some(size)) => (Grid::plain(size, "override"), 1.0),
+        (None, None) => {
             let g = grid::detect(&rgba);
             if g.confident { (g, 1.0) } else { fallback_grid(&rgba, p.target_height) }
         }

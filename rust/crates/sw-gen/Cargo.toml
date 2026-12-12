@@ -16,6 +16,9 @@ sha2 = "0.11"
 # the export's GIF preview and .aseprite cels (both were already in the cargo cache; no download)
 gif = { version = "0.14", default-features = false, features = ["std"] }
 miniz_oxide = "0.8"
+# timeline tag names: NFC as Python's unicodedata, and tag IDs as uuid4 (both already in the lock, through Tauri)
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
+uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 png = "0.18"

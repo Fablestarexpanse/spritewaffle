@@ -65,22 +65,49 @@ pub fn feet_x(frames: &[Rgba], bb: (i64, i64, i64, i64)) -> f64 {
 /// Copy the placement's crop of `img` into a transparent cell.
 pub fn place(img: &Rgba, p: &Placement, cell: (usize, usize)) -> Rgba {
     assert_eq!(p.scale, 1.0, "only unscaled placements are ported");
-    let (cw, ch) = cell;
+    place_any(img, p, cell).expect("an unscaled placement always places")
+}
+
+/// numpy's `a[start:stop]` bounds on a length `n` (negative counts from the end, out of range clamps).
+fn np_slice(start: i64, stop: i64, n: usize) -> (usize, usize) {
+    let n = n as i64;
+    let fix = |v: i64| if v < 0 { (v + n).max(0) } else { v.min(n) };
+    let (a, b) = (fix(start), fix(stop));
+    (a as usize, b.max(a) as usize)
+}
+
+/// Python's `layout._place` for any placement, a recorded one included: the crop is cut as numpy slices
+/// it, scaled by nearest neighbour when the scale is not 1, and pasted into a transparent cell. None where
+/// OpenCV refuses (scaling an empty crop).
+pub fn place_any(img: &Rgba, p: &Placement, cell: (usize, usize)) -> Option<Rgba> {
+    let (cw, ch) = (cell.0 as i64, cell.1 as i64);
     let (x, y, w, h) = p.crop;
-    let mut out = Rgba { w: cw, h: ch, px: vec![0; cw * ch * 4] };
+    let (x0, x1) = np_slice(x, x + w, img.w);
+    let (y0, y1) = np_slice(y, y + h, img.h);
+    let mut src = Rgba { w: x1 - x0, h: y1 - y0, px: Vec::with_capacity((x1 - x0) * (y1 - y0) * 4) };
+    for row in y0..y1 {
+        src.px.extend_from_slice(&img.px[(row * img.w + x0) * 4..(row * img.w + x1) * 4]);
+    }
+    if p.scale != 1.0 {
+        if src.w == 0 || src.h == 0 {
+            return None;
+        }
+        let size = |v: i64| ((v as f64 * p.scale).round_ties_even() as i64).max(1) as usize;
+        src = sw_pixel::pipeline::resize_nearest(&src, size(w), size(h));
+    }
+    let mut out = Rgba { w: cell.0, h: cell.1, px: vec![0; cell.0 * cell.1 * 4] };
     let (px, py) = p.paste;
-    for sy in 0..h {
-        for sx in 0..w {
-            let (dx, dy) = (px + sx, py + sy);
-            if dx < 0 || dy < 0 || dx >= cw as i64 || dy >= ch as i64 {
-                continue;
-            }
-            let s = (((y + sy) as usize) * img.w + (x + sx) as usize) * 4;
-            let d = (dy as usize * cw + dx as usize) * 4;
-            out.px[d..d + 4].copy_from_slice(&img.px[s..s + 4]);
+    let (sw, sh) = (src.w as i64, src.h as i64);
+    let (dx0, dy0, dx1, dy1) = (px.max(0), py.max(0), (px + sw).min(cw), (py + sh).min(ch));
+    if dx1 > dx0 && dy1 > dy0 {
+        for dy in dy0..dy1 {
+            let s = (((dy - py) * sw + (dx0 - px)) * 4) as usize;
+            let d = ((dy * cw + dx0) * 4) as usize;
+            let n = ((dx1 - dx0) * 4) as usize;
+            out.px[d..d + n].copy_from_slice(&src.px[s..s + n]);
         }
     }
-    out
+    Some(out)
 }
 
 /// Video frames: ONE crop and paste for every frame (no per-frame recentring, so no fake motion). The

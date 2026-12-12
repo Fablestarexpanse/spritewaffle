@@ -22,6 +22,21 @@ pub struct Session {
     saved_as: Option<String>,
     /// The job it was opened from, as (character, job id).
     job: Option<(String, String)>,
+    /// The animation frame it was opened from, when it can be saved back into that frame's timeline.
+    frame: Option<FrameTarget>,
+}
+
+/// A timeline frame open in the editor: where it is, the fingerprint a paint save must carry, and its
+/// pixels as opened (a save sends only the pixels that differ from these).
+pub struct FrameTarget {
+    character: String,
+    job_id: String,
+    facing: String,
+    action: String,
+    set: String,
+    frame: String,
+    fingerprint: String,
+    original: Vec<u8>,
 }
 
 #[derive(Default)]
@@ -39,16 +54,21 @@ fn describe(session: &Session) -> Value {
         "colours": session.doc.colours(64).iter().map(hex).collect::<Vec<_>>(),
         "saved_as": session.saved_as,
         "job": session.job.as_ref().map(|(c, j)| json!({"character": c, "job_id": j})),
+        "frame": session.frame.as_ref().map(|f| json!({"facing": f.facing, "action": f.action, "set": f.set, "frame": f.frame})),
     })
 }
 
 /// Put `doc` in the editor. Refuses while the open picture has unsaved changes, unless `discard`.
 fn open(editor: &Editor, doc: Doc, title: String, job: Option<(String, String)>, discard: bool) -> Result<Value, String> {
+    open_as(editor, doc, title, job, None, discard)
+}
+
+fn open_as(editor: &Editor, doc: Doc, title: String, job: Option<(String, String)>, frame: Option<FrameTarget>, discard: bool) -> Result<Value, String> {
     let mut slot = editor.0.lock().map_err(|_| "the editor is stuck; restart the app")?;
     if let Some(current) = slot.as_ref().filter(|s| s.doc.dirty() && !discard) {
         return Err(format!("{} has changes that are not saved", current.title));
     }
-    let session = Session { doc, title, saved_as: None, job };
+    let session = Session { doc, title, saved_as: None, job, frame };
     let state = describe(&session);
     *slot = Some(session);
     Ok(state)
@@ -65,6 +85,49 @@ pub fn edit_open(editor: State<'_, Editor>, character: String, job_id: String, r
     let file = view::picture_file(&crate::jobs_dir(), &character, &job_id, &rel)?;
     let bytes = std::fs::read(&file).map_err(|e| format!("cannot read {}: {e}", file.display()))?;
     open(&editor, Doc::from_png(&bytes)?, title, Some((character, job_id)), discard)
+}
+
+/// Open an animation frame as its timeline shows it, to paint and save back into that frame (`edit_to_frame`).
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn edit_open_frame(editor: State<'_, Editor>, character: String, job_id: String, facing: String, action: String, set: String, frame: String, title: String, discard: bool) -> Result<Value, String> {
+    let (root, dir) = crate::timeline::place(&character, &job_id, &facing, &action, &set)?;
+    let art = sw_gen::timeline_edit::frame_artwork(&root, &dir, &frame)?;
+    let doc = Doc::from_png(&sw_gen::timeline_edit::encode_png(&art.image))?;
+    let target = FrameTarget { character: character.clone(), job_id: job_id.clone(), facing, action, set, frame, fingerprint: art.fingerprint, original: art.image.px };
+    open_as(&editor, doc, title, Some((character, job_id)), Some(target), discard)
+}
+
+/// The changed pixels as the timeline's paint save wants them: [x, y, r, g, b, a] each.
+fn changed_pixels(width: u32, before: &[u8], after: &[u8]) -> Vec<Value> {
+    before.chunks_exact(4).zip(after.chunks_exact(4)).enumerate().filter(|(_, (a, b))| a != b)
+        .map(|(i, (_, p))| json!([i as u32 % width, i as u32 / width, p[0], p[1], p[2], p[3]])).collect()
+}
+
+/// Save what was painted into the frame it was opened from: a new version of that frame in its timeline
+/// (Restore or an older version in the timeline takes it back). Refuses when the frame changed since it
+/// was opened.
+#[tauri::command(async)]
+pub fn edit_to_frame(editor: State<'_, Editor>) -> Result<Value, String> {
+    with(&editor, |s| {
+        let t = s.frame.as_mut().ok_or("this picture was not opened from an animation frame; open one from the Animations tab")?;
+        let now = s.doc.rgba();
+        if now.len() != t.original.len() {
+            return Err("the picture's size changed; a frame keeps its cell size".into());
+        }
+        let pixels = changed_pixels(s.doc.width(), &t.original, &now);
+        if pixels.is_empty() {
+            return Ok(json!({"changed": 0, "state": describe(s)}));
+        }
+        let (root, dir) = crate::timeline::place(&t.character, &t.job_id, &t.facing, &t.action, &t.set)?;
+        let body = json!({"fingerprint": t.fingerprint, "pixels": pixels});
+        sw_gen::timeline_edit::update(&root, &dir, &json!(t.frame), "paint", &body, None, &crate::profiles_dir())?;
+        let art = sw_gen::timeline_edit::frame_artwork(&root, &dir, &t.frame)?;
+        (t.fingerprint, t.original) = (art.fingerprint, art.image.px);
+        let changed = pixels.len();
+        s.doc.mark_saved();
+        Ok(json!({"changed": changed, "state": describe(s)}))
+    })
 }
 
 /// Open an empty, transparent picture.

@@ -3016,6 +3016,7 @@ name = "sw-gen"
 version = "0.0.1"
 dependencies = [
  "gif",
+ "icu_normalizer",
  "miniz_oxide 0.8.9",
  "png",
  "serde_json",
@@ -3024,6 +3025,7 @@ dependencies = [
  "sw-frames",
  "sw-job",
  "sw-pixel",
+ "uuid",
 ]
 
 [[package]]

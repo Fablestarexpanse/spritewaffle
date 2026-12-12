@@ -14,8 +14,13 @@ use crate::Job;
 const ANCHOR: &str = "01_anchor/anchor.png";
 
 pub fn replace(path: &Path, text: &str) -> Result<(), String> {
+    replace_bytes(path, text.as_bytes())
+}
+
+/// Write a file whole through a temporary file beside it, so a reader never sees half of it.
+pub fn replace_bytes(path: &Path, data: &[u8]) -> Result<(), String> {
     let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
-    std::fs::write(&tmp, text).map_err(|e| format!("cannot write {}: {e}", tmp.display()))?;
+    std::fs::write(&tmp, data).map_err(|e| format!("cannot write {}: {e}", tmp.display()))?;
     for attempt in 0..50 {
         match std::fs::rename(&tmp, path) {
             Ok(()) => return Ok(()),

@@ -133,9 +133,11 @@
   .f8 figure { margin: 0; border: 1px solid var(--line-soft); border-radius: var(--r3); background: var(--panel); padding: 6px; }
   .f8 .thumb { aspect-ratio: 1; } .f8 img { max-width: 100%; max-height: 100%; }
   .f8 figcaption { display: flex; gap: var(--s2); align-items: center; padding-top: 5px; font-weight: 600; }
-  .anim { display: grid; grid-template-columns: 360px minmax(0, 1fr) 280px; grid-template-rows: minmax(0, 1fr) 96px; height: 100%; }
+  #job.on { grid-template-rows: auto minmax(0, 1fr); } #jobBody { grid-template-rows: minmax(0, 1fr); }
+  .anim { display: grid; grid-template-columns: 340px minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) 96px; min-height: 0; }
   .anim .list { border-right: 1px solid var(--line); overflow: auto; padding: var(--s3); background: var(--panel); }
-  .anim .insp2 { border-left: 1px solid var(--line); overflow: auto; padding: var(--s3); background: var(--panel); }
+  .anim .insp2 { border-left: 1px solid var(--line); overflow: auto; padding: var(--s3); background: var(--panel); min-height: 0; }
+  .anim .list { min-height: 0; }
   .grid { display: grid; grid-template-columns: 62px repeat(8, 1fr); gap: 3px; align-items: center; }
   .grid .h { font: 11px var(--num); color: var(--faint); text-align: center; }
   .grid .a { font-weight: 600; overflow: hidden; text-overflow: ellipsis; } .grid .a small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
@@ -158,6 +160,30 @@
   .fr { width: 64px; flex: none; border: 1px solid var(--line-soft); border-radius: var(--r1); background: var(--check); display: grid; grid-template-rows: 1fr auto; padding: 0; overflow: hidden; }
   .fr img { height: 62px; justify-self: center; image-rendering: pixelated; } .fr span { font: 10px var(--num); color: var(--muted); background: var(--panel); }
   .fr.cur { border-color: var(--gold); }
+  .fr { position: relative; } .fr.sel { box-shadow: 0 0 0 1px var(--gold); border-color: var(--gold); } .fr.ins { border-style: dashed; }
+  .fr .mk { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--run); } .fr .mk.w { background: var(--warn); border-radius: 1px; transform: rotate(45deg); }
+  .fr.gone { display: grid; place-items: center; text-align: center; font: 10px/1.3 var(--num); color: var(--bad); border: 1px dashed var(--bad); background: none; padding: 4px; }
+  .insp2 .warned p { margin: var(--s1) 0 0; }
+  .tl { border-top: 1px solid var(--line-soft); padding-top: var(--s3); margin-top: var(--s3); }
+  .tl h3 { margin: 0 0 2px; font-size: 13px; display: flex; gap: var(--s2); align-items: baseline; } .tl h3 .num { font-weight: 400; }
+  .tl .btns { display: flex; flex-wrap: wrap; gap: 4px var(--s2); align-items: center; margin-top: var(--s2); }
+  .tl label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+  .tl input.n { width: 60px; text-align: right; }
+  .tl select { background: var(--app); border: 1px solid var(--line); border-radius: var(--r2); padding: 3px 4px; color: inherit; font: inherit; min-width: 0; max-width: 100%; }
+  .tl select:focus-visible, .tl summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .tl summary { cursor: pointer; font-weight: 650; color: var(--muted); border-radius: var(--r1); } .tl summary .faint { font-weight: 400; margin-left: var(--s1); }
+  .tl details[open] summary { margin-bottom: var(--s1); }
+  .tl button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+  .vers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: var(--s2); }
+  .vers button { width: 40px; height: 40px; padding: 0; background: var(--check); display: grid; place-items: center; overflow: hidden; }
+  .vers img { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+  .marks { display: grid; grid-template-columns: 1fr 1fr; gap: 3px var(--s2); }
+  .tags { display: grid; gap: 4px; } .tags button { text-align: left; }
+  .cmpbox { margin-top: var(--s2); border: 1px solid var(--line); border-radius: var(--r3); padding: var(--s2); background: var(--app); }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s2); }
+  .cmp figure { margin: 0; } .cmp figcaption { text-align: center; font-size: 12px; padding-top: 2px; }
+  .cmp .pv { aspect-ratio: 1; background: var(--check); border-radius: var(--r2); display: grid; overflow: hidden; }
+  .cmp .pv img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; } .cmp .pv img[hidden] { display: none; }
 
   #editor { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: 76px minmax(0, 1fr) 264px; }
   #editor .bar { grid-column: 1 / -1; gap: var(--s3); flex-wrap: wrap; }
@@ -283,6 +309,7 @@
         <button id="undoB" title="Undo (Ctrl Z)">Undo</button><button id="redoB" title="Redo (Ctrl Y)">Redo</button>
         <input id="edName" style="width:150px" aria-label="Name to save as" placeholder="name">
         <button class="primary" id="saveB" title="Save a PNG to the drawings folder (Ctrl S)">Save</button>
+        <button id="toFrameB" hidden title="Save the changed pixels into the animation frame this picture came from, as a new version of it">Save to frame</button>
         <button id="toAnchorB" title="Make this drawing the anchor of a job. The old anchor is kept as a take.">Use as anchor</button>
       </div>
       <div class="toolbox" role="toolbar" aria-label="Tools" id="toolbox"></div>
@@ -358,6 +385,7 @@ function go(name) {
   $("#veil").classList.remove("on");
   if (name === "comfy") showComfy(false);
   playing = name === "job";
+  if (name === "job" && tab === "animations" && clip && J && J.asset) { picV = Date.now(); if (clip.sets[setName].has_frames) loadTimeline(); }
   if (name === "editor") showEditor();
   if (name === "queue") showQueue();
   if (name === "settings") showSettings();
@@ -502,7 +530,15 @@ async function showQueue() {
 $("#qReload").onclick = showQueue;
 $("#qRun").onclick = async () => { try { const r = await invoke("run_here"); note(`${r.started} task${r.started === 1 ? "" : "s"} started on ComfyUI.`); } catch (e) { note(String(e), true); } showQueue(); };
 const framesOf = c => c ? c.sets[setName].frames : [];
-const frameUrl = (c, name) => pic(J.asset, `04_pixel/${c.facing}/${c.action}/${setName}/frames/${name}`);
+/* ---- the timeline of the open clip's frame set: what Rust's timeline_view says, edited through timeline_edit ---- */
+let TL = null, TLerr = null, sel = 0, cmp = null, fileMode = null;
+const tlOpen = {pose: false, pb: false, tags: false};
+const where = () => ({character: J.asset.character, jobId: J.asset.job_id, facing: clip.facing, action: clip.action, set: setName});
+const clipKey = () => clip ? `${clip.facing}/${clip.action}/${setName}` : "";
+const shown = () => TL ? TL.frames : framesOf(clip).map(n => ({id: n, name: n, image: `04_pixel/${clip.facing}/${clip.action}/${setName}/frames/${n}`, pose_markers: [], history: []}));
+const frameUrl = f => pic(J.asset, f.image);
+const msOf = f => (f && f.duration_ms) || Math.round(1000 / ((clip && clip.fps) || 12));
+const frameOpts = (pick, skip) => (TL ? TL.frames : []).filter(f => f.id !== skip).map(f => `<option value="${esc(f.id)}" ${f.id === pick ? "selected" : ""}>${TL.frames.indexOf(f) + 1} · ${esc(f.id)}</option>`).join("");
 function drawAnimations() {
   const a = J.asset, clips = J.holds.clips;
   if (!clips.length) { $("#jobBody").innerHTML = `<div class="empty">No clips yet. ${esc(a.standing)}.</div>`; return; }
@@ -521,38 +557,204 @@ function drawAnimations() {
 function drawClip() {
   const c = clip;
   if (!c.sets[setName].has_frames) setName = c.sets["12f"].has_frames ? "12f" : "24f";
-  const frames = framesOf(c); frame = 0;
+  TL = null; TLerr = null; cmp = null; frame = 0; sel = 0; playTag = null; tlTag = null;
   $("#sets").innerHTML = ["12f", "24f"].map(n => `<button data-set="${n}" aria-pressed="${n === setName}" ${c.sets[n].has_frames ? "" : "disabled"}>${n.replace("f", " frames")}</button>`).join("");
-  $("#view").innerHTML = frames.length ? `<img class="onion" id="stageOnion" alt="" hidden><img id="stageImg" alt="${esc(c.action)}, facing ${esc(c.facing)}, playing">` : `<span class="muted" style="max-width:40ch;text-align:center">${c.has_clip ? "This clip has a raw render but no finished frames yet." : "This clip has no frames yet."}</span>`;
-  $("#strip").innerHTML = `<span class="lab">${esc(c.action)} · ${esc(c.facing)}<br><span class="faint">${frames.length} frames</span></span>` + frames.map((n, i) => `<button class="fr" data-fr="${i}"><img src="${esc(frameUrl(c, n))}" alt=""><span>${i + 1}</span></button>`).join("");
-  $("#clipInsp").innerHTML = `<h2>${esc(c.action)} · ${esc(c.facing)}</h2>
-    <dl class="kv"><dt>Render</dt><dd>${stat(c.status)}</dd><dt>Checks</dt><dd>${c.qa ? stat(c.qa) : '<span class="muted">not run</span>'}</dd>
-      <dt>Frames</dt><dd class="num">${["12f", "24f"].filter(n => c.sets[n].has_frames).map(n => `${c.sets[n].frames.length} in ${n}`).join(", ") || "none"}</dd>
-      <dt>Speed</dt><dd class="num">${c.fps ? `${c.fps} fps · ${Math.round(1000 / c.fps)} ms` : esc(c.fps_problem || "unknown")}</dd><dt>Raw clip</dt><dd>${c.has_clip ? "kept" : "none"}</dd></dl>
-    ${framesOf(c).length ? `<div style="margin:12px 0"><button id="clipEdit">Edit pixels</button> <span class="faint">frame <span id="clipEditN">1</span></span></div>` : ""}
-    <p class="faint">Frames are shown as the pipeline made them. Timeline edits, re-render and approval are not built in this window yet. Edit pixels opens a copy: the job's frame is not changed.</p>`;
-  if ($("#clipEdit")) $("#clipEdit").onclick = () => { const a = J.asset, n = framesOf(c)[frame]; openInEditor(a, `04_pixel/${c.facing}/${c.action}/${setName}/frames/${n}`, `${a.character} ${a.job_id} ${c.action} ${c.facing} frame ${frame + 1}`); };
   $$(".cell[data-clip]").forEach(x => x.setAttribute("aria-pressed", x.dataset.clip === c.facing + "/" + c.action));
-  showFrame(0); tick();
+  drawFrames();
+  if (c.sets[setName].has_frames) loadTimeline();
+}
+async function loadTimeline(keepId) {
+  const want = clipKey();
+  try { const v = await invoke("timeline_view", where()); if (want !== clipKey()) return; TL = v; TLerr = null; }
+  catch (why) { if (want !== clipKey()) return; TL = null; TLerr = String(why); }
+  placeSel(keepId ?? (shown()[sel] || {}).id); drawFrames();
+}
+function placeSel(id) { const fs = shown(), k = fs.findIndex(f => f.id === id); sel = k >= 0 ? k : Math.max(0, Math.min(sel, fs.length - 1)); }
+function tileTitle(f, i) {
+  const bits = [`${i + 1}: ${f.id}`];
+  if (f.name && f.name !== f.id) bits.push(f.inserted ? `inserted picture ${f.name}` : `copy of ${f.name}`); else if (f.inserted) bits.push("inserted picture");
+  if (TL) bits.push(`${f.duration_ms} ms${f.timing_edited ? " (set by hand)" : ""}`);
+  if (f.replaced) bits.push("replaced"); if (f.conflict) bits.push("its replacement no longer fits the processed frame, so the processed frame shows");
+  if (f.pose_markers.length) bits.push(f.pose_markers.map(m => TL.pose_marker_types[m] || m).join(", "));
+  return bits.join(" · ");
+}
+function drawFrames() {
+  const c = clip, fs = shown();
+  if (frame >= fs.length) frame = 0;
+  $("#view").innerHTML = fs.length ? `<img class="onion" id="stageOnion" alt="" hidden><img id="stageImg" alt="${esc(c.action)}, facing ${esc(c.facing)}, playing">` : `<span class="muted" style="max-width:40ch;text-align:center">${c.has_clip ? "This clip has a raw render but no finished frames yet." : "This clip has no frames yet."}</span>`;
+  const gone = TL ? Object.entries(TL.unavailable) : [];
+  $("#strip").innerHTML = `<span class="lab">${esc(c.action)} · ${esc(c.facing)}<br><span class="faint">${fs.length} frames</span></span>` + fs.map((f, i) => `<button class="fr${i === sel ? " sel" : ""}${f.inserted ? " ins" : ""}" data-fr="${i}" title="${esc(tileTitle(f, i))}" aria-pressed="${i === sel}"><img src="${esc(frameUrl(f))}" alt="">${f.replaced || f.conflict ? `<i class="mk${f.conflict ? " w" : ""}"></i>` : ""}<span>${i + 1}${f.timing_edited ? ` · ${f.duration_ms}` : ""}</span></button>`).join("")
+    + gone.map(([id, why]) => `<span class="fr gone" title="${esc(id)}: ${esc(why)}">${esc(id)}<br>missing</span>`).join("");
+  drawInspector(); showFrame(frame); tick();
 }
 function showFrame(i) {
-  const frames = framesOf(clip); if (!frames.length || !$("#stageImg")) { $("#playInfo").textContent = ""; $("#playBtn").innerHTML = ""; return; }
-  frame = (i + frames.length) % frames.length;
-  $("#stageImg").src = frameUrl(clip, frames[frame]);
-  const on = $("#stageOnion"); on.hidden = !onion; if (onion) on.src = frameUrl(clip, frames[(frame + frames.length - 1) % frames.length]);
-  $$(".fr").forEach((f, k) => f.classList.toggle("cur", k === frame));
-  if ($("#clipEditN")) $("#clipEditN").textContent = frame + 1;
-  $("#playInfo").textContent = `frame ${frame + 1} / ${frames.length}${clip.fps ? ` · ${clip.fps} fps` : ""}`;
+  const fs = shown(); if (!fs.length || !$("#stageImg")) { $("#playInfo").textContent = ""; $("#playBtn").innerHTML = ""; return; }
+  frame = (i + fs.length) % fs.length;
+  $("#stageImg").src = frameUrl(fs[frame]);
+  const on = $("#stageOnion"); on.hidden = !onion; if (onion) on.src = frameUrl(fs[(frame + fs.length - 1) % fs.length]);
+  $$(".fr[data-fr]").forEach(f => f.classList.toggle("cur", +f.dataset.fr === frame));
+  const t = playTag && TL && TL.tags.find(x => x.id === playTag), pb = TL && TL.playback, range = t ? ` · tag ${t.name}` : pb && pb.start_frame && !pb.error ? ` · plays ${pb.start + 1}–${pb.end + 1}` : "";
+  $("#playInfo").textContent = `frame ${frame + 1} / ${fs.length} · ${msOf(fs[frame])} ms${range}`;
   $("#playBtn").innerHTML = icon(playing ? "pause" : "play", "s");
 }
-function tick() { clearTimeout(timer); timer = setTimeout(() => { if (playing && tab === "animations" && $("#stageImg")) showFrame(frame + 1); tick(); }, 1000 / ((clip && clip.fps) || 12)); }
-$("#jobBody").addEventListener("click", e => {
-  const c = e.target.closest("[data-clip]"), f = e.target.closest("[data-fr]"), s = e.target.closest("[data-set]"), o = e.target.closest("[data-onion]");
-  if (c) { clip = J.holds.clips.find(x => x.facing + "/" + x.action === c.dataset.clip); drawClip(); }
-  else if (f) { playing = false; showFrame(+f.dataset.fr); }
-  else if (s && !s.disabled) { setName = s.dataset.set; drawClip(); }
-  else if (o) { onion = o.dataset.onion === "1"; $$("[data-onion]").forEach(b => b.setAttribute("aria-pressed", b === o)); showFrame(frame); }
-  else if (e.target.closest("#playBtn")) { playing = !playing; showFrame(frame); }
+// what plays: a tag being previewed, else the saved playback range (as Python's timeline preview)
+let playTag = null;
+function bounds() {
+  const n = shown().length, t = playTag && TL && TL.tags.find(x => x.id === playTag && !x.error);
+  if (t) return {start: t.start, end: t.end, loop: t.loop};
+  const pb = TL && TL.playback;
+  return pb && !pb.error ? {start: pb.start, end: pb.end, loop: pb.loop} : {start: 0, end: n - 1, loop: true};
+}
+function startPlaying(tagId) {
+  const b = (playTag = tagId || null, bounds());
+  if (tagId || frame < b.start || frame > b.end || (!b.loop && frame === b.end)) showFrame(b.start);
+  playing = true; showFrame(frame); tick();
+}
+function tick() {
+  clearTimeout(timer); const fs = shown();
+  timer = setTimeout(() => {
+    if (playing && tab === "animations" && $("#stageImg")) {
+      const b = bounds();
+      if (frame === b.end && !b.loop) { playing = false; playTag = null; showFrame(frame); }
+      else showFrame(frame >= b.end || frame < b.start ? b.start : frame + 1);
+    }
+    tick();
+  }, fs.length ? msOf(fs[frame] || fs[0]) : 250);
+}
+
+function drawInspector() {
+  const c = clip, fs = shown(), f = fs[sel];
+  let h = `<h2>${esc(c.action)} · ${esc(c.facing)}</h2>
+    <dl class="kv"><dt>Render</dt><dd>${stat(c.status)}</dd><dt>Checks</dt><dd>${c.qa ? stat(c.qa) : '<span class="muted">not run</span>'}</dd>
+      <dt>Frames</dt><dd class="num">${["12f", "24f"].filter(n => c.sets[n].has_frames).map(n => `${c.sets[n].frames.length} in ${n}`).join(", ") || "none"}</dd>
+      <dt>Speed</dt><dd class="num">${c.fps ? `${c.fps} fps · ${Math.round(1000 / c.fps)} ms` : esc(c.fps_problem || "unknown")}</dd><dt>Raw clip</dt><dd>${c.has_clip ? "kept" : "none"}</dd></dl>`;
+  if (TLerr) h += `<div class="warned"><h3>The timeline cannot be read</h3><p class="sel">${esc(TLerr)}</p></div>`;
+  if (!TL || !f) { $("#clipInsp").innerHTML = h + (fs.length && !TLerr ? `<p class="faint">Reading the timeline…</p>` : ""); return; }
+  if (TL.qa_needs_review) h += `<div class="warned"><h3>Checks are out of date</h3><p>These frames changed after the checks ran. Run the checks again before export.</p></div>`;
+  const gone = Object.entries(TL.unavailable);
+  if (gone.length) h += `<div class="warned"><h3>Inserted pictures are missing</h3>${gone.map(([id, why]) => `<p>${esc(id)}: ${esc(why)} <button data-act="gone" data-id="${esc(id)}">Remove</button></p>`).join("")}<p class="faint">Playback, checks and export wait until these are removed.</p></div>`;
+  const ver = f.history.findIndex(v => v.active) + 1;
+  const what = [f.inserted ? "inserted picture" : f.name !== f.id ? `copy of ${f.name}` : "processed frame", ver ? `version ${ver} of ${f.history.length}` : f.history.length ? "original picture" : ""].filter(Boolean).join(" · ");
+  h += `<section class="tl" aria-label="Frame ${sel + 1}"><h3>Frame ${sel + 1}<span class="faint num">${esc(f.id)}</span></h3>
+    <p class="faint" style="margin:0">${esc(what)}${f.conflict ? ` · <span style="color:var(--warn)">its replacement was made for an older processed frame</span>` : ""}</p>
+    <div class="btns"><label>Duration <input class="n num" id="tlMs" inputmode="numeric" value="${f.duration_ms}" aria-label="Duration in milliseconds"> ms</label><button data-act="ms">Save</button>${f.timing_edited ? `<button data-act="ms-reset" title="Back to ${TL.default_ms} ms, the clip's speed">Reset</button>` : ""}</div>
+    <div class="btns" role="group" aria-label="Order"><button data-act="earlier" ${sel ? "" : "disabled"}>Earlier</button><button data-act="later" ${sel < fs.length - 1 ? "" : "disabled"}>Later</button><button data-act="duplicate">Duplicate</button><button data-act="blank">Blank after</button><button data-act="remove" ${fs.length > 1 ? "" : "disabled"}>Remove</button><button data-act="undo" ${TL.can_undo ? "" : "disabled"} title="Undo the last order change">Undo order</button><button data-act="redo" ${TL.can_redo ? "" : "disabled"}>Redo order</button></div>
+    <div class="btns" role="group" aria-label="Picture"><button data-act="edit">Edit pixels</button><button data-act="replace" title="Put in a PNG of the same size as a new version of this frame">Replace…</button><button data-act="insertpng" title="Insert a PNG of the same size after this frame">Insert PNG after…</button>${f.replaced ? `<button data-act="restore" title="Show the processed frame again; the versions stay">Restore</button>` : ""}</div>
+    ${f.history.length ? `<div class="vers" role="group" aria-label="Versions">${f.history.map(v => `<button data-act="version" data-v="${v.version}" aria-pressed="${v.active}" ${v.available ? "" : "disabled"} title="Version ${v.version}${v.active ? ", shown" : ""}${v.available ? "" : ", its file is missing"}${v.same_source ? "" : ", made for an older processed frame"}">${v.image ? `<img src="${esc(pic(J.asset, v.image))}" alt="">` : "?"}</button>`).join("")}</div>` : ""}
+    <details data-open="pose" ${tlOpen.pose ? "open" : ""}><summary>Pose markers <span class="faint">${f.pose_markers.map(m => esc(TL.pose_marker_types[m] || m)).join(", ") || "none"}</span></summary>
+      <div class="marks">${Object.entries(TL.pose_marker_types).map(([k, label]) => `<label><input type="checkbox" data-mark="${esc(k)}" ${f.pose_markers.includes(k) ? "checked" : ""}> ${esc(label)}</label>`).join("")}</div>
+      <div class="btns"><button data-act="pose">Save markers</button></div></details>
+    <div class="btns" role="group" aria-label="Repair"><button data-act="cmp-reprocess" aria-pressed="${!!cmp && cmp.kind === "reprocess"}" ${f.inserted ? "disabled title=\"An inserted picture has no master to reprocess\"" : "title=\"Make this frame again from its retained master with the clip's recorded grid, palette and placement\""}>Reprocess…</button><button data-act="cmp-reposition" aria-pressed="${!!cmp && cmp.kind === "reposition"}" title="Move this frame by whole pixels, or so its feet line up with another frame's">Reposition…</button></div>
+    ${cmp ? compareHtml(f) : ""}</section>`;
+  const pb = TL.playback;
+  h += `<section class="tl"><details data-open="pb" ${tlOpen.pb ? "open" : ""}><summary>Playback <span class="faint">${pb.mode === "source" ? (pb.loop ? "loops, as the clip" : "plays once, as the clip") : pb.mode === "loop" ? "loops" : "plays once"}${pb.start_frame && !pb.error ? ` · frames ${pb.start + 1}–${pb.end + 1}` : ""}</span></summary>
+      <div class="btns"><label>Mode <select id="pbMode"><option value="source" ${pb.mode === "source" ? "selected" : ""}>As the clip</option><option value="loop" ${pb.mode === "loop" ? "selected" : ""}>Loop</option><option value="once" ${pb.mode === "once" ? "selected" : ""}>Play once</option></select></label></div>
+      <div class="btns"><label><input type="checkbox" id="pbLimit" ${pb.start_frame ? "checked" : ""}> Only frames</label><select id="pbFirst" aria-label="First frame">${frameOpts(pb.start_frame || fs[0].id)}</select><span class="faint">to</span><select id="pbLast" aria-label="Last frame">${frameOpts(pb.end_frame || fs[fs.length - 1].id)}</select></div>
+      ${pb.error ? `<p style="color:var(--warn)">${esc(pb.error)}</p>` : ""}<div class="btns"><button data-act="pb">Save playback</button></div></details></section>`;
+  const tagPick = TL.tags.find(t => t.id === tlTag) || null;
+  h += `<section class="tl"><details data-open="tags" ${tlOpen.tags ? "open" : ""}><summary>Tags <span class="faint num">${TL.tags.length || "none"}</span></summary>
+      ${TL.tags.length ? `<div class="tags">${TL.tags.map(t => `<button data-act="tag" data-id="${esc(t.id)}" aria-pressed="${t === tagPick}"><b>${esc(t.name)}</b> <span class="faint num">${t.error ? "needs repair" : `${t.start + 1}–${t.end + 1}`}${t.loop ? " · loops" : ""}</span></button>${t.error && t === tagPick ? `<p style="color:var(--warn);margin:2px 0">${esc(t.error)}</p>` : ""}`).join("")}</div>` : ""}
+      <div class="btns"><input id="tagName" placeholder="Tag name" aria-label="Tag name" value="${esc(tagPick ? tagPick.name : "")}" style="flex:1;min-width:0"></div>
+      <div class="btns"><select id="tagFirst" aria-label="First frame">${frameOpts(tagPick && typeof tagPick.start_frame === "string" ? tagPick.start_frame : f.id)}</select><span class="faint">to</span><select id="tagLast" aria-label="Last frame">${frameOpts(tagPick && typeof tagPick.end_frame === "string" ? tagPick.end_frame : f.id)}</select><label><input type="checkbox" id="tagLoop" ${tagPick && tagPick.loop ? "checked" : ""}> Loops</label></div>
+      <div class="btns"><button data-act="tag-save">${tagPick ? "Save tag" : "Add tag"}</button>${tagPick ? `<button data-act="tag-play" ${tagPick.error ? "disabled" : ""}>Play tag</button><button data-act="tag-remove">Remove tag</button><button data-act="tag-new">New tag</button>` : ""}</div></details></section>
+    <input type="file" id="tlFile" accept="image/png,.png" hidden>`;
+  $("#clipInsp").innerHTML = h;
+  $$("#clipInsp details[data-open]").forEach(d => d.ontoggle = () => { tlOpen[d.dataset.open] = d.open; });
+  $("#tlFile").onchange = pickedFile;
+  if (cmp && cmp.data) drawHighlight();
+}
+let tlTag = null;
+function compareHtml(f) {
+  const d = cmp.data, a = cmp.args;
+  const opts = cmp.kind === "reprocess"
+    ? `<div class="btns"><label>Green spill <select id="cmpDespill"><option value="profile" ${a.despill === "profile" ? "selected" : ""}>As the profile</option><option value="all" ${a.despill === "all" ? "selected" : ""}>Everywhere</option><option value="edge" ${a.despill === "edge" ? "selected" : ""}>Edges only</option></select></label></div>`
+    : `<div class="seg" role="group" aria-label="How to move" style="margin:var(--s2) 0"><button data-act="cmp-hand" aria-pressed="${!a.byFeet}">By hand</button><button data-act="cmp-feet" aria-pressed="${!!a.byFeet}">Line up feet</button></div>
+       ${a.byFeet ? `<div class="btns"><select id="cmpRef" aria-label="Frame to line up with">${frameOpts(a.reference, f.id)}</select><select id="cmpAxes" aria-label="Directions"><option value="vertical" ${a.axes === "vertical" ? "selected" : ""}>Up and down</option><option value="both" ${a.axes === "both" ? "selected" : ""}>Both ways</option></select></div>`
+         : `<div class="btns"><label>Right <input class="n num" id="cmpDx" value="${a.dx}" inputmode="numeric" aria-label="Pixels right (negative: left)"></label><label>Down <input class="n num" id="cmpDy" value="${a.dy}" inputmode="numeric" aria-label="Pixels down (negative: up)"></label></div>`}`;
+  const facts = d ? (cmp.kind === "reprocess" ? `${d.changed_pixels} pixel${d.changed_pixels === 1 ? "" : "s"} change · from ${esc(d.source.split("/").pop())} · green spill ${esc(d.applied_despill)}`
+    : `${d.changed_pixels} pixel${d.changed_pixels === 1 ? "" : "s"} change · moves ${d.dx} right, ${d.dy} down · feet ${d.foot_before.join(", ")} → ${d.foot_after.join(", ")}`) : "";
+  return `<div class="cmpbox">${opts}<div class="btns"><button data-act="cmp-run">${d ? "Compare again" : "Compare"}</button><button class="quiet" data-act="cmp-close">Close</button></div>
+    ${d ? `<div class="cmp"><figure><div class="pv"><img src="data:image/png;base64,${d.before_png}" alt="This frame now"></div><figcaption class="faint">Now</figcaption></figure>
+      <figure><div class="pv"><img src="data:image/png;base64,${d.after_png}" alt="This frame ${cmp.kind === "reprocess" ? "reprocessed" : "repositioned"}"><img class="hl" id="cmpHl" alt="" ${cmp.highlight ? "" : "hidden"}></div><figcaption class="faint">${cmp.kind === "reprocess" ? "Reprocessed" : "Repositioned"}</figcaption></figure></div>
+      <p class="muted" style="margin:var(--s2) 0 0">${facts}</p>
+      <div class="btns"><label><input type="checkbox" id="cmpShow" ${cmp.highlight ? "checked" : ""}> Show changes</label><span class="sp"></span><button class="primary" data-act="cmp-apply" ${d.changed_pixels ? "" : "disabled title=\"Nothing changes\""}>Apply as new version</button></div>` : ""}</div>`;
+}
+function drawHighlight() {
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+    const g = cv.getContext("2d"); g.drawImage(img, 0, 0); const px = g.getImageData(0, 0, cv.width, cv.height);
+    for (let i = 0; i < px.data.length; i += 4) { const on = px.data[i + 3] > 0; px.data[i] = 255; px.data[i + 1] = 203; px.data[i + 2] = 66; px.data[i + 3] = on ? 200 : 0; }
+    g.putImageData(px, 0, 0); if ($("#cmpHl")) $("#cmpHl").src = cv.toDataURL();
+  };
+  img.src = "data:image/png;base64," + cmp.data.change_mask_png;
+}
+function cmpArgs() {
+  const a = {...cmp.args};
+  if (cmp.kind === "reprocess") a.despill = $("#cmpDespill").value;
+  else if (a.byFeet) { a.reference = $("#cmpRef").value; a.axes = $("#cmpAxes").value; }
+  else { a.dx = Number($("#cmpDx").value); a.dy = Number($("#cmpDy").value); }
+  return a;
+}
+const wire = (kind, a) => kind === "reprocess" ? {despill: a.despill} : a.byFeet ? {dx: 0, dy: 0, reference: a.reference, axes: a.axes} : {dx: a.dx, dy: a.dy, reference: null, axes: "vertical"};
+async function tlDo(body, done) {
+  try {
+    const v = await invoke("timeline_edit", {...where(), body});
+    TL = v; if (body.operation !== "save_tag" && body.operation !== "remove_tag") cmp = null;
+    if (v.selected_frame != null) { placeSel(v.selected_frame); frame = sel; } else placeSel((shown()[sel] || {}).id);
+    if ("selected_tag" in v) tlTag = v.selected_tag;
+    drawFrames(); if (done) note(done);
+  } catch (why) { note(String(why), true); }
+}
+function pickedFile() {
+  const file = this.files[0], mode = fileMode, f = shown()[sel]; if (!file || !f) return;
+  const r = new FileReader();
+  r.onload = () => tlDo({operation: mode, frame: f.id, png: String(r.result).split(",")[1] || ""}, mode === "replace" ? `Frame ${sel + 1} shows ${file.name} now.` : `${file.name} inserted after frame ${sel + 1}.`);
+  r.readAsDataURL(file);
+}
+$("#jobBody").addEventListener("click", async e => {
+  const c = e.target.closest("[data-clip]"), fr = e.target.closest("[data-fr]"), s = e.target.closest("[data-set]"), o = e.target.closest("[data-onion]"), b = e.target.closest("[data-act]");
+  if (c) { clip = J.holds.clips.find(x => x.facing + "/" + x.action === c.dataset.clip); drawClip(); return; }
+  if (fr) { playing = false; playTag = null; if (+fr.dataset.fr !== sel) cmp = null; sel = +fr.dataset.fr; frame = sel; drawFrames(); return; }
+  if (s && !s.disabled) { setName = s.dataset.set; drawClip(); return; }
+  if (o) { onion = o.dataset.onion === "1"; $$("[data-onion]").forEach(x => x.setAttribute("aria-pressed", x === o)); showFrame(frame); return; }
+  if (e.target.closest("#playBtn")) { if (playing) { playing = false; playTag = null; showFrame(frame); } else startPlaying(); return; }
+  if (!b || b.disabled || !TL) return;
+  const f = shown()[sel], id = f && f.id, act = b.dataset.act;
+  if (act === "ms") { const v = $("#tlMs").value.trim(); return tlDo({operation: "duration", frame: id, duration_ms: /^\d+$/.test(v) ? Number(v) : v}, `Frame ${sel + 1} lasts ${v} ms.`); }
+  if (act === "ms-reset") return tlDo({operation: "duration", frame: id, duration_ms: null}, `Frame ${sel + 1} follows the clip's speed again.`);
+  if (act === "earlier" || act === "later") return tlDo({operation: "move", frame: id, position: sel + (act === "earlier" ? -1 : 1)}, `${id} is frame ${sel + (act === "earlier" ? 0 : 2)} now.`);
+  if (act === "duplicate") return tlDo({operation: "duplicate", frame: id}, `Frame ${sel + 1} copied.`);
+  if (act === "blank") return tlDo({operation: "insert_blank", frame: id}, `A blank frame follows frame ${sel + 1}.`);
+  if (act === "remove") return tlDo({operation: "remove", frame: id}, `${id} taken out of the timeline. Undo order puts it back.`);
+  if (act === "gone") return tlDo({operation: "remove", frame: b.dataset.id}, `${b.dataset.id} taken out.`);
+  if (act === "undo" || act === "redo") return tlDo({operation: act}, act === "undo" ? "Frame order change undone." : "Frame order change redone.");
+  if (act === "restore") return tlDo({operation: "restore", frame: id}, `Frame ${sel + 1} shows the processed frame again. Its versions are kept.`);
+  if (act === "version") return tlDo({operation: "activate", frame: id, version: Number(b.dataset.v)}, `Frame ${sel + 1} shows version ${b.dataset.v}.`);
+  if (act === "replace" || act === "insertpng") { fileMode = act === "replace" ? "replace" : "insert"; $("#tlFile").value = ""; return $("#tlFile").click(); }
+  if (act === "edit") { const a = J.asset; return opened(discard => invoke("edit_open_frame", {...where(), frame: id, title: `${a.character} ${a.job_id} ${clip.action} ${clip.facing} frame ${sel + 1}`, discard})); }
+  if (act === "pose") return tlDo({operation: "pose", frame: id, pose_markers: $$("#clipInsp [data-mark]").filter(x => x.checked).map(x => x.dataset.mark)}, "Markers saved.");
+  if (act === "cmp-reprocess" || act === "cmp-reposition") { const kind = act.slice(4); cmp = cmp && cmp.kind === kind ? null : {kind, data: null, highlight: true, args: {despill: "profile", dx: 0, dy: 0, byFeet: false, reference: (shown()[sel ? 0 : 1] || {}).id, axes: "vertical"}}; return drawInspector(); }
+  if (act === "cmp-close") { cmp = null; return drawInspector(); }
+  if (act === "cmp-hand" || act === "cmp-feet") { cmp.args = {...cmpArgs(), byFeet: act === "cmp-feet"}; cmp.data = null; return drawInspector(); }
+  if (act === "cmp-run") {
+    const args = cmpArgs(); cmp.args = args; b.disabled = true;
+    try { cmp.data = await invoke("timeline_compare", {...where(), frame: id, kind: cmp.kind, args: wire(cmp.kind, args)}); cmp.sent = wire(cmp.kind, args); }
+    catch (why) { cmp.data = null; note(String(why), true); }
+    return drawInspector();
+  }
+  if (act === "cmp-apply") return tlDo({operation: cmp.kind, frame: id, fingerprint: cmp.data.fingerprint, ...cmp.sent}, `Frame ${sel + 1} ${cmp.kind === "reprocess" ? "reprocessed" : "moved"}: a new version. Restore or an older version takes it back.`);
+  if (act === "pb") { const limit = $("#pbLimit").checked; return tlDo({operation: "playback", playback: {mode: $("#pbMode").value, ...(limit ? {start_frame: $("#pbFirst").value, end_frame: $("#pbLast").value} : {})}}, "Playback saved."); }
+  if (act === "tag") { tlTag = tlTag === b.dataset.id ? null : b.dataset.id; return drawInspector(); }
+  if (act === "tag-play") return startPlaying(tlTag);
+  if (act === "tag-new") { tlTag = null; return drawInspector(); }
+  if (act === "tag-save") return tlDo({operation: "save_tag", tag_id: tlTag, tag: {name: $("#tagName").value, start_frame: $("#tagFirst").value, end_frame: $("#tagLast").value, loop: $("#tagLoop").checked}}, "Tag saved.");
+  if (act === "tag-remove") { const t = tlTag; tlTag = null; return tlDo({operation: "remove_tag", tag_id: t}, "Tag removed."); }
+});
+$("#jobBody").addEventListener("change", e => {
+  if (!cmp) return;
+  if (e.target.id === "cmpShow") { cmp.highlight = e.target.checked; if ($("#cmpHl")) $("#cmpHl").hidden = !cmp.highlight; }
+  else if (/^cmp(Despill|Ref|Axes|Dx|Dy)$/.test(e.target.id)) { cmp.args = cmpArgs(); if (cmp.data) { cmp.data = null; drawInspector(); } }
 });
 function drawExport() {
   const x = J.export, a = J.asset;
@@ -603,6 +805,7 @@ function drawState(state) {
   E = state; $("#editor").toggleAttribute("data-empty", !E); if (!E) return;
   $("#edTitle").textContent = `${E.title} · ${E.width} × ${E.height}${E.dirty ? " · not saved" : E.saved_as ? " · saved" : ""}`;
   const tj = anchorJob(); $("#toAnchorB").disabled = !tj; $("#toAnchorB").title = tj ? `Make this drawing the anchor of ${tj.character} / ${tj.job_id}. The old anchor is kept as a take.` : "Open a job first: the drawing becomes that job's anchor.";
+  $("#toFrameB").hidden = !E.frame; if (E.frame) $("#toFrameB").title = `Save the changed pixels into ${E.frame.action} ${E.frame.facing} ${E.frame.set}, ${E.frame.frame}, as a new version of that frame. The timeline's Restore or an older version takes it back.`;
   $("#undoB").disabled = !E.history.some(x => !x.undone); $("#redoB").disabled = !E.history.some(x => x.undone);
   $("#hist").innerHTML = E.history.map(x => `<div class="${x.undone ? "undone" : ""} ${x.who === "You" ? "" : "ag"}"><span class="who">${esc(x.who)}</span><span>${esc(x.label)}</span></div>`).join("") || `<div><span></span><span class="faint">Nothing drawn yet.</span></div>`;
   $("#hist").scrollTop = 1e6;
@@ -663,6 +866,15 @@ $("#cv").addEventListener("pointerleave", () => { if (M) $("#stJobs").textConten
 $("#undoB").onclick = async () => { try { await refresh((await invoke("edit_undo")).state); } catch (why) { note(String(why), true); } };
 $("#redoB").onclick = async () => { try { await refresh((await invoke("edit_redo")).state); } catch (why) { note(String(why), true); } };
 $("#saveB").onclick = async () => { try { const done = await invoke("edit_save", {name: $("#edName").value}); drawState(done.state); note(`Saved ${done.path}`); } catch (why) { note(String(why), true); } };
+$("#toFrameB").onclick = async () => {
+  try {
+    const done = await invoke("edit_to_frame"); drawState(done.state);
+    if (!done.changed) return note("Nothing changed since the frame was opened.");
+    note(`${done.changed} pixel${done.changed === 1 ? "" : "s"} saved into ${E.frame.frame}: a new version of that frame.`);
+    if (J && J.asset && E.job && J.asset.character === E.job.character && J.asset.job_id === E.job.job_id) picV = Date.now();
+    if (clip && J && E.job && J.asset.job_id === E.job.job_id && clipKey() === `${E.frame.facing}/${E.frame.action}/${E.frame.set}`) loadTimeline();
+  } catch (why) { note(String(why), true); }
+};
 // the job a drawing goes into: the one it was opened from, else the one open on the Job screen
 function anchorJob() { return E && E.job ? E.job : J && J.asset && !J.asset.problem ? {character: J.asset.character, job_id: J.asset.job_id} : null; }
 $("#toAnchorB").onclick = async () => {
@@ -901,7 +1113,7 @@ $("#veil").addEventListener("click", e => { const o = e.target.closest("[data-n]
 document.addEventListener("keydown", e => {
   if (e.ctrlKey && e.key.toLowerCase() === "k") { e.preventDefault(); return openCmd(); }
   if (!$("#veil").classList.contains("on") && $("#editor").classList.contains("on") && E && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return editorKey(e);
-  if (!$("#veil").classList.contains("on")) { if (e.key === " " && $("#job").classList.contains("on") && tab === "animations" && !/^(INPUT|BUTTON)$/.test(e.target.tagName)) { e.preventDefault(); playing = !playing; showFrame(frame); } return; }
+  if (!$("#veil").classList.contains("on")) { if (e.key === " " && $("#job").classList.contains("on") && tab === "animations" && !/^(INPUT|BUTTON)$/.test(e.target.tagName)) { e.preventDefault(); $("#playBtn").click(); } return; }
   if (e.key === "Escape") $("#veil").classList.remove("on");
   if (e.key === "Enter") fillCmd.hits[fillCmd.at]?.[2]();
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = fillCmd.hits.length; if (n) { fillCmd.at = (fillCmd.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; drawCmd(); } }
