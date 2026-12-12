@@ -178,8 +178,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 }
 
 /// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames,
-/// pixelizing a pixel-art clip, checking a clip (qa), exporting, or reading a clip's frames (extract, when
-/// the ffmpeg program is there; without it the Python worker does).
+/// pixelizing a pixel-art clip, checking a clip (qa), exporting, reading a clip's frames (extract, when
+/// the ffmpeg program is there; without it the Python worker does), mirroring a facing or swaying a prop.
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -190,7 +190,9 @@ fn mine(task: &Value) -> bool {
         Some("select") => true,
         Some("pixelize") => sw_gen::pixel::style(&job) == "pixel", // the painted styles stay with Python
         Some("qa") => true,
-        Some("export") => sw_gen::export::mine(&job, args), // frames made by flow or sway stay with Python
+        Some("export") => sw_gen::export::mine(&job, args), // frames made by flow stay with Python
+        Some("mirror") => sw_gen::mirror::mine(&job, args), // so do mirrors of them
+        Some("sway") => true,
         _ => false,
     }
 }
@@ -256,10 +258,17 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
             Ok(done)
         })
     };
+    let sway_profiles = home.join("profiles");
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
                    ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
-                   ("export", manifest(with_profile(sw_gen::export::export)))])
+                   ("export", manifest(with_profile(sw_gen::export::export))),
+                   ("mirror", manifest(with_profile(sw_gen::mirror::mirror))),
+                   // as in Python: the facing is optional (no facing: every one that can sway)
+                   ("sway", Box::new(move |job, task| {
+                       let args = task["args"].as_object().cloned().unwrap_or_default();
+                       sw_gen::sway::task(job, &task_profile(job, task, &sway_profiles)?, &args)
+                   }))])
 }
 
 /// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
@@ -300,7 +309,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -468,6 +477,19 @@ mod tests {
         assert_eq!((&x["status"], &x["result"]["frame_count"]), (&json!("done"), &json!(10)), "{x}");
         assert_eq!(status(&root, "extract:N/wave"), "warn", "the made-up clip barely moves: frozen");
         assert!(root.join("03_actions/N/wave/extracted/00009.png").is_file() && root.join("03_actions/N/wave/contact_sheet.png").is_file());
+
+        // mirroring the pixelized walk to W, and a sway with nothing to sway (no facings, no approved anchor)
+        let m = queue::submit(&jobs, &root, "mirror", object(json!({"facing": "W", "action": "walk"})), None).unwrap();
+        let w = queue::submit(&jobs, &root, "sway", object(json!({})), None).unwrap();
+        assert!(mine(&m) && !draws(&m) && mine(&w) && !draws(&w), "mirror and sway tasks are the app's");
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 2);
+        let tasks = queue::list(&jobs);
+        let find = |id: &Value| tasks.iter().find(|t| &t["id"] == id).unwrap().clone();
+        let (m, w) = (find(&m["id"]), find(&w["id"]));
+        assert_eq!(m["status"], "done", "{m}");
+        assert_eq!(status(&root, "action:W/walk"), "review", "a mirror waits for the person to look at it");
+        assert!(root.join("04_pixel/W/walk/24f/frames/023.png").is_file());
+        assert_eq!((&w["status"], &w["error"]), (&json!("failed"), &json!("nothing to sway: approve the anchor (or generate facings) first")));
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

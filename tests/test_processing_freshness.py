@@ -243,3 +243,16 @@ def test_extracting_again_keeps_frame_files_whose_pixels_did_not_change(processe
     assert same.read_bytes() == kept
     with Image.open(changed) as im, Image.open(extracted / "00005.png") as other:
         assert im.getpixel((0, 0)) == other.getpixel((0, 0))     # the inverted frame was decoded again
+
+
+def test_processing_again_keeps_placements_whose_content_did_not_change(processed):
+    """The Rust app writes placements.json without Windows line endings. Pixelizing the clip again in Python keeps
+    the file when the placements are the same, so the export made from it stays current."""
+    job, prof = processed
+    path = job.root / "04_pixel/E/walk/12f/placements.json"
+    path.write_bytes(path.read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8"))
+    kept = path.read_bytes()
+    stages.export(job, prof, "E", "walk")
+    stages.pixel(job, prof, "E", "walk")
+    assert path.read_bytes() == kept
+    assert stages.export_status(job, prof, "E", "walk")["formats"]["png"]["status"] == "current"

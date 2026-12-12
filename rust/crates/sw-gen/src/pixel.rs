@@ -22,7 +22,7 @@ use crate::profile::Profile;
 const FACINGS: [&str; 8] = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
 const MAX_COLOURS: usize = 256;
 
-fn this_time(e: impl std::fmt::Display) -> Failed {
+pub(crate) fn this_time(e: impl std::fmt::Display) -> Failed {
     Failed::this_time(e.to_string())
 }
 
@@ -62,7 +62,7 @@ pub fn write_png(path: &Path, img: &Rgba) -> Result<(), String> {
     w.write_image_data(&img.px).map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
 
-fn hex(c: &[u8; 3]) -> String {
+pub(crate) fn hex(c: &[u8; 3]) -> String {
     format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2])
 }
 
@@ -73,7 +73,7 @@ fn read_json(path: &Path) -> Result<Value, String> {
 
 // ---- the job palette (core/job_palette.py) ----
 
-fn palette_path(job: &Job) -> PathBuf {
+pub(crate) fn palette_path(job: &Job) -> PathBuf {
     job.root.join("04_pixel").join("palette.json")
 }
 
@@ -97,7 +97,7 @@ fn clean_colours(colours: &[String]) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-fn save_palette(job: &Job, colours: &[String], source: &str) -> Result<Vec<String>, String> {
+pub(crate) fn save_palette(job: &Job, colours: &[String], source: &str) -> Result<Vec<String>, String> {
     let colours = clean_colours(colours)?;
     let path = palette_path(job);
     std::fs::create_dir_all(path.parent().expect("inside the job")).map_err(|e| e.to_string())?;
@@ -176,7 +176,7 @@ fn from_stills(job: &Job, profile: &Profile) -> Result<Option<Vec<String>>, Stri
 }
 
 /// The palette for this clip: a fixed list, or how many colours to fit (then the caller locks the result).
-fn resolve(job: &Job, profile: &Profile) -> Result<Value, String> {
+pub(crate) fn resolve(job: &Job, profile: &Profile) -> Result<Value, String> {
     if let Some(have) = current(job, profile)? {
         return Ok(json!(have));
     }
@@ -362,8 +362,22 @@ fn decoded_rgba8(bytes: &[u8]) -> Option<Rgba> {
     })
 }
 
-fn write_sets(out: &Path, cell: usize, profile_cell: usize, sets: Vec<(String, Vec<Rgba>, Vec<Value>)>, palette: &[[u8; 3]], mut info: Map<String, Value>) -> Result<Map<String, Value>, Failed> {
-    info.insert("palette".into(), json!(palette.iter().map(hex).collect::<Vec<_>>()));
+/// Write `value` as JSON unless the file there already holds the same: Python writes these with Windows line
+/// endings and this app without, and export receipts hash placements.json by its bytes, so rewriting the same
+/// placements in the other app's bytes would make the export look out of date.
+fn json_kept(path: &Path, value: &Value, indent: Option<usize>) -> Result<(), Failed> {
+    let same = std::fs::read_to_string(path).ok().and_then(|t| serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')).ok())
+        .is_some_and(|old| &old == value);
+    if same {
+        return Ok(());
+    }
+    std::fs::write(path, dumps(value, indent)).map_err(|e| this_time(format!("cannot write {}: {e}", path.display())))
+}
+
+/// `stages._write_pixel_sets`: the 04_pixel layout every later stage reads. `palette` None: a full-colour style
+/// (no indices.npy, the preview not upscaled).
+pub(crate) fn write_sets(out: &Path, cell: usize, profile_cell: usize, sets: Vec<(String, Vec<Rgba>, Vec<Value>)>, palette: Option<&[[u8; 3]]>, mut info: Map<String, Value>) -> Result<Map<String, Value>, Failed> {
+    info.insert("palette".into(), json!(palette.unwrap_or_default().iter().map(hex).collect::<Vec<_>>()));
     info.insert("cell".into(), json!(cell));
     info.insert("sets".into(), json!({}));
     let mut warnings: Vec<String> = info.get("warnings").and_then(strings).unwrap_or_default();
@@ -396,11 +410,18 @@ fn write_sets(out: &Path, cell: usize, profile_cell: usize, sets: Vec<(String, V
                 None => write_png(&frames.join(&name), c).map_err(this_time)?,
             }
         }
-        let idx: Vec<i64> = cells.iter().flat_map(|c| to_indices(c, palette)).collect();
-        std::fs::write(sd.join("indices.npy"), layout::npy_i64(&[cells.len(), cell, cell], &idx)).map_err(this_time)?;
-        std::fs::write(sd.join("placements.json"), dumps(&json!(places.iter().map(Placement::as_json).collect::<Vec<_>>()), Some(2))).map_err(this_time)?;
-        std::fs::write(sd.join("footpoints.json"), dumps(&json!(cells.iter().map(layout::foot_point).collect::<Vec<_>>()), None)).map_err(this_time)?;
-        let (k, pw) = (4, cell * cells.len());
+        let npy = sd.join("indices.npy");
+        match palette {
+            Some(palette) => {
+                let idx: Vec<i64> = cells.iter().flat_map(|c| to_indices(c, palette)).collect();
+                std::fs::write(&npy, layout::npy_i64(&[cells.len(), cell, cell], &idx)).map_err(this_time)?;
+            }
+            None if npy.exists() => std::fs::remove_file(&npy).map_err(|e| this_time(format!("cannot remove {}: {e}", npy.display())))?,
+            None => {}
+        }
+        json_kept(&sd.join("placements.json"), &json!(places.iter().map(Placement::as_json).collect::<Vec<_>>()), Some(2))?;
+        json_kept(&sd.join("footpoints.json"), &json!(cells.iter().map(layout::foot_point).collect::<Vec<_>>()), None)?;
+        let (k, pw) = (if palette.is_some() { 4 } else { 1 }, cell * cells.len());
         let mut prev = Rgba { w: pw * k, h: cell * k, px: vec![0; pw * k * cell * k * 4] };
         for y in 0..cell * k {
             for x in 0..pw * k {
@@ -467,7 +488,7 @@ pub fn pixelize(job: &Job, profile: &Profile, args: &Map<String, Value>) -> Resu
     }).collect();
     let out = job.root.join("04_pixel").join(&facing).join(&action);
     let info = Map::from_iter([("grid".to_string(), grid.clone()), ("processing".to_string(), tracked), ("green_gaps".to_string(), json!(gaps))]);
-    let info = write_sets(&out, profile.cell_size as usize, profile.cell_size as usize, art, &res.palette, info)?;
+    let info = write_sets(&out, profile.cell_size as usize, profile.cell_size as usize, art, Some(&res.palette), info)?;
     require_current(job, profile, &dir, &out, &clip, &override_)?;
     let entry = Map::from_iter([("grid".to_string(), grid), ("palette_size".to_string(), json!(res.palette.len()))]);
     write::set_stage(&job.root, &format!("pixelize:{clip}"), "done", entry).map_err(this_time)?;

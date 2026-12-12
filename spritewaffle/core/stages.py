@@ -171,6 +171,18 @@ def pixel(job: Job, profile: GameProfile, facing=None, action=None, palette: int
     return info
 
 
+def _write_json_kept(path: Path, value, indent=None) -> None:
+    """Write value as JSON unless the file already holds the same. The Rust app writes these without Windows line
+    endings; export receipts hash placements.json by its bytes, so a rewrite of the same placements would make the
+    export look out of date."""
+    try:
+        if json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(value)):
+            return
+    except (FileNotFoundError, ValueError):
+        pass
+    path.write_text(json.dumps(value, indent=indent))
+
+
 def _write_pixel_sets(job: Job, profile: GameProfile, facing: str, action: str, sets: dict, palette: np.ndarray | None,
                       info: dict, cell: int | None = None) -> dict:
     """Write the 04_pixel layout every later stage reads. sets: {"12": (art_frames, sources), ...}.
@@ -195,8 +207,8 @@ def _write_pixel_sets(job: Job, profile: GameProfile, facing: str, action: str, 
         (sd / "indices.npy").unlink(missing_ok=True)
         if palette is not None:
             np.save(sd / "indices.npy", np.stack([_rgba_to_index(c, palette) for c in cells]))
-        (sd / "placements.json").write_text(json.dumps([p.as_dict() for p in places], indent=2))
-        (sd / "footpoints.json").write_text(json.dumps([layout.foot_point(c) for c in cells]))   # manifest
+        _write_json_kept(sd / "placements.json", [p.as_dict() for p in places], indent=2)
+        _write_json_kept(sd / "footpoints.json", [layout.foot_point(c) for c in cells])   # manifest
         prev = np.concatenate(list(cells), axis=1)
         k = 4 if palette is not None else 1                      # pixel art previews upscaled, smooth art as is
         Image.fromarray(prev).resize((prev.shape[1] * k, prev.shape[0] * k), Image.NEAREST).save(sd / "preview_4x.png")

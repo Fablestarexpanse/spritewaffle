@@ -1,0 +1,15 @@
+{
+  "character": "hero",
+  "job_id": "spainted",
+  "inputs": {
+    "asset_type": "prop",
+    "description": "a walker",
+    "style": "painted"
+  },
+  "stages": {
+    "facings": {
+      "status": "approved"
+    }
+  },
+  "provenance": []
+}

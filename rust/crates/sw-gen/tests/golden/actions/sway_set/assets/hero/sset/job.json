@@ -1,0 +1,14 @@
+{
+  "character": "hero",
+  "job_id": "sset",
+  "inputs": {
+    "asset_type": "prop",
+    "description": "a walker"
+  },
+  "stages": {
+    "facings": {
+      "status": "approved"
+    }
+  },
+  "provenance": []
+}

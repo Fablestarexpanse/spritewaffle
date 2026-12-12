@@ -1,0 +1,17 @@
+{
+  "character": "hero",
+  "job_id": "severy",
+  "inputs": {
+    "asset_type": "prop",
+    "description": "a walker",
+    "sway": {
+      "strength": 0.8
+    }
+  },
+  "stages": {
+    "facings": {
+      "status": "approved"
+    }
+  },
+  "provenance": []
+}

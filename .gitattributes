@@ -6,3 +6,4 @@
 # the export golden: receipts hash these files, so their CRLF (Python on Windows wrote them) must survive a checkout
 rust/crates/sw-gen/tests/golden/export/** -text
 rust/crates/sw-gen/tests/golden/extract/** -text
+rust/crates/sw-gen/tests/golden/actions/** -text

@@ -34,7 +34,7 @@ fn plain(n: &str) -> bool {
 // ---- processing.status: are the processed frames still what their inputs make? ----
 
 /// `processing.pixel_report`: Ok(None) when there is none yet, Err when it cannot be read as an object.
-fn pixel_report(job: &Job, facing: &Value, action: &str) -> Result<Option<Value>, ()> {
+pub(crate) fn pixel_report(job: &Job, facing: &Value, action: &str) -> Result<Option<Value>, ()> {
     let facing = facing.as_str().filter(|f| plain(f)).ok_or(())?;
     let path = job.root.join("04_pixel").join(facing).join(action).join("pixel_report.json");
     if !path.exists() {
@@ -55,15 +55,15 @@ fn step(report: &Value) -> &str {
     }
 }
 
-/// Whether this app can check the clip's frames: they and any mirror source were pixelized or mirrored, not
-/// made by flow or sway (those stay with the Python app).
+/// Whether this app can check the clip's frames: they and any mirror source were pixelized, mirrored or swayed,
+/// not made by flow (that stays with the Python app).
 pub fn checkable(job: &Job, facing: &str, action: &str) -> bool {
     let mut seen = vec![];
     let mut facing = json!(facing);
     loop {
         let Ok(Some(report)) = pixel_report(job, &facing, action) else { return true };
         match step(&report) {
-            "flow" | "sway" => return false,
+            "flow" => return false,
             "mirror" if !seen.contains(&facing) => {
                 seen.push(facing);
                 facing = report["source"].clone();
@@ -86,8 +86,9 @@ fn style_post(name: &str) -> Option<&'static str> {
     }
 }
 
-/// `processing.mirror_inputs`: the mirror source's settings and frames, as the mirror recorded them.
-fn mirror_inputs(job: &Job, source: &Value, action: &str) -> Result<Value, ()> {
+/// `processing.mirror_inputs`: the snapshot of the mirror source's settings and frames, each set's frame files,
+/// and the source's selection report.
+pub(crate) fn mirror_frames(job: &Job, source: &Value, action: &str) -> Result<(Value, Vec<(String, Vec<PathBuf>)>, PathBuf), ()> {
     let report = pixel_report(job, source, action)?.ok_or(())?;
     let sets = report["sets"].as_object().ok_or(())?;
     if !sets.keys().all(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit())) {
@@ -96,19 +97,26 @@ fn mirror_inputs(job: &Job, source: &Value, action: &str) -> Result<Value, ()> {
     let source = source.as_str().ok_or(())?;
     let dir = job.root.join("04_pixel").join(source).join(action);
     let selection = job.root.join("03_actions").join(source).join(action).join("selection_report.json");
-    let mut files = vec![selection];
+    let mut files = vec![selection.clone()];
     let mut sources = Map::new();
+    let mut frames = vec![];
     for (n, info) in sets {
-        files.extend(timeline::colour_frames(&dir.join(format!("{n}f")).join("frames")));
+        let paths = timeline::colour_frames(&dir.join(format!("{n}f")).join("frames"));
+        files.extend(paths.iter().cloned());
+        frames.push((n.clone(), paths));
         sources.insert(n.clone(), info.get("sources").cloned().ok_or(())?);
     }
     let palette = report.get("palette").cloned().ok_or(())?;
     let settings = json!({"sources": sources, "palette": palette, "cell": report["cell"], "style": report["style"], "grid": report["grid"]});
-    Ok(receipt::snapshot(&job.root, &files, settings))
+    Ok((receipt::snapshot(&job.root, &files, settings), frames, selection))
+}
+
+fn mirror_inputs(job: &Job, source: &Value, action: &str) -> Result<Value, ()> {
+    mirror_frames(job, source, action).map(|(snapshot, _, _)| snapshot)
 }
 
 /// `processing.status` for a clip: current, stale (with what changed), incomplete or untracked.
-fn status(job: &Job, profile: &Profile, facing: &Value, action: &str, seen: &[Value]) -> Value {
+pub(crate) fn status(job: &Job, profile: &Profile, facing: &Value, action: &str, seen: &[Value]) -> Value {
     let report = match pixel_report(job, facing, action) {
         Err(()) => return json!({"status": "incomplete", "step": "pixelize"}),
         Ok(r) => r.unwrap_or_else(|| json!({})),
@@ -146,7 +154,11 @@ fn status(job: &Job, profile: &Profile, facing: &Value, action: &str, seen: &[Va
                 }
                 current
             }
-            "flow" | "sway" => return Err(()), // not checked here: `checkable` keeps these with Python
+            "sway" => {
+                let palette = previous.get("settings").and_then(|s| s.get("palette")).cloned().unwrap_or(Value::Null);
+                crate::sway::snapshot(job, f, &crate::sway::saved_settings(job), &palette)
+            }
+            "flow" => return Err(()), // not checked here: `checkable` keeps it with Python
             _ => {
                 if require_extracted(&dir).is_err() {
                     let raw = crate::pixel::extracted_source(&dir).ok_or(())?;
@@ -191,7 +203,7 @@ fn status(job: &Job, profile: &Profile, facing: &Value, action: &str, seen: &[Va
 }
 
 /// `processing.require_current`.
-fn require_current(result: &Value, clip: &str) -> Result<(), Failed> {
+pub(crate) fn require_current(result: &Value, clip: &str) -> Result<(), Failed> {
     if !matches!(result["status"].as_str(), Some("stale" | "incomplete")) {
         return Ok(());
     }
