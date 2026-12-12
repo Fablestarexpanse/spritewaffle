@@ -80,6 +80,8 @@ pub enum Op {
     },
     /// Change every pixel of colour `from` to `to`.
     Replace { from: Rgba, to: Rgba },
+    /// Set each listed pixel to its colour; a pixel listed twice keeps its first colour.
+    Pixels { cells: Vec<(Point, Rgba)> },
 }
 
 fn one() -> u32 {
@@ -100,6 +102,7 @@ impl Op {
             Op::Ellipse { colour, filled, .. } => format!("{}ellipse {}, {px}", fill(filled), ink(colour)),
             Op::Fill { colour, everywhere, .. } => format!("fill {}{}, {px}", ink(colour), if *everywhere { " everywhere" } else { "" }),
             Op::Replace { from, to } => format!("replace {} with {}, {px}", ink(from), ink(to)),
+            Op::Pixels { .. } => format!("pixels, {px}"),
         }
     }
 }
@@ -191,6 +194,29 @@ impl Doc {
         Ok(out)
     }
 
+    /// The picture as an RGBA PNG, each pixel drawn as a `factor` x `factor` block, with `under` where
+    /// a pixel is see-through (alpha is blended over it). For showing a small sprite to a model that sees.
+    pub fn large_png(&self, factor: u32, under: Rgba) -> Result<Vec<u8>, String> {
+        let factor = factor.clamp(1, 64);
+        let (w, h) = (self.width * factor, self.height * factor);
+        let mut data = Vec::with_capacity((w * h * 4) as usize);
+        for y in 0..h {
+            for x in 0..w {
+                let p = self.pixels[((y / factor) * self.width + x / factor) as usize];
+                let mix = |c: usize| ((p[c] as u32 * p[3] as u32 + under[c] as u32 * (255 - p[3] as u32)) / 255) as u8;
+                data.extend_from_slice(&[mix(0), mix(1), mix(2), 255]);
+            }
+        }
+        let mut out = Vec::new();
+        let mut encoder = png::Encoder::new(&mut out, w, h);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+        writer.write_image_data(&data).map_err(|e| e.to_string())?;
+        writer.finish().map_err(|e| e.to_string())?;
+        Ok(out)
+    }
+
     pub fn width(&self) -> u32 {
         self.width
     }
@@ -274,6 +300,13 @@ impl Doc {
             }
             Op::Replace { from, to } => {
                 return Ok(self.pixels.iter().enumerate().filter(|(_, p)| *p == from && from != to).map(|(i, _)| (i, *to)).collect());
+            }
+            Op::Pixels { cells } => {
+                let mut seen = vec![false; self.pixels.len()];
+                return Ok(cells.iter()
+                    .filter_map(|(at, colour)| self.index(at[0], at[1]).map(|i| (i, *colour)))
+                    .filter(|(i, _)| !std::mem::replace(&mut seen[*i], true))
+                    .collect());
             }
         };
         let (w, h) = (self.width as i32, self.height as i32);

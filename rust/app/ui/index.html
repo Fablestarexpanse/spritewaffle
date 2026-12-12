@@ -54,6 +54,9 @@
   .askcard { border: 1px solid var(--gold); border-radius: var(--r3); padding: var(--s2) var(--s3); display: grid; gap: var(--s2); background: var(--raised); }
   .askcard p { margin: 0; } .askcard .line { flex-wrap: wrap; } .talk summary button { margin-left: var(--s2); padding: 0 6px; font-size: 12px; }
   .msg.bad { color: var(--bad); } .msg.quiet { color: var(--muted); }
+  .attached { display: inline-flex; align-items: center; gap: 2px; flex: none; } .attached[hidden] { display: none; }
+  .attached img { height: 28px; image-rendering: pixelated; background: var(--check); border-radius: var(--r1); }
+  .msg.you img { display: block; max-width: 128px; max-height: 128px; margin-top: var(--s1); image-rendering: pixelated; background: var(--check); border-radius: var(--r1); }
   .talk details { color: var(--muted); font-size: 12px; } .talk summary { cursor: pointer; border-radius: var(--r1); }
   .talk summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; } .talk details.failed summary { color: var(--warn); }
   .talk details pre { margin: var(--s1) 0 0; padding: var(--s2); background: var(--app); border: 1px solid var(--line-soft); border-radius: var(--r2); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; font: 12px/1.4 var(--num); }
@@ -314,7 +317,7 @@
     <aside id="chat" aria-label="Agent" hidden>
       <div class="bar"><h1>Agent</h1><span class="chip" id="chatModel"></span><span class="sp"></span><button class="quiet" id="chatNew">New chat</button></div>
       <div class="talk" id="chatLog" aria-live="polite"></div>
-      <form class="line" id="chatForm"><input id="chatIn" placeholder="Ask about your jobs" aria-label="Message to the agent" autocomplete="off"><button class="primary" id="chatSend">Send</button><button type="button" id="chatStop" hidden>Stop</button></form>
+      <form class="line" id="chatForm"><button type="button" class="quiet" id="chatPic" title="Attach a picture (PNG, JPEG, GIF or WebP); pasting one works too">Picture</button><input type="file" id="chatFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden><span class="attached" id="chatAttached" hidden><button type="button" class="quiet" id="chatUnpic" aria-label="Remove the attached picture">×</button></span><input id="chatIn" placeholder="Ask about your jobs" aria-label="Message to the agent" autocomplete="off"><button class="primary" id="chatSend">Send</button><button type="button" id="chatStop" hidden>Stop</button></form>
     </aside>
   </div>
   <footer class="status"><span id="stComfy"><span class="dot"></span>ComfyUI: checking</span><span id="stJobs"></span><span class="sp"></span><span class="faint sel" id="stHome"></span></footer>
@@ -686,7 +689,7 @@ let AG = null, asking = false;
 const kilo = n => n >= 1048576 ? Math.round(n / 104857.6) / 10 + "M" : n >= 1024 ? Math.round(n / 1024) + "k" : String(n);  // context sizes are powers of two: 32768 is "32k"
 function modelRow(p, m) {
   const on = AG.chosen && AG.chosen.provider === p.name && AG.chosen.model === m.id;
-  const facts = [m.tools === true ? `<span class="chip ok">tools</span>` : m.tools === false ? `<span class="chip warn" title="Not trained to call tools: it can talk, but the agent cannot act through it">no tools</span>` : `<span class="chip" title="The server does not say whether this model can call tools">tools not stated</span>`,
+  const facts = [m.tools === true ? `<span class="chip ok">tools</span>` : m.tools === false ? `<span class="chip warn" title="The server says it was not trained to call tools. The agent gives it tools anyway (LM Studio passes them on in its own format); it may use them less well.">tools untrained</span>` : `<span class="chip" title="The server does not say whether this model can call tools">tools not stated</span>`,
     m.vision ? `<span class="chip">sees pictures</span>` : "", m.loaded_context ? `<span class="chip ok" title="In memory now, with room for a conversation of ${m.loaded_context} tokens${m.context ? `. The model can go to ${m.context}; that is set where it is loaded` : ""}">loaded, ${kilo(m.loaded_context)}</span>` : m.loaded ? `<span class="chip ok" title="In memory now">loaded</span>` : "",
     m.context && !m.loaded_context ? `<span class="chip num" title="The longest conversation this model can hold, in tokens. What it loads with is set in the server">up to ${kilo(m.context)}</span>` : ""].join("");
   return `<div class="mrow" aria-current="${on}">${on ? `<span class="chip ok">chosen</span>` : `<button data-use="${esc(m.id)}" data-of="${esc(p.name)}">Use</button>`}<span class="sel">${esc(m.id)}</span><span class="facts">${facts}</span></div>`;
@@ -746,7 +749,7 @@ const TOOL_SAYS = {
   wait: a => `Wait for the drawing of ${a && a.job_id || ""}`,
   picture: () => "Read the picture on the Draw screen",
   undo_edit: () => "Took back its last change to the picture",
-  edit_pixels: a => `Change pixels: ${a && a.op || ""}${a && a.op === "replace" ? ` ${a.old_colour || ""} with ${a.colour || ""}` : a && a.colour ? " " + a.colour : ""}`,
+  edit_pixels: a => `Change pixels: ${a && a.op || ""}${a && a.op === "replace" ? ` ${a.old_colour || ""} with ${a.colour || ""}` : a && a.op === "grid" ? `, ${Array.isArray(a.rows) ? a.rows.length : 0} rows` : a && a.colour ? " " + a.colour : ""}`,
 };
 function chatAdd(html) { const log = $("#chatLog"); log.insertAdjacentHTML("beforeend", html); log.scrollTop = log.scrollHeight; return log.lastElementChild; }
 const chatMsg = (kind, text) => { const m = chatAdd(`<p class="msg ${kind}"></p>`); m.textContent = text; return m; };
@@ -757,7 +760,7 @@ function chatHead() {
   $("#chatModel").className = "chip " + (c ? "" : "warn"); $("#chatModel").textContent = c ? c.model : AG ? "no model chosen" : "looking"; $("#chatModel").title = c ? `${c.model} on ${c.provider}. Change it on the Settings screen.` : "";
   $("#chatSend").disabled = chatting || !c; $("#chatIn").disabled = !c;
   if (!CHAT.length && !chatting) $("#chatLog").innerHTML = c
-    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can make a job, change a description, draw, and change pixels of the picture open on Draw; it asks you before it uses your GPU. It cannot approve, save or delete anything.</p>`
+    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can make a job, change a description, draw, and change pixels of the picture open on Draw; it asks you before it uses your GPU. It cannot approve, save or delete anything. A model on this computer that sees can also take a picture you attach.</p>`
     : AG ? `<p class="lead">No model is chosen yet.</p><div><button data-go="settings">Choose one in Settings</button></div>` : `<p class="lead">Looking for the chosen model.</p>`;
 }
 async function chatShow(on) {
@@ -777,11 +780,35 @@ $("#chatLog").addEventListener("click", async e => {
 });
 function chatChanged() { loadLibrary(); if ($("#job").classList.contains("on") && J) reloadJob(); if ($("#queue").classList.contains("on")) showQueue(); if ($("#editor").classList.contains("on")) showEditor(); }
 $("#chatStop").onclick = () => invoke("agent_stop");
+// a picture for the next message. A small one is drawn larger with hard pixel edges, so a model sees pixels, not a blur.
+let PIC = null;
+async function attach(file) {
+  if (!file || !/^image\/(png|jpeg|gif|webp)$/.test(file.type)) return note("Attach a PNG, JPEG, GIF or WebP picture.", true);
+  if (file.size > 8 * 1024 * 1024) return note("That picture is over 8 MB. Attach a smaller one.", true);
+  let bmp; try { bmp = await createImageBitmap(file); } catch { return note("That picture cannot be read.", true); }
+  const side = Math.max(bmp.width, bmp.height), factor = side < 512 ? Math.floor(512 / side) : 1, fit = Math.min(1, 1024 / side);
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * factor * fit); c.height = Math.round(bmp.height * factor * fit);
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = fit < 1; g.drawImage(bmp, 0, 0, c.width, c.height);
+  PIC = {url: c.toDataURL("image/png"), w: bmp.width, h: bmp.height, factor};
+  let shown = $("#chatAttached img"); if (!shown) { shown = document.createElement("img"); shown.alt = "Attached picture"; $("#chatAttached").prepend(shown); } shown.src = PIC.url; $("#chatAttached").title = `${PIC.w} x ${PIC.h} pixels`; $("#chatAttached").hidden = false; $("#chatIn").focus();
+}
+function unattach() { PIC = null; $("#chatAttached").hidden = true; $("#chatFile").value = ""; }
+$("#chatPic").onclick = () => $("#chatFile").click();
+$("#chatFile").onchange = () => attach($("#chatFile").files[0]);
+$("#chatUnpic").onclick = unattach;
+$("#chatIn").addEventListener("paste", e => { const item = [...e.clipboardData.items].find(i => i.type.startsWith("image/")); if (item) { e.preventDefault(); attach(item.getAsFile()); } });
 $("#chatForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const q = $("#chatIn").value.trim(); if (!q || chatting) return;
+  const q = $("#chatIn").value.trim(); if ((!q && !PIC) || chatting) return;
   if (!CHAT.length) $("#chatLog").innerHTML = "";
-  $("#chatIn").value = ""; chatMsg("you", q); CHAT.push({role: "user", content: q});
+  const said = chatMsg("you", q);
+  if (PIC) {
+    const img = document.createElement("img"); img.src = PIC.url; img.alt = "Attached picture"; said.append(img);
+    const about = `(Attached picture: ${PIC.w} x ${PIC.h} pixels${PIC.factor > 1 ? `, shown ${PIC.factor} times larger` : ""}.)`;
+    CHAT.push({role: "user", content: [{type: "text", text: (q ? q + "\n\n" : "") + about}, {type: "image_url", image_url: {url: PIC.url}}]});
+    unattach();
+  } else CHAT.push({role: "user", content: q});
+  $("#chatIn").value = "";
   let think = null, words = null, tool = null;
   const stream = new window.__TAURI__.core.Channel();
   stream.onmessage = m => {

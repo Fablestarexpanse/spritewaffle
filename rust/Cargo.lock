@@ -2847,6 +2847,7 @@ dependencies = [
 name = "spritewaffle-app"
 version = "0.0.1"
 dependencies = [
+ "base64 0.21.7",
  "serde",
  "serde_json",
  "sw-agent",

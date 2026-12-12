@@ -145,14 +145,23 @@ fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec
     let settings = Settings::load(home)?;
     let (provider, model) = settings.chosen.clone().ok_or("No model is chosen yet. Choose one on the Settings screen.")?;
     let provider = settings.provider(&provider).ok_or(format!("The chosen provider, {provider}, is gone. Choose a model on the Settings screen."))?;
-    // a model the server says is not trained for tools gets none: sent anyway, some servers refuse and some models make calls up
-    let trained = provider.models().ok().and_then(|all| all.into_iter().find(|m| m.id == model)).and_then(|m| m.tools);
-    let tools = if trained == Some(false) { Vec::new() } else { crate::tools::list() };
-    if tools.is_empty() {
-        tell(json!({"kind": "note", "text": format!("{model} is not trained to call tools, so it can talk but cannot look anything up here.")}));
+    // pictures stay on this computer until plan question 2 is answered, and go only to a model that sees
+    let pictures = messages.iter().any(has_picture);
+    if pictures && !provider.local() {
+        return Err(format!("Pictures go only to a model on this computer for now, and {} is not one. Send the message without the picture.", provider.name));
     }
+    let found = provider.models().ok().and_then(|all| all.into_iter().find(|m| m.id == model));
+    let sees = shown_pictures(&provider, found.as_ref());
+    if pictures {
+        if !sees {
+            return Err(format!("{model} cannot see pictures. Choose one that can on the Settings screen (LM Studio marks them vision), or send the message without the picture."));
+        }
+    }
+    // Every model gets the tools. LM Studio says "not trained for tool use" of models that call them well
+    // (qwen4-35b-a3b, 2026-12-11): it passes tools to those in its own format. A wrong call is told to the model.
+    let tools = crate::tools::list();
     let asked = messages.len();
-    let mut all = vec![json!({"role": "system", "content": crate::tools::system(open, !tools.is_empty(), crate::edit::agent_open(editor).as_deref())})];
+    let mut all = vec![json!({"role": "system", "content": crate::tools::system(open, !tools.is_empty(), crate::edit::agent_open(editor).as_deref(), sees)})];
     all.extend(messages);
     let stopped = || STOP.load(Ordering::SeqCst);
     let acts = crate::tools::Acts {
@@ -167,6 +176,8 @@ fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec
     };
     // how the last change can be taken back, and whether anything changed: both go to the panel
     let (undo, changed) = (RefCell::new(None), RefCell::new(false));
+    // the open picture drawn large, for a model that sees: it follows the picture tool's text
+    let shown = RefCell::new(Vec::new());
     let mut seen = HashSet::new();
     let finish = converse(&provider, &model, &mut all, &tools, MAX_TURNS,
         &mut |tool, arguments| {
@@ -195,8 +206,14 @@ fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec
             let done = crate::tools::act(jobs, home, &acts, name, arguments)?;
             *changed.borrow_mut() |= tools.iter().any(|t| t.name == name && t.risk != Risk::Read) || name == "wait";
             *undo.borrow_mut() = done.undo;
+            if sees && name == "picture" {
+                if let Ok((png, factor)) = crate::edit::agent_picture_png(Some(editor)) {
+                    shown.borrow_mut().push(picture_message(&format!("The picture on the Draw screen, each pixel drawn as a {factor} x {factor} block; magenta is see-through."), &png));
+                }
+            }
             Ok(done.text)
         },
+        &mut || shown.borrow_mut().drain(..).collect(),
         &mut |step| tell(match step {
             Step::Piece(Piece::Text(text)) => json!({"kind": "text", "text": text}),
             Step::Piece(Piece::Thinking(text)) => json!({"kind": "thinking", "text": text}),
@@ -205,6 +222,23 @@ fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec
         }))?;
     let changed = *changed.borrow();
     Ok(json!({"finish": finish, "messages": all[1 + asked..], "changed": changed}))
+}
+
+/// Whether the model is given pictures: only one on this computer that the server says sees.
+fn shown_pictures(provider: &sw_agent::Provider, model: Option<&sw_agent::Model>) -> bool {
+    provider.local() && model.and_then(|m| m.vision) == Some(true)
+}
+
+/// Whether a message carries a picture (an `image_url` part).
+fn has_picture(message: &Value) -> bool {
+    message["content"].as_array().is_some_and(|parts| parts.iter().any(|p| p["type"] == "image_url"))
+}
+
+/// A user message with words and one PNG, as OpenAI-style servers take pictures.
+fn picture_message(words: &str, png: &[u8]) -> Value {
+    use base64::Engine;
+    let url = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png));
+    json!({"role": "user", "content": [{"type": "text", "text": words}, {"type": "image_url", "image_url": {"url": url}}]})
 }
 
 /// The chat panel's message. `open` is the job on the Job screen, as `character/job_id`.
@@ -303,6 +337,31 @@ mod tests {
         assert_eq!(rows[3]["error"], "nothing is listening there");
         assert_eq!(state["chosen"], json!({"provider": "Away", "model": "some-model"}));
         assert_eq!(ask_at(&home, &[], &mut |_| true).unwrap_err(), format!("Away at http://{free}/v1: nothing is listening there"));
+
+        // a picture goes only to a model on this computer that sees; nothing is sent otherwise
+        let jobs = home.join("jobs");
+        let editor = crate::edit::Editor::default();
+        let asked = vec![json!({"role": "user", "content": [{"type": "text", "text": "remake this"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}]})];
+        let told = RefCell::new(Vec::new());
+        let tell = |v: Value| { told.borrow_mut().push(v); true };
+        assert_eq!(chat_at(&home, &jobs, &editor, asked.clone(), None, &tell).unwrap_err(), "some-model cannot see pictures. Choose one that can on the Settings screen (LM Studio marks them vision), or send the message without the picture.");
+        let mut settings = Settings::load(&home).unwrap();
+        settings.choose("Elsewhere", "some-model").unwrap();
+        settings.save(&home).unwrap();
+        let started = std::time::Instant::now();
+        assert_eq!(chat_at(&home, &jobs, &editor, asked, None, &tell).unwrap_err(), "Pictures go only to a model on this computer for now, and Elsewhere is not one. Send the message without the picture.");
+        assert!(started.elapsed() < Duration::from_secs(1), "refused before anything was sent");
+        assert!(told.borrow().is_empty());
+
+        // the open picture goes with the picture tool only to a model on this computer that sees
+        let model = |vision| sw_agent::Model { id: "m".into(), tools: None, vision, context: None, loaded_context: None, loaded: None };
+        let here = sw_agent::Provider { name: "Here".into(), base: "http://127.0.0.1:1234/v1".into() };
+        let away = sw_agent::Provider { name: "Away".into(), base: "https://openrouter.ai/api/v1".into() };
+        assert!(shown_pictures(&here, Some(&model(Some(true)))));
+        for (provider, vision) in [(&away, Some(true)), (&here, Some(false)), (&here, None)] {
+            assert!(!shown_pictures(provider, Some(&model(vision))), "{} {vision:?}", provider.name);
+        }
+        assert!(!shown_pictures(&here, None), "a model the server does not list");
         std::fs::remove_dir_all(&home).unwrap();
     }
 }

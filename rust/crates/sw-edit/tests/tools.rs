@@ -216,3 +216,35 @@ fn an_operation_is_plain_data_an_agent_can_send() {
     assert!(serde_json::from_str::<Op>(r#"{"tool": "smudge"}"#).is_err());
     assert!(serde_json::from_str::<Op>(r#"{"tool": "fill", "at": [0, 0]}"#).is_err(), "a fill needs a colour");
 }
+
+#[test]
+fn a_set_of_pixels_is_one_change_and_a_pixel_listed_twice_keeps_its_first_colour() {
+    let mut doc = Doc::new(3, 2).unwrap();
+    let op = Op::Pixels { cells: vec![([0, 0], INK), ([2, 1], RED), ([0, 0], RED), ([5, 5], RED), ([-1, 0], RED)] };
+    assert_eq!(doc.apply(&op, "Agent").unwrap(), 2, "what lies off the picture is dropped");
+    assert_eq!(show(&doc), "#..\n..r");
+    assert_eq!(doc.history().last().unwrap().label, "pixels, 2 px");
+    doc.undo();
+    assert_eq!(show(&doc), "...\n...", "one Undo takes all of it back");
+}
+
+#[test]
+fn the_picture_drawn_large_has_square_pixels_over_a_colour() {
+    let mut doc = Doc::new(2, 1).unwrap();
+    doc.apply(&Op::Pixels { cells: vec![([0, 0], RED), ([1, 0], [0, 0, 255, 128])] }, "You").unwrap();
+    let png = doc.large_png(3, [255, 0, 255, 255]).unwrap();
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(png));
+    decoder.set_transformations(png::Transformations::EXPAND);
+    let mut reader = decoder.read_info().unwrap();
+    let mut data = vec![0; reader.output_buffer_size().unwrap()];
+    reader.next_frame(&mut data).unwrap();
+    assert_eq!((reader.info().width, reader.info().height), (6, 3));
+    let at = |x: usize, y: usize| data[(y * 6 + x) * 4..(y * 6 + x) * 4 + 4].to_vec();
+    for y in 0..3 {
+        assert_eq!((at(0, y), at(2, y)), (vec![200, 30, 30, 255], vec![200, 30, 30, 255]));
+        assert_eq!(at(3, y), vec![127, 0, 255, 255], "half see-through blue over magenta");
+    }
+    let empty = Doc::new(1, 1).unwrap().large_png(1, [255, 0, 255, 255]).unwrap();
+    assert!(Doc::from_png(&empty).unwrap().pixels() == [[255, 0, 255, 255]], "a see-through pixel shows the colour under it");
+}
+

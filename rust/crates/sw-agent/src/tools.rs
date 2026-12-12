@@ -49,14 +49,17 @@ pub enum Step<'a> {
 /// and the tools' results are added to `messages`, which stays a conversation that can be sent again.
 /// `gate` is asked before every call of a tool that is not `Risk::Read`; on `Err(why)` the tool is not
 /// run and the model is told why. `run` runs one tool: its name and its arguments (always a JSON
-/// object). `on` is told each step; when it gives `false` the request ends there.
+/// object). `after` gives messages to add once a turn's tool results are in: a user message with a
+/// picture a tool made, since a tool's result can only be text. `on` is told each step; when it gives
+/// `false` the request ends there.
 ///
 /// Gives why it ended: the provider's finish reason ("stop", "length"), "stopped" (`on` said so), or
 /// "limit" (the model still wanted tools after `max_turns` answers).
 pub fn converse(
     provider: &Provider, model: &str, messages: &mut Vec<Value>, tools: &[Tool], max_turns: usize,
     gate: &mut dyn FnMut(&Tool, &Value) -> Result<(), String>,
-    run: &mut dyn FnMut(&str, &Value) -> Result<String, String>, on: &mut dyn FnMut(Step) -> bool,
+    run: &mut dyn FnMut(&str, &Value) -> Result<String, String>, after: &mut dyn FnMut() -> Vec<Value>,
+    on: &mut dyn FnMut(Step) -> bool,
 ) -> Result<String, String> {
     let specs: Vec<Value> = tools.iter()
         .map(|t| json!({"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}}))
@@ -124,6 +127,7 @@ pub fn converse(
         if stopped {
             return Ok("stopped".into());
         }
+        messages.extend(after());
     }
     Ok("limit".into())
 }

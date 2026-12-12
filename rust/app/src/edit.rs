@@ -248,6 +248,39 @@ fn point_from(value: &Value, key: &str) -> Result<sw_edit::Point, String> {
     }.ok_or(format!("give {key} as [x, y], two whole numbers"))
 }
 
+/// The most rows, and letters in a row, one grid may have.
+const GRID_MOST: usize = 256;
+
+/// op grid: rows of letters from the top-left pixel `at`, each letter a colour named in `colours`; a dot
+/// or a space leaves that pixel as it is. The way to draw a whole sprite in one change.
+fn grid_from(args: &Value) -> Result<Op, String> {
+    let at = if args["at"].is_null() { [0, 0] } else { point_from(&args["at"], "at")? };
+    let rows = args["rows"].as_array().filter(|r| !r.is_empty() && r.len() <= GRID_MOST)
+        .ok_or(format!("give rows as a list of strings, one per line of pixels, at most {GRID_MOST}"))?;
+    let named = args["colours"].as_object().ok_or("give colours as an object: each letter used in rows and its colour, like {\"A\": \"#336699\"}")?;
+    let mut colours = std::collections::HashMap::new();
+    for (letter, colour) in named {
+        let mut chars = letter.chars();
+        let (Some(c), None) = (chars.next(), chars.next()) else { return Err(format!("colours: {letter:?} is not one letter")) };
+        colours.insert(c, colour_from(&json!({"colour": colour}), "colour").map_err(|why| format!("colours {letter}: {why}"))?);
+    }
+    let mut cells = Vec::new();
+    for (y, row) in rows.iter().enumerate() {
+        let row = row.as_str().ok_or(format!("row {y} is not a string"))?;
+        if row.chars().count() > GRID_MOST {
+            return Err(format!("row {y} is longer than {GRID_MOST} letters"));
+        }
+        for (x, c) in row.chars().enumerate() {
+            if c == '.' || c == ' ' {
+                continue;
+            }
+            let colour = colours.get(&c).ok_or(format!("row {y} has the letter {c}, which colours does not name"))?;
+            cells.push(([at[0] + x as i32, at[1] + y as i32], *colour));
+        }
+    }
+    Ok(Op::Pixels { cells })
+}
+
 /// The `Op` a model asked for. Its arguments are flat and its colours are written as text.
 fn op_from(args: &Value) -> Result<Op, String> {
     let point = |key: &str| point_from(&args[key], key);
@@ -262,7 +295,8 @@ fn op_from(args: &Value) -> Result<Op, String> {
             let points = args["points"].as_array().filter(|p| !p.is_empty() && p.len() <= 2000).ok_or("give points as [[x, y], ...]")?;
             Op::Stroke { points: points.iter().map(|p| point_from(p, "each point")).collect::<Result<_, _>>()?, colour: colour_from(args, "colour")?, size: 1, pixel_perfect: false, mirror: Default::default() }
         }
-        _ => return Err("op must be one of: replace, fill, rect, ellipse, line, pencil".into()),
+        Some("grid") => grid_from(args)?,
+        _ => return Err("op must be one of: replace, fill, rect, ellipse, line, pencil, grid".into()),
     })
 }
 
@@ -281,6 +315,17 @@ pub(crate) fn agent_edit(editor: Option<&Editor>, args: &Value) -> Result<(Strin
         let label = op.label(changed);
         let at = s.doc.history().iter().filter(|entry| !entry.undone).count();
         Ok((format!("Changed {changed} pixels: {label}. The person sees it on the Draw screen and can undo it there. It is not saved: saving is the Save button on the Draw screen, the person's to press."), json!({"what": "pixels", "label": label, "at": at})))
+    })
+}
+
+/// What a see-through pixel shows as in the picture given to a model that sees.
+pub(crate) const UNDER: Rgba = [255, 0, 255, 255];
+
+/// The open picture drawn large (about 512 px on its longer side) for a model that sees.
+pub(crate) fn agent_picture_png(editor: Option<&Editor>) -> Result<(Vec<u8>, u32), String> {
+    for_agent(editor, |s| {
+        let factor = (512 / s.doc.width().max(s.doc.height())).clamp(1, 64);
+        Ok((s.doc.large_png(factor, UNDER)?, factor))
     })
 }
 
@@ -443,8 +488,8 @@ mod tests {
         assert_eq!(edit(json!({"op": "replace", "old_colour": "#0a141e", "colour": "#ffffff"})).unwrap_err(), "nothing changed: no pixel has the colour #0a141e. The picture's colours are: #c8a040");
         assert_eq!(edit(json!({"op": "fill", "at": [99, 0], "colour": "#ffffff"})).unwrap_err(), "nothing changed: those pixels already have that colour, or the place is outside the picture, which is 6 x 4");
         for (args, why) in [
-            (json!({"op": "save"}), "op must be one of: replace, fill, rect, ellipse, line, pencil"),
-            (json!({"colour": "#ffffff"}), "op must be one of: replace, fill, rect, ellipse, line, pencil"),
+            (json!({"op": "save"}), "op must be one of: replace, fill, rect, ellipse, line, pencil, grid"),
+            (json!({"colour": "#ffffff"}), "op must be one of: replace, fill, rect, ellipse, line, pencil, grid"),
             (json!({"op": "fill", "at": [1, 1], "colour": "gold"}), "gold is not a colour. Write it like #336699, or erase"),
             (json!({"op": "fill", "at": [1, 1], "colour": "#ggg000"}), "#ggg000 is not a colour. Write it like #336699, or erase"),
             (json!({"op": "fill", "at": [1, 1]}), "give colour as a colour like #336699"),
@@ -453,6 +498,12 @@ mod tests {
             (json!({"op": "rect", "from": [0, 0], "to": [1.5, 2], "colour": "#ffffff"}), "give to as [x, y], two whole numbers"),
             (json!({"op": "pencil", "points": [], "colour": "#ffffff"}), "give points as [[x, y], ...]"),
             (json!({"op": "pencil", "points": vec![[0, 0]; 2001], "colour": "#ffffff"}), "give points as [[x, y], ...]"),
+            (json!({"op": "grid", "rows": ["AB"], "colours": {"A": "#ffffff"}}), "row 0 has the letter B, which colours does not name"),
+            (json!({"op": "grid", "rows": ["A"], "colours": {"AB": "#ffffff"}}), "colours: \"AB\" is not one letter"),
+            (json!({"op": "grid", "rows": ["A"], "colours": {"A": "gold"}}), "colours A: gold is not a colour. Write it like #336699, or erase"),
+            (json!({"op": "grid", "rows": [], "colours": {"A": "#ffffff"}}), "give rows as a list of strings, one per line of pixels, at most 256"),
+            (json!({"op": "grid", "rows": ["A"]}), "give colours as an object: each letter used in rows and its colour, like {\"A\": \"#336699\"}"),
+            (json!({"op": "grid", "rows": [7], "colours": {"A": "#ffffff"}}), "row 0 is not a string"),
             (json!({"op": "pencil", "points": [[0, 0], [1]], "colour": "#ffffff"}), "give each point as [x, y], two whole numbers"),
         ] {
             assert_eq!(edit(args.clone()).unwrap_err(), why, "{args}");
@@ -474,6 +525,27 @@ mod tests {
         with(&editor, |s| s.doc.apply(&dot(), "You")).unwrap();
         let mine = json!({"what": "pixels", "label": with(&editor, |s| Ok(s.doc.history().last().unwrap().label.clone())).unwrap(), "at": 5});
         assert_eq!(agent_undo(&editor, &mine).unwrap_err(), "the picture was changed after that; use Undo on the Draw screen", "a person's change is not the agent's to take back");
+
+        // a grid draws many pixels as one change; dots and spaces leave pixels alone; what falls off the picture is dropped
+        let kept = with(&editor, |s| Ok((s.doc.get(3, 1), s.doc.get(1, 2)))).unwrap();
+        let (text, _) = edit(json!({"op": "grid", "at": [1, 1], "rows": ["AB.", " A", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"], "colours": {"A": "#102030", "B": "erase"}})).unwrap();
+        assert!(text.starts_with("Changed "), "{text}");
+        with(&editor, |s| {
+            assert_eq!(s.doc.get(1, 1), Some([0x10, 0x20, 0x30, 255]));
+            assert_eq!(s.doc.get(2, 1), Some([0, 0, 0, 0]));
+            assert_eq!(s.doc.get(2, 2), Some([0x10, 0x20, 0x30, 255]));
+            assert_eq!((s.doc.get(3, 1), s.doc.get(1, 2)), kept, "a dot and a space leave their pixels as they were");
+            assert_eq!(s.doc.history().last().unwrap().who, AGENT);
+            Ok(())
+        }).unwrap();
+        with(&editor, |s| { s.doc.undo(); Ok(()) }).unwrap();
+
+        // a model that sees gets the picture drawn large, at the size the words say
+        let (png, factor) = agent_picture_png(Some(&editor)).unwrap();
+        assert_eq!((factor, Doc::from_png(&png).unwrap().width()), (64, 6 * 64), "a 6 px picture is drawn at most 64 times larger");
+        let (png, factor) = agent_picture_png(Some(&opened(32, 40))).unwrap();
+        assert_eq!((factor, Doc::from_png(&png).unwrap().height()), (12, 480));
+        assert_eq!(agent_picture_png(None).unwrap_err(), NOTHING_FOR_AGENT);
 
         // the agent's own Undo: its last change only, never the person's
         assert_eq!(agent_undo_last(Some(&editor)).unwrap_err(), "the last change to the picture is the person's, not yours; Undo on the Draw screen is theirs to press");

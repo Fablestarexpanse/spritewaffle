@@ -48,6 +48,10 @@ fn request(provider: &Provider, max_turns: usize, stop_at: Option<&str>, result:
 }
 
 fn request_with(provider: &Provider, tools: &[Tool], max_turns: usize, stop_at: Option<&str>, gate: &mut dyn FnMut(&Tool, &Value) -> Result<(), String>, result: &dyn Fn(&str) -> Result<String, String>) -> Ran {
+    request_after(provider, tools, max_turns, stop_at, gate, result, &mut Vec::new)
+}
+
+fn request_after(provider: &Provider, tools: &[Tool], max_turns: usize, stop_at: Option<&str>, gate: &mut dyn FnMut(&Tool, &Value) -> Result<(), String>, result: &dyn Fn(&str) -> Result<String, String>, after: &mut dyn FnMut() -> Vec<Value>) -> Ran {
     let mut messages = vec![json!({"role": "user", "content": "what next?"})];
     let (mut run, mut steps) = (Vec::new(), Vec::new());
     let finish = converse(provider, "m1", &mut messages, tools, max_turns, gate,
@@ -55,6 +59,7 @@ fn request_with(provider: &Provider, tools: &[Tool], max_turns: usize, stop_at: 
             run.push((name.to_string(), arguments.clone()));
             result(name)
         },
+        after,
         &mut |step| {
             let line = match step {
                 Step::Piece(Piece::Text(t)) => format!("text {t}"),
@@ -170,6 +175,22 @@ fn a_provider_error_ends_the_request_with_its_sentence() {
     let r = request(&provider, 8, None, &ran);
     assert_eq!(r.finish.unwrap_err(), format!("Stand-in at {}: HTTP 400 This model does not support tools.", provider.base));
     assert_eq!(r.run.len(), 1);
+}
+
+#[test]
+fn a_picture_a_tool_made_follows_its_result() {
+    let (provider, seen) = stand_in(vec![(CHAT, asks(&[("c1", "job", "{\"job_id\": \"guard\"}")])), (CHAT, says(&["A guard."]))]);
+    let picture = json!({"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}]});
+    let mut given = vec![picture.clone()];
+    let r = request_after(&provider, &tools(), 8, None, &mut |_, _| Ok(()), &ran, &mut || std::mem::take(&mut given));
+    assert_eq!(r.finish.unwrap(), "stop");
+    let seen = seen.lock().unwrap();
+    let second: Value = serde_json::from_str(&seen[1].1).unwrap();
+    let sent = second["messages"].as_array().unwrap();
+    assert_eq!(sent.len(), 4, "{sent:?}");
+    assert_eq!(sent[2]["role"], "tool");
+    assert_eq!(sent[3], picture, "the picture comes after the tool's result, before the model answers");
+    assert_eq!(r.messages.iter().filter(|m| **m == picture).count(), 1, "and it is given once");
 }
 
 #[test]

@@ -176,6 +176,9 @@ A4 is built: `picture` (the open picture as text), `edit_pixels` (one undoable c
 history as "Agent") and `undo_edit` (its own last change only). It works on the picture already open and cannot
 open, save or use one as an anchor. On the 4B text model naming a part ("the shield rim") was right 2 of 7;
 recolouring by colour, undo, and questions about the Draw screen's buttons work. Numbers: DECISIONS.md, A4.
+On a model that sees (qwen4-35b-a3b, local) the agent also gets the open picture as an image, takes a picture
+the person attaches, and draws whole sprites with op grid: 11 of 14 plain asks right, a 16 x 16 potion remade 2
+of 3 times. Pictures go only to a local model that sees (question 2 still open). Numbers: DECISIONS.md.
 
 | Step | What | Real run that ends it |
 |---|---|---|
