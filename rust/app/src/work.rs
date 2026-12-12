@@ -178,7 +178,7 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 }
 
 /// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames,
-/// pixelizing a pixel-art clip, checking a clip (qa), exporting, reading a clip's frames (extract, when
+/// pixelizing a clip (pixel art or painted), checking a clip (qa), exporting, reading a clip's frames (extract, when
 /// the ffmpeg program is there; without it the Python worker does), mirroring a facing, swaying a prop, or
 /// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too).
 fn mine(task: &Value) -> bool {
@@ -189,7 +189,7 @@ fn mine(task: &Value) -> bool {
         Some("facings") => facings::mine(&job, args),
         Some("extract") => sw_gen::video::ffmpeg_version().is_some(),
         Some("select") => true,
-        Some("pixelize") => sw_gen::pixel::style(&job) == "pixel", // the painted styles stay with Python
+        Some("pixelize") => true,
         Some("qa") => true,
         Some("export") => sw_gen::export::mine(&job, args),
         Some("mirror") => sw_gen::mirror::mine(&job, args),
@@ -312,7 +312,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -431,7 +431,7 @@ mod tests {
         assert_eq!(status(&root, "select:E/walk"), "done");
         assert_eq!(std::fs::read_dir(root.join("03_actions/E/walk/selected_24f")).unwrap().count(), 24);
 
-        // then pixelizing the picked frames, also without ComfyUI; a painted job's is left for Python
+        // then pixelizing the picked frames, also without ComfyUI
         let px = queue::submit(&jobs, &root, "pixelize", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
         assert!(mine(&px) && !draws(&px), "a pixelize task for a pixel-art job is the app's");
         assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 1);
@@ -465,11 +465,6 @@ mod tests {
             assert!(root.join("06_export/E/walk").join(file).is_file(), "{file}");
         }
         assert!(root.join("06_export/E/.walk.png.receipt").is_file() && root.join("06_export/E/.walk.aseprite.receipt").is_file());
-        let painted = jobs.join("made_up").join("j2");
-        std::fs::create_dir_all(&painted).unwrap();
-        std::fs::write(painted.join("job.json"), json!({"inputs": {"asset_type": "character", "style": "anime"}, "stages": {}, "provenance": []}).to_string()).unwrap();
-        let task = queue::submit(&jobs, &painted, "pixelize", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
-        assert!(!mine(&task), "the painted styles stay with the Python worker");
 
         // reading a clip's frames with ffmpeg (a made-up clip from the extract golden)
         let clip = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/sw-gen/tests/golden/extract/clips/tagged709.mp4");
@@ -497,6 +492,37 @@ mod tests {
     }
 
     /// The flow golden's plain case (a knight moved by a made-up walker motion), run from the queue, then checked
+    /// A painted job's clip is pixelized here too (full colour, no palette, a 4x cell), and exports.
+    #[test]
+    fn a_painted_pixelize_task_runs_in_the_app_and_exports() {
+        let jobs = std::env::temp_dir().join(format!("sw-work-painted-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&jobs);
+        fn copy(from: &Path, to: &Path) {
+            std::fs::create_dir_all(to).unwrap();
+            for e in std::fs::read_dir(from).unwrap() {
+                let p = e.unwrap().path();
+                if p.is_dir() { copy(&p, &to.join(p.file_name().unwrap())) } else { std::fs::copy(&p, to.join(p.file_name().unwrap())).unwrap(); }
+            }
+        }
+        copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/sw-gen/tests/golden/pixelize/painted"), &jobs);
+        let root = jobs.join("hero").join("painted");
+        let px = queue::submit(&jobs, &root, "pixelize", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+        let ex = queue::submit(&jobs, &root, "export", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+        assert!(mine(&px) && !draws(&px) && mine(&ex), "a painted pixelize task is the app's");
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 2);
+        let tasks = queue::list(&jobs);
+        for id in [&px["id"], &ex["id"]] {
+            let t = tasks.iter().find(|t| &t["id"] == id).unwrap();
+            assert_eq!(t["status"], "done", "{t}");
+        }
+        let report: Value = serde_json::from_str(&std::fs::read_to_string(root.join("04_pixel/E/walk/pixel_report.json")).unwrap()).unwrap();
+        assert_eq!((&report["style"], &report["cell"], &report["palette"]), (&json!("painted"), &json!(256), &json!([])));
+        assert!(!root.join("04_pixel/E/walk/3f/indices.npy").exists(), "a full-colour clip keeps no palette indices");
+        assert_eq!(status(&root, "export:E/walk"), "done");
+        assert!(root.join("06_export/E/walk/6f/walk_E_6f.png").is_file());
+        let _ = std::fs::remove_dir_all(&jobs);
+    }
+
     /// and exported: export used to leave flow frames to Python.
     #[test]
     fn a_flow_task_moves_the_facing_and_its_frames_export() {

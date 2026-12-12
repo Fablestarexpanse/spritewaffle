@@ -1,0 +1,11 @@
+{
+  "character": "hero",
+  "job_id": "empty",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "style": "anime"
+  },
+  "stages": {},
+  "provenance": []
+}

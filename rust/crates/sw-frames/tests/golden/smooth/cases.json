@@ -1,0 +1,1783 @@
+{
+ "opencv": "4.10.0",
+ "cases": [
+  {
+   "kind": "area",
+   "name": "area0_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area0_1.src.bin",
+     "f32",
+     [
+      30,
+      40
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area0_1.out.dst.bin",
+     "f32",
+     [
+      15,
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area0_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area0_3.src.bin",
+     "f32",
+     [
+      30,
+      40,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area0_3.out.dst.bin",
+     "f32",
+     [
+      15,
+      20,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area1_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area1_1.src.bin",
+     "f32",
+     [
+      31,
+      41
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area1_1.out.dst.bin",
+     "f32",
+     [
+      15,
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area1_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area1_3.src.bin",
+     "f32",
+     [
+      31,
+      41,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area1_3.out.dst.bin",
+     "f32",
+     [
+      15,
+      20,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area2_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area2_1.src.bin",
+     "f32",
+     [
+      45,
+      60
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area2_1.out.dst.bin",
+     "f32",
+     [
+      15,
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area2_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area2_3.src.bin",
+     "f32",
+     [
+      45,
+      60,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area2_3.out.dst.bin",
+     "f32",
+     [
+      15,
+      20,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area3_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area3_1.src.bin",
+     "f32",
+     [
+      48,
+      64
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area3_1.out.dst.bin",
+     "f32",
+     [
+      12,
+      16
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area3_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area3_3.src.bin",
+     "f32",
+     [
+      48,
+      64,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area3_3.out.dst.bin",
+     "f32",
+     [
+      12,
+      16,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area4_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area4_1.src.bin",
+     "f32",
+     [
+      37,
+      43
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area4_1.out.dst.bin",
+     "f32",
+     [
+      12,
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area4_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area4_3.src.bin",
+     "f32",
+     [
+      37,
+      43,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area4_3.out.dst.bin",
+     "f32",
+     [
+      12,
+      14,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area5_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area5_1.src.bin",
+     "f32",
+     [
+      80,
+      100
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area5_1.out.dst.bin",
+     "f32",
+     [
+      29,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area5_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      80,
+      100,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area5_3.out.dst.bin",
+     "f32",
+     [
+      29,
+      37,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area6_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area6_1.src.bin",
+     "f32",
+     [
+      91,
+      57
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area6_1.out.dst.bin",
+     "f32",
+     [
+      40,
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area6_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area6_3.src.bin",
+     "f32",
+     [
+      91,
+      57,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area6_3.out.dst.bin",
+     "f32",
+     [
+      40,
+      23,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area7_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      110,
+      150
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area7_1.out.dst.bin",
+     "f32",
+     [
+      35,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area7_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      110,
+      150,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area7_3.out.dst.bin",
+     "f32",
+     [
+      35,
+      48,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area8_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area8_1.src.bin",
+     "f32",
+     [
+      17,
+      33
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area8_1.out.dst.bin",
+     "f32",
+     [
+      16,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area8_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area8_3.src.bin",
+     "f32",
+     [
+      17,
+      33,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area8_3.out.dst.bin",
+     "f32",
+     [
+      16,
+      32,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area9_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area9_1.src.bin",
+     "f32",
+     [
+      9,
+      9
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area9_1.out.dst.bin",
+     "f32",
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area9_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area9_3.src.bin",
+     "f32",
+     [
+      9,
+      9,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area9_3.out.dst.bin",
+     "f32",
+     [
+      4,
+      4,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area10_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      150,
+      200
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area10_1.out.dst.bin",
+     "f32",
+     [
+      28,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area10_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      150,
+      200,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area10_3.out.dst.bin",
+     "f32",
+     [
+      28,
+      37,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area11_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area11_1.src.bin",
+     "f32",
+     [
+      40,
+      23
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area11_1.out.dst.bin",
+     "f32",
+     [
+      13,
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area11_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area11_3.src.bin",
+     "f32",
+     [
+      40,
+      23,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area11_3.out.dst.bin",
+     "f32",
+     [
+      13,
+      23,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area12_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area12_1.src.bin",
+     "f32",
+     [
+      30,
+      44
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area12_1.out.dst.bin",
+     "f32",
+     [
+      15,
+      22
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "area",
+   "name": "area12_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "area12_3.src.bin",
+     "f32",
+     [
+      30,
+      44,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area12_3.out.dst.bin",
+     "f32",
+     [
+      15,
+      22,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic0_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic0_1.src.bin",
+     "f32",
+     [
+      4,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic0_1.out.dst.bin",
+     "f32",
+     [
+      11,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic0_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic0_3.src.bin",
+     "f32",
+     [
+      4,
+      4,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic0_3.out.dst.bin",
+     "f32",
+     [
+      11,
+      9,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic1_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic1_1.src.bin",
+     "f32",
+     [
+      7,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic1_1.out.dst.bin",
+     "f32",
+     [
+      15,
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic1_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic1_3.src.bin",
+     "f32",
+     [
+      7,
+      3,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic1_3.out.dst.bin",
+     "f32",
+     [
+      15,
+      8,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic2_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic2_1.src.bin",
+     "f32",
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic2_1.out.dst.bin",
+     "f32",
+     [
+      5,
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic2_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic2_3.src.bin",
+     "f32",
+     [
+      2,
+      2,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic2_3.out.dst.bin",
+     "f32",
+     [
+      5,
+      5,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic3_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic3_1.src.bin",
+     "f32",
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic3_1.out.dst.bin",
+     "f32",
+     [
+      12,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic3_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic3_3.src.bin",
+     "f32",
+     [
+      5,
+      1,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic3_3.out.dst.bin",
+     "f32",
+     [
+      12,
+      3,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic4_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic4_1.src.bin",
+     "f32",
+     [
+      1,
+      5
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic4_1.out.dst.bin",
+     "f32",
+     [
+      2,
+      11
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic4_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic4_3.src.bin",
+     "f32",
+     [
+      1,
+      5,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic4_3.out.dst.bin",
+     "f32",
+     [
+      2,
+      11,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic5_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic5_1.src.bin",
+     "f32",
+     [
+      40,
+      23
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic5_1.out.dst.bin",
+     "f32",
+     [
+      40,
+      57
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic5_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic5_3.src.bin",
+     "f32",
+     [
+      40,
+      23,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic5_3.out.dst.bin",
+     "f32",
+     [
+      40,
+      57,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic6_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic6_1.src.bin",
+     "f32",
+     [
+      40,
+      23
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic6_1.out.dst.bin",
+     "f32",
+     [
+      97,
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic6_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic6_3.src.bin",
+     "f32",
+     [
+      40,
+      23,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic6_3.out.dst.bin",
+     "f32",
+     [
+      97,
+      23,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic7_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic7_1.src.bin",
+     "f32",
+     [
+      30,
+      40
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic7_1.out.dst.bin",
+     "f32",
+     [
+      71,
+      97
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic7_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic7_3.src.bin",
+     "f32",
+     [
+      30,
+      40,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "sum64:551359975344610037",
+     "f32",
+     [
+      71,
+      97,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic8_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic8_1.src.bin",
+     "f32",
+     [
+      48,
+      64
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic8_1.out.dst.bin",
+     "f32",
+     [
+      96,
+      128
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic8_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic8_3.src.bin",
+     "f32",
+     [
+      48,
+      64,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "sum64:1797286688986611586",
+     "f32",
+     [
+      96,
+      128,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic9_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic9_1.src.bin",
+     "f32",
+     [
+      13,
+      17
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic9_1.out.dst.bin",
+     "f32",
+     [
+      14,
+      18
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic9_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic9_3.src.bin",
+     "f32",
+     [
+      13,
+      17,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic9_3.out.dst.bin",
+     "f32",
+     [
+      14,
+      18,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic10_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic10_1.src.bin",
+     "f32",
+     [
+      80,
+      100
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic10_1.out.dst.bin",
+     "f32",
+     [
+      110,
+      137
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic10_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      80,
+      100,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "sum64:2329430670792823910",
+     "f32",
+     [
+      110,
+      137,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic11_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic11_1.src.bin",
+     "f32",
+     [
+      9,
+      31
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic11_1.out.dst.bin",
+     "f32",
+     [
+      23,
+      80
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic11_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "cubic11_3.src.bin",
+     "f32",
+     [
+      9,
+      31,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "cubic11_3.out.dst.bin",
+     "f32",
+     [
+      23,
+      80,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic_big0_1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      400,
+      300
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "sum64:2382198643311480349",
+     "f32",
+     [
+      900,
+      700
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic_big1_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      400,
+      300,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "sum64:3204198810879984648",
+     "f32",
+     [
+      900,
+      700,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic_big2_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      512,
+      512,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "sum64:16043413517343801098",
+     "f32",
+     [
+      1100,
+      1024,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "cubic",
+   "name": "cubic_big3_3",
+   "params": {},
+   "inputs": {
+    "src": [
+     "formula",
+     "f32",
+     [
+      405,
+      720,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "sum64:15899775283934929242",
+     "f32",
+     [
+      620,
+      1103,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_shrink",
+   "params": {
+    "target_height": 40,
+    "despill": "all",
+    "green_gaps": false,
+    "scale": 0.35714285714285715
+   },
+   "inputs": {
+    "frame0": [
+     "process_shrink.frame0.bin",
+     "u8",
+     [
+      160,
+      120,
+      3
+     ]
+    ],
+    "frame1": [
+     "process_shrink.frame1.bin",
+     "u8",
+     [
+      160,
+      120,
+      3
+     ]
+    ],
+    "frame2": [
+     "process_shrink.frame2.bin",
+     "u8",
+     [
+      160,
+      120,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "art0": [
+     "process_shrink.out.art0.bin",
+     "u8",
+     [
+      57,
+      43,
+      4
+     ]
+    ],
+    "art1": [
+     "process_shrink.out.art1.bin",
+     "u8",
+     [
+      57,
+      43,
+      4
+     ]
+    ],
+    "art2": [
+     "process_shrink.out.art2.bin",
+     "u8",
+     [
+      57,
+      43,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_grow",
+   "params": {
+    "target_height": 80,
+    "despill": "all",
+    "green_gaps": false,
+    "scale": 2.5396825396825395
+   },
+   "inputs": {
+    "frame0": [
+     "process_grow.frame0.bin",
+     "u8",
+     [
+      64,
+      64,
+      3
+     ]
+    ],
+    "frame1": [
+     "process_grow.frame1.bin",
+     "u8",
+     [
+      64,
+      64,
+      3
+     ]
+    ],
+    "frame2": [
+     "process_grow.frame2.bin",
+     "u8",
+     [
+      64,
+      64,
+      3
+     ]
+    ],
+    "frame3": [
+     "process_grow.frame3.bin",
+     "u8",
+     [
+      64,
+      64,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "art0": [
+     "sum64:66438866873",
+     "u8",
+     [
+      163,
+      163,
+      4
+     ]
+    ],
+    "art1": [
+     "sum64:68547286797",
+     "u8",
+     [
+      163,
+      163,
+      4
+     ]
+    ],
+    "art2": [
+     "sum64:77326742535",
+     "u8",
+     [
+      163,
+      163,
+      4
+     ]
+    ],
+    "art3": [
+     "sum64:84014283689",
+     "u8",
+     [
+      163,
+      163,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_grow_edge_despill",
+   "params": {
+    "target_height": 70,
+    "despill": "edge",
+    "green_gaps": true,
+    "scale": 1.5217391304347827
+   },
+   "inputs": {
+    "frame0": [
+     "process_grow_edge_despill.frame0.bin",
+     "u8",
+     [
+      72,
+      48,
+      3
+     ]
+    ],
+    "frame1": [
+     "process_grow_edge_despill.frame1.bin",
+     "u8",
+     [
+      72,
+      48,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "art0": [
+     "process_grow_edge_despill.out.art0.bin",
+     "u8",
+     [
+      110,
+      73,
+      4
+     ]
+    ],
+    "art1": [
+     "process_grow_edge_despill.out.art1.bin",
+     "u8",
+     [
+      110,
+      73,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_same_scale",
+   "params": {
+    "target_height": 40,
+    "despill": "all",
+    "green_gaps": false,
+    "scale": 1.0526315789473684
+   },
+   "inputs": {
+    "frame0": [
+     "process_same_scale.frame0.bin",
+     "u8",
+     [
+      50,
+      40,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "art0": [
+     "process_same_scale.out.art0.bin",
+     "u8",
+     [
+      53,
+      42,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_tiny_grow",
+   "params": {
+    "target_height": 50,
+    "despill": "all",
+    "green_gaps": false,
+    "scale": 10.0
+   },
+   "inputs": {
+    "frame0": [
+     "process_tiny_grow.frame0.bin",
+     "u8",
+     [
+      22,
+      18,
+      3
+     ]
+    ]
+   },
+   "outputs": {
+    "art0": [
+     "sum64:229438899316",
+     "u8",
+     [
+      220,
+      180,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_rgba_input",
+   "params": {
+    "target_height": 66,
+    "despill": "all",
+    "green_gaps": false,
+    "scale": 1.5714285714285714
+   },
+   "inputs": {
+    "frame0": [
+     "process_rgba_input.frame0.bin",
+     "u8",
+     [
+      60,
+      50,
+      4
+     ]
+    ],
+    "frame1": [
+     "process_rgba_input.frame1.bin",
+     "u8",
+     [
+      60,
+      50,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "art0": [
+     "process_rgba_input.out.art0.bin",
+     "u8",
+     [
+      94,
+      79,
+      4
+     ]
+    ],
+    "art1": [
+     "process_rgba_input.out.art1.bin",
+     "u8",
+     [
+      94,
+      79,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_half_size_and_speck",
+   "params": {
+    "target_height": 10,
+    "despill": "all",
+    "green_gaps": false,
+    "scale": 0.5
+   },
+   "inputs": {
+    "frame0": [
+     "process_half_size_and_speck.frame0.bin",
+     "u8",
+     [
+      30,
+      21,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "art0": [
+     "process_half_size_and_speck.out.art0.bin",
+     "u8",
+     [
+      15,
+      10,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "process",
+   "name": "process_no_sprite",
+   "params": {
+    "target_height": 30,
+    "despill": "all",
+    "green_gaps": false,
+    "error": "no sprite found in the frames (nothing left after the chroma key)"
+   },
+   "inputs": {
+    "frame0": [
+     "process_no_sprite.frame0.bin",
+     "u8",
+     [
+      20,
+      20,
+      3
+     ]
+    ]
+   },
+   "outputs": {}
+  }
+ ]
+}

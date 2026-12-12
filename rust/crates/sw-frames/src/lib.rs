@@ -8,3 +8,4 @@ pub mod dis;
 pub mod flowtransfer;
 pub mod layout;
 pub mod picker;
+pub mod smooth;

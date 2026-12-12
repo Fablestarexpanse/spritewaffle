@@ -60,14 +60,6 @@ pub fn mine(job: &Job, args: &Map<String, Value>) -> bool {
     facing_action(job, args).is_ok()
 }
 
-fn style_post(name: &str) -> Option<&'static str> {
-    match name {
-        "pixel" => Some("pixel"),
-        "painted" | "anime" | "comic" => Some("smooth"),
-        _ => None,
-    }
-}
-
 /// `processing.mirror_inputs`: the snapshot of the mirror source's settings and frames, each set's frame files,
 /// and the source's selection report.
 pub(crate) fn mirror_frames(job: &Job, source: &Value, action: &str) -> Result<(Value, Vec<(String, Vec<PathBuf>)>, PathBuf), ()> {
@@ -152,7 +144,7 @@ pub(crate) fn status(job: &Job, profile: &Profile, facing: &Value, action: &str,
                     return Ok(Err(json!({"step": "extract", "changed_inputs": [rel], "settings_changed": []})));
                 }
                 let style = crate::pixel::style(job);
-                let post = style_post(&style).ok_or(())?;
+                let post = crate::pixel::style_post(&style).ok_or(())?;
                 let (sets, looped, paths) = crate::pixel::selection(&dir).map_err(|_| ())?;
                 let palette = (post == "pixel").then(|| {
                     let over = record["palette_override"].clone();

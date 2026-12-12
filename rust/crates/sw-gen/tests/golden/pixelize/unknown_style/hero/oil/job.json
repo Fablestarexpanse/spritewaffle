@@ -1,0 +1,11 @@
+{
+  "character": "hero",
+  "job_id": "oil",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "style": "oil"
+  },
+  "stages": {},
+  "provenance": []
+}

@@ -1,0 +1,12 @@
+{
+  "character": "hero",
+  "job_id": "comic",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "style": "comic",
+    "profile": "tiny"
+  },
+  "stages": {},
+  "provenance": []
+}

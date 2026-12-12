@@ -1,0 +1,12 @@
+{
+  "character": "hero",
+  "job_id": "edge",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "style": "anime",
+    "profile": "tiny"
+  },
+  "stages": {},
+  "provenance": []
+}

@@ -280,5 +280,114 @@
   },
   "error": "raw.mp4 changed, is missing, or was not fully decoded. Re-process frames from the saved clip.",
   "files": {}
+ },
+ {
+  "name": "painted",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "files": {
+   "E/walk/3f/footpoints.json": "[[128.0, 252.0], [128.0, 255.0], [128.0, 252.0]]",
+   "E/walk/3f/frames/000.png": "pixels f13d521cf811318871293d00069108d7db8dc33e71d95541fbeda309dde9771b",
+   "E/walk/3f/frames/001.png": "pixels 7f53687189272b27767d9332e5de4a45d027d5aeab35e10529b67753f17918d9",
+   "E/walk/3f/frames/002.png": "pixels f13d521cf811318871293d00069108d7db8dc33e71d95541fbeda309dde9771b",
+   "E/walk/3f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      53,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      53,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      53,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  }\n]",
+   "E/walk/3f/preview_4x.png": "pixels 17c6afeef5e9ee82c7abfa9bb6361713c148c606cc4653c23424da9e84896182",
+   "E/walk/6f/footpoints.json": "[[128.0, 252.0], [128.0, 252.0], [128.0, 255.0], [128.0, 252.0], [128.0, 252.0], [128.0, 252.0]]",
+   "E/walk/6f/frames/000.png": "pixels f937c84322b2ee77aeab3e67ea187afcb14058fe13004f0d3bb16461c307ea85",
+   "E/walk/6f/frames/001.png": "pixels b65a564d5de9c3e9f0b12a826993ab8b8feb299d113b4f4092bf6644538f4da1",
+   "E/walk/6f/frames/002.png": "pixels 3a834913e62f99f1327b75289adf06f0456f430e8dc36e1cdca8ebb938d0150c",
+   "E/walk/6f/frames/003.png": "pixels b65a564d5de9c3e9f0b12a826993ab8b8feb299d113b4f4092bf6644538f4da1",
+   "E/walk/6f/frames/004.png": "pixels f937c84322b2ee77aeab3e67ea187afcb14058fe13004f0d3bb16461c307ea85",
+   "E/walk/6f/frames/005.png": "pixels fb9868e0528e0fa367c35d43faf4fdfb4e513cf18c85f24a374b0f913c66832c",
+   "E/walk/6f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      56,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      56,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      56,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      56,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      56,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      96,\n      23,\n      56,\n      197\n    ],\n    \"paste\": [\n      100,\n      58\n    ],\n    \"pivot\": [\n      128.0,\n      255.0\n    ]\n  }\n]",
+   "E/walk/6f/preview_4x.png": "pixels c4a50f868eb96d6b1807a990bb043c7bfa1b7045dd452587c2708a17970e9cf5",
+   "E/walk/pixel_report.json": "{\n  \"style\": \"painted\",\n  \"scale\": 2.4304,\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"3\": [\n            0,\n            2,\n            4\n          ],\n          \"6\": [\n            0,\n            1,\n            2,\n            3,\n            4,\n            5\n          ]\n        },\n        \"loop\": true,\n        \"style\": \"painted\"\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"a7380ef51ab1affc60bebd481087e388e7ae876a73774dec5e66af309e6ab95f\",\n        \"03_actions/E/walk/extracted/00001.png\": \"8e50dec70075cdcd9a8f6e80b9efe58e8c3ad6f10a695feffcc599e8bec663ef\",\n        \"03_actions/E/walk/extracted/00002.png\": \"c2d1d9081989fda683981ecf1a8ba05e1efbcec8e8001223a2cf07db22a9646f\",\n        \"03_actions/E/walk/extracted/00003.png\": \"8e50dec70075cdcd9a8f6e80b9efe58e8c3ad6f10a695feffcc599e8bec663ef\",\n        \"03_actions/E/walk/extracted/00004.png\": \"a7380ef51ab1affc60bebd481087e388e7ae876a73774dec5e66af309e6ab95f\",\n        \"03_actions/E/walk/extracted/00005.png\": \"91da5c7f941bc3148133188c92a22b9786b8f9d4b4464f9c033f754aabe0de0e\",\n        \"03_actions/E/walk/raw.mp4\": \"7c0e5de0983261ac64439a164d25703589e98aa260c87c60802fa6feaca1e4d0\"\n      }\n    }\n  },\n  \"green_gaps\": true,\n  \"palette\": [],\n  \"cell\": 256,\n  \"sets\": {\n    \"3\": {\n      \"frames\": 3,\n      \"sources\": [\n        0,\n        2,\n        4\n      ]\n    },\n    \"6\": {\n      \"frames\": 6,\n      \"sources\": [\n        0,\n        1,\n        2,\n        3,\n        4,\n        5\n      ]\n    }\n  },\n  \"warnings\": []\n}"
+  },
+  "stage": {
+   "status": "done",
+   "style": "painted",
+   "scale": 2.4304
+  },
+  "provenance": []
+ },
+ {
+  "name": "comic_small",
+  "profile": {
+   "name": "tiny",
+   "cell_size": 18,
+   "sprite_height_px": 16,
+   "despill": "all"
+  },
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "files": {
+   "E/walk/4f/footpoints.json": "[[31.0, 71.0], [31.5, 71.0], [31.5, 71.0], [31.5, 71.0]]",
+   "E/walk/4f/frames/000.png": "pixels 8d4651339fe45d9d61216c5b77141a15948473d45b72c7273dacc0456cf63790",
+   "E/walk/4f/frames/001.png": "pixels 9a485cc89305cc11adf35d911b0cec4db68fa28f992d3a843cc9e26690665587",
+   "E/walk/4f/frames/002.png": "pixels ec5a71aaabefa4c7ded1c12056fd8a9c724e8e2b0b7858e1da317ac5307b0785",
+   "E/walk/4f/frames/003.png": "pixels b49e17f71d63036e092b18fd525180fd33bcb4b08f1e54a7878312ab031d926f",
+   "E/walk/4f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      32,\n      8,\n      49,\n      65\n    ],\n    \"paste\": [\n      22,\n      6\n    ],\n    \"pivot\": [\n      32.0,\n      71.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      32,\n      8,\n      49,\n      65\n    ],\n    \"paste\": [\n      22,\n      6\n    ],\n    \"pivot\": [\n      32.0,\n      71.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      32,\n      8,\n      49,\n      65\n    ],\n    \"paste\": [\n      22,\n      6\n    ],\n    \"pivot\": [\n      32.0,\n      71.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      32,\n      8,\n      49,\n      65\n    ],\n    \"paste\": [\n      22,\n      6\n    ],\n    \"pivot\": [\n      32.0,\n      71.0\n    ]\n  }\n]",
+   "E/walk/4f/preview_4x.png": "pixels 7274e6a6e20753b83bcc95c1bd287dd62825992ea4ca5785e0ac5b43923ecc9c",
+   "E/walk/pixel_report.json": "{\n  \"style\": \"comic\",\n  \"scale\": 0.8101,\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"4\": [\n            0,\n            1,\n            2,\n            3\n          ]\n        },\n        \"loop\": false,\n        \"style\": \"comic\"\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"9fd3cf519eec4e4d95ee92992a2400716673fa20fc0eee17f190d9429bb99bfc\",\n        \"03_actions/E/walk/extracted/00001.png\": \"85c5a38596efe45688ba1d2fba188a4dba9250118329b0fbd5294e7f486f40dd\",\n        \"03_actions/E/walk/extracted/00002.png\": \"9f206be4f5a6f37589452ebb81f0e2a259d8d5baa66a69b4f2fef0a5848de239\",\n        \"03_actions/E/walk/extracted/00003.png\": \"91d3043c8a18773e3c92332ebce591edc72f2225c774b97d69241fac8fbc3384\"\n      }\n    }\n  },\n  \"green_gaps\": false,\n  \"palette\": [],\n  \"cell\": 72,\n  \"sets\": {\n    \"4\": {\n      \"frames\": 4,\n      \"sources\": [\n        0,\n        1,\n        2,\n        3\n      ]\n    }\n  },\n  \"warnings\": [\n    \"pivot: the action is too wide for the 72px cell, so the feet sit 4px left of centre in the 4f frames (a 26px profile cell would fit it: Sizes\\u2026)\"\n  ]\n}"
+  },
+  "stage": {
+   "status": "done",
+   "style": "comic",
+   "scale": 0.8101
+  },
+  "provenance": []
+ },
+ {
+  "name": "anime_edge",
+  "profile": {
+   "name": "tiny",
+   "cell_size": 40,
+   "sprite_height_px": 30,
+   "despill": "edge"
+  },
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "files": {
+   "E/walk/3f/footpoints.json": "[[80.5, 158.0], [80.5, 158.0], [80.5, 159.0]]",
+   "E/walk/3f/frames/000.png": "pixels 0f7b4020ffffd65ac86a29f3e62e6a3fc9b01bae7bbbdd1e6fe2e4cb188a8c69",
+   "E/walk/3f/frames/001.png": "pixels e78d5f64d1a57c988fd0a8dec43c0596c534137caa22213e3522956c0a1972ae",
+   "E/walk/3f/frames/002.png": "pixels 953ac871ec3d6c116d622a6bb5f54df49a99f1a44e74063e655abe2956df4ec8",
+   "E/walk/3f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      51,\n      14,\n      52,\n      123\n    ],\n    \"paste\": [\n      54,\n      36\n    ],\n    \"pivot\": [\n      80.0,\n      159.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      51,\n      14,\n      52,\n      123\n    ],\n    \"paste\": [\n      54,\n      36\n    ],\n    \"pivot\": [\n      80.0,\n      159.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      51,\n      14,\n      52,\n      123\n    ],\n    \"paste\": [\n      54,\n      36\n    ],\n    \"pivot\": [\n      80.0,\n      159.0\n    ]\n  }\n]",
+   "E/walk/3f/preview_4x.png": "pixels 02758623c2ff4a83351ad401164f4a80e50b3cf048b07b6e24131faaa6372eab",
+   "E/walk/pixel_report.json": "{\n  \"style\": \"anime\",\n  \"scale\": 1.519,\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"3\": [\n            0,\n            1,\n            2\n          ]\n        },\n        \"loop\": true,\n        \"style\": \"anime\"\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"a7380ef51ab1affc60bebd481087e388e7ae876a73774dec5e66af309e6ab95f\",\n        \"03_actions/E/walk/extracted/00001.png\": \"8e50dec70075cdcd9a8f6e80b9efe58e8c3ad6f10a695feffcc599e8bec663ef\",\n        \"03_actions/E/walk/extracted/00002.png\": \"c2d1d9081989fda683981ecf1a8ba05e1efbcec8e8001223a2cf07db22a9646f\"\n      }\n    }\n  },\n  \"green_gaps\": false,\n  \"palette\": [],\n  \"cell\": 160,\n  \"sets\": {\n    \"3\": {\n      \"frames\": 3,\n      \"sources\": [\n        0,\n        1,\n        2\n      ]\n    }\n  },\n  \"warnings\": []\n}"
+  },
+  "stage": {
+   "status": "done",
+   "style": "anime",
+   "scale": 1.519
+  },
+  "provenance": []
+ },
+ {
+  "name": "unknown_style",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "error": "unknown style 'oil'; known: pixel, painted, anime, comic",
+  "files": {}
+ },
+ {
+  "name": "anime_empty",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "error": "no sprite found in the frames (nothing left after the chroma key)",
+  "files": {}
  }
 ]

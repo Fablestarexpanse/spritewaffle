@@ -137,6 +137,39 @@ def make_cases(root: Path) -> list[dict]:
     write_clip(j / "03_actions/E/walk", 4, {"4": [0, 1, 2, 3]}, True, b"the clip")
     (j / "03_actions/E/walk/raw.mp4").write_bytes(b"another clip")
     (j / "job.json").write_text(json.dumps(job_json("hero", "changed", {}), indent=2))
+
+    # painted: no palette, grown (cubic) to 4x the sprite height in a 4x cell; a pixel run's indices.npy goes
+    j = case("painted") / "hero" / "painted"
+    write_clip(j / "03_actions/E/walk", 6, {"3": [0, 2, 4], "6": list(range(6))}, True, b"the clip", cape=(40, 140, 60))
+    (j / "02_facings").mkdir(parents=True)
+    figure(2).save(j / "02_facings/E.png")
+    (j / "04_pixel/E/walk/3f").mkdir(parents=True)
+    (j / "04_pixel/E/walk/3f/indices.npy").write_bytes(b"from a pixel run")
+    (j / "job.json").write_text(json.dumps(job_json("hero", "painted", {"style": "painted"}), indent=2))
+
+    # comic on a small profile: shrunk (area); the sword does not fit the 4x cell
+    small = {"name": "tiny", "cell_size": 18, "sprite_height_px": 16, "despill": "all"}
+    j = case("comic_small", profile=small) / "hero" / "comic"
+    write_clip(j / "03_actions/E/walk", 4, {"4": [0, 1, 2, 3]}, False, None, sword=40)
+    (j / "job.json").write_text(json.dumps(job_json("hero", "comic", {"style": "comic", "profile": "tiny"}), indent=2))
+
+    # anime on a profile that despills only the edges: the green cape keeps its green inside
+    edge = {"name": "tiny", "cell_size": 40, "sprite_height_px": 30, "despill": "edge"}
+    j = case("anime_edge", profile=edge) / "hero" / "edge"
+    write_clip(j / "03_actions/E/walk", 3, {"3": [0, 1, 2]}, True, None, cape=(40, 140, 60))
+    (j / "job.json").write_text(json.dumps(job_json("hero", "edge", {"style": "anime", "profile": "tiny"}), indent=2))
+
+    # a style this version does not know
+    j = case("unknown_style") / "hero" / "oil"
+    write_clip(j / "03_actions/E/walk", 2, {"2": [0, 1]}, True, None)
+    (j / "job.json").write_text(json.dumps(job_json("hero", "oil", {"style": "oil"}), indent=2))
+
+    # anime, but nothing is left after the key
+    j = case("anime_empty") / "hero" / "empty"
+    write_clip(j / "03_actions/E/walk", 2, {"2": [0, 1]}, True, None)
+    for p in (j / "03_actions/E/walk/extracted").glob("*.png"):
+        Image.new("RGB", (100, 100), GREEN).save(p)
+    (j / "job.json").write_text(json.dumps(job_json("hero", "empty", {"style": "anime"}), indent=2))
     return cases
 
 

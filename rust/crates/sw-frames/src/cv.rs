@@ -210,6 +210,251 @@ fn area_fast(img: &Img, dw: usize, dh: usize, sx: usize, sy: usize) -> Img {
     Img::new(dw, dh, cn, out)
 }
 
+/// `cv2.resize(float picture, (dw, dh), interpolation=cv2.INTER_AREA)` with `cn` channels, row by row. OpenCV's
+/// own code (cv2's IPP is not used for it: measured, 0 of 176 differ with IPP off). Whole-number shrinks take
+/// the block mean, others the float area table, as the 8-bit `resize_area_to` without its rounding.
+pub fn resize_area_f32(src: &[f32], w: usize, h: usize, cn: usize, dw: usize, dh: usize) -> Vec<f32> {
+    assert_eq!(src.len(), w * h * cn);
+    if (w, h) == (dw, dh) {
+        return src.to_vec();
+    }
+    let (sx, sy) = (1.0 / (dw as f64 / w as f64), 1.0 / (dh as f64 / h as f64));
+    let (wx, wy) = (cv_round(sx), cv_round(sy));
+    if (sx - wx as f64).abs() < f64::EPSILON && (sy - wy as f64).abs() < f64::EPSILON {
+        return area_fast_f32(src, w, h, cn, dw, dh, wx as usize, wy as usize);
+    }
+    let (xtab, ytab) = (shares(w, dw, sx), shares(h, dh, sy));
+    let width = dw * cn;
+    let mut out = vec![0f32; width * dh];
+    let (mut buf, mut sum) = (vec![0f32; width], vec![0f32; width]);
+    let mut prev = ytab.first().map_or(0, |s| s.dst);
+    for y in &ytab {
+        let row = &src[y.src * w * cn..];
+        buf.iter_mut().for_each(|v| *v = 0.0);
+        for x in &xtab {
+            for c in 0..cn {
+                buf[x.dst * cn + c] += row[x.src * cn + c] * x.alpha;
+            }
+        }
+        if y.dst != prev {
+            out[prev * width..][..width].copy_from_slice(&sum);
+            for dx in 0..width {
+                sum[dx] = y.alpha * buf[dx];
+            }
+            prev = y.dst;
+        } else {
+            for dx in 0..width {
+                sum[dx] += y.alpha * buf[dx];
+            }
+        }
+    }
+    out[prev * width..][..width].copy_from_slice(&sum);
+    out
+}
+
+/// OpenCV's whole-number float area resize: a full block is summed row by row in fours,
+/// `0 + (a + b + c + d) + ...`, times 1/area; a block cut by the edge is its sum over its count. One channel
+/// halved goes through OpenCV's vector code four columns at a time: `((a + b) + (c + d)) * 0.25`.
+#[allow(clippy::too_many_arguments)]
+fn area_fast_f32(src: &[f32], w: usize, h: usize, cn: usize, dw: usize, dh: usize, sx: usize, sy: usize) -> Vec<f32> {
+    let mut out = vec![0f32; dw * dh * cn];
+    let scale = 1.0f32 / (sx * sy) as f32;
+    for dy in 0..dh {
+        for dx in 0..dw {
+            for c in 0..cn {
+                let at = |y: usize, x: usize| src[(y * w + x) * cn + c];
+                let full = dy * sy + sy <= h && dx * sx + sx <= w;
+                let v = if full && (sx, sy, cn) == (2, 2, 1) && dx < w / 2 / 4 * 4 {
+                    ((at(dy * 2, dx * 2) + at(dy * 2, dx * 2 + 1)) + (at(dy * 2 + 1, dx * 2) + at(dy * 2 + 1, dx * 2 + 1))) * 0.25
+                } else if full {
+                    let vals: Vec<f32> = (0..sy).flat_map(|j| (0..sx).map(move |i| (j, i))).map(|(j, i)| at(dy * sy + j, dx * sx + i)).collect();
+                    let mut sum = 0f32;
+                    let mut k = 0;
+                    while k + 4 <= vals.len() {
+                        sum += vals[k] + vals[k + 1] + vals[k + 2] + vals[k + 3];
+                        k += 4;
+                    }
+                    for v in &vals[k..] {
+                        sum += v;
+                    }
+                    sum * scale
+                } else {
+                    let (mut sum, mut count) = (0f32, 0u32);
+                    for y in dy * sy..(dy * sy + sy).min(h) {
+                        for x in dx * sx..(dx * sx + sx).min(w) {
+                            sum += at(y, x);
+                            count += 1;
+                        }
+                    }
+                    if count == 0 { 0.0 } else { sum / count as f32 }
+                };
+                out[(dy * dw + dx) * cn + c] = v;
+            }
+        }
+    }
+    out
+}
+
+/// `cv2.resize(float picture, (dw, dh), interpolation=cv2.INTER_CUBIC)` with 1 or 3 channels, bit for bit
+/// as the cv2 4.10 wheel gives it. Same size is a copy. With both source sides at least 4 pixels cv2 hands
+/// the work to Intel IPP (closed source; measured on this machine: it runs whichever sides change, and the
+/// thread count does not change its output), written out below from cv2's own results. Smaller pictures go
+/// through OpenCV's own code.
+pub fn resize_cubic_f32(src: &[f32], w: usize, h: usize, cn: usize, dw: usize, dh: usize) -> Vec<f32> {
+    assert_eq!(src.len(), w * h * cn);
+    assert!(cn == 1 || cn == 3, "cubic resize: 1 or 3 channels");
+    if (w, h) == (dw, dh) {
+        src.to_vec()
+    } else if w >= 4 && h >= 4 {
+        ipp_cubic(src, w, h, cn, dw, dh)
+    } else {
+        cv_cubic(src, w, h, cn, dw, dh)
+    }
+}
+
+/// One output position of a cubic axis: taps `s-1..=s+2` (clamped: the border repeats) and their weights.
+struct Tap {
+    s: isize,
+    c: [f32; 4],
+}
+
+fn clamp_tap(i: isize, n: usize) -> usize {
+    i.clamp(0, n as isize - 1) as usize
+}
+
+/// IPP's axis: the position in double, the fraction rounded to float and then to a 2^-23 step, and Keys'
+/// a = -0.75 weights worked out in double (the last one as 1 minus the others) and rounded to float.
+fn ipp_axis(ss: usize, ds: usize) -> Vec<Tap> {
+    let r = ss as f64 / ds as f64;
+    (0..ds)
+        .map(|d| {
+            let x = (d as f64 + 0.5) * r - 0.5;
+            let s = x.floor();
+            let f = (((x - s) as f32) as f64 * 8_388_608.0).round_ties_even() / 8_388_608.0;
+            let a = -0.75f64;
+            let (x1, g) = (f + 1.0, 1.0 - f);
+            let c0 = ((a * x1 - 5.0 * a) * x1 + 8.0 * a) * x1 - 4.0 * a;
+            let c1 = ((a + 2.0) * f - (a + 3.0)) * f * f + 1.0;
+            let c2 = ((a + 2.0) * g - (a + 3.0)) * g * g + 1.0;
+            let c3 = 1.0 - (c0 + c1 + c2);
+            Tap { s: s as isize, c: [c0 as f32, c1 as f32, c2 as f32, c3 as f32] }
+        })
+        .collect()
+}
+
+/// IPP's inner outputs: the positions whose four taps all lie inside the source. They are contiguous.
+fn ipp_inner(taps: &[Tap], ss: usize) -> std::ops::Range<usize> {
+    let inside = |t: &Tap| t.s >= 1 && t.s <= ss as isize - 3;
+    let lo = taps.iter().position(inside).unwrap_or(taps.len());
+    let hi = taps.iter().rposition(inside).map_or(lo, |i| i + 1);
+    lo..hi
+}
+
+/// IPP's cubic, measured term by term. Across a source row: inner columns go in groups (4 columns for one
+/// channel, 2 pixels for three) with one sum order, leftovers with another, and edge columns, like every
+/// column of a border output row, with a third. Down: the inner columns' floats go 4 at a time with one
+/// order, leftover floats with another, edge columns and border rows with a fused chain.
+fn ipp_cubic(src: &[f32], w: usize, h: usize, cn: usize, dw: usize, dh: usize) -> Vec<f32> {
+    let (xs, ys) = (ipp_axis(w, dw), ipp_axis(h, dh));
+    let (xin, yin) = (ipp_inner(&xs, w), ipp_inner(&ys, h));
+    let group = if cn == 1 { 4 } else { 2 };
+    let xblock = xin.start + (xin.len() / group) * group;
+    let across = |r: usize, border: bool| -> Vec<f32> {
+        let row = &src[r * w * cn..][..w * cn];
+        let mut out = vec![0f32; dw * cn];
+        for (d, t) in xs.iter().enumerate() {
+            let c = t.c;
+            for ch in 0..cn {
+                let v: [f32; 4] = std::array::from_fn(|k| row[clamp_tap(t.s - 1 + k as isize, w) * cn + ch]);
+                let p: [f32; 4] = std::array::from_fn(|k| v[k] * c[k]);
+                out[d * cn + ch] = if border || !xin.contains(&d) {
+                    v[0].mul_add(c[0], p[2]) + v[3].mul_add(c[3], p[1])
+                } else if d < xblock {
+                    if cn == 1 { (p[0] + p[1]) + (p[2] + p[3]) } else { v[0].mul_add(c[0], p[3]) + v[1].mul_add(c[1], p[2]) }
+                } else if cn == 1 {
+                    v[0].mul_add(c[0], p[2]) + v[1].mul_add(c[1], p[3])
+                } else {
+                    v[1].mul_add(c[1], v[3].mul_add(c[3], v[0].mul_add(c[0], p[2])))
+                };
+            }
+        }
+        out
+    };
+    let inner_rows: Vec<Vec<f32>> = (0..h).map(|r| across(r, false)).collect();
+    let (f0, nf) = (xin.start * cn, xin.len() * cn);
+    let fblock = f0 + nf / 4 * 4;
+    let width = dw * cn;
+    let mut out = vec![0f32; width * dh];
+    for (e, t) in ys.iter().enumerate() {
+        let border = !yin.contains(&e);
+        let taps: [usize; 4] = std::array::from_fn(|k| clamp_tap(t.s - 1 + k as isize, h));
+        let border_rows: Vec<Vec<f32>> = if border { taps.iter().map(|&r| across(r, true)).collect() } else { Vec::new() };
+        let rows: [&[f32]; 4] = std::array::from_fn(|k| if border { &border_rows[k][..] } else { &inner_rows[taps[k]][..] });
+        let b = t.c;
+        let dst = &mut out[e * width..][..width];
+        for (i, o) in dst.iter_mut().enumerate() {
+            let v: [f32; 4] = std::array::from_fn(|k| rows[k][i]);
+            let q: [f32; 4] = std::array::from_fn(|k| v[k] * b[k]);
+            *o = if border || i < f0 || i >= f0 + nf {
+                v[3].mul_add(b[3], v[2].mul_add(b[2], v[0].mul_add(b[0], q[1])))
+            } else if i < fblock {
+                v[0].mul_add(b[0], q[1]) + v[2].mul_add(b[2], q[3])
+            } else {
+                (q[0] + q[1]) + (q[2] + q[3])
+            };
+        }
+    }
+    out
+}
+
+/// OpenCV's axis: the position in float, its float fraction, and the float weights of `interpolateCubic`.
+fn cv_axis(ss: usize, ds: usize) -> Vec<Tap> {
+    let scale = 1.0 / (ds as f64 / ss as f64);
+    (0..ds)
+        .map(|d| {
+            let fx = ((d as f64 + 0.5) * scale - 0.5) as f32;
+            let s = fx.floor();
+            let x = fx - s;
+            let a = -0.75f32;
+            let c0 = ((a * (x + 1.0) - 5.0 * a) * (x + 1.0) + 8.0 * a) * (x + 1.0) - 4.0 * a;
+            let c1 = ((a + 2.0) * x - (a + 3.0)) * x * x + 1.0;
+            let c2 = ((a + 2.0) * (1.0 - x) - (a + 3.0)) * (1.0 - x) * (1.0 - x) + 1.0;
+            let c3 = 1.0 - c0 - c1 - c2;
+            Tap { s: s as isize, c: [c0, c1, c2, c3] }
+        })
+        .collect()
+}
+
+/// OpenCV's own cubic (`resizeGeneric_`): across in plain order; down, vector code four floats at a time
+/// (`a + (b + (c + d))`), the rest plain.
+fn cv_cubic(src: &[f32], w: usize, h: usize, cn: usize, dw: usize, dh: usize) -> Vec<f32> {
+    let (xs, ys) = (cv_axis(w, dw), cv_axis(h, dh));
+    let rows: Vec<Vec<f32>> = (0..h)
+        .map(|r| {
+            let row = &src[r * w * cn..][..w * cn];
+            let mut out = vec![0f32; dw * cn];
+            for (d, t) in xs.iter().enumerate() {
+                for ch in 0..cn {
+                    let p: [f32; 4] = std::array::from_fn(|k| row[clamp_tap(t.s - 1 + k as isize, w) * cn + ch] * t.c[k]);
+                    out[d * cn + ch] = ((p[0] + p[1]) + p[2]) + p[3];
+                }
+            }
+            out
+        })
+        .collect();
+    let width = dw * cn;
+    let vec_end = width / 4 * 4;
+    let mut out = vec![0f32; width * dh];
+    for (e, t) in ys.iter().enumerate() {
+        let taps: [&[f32]; 4] = std::array::from_fn(|k| &rows[clamp_tap(t.s - 1 + k as isize, h)][..]);
+        for (i, o) in out[e * width..][..width].iter_mut().enumerate() {
+            let q: [f32; 4] = std::array::from_fn(|k| taps[k][i] * t.c[k]);
+            *o = if i < vec_end { q[0] + (q[1] + (q[2] + q[3])) } else { ((q[0] + q[1]) + q[2]) + q[3] };
+        }
+    }
+    out
+}
+
 /// `cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)` on 8 bits: OpenCV 4's 15-bit fixed-point weights
 /// (0.299, 0.587, 0.114 times 32768). The 14-bit ones of older OpenCV differ on about 1 pixel in 1000.
 pub fn grey(img: &Img) -> Vec<u8> {

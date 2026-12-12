@@ -1,15 +1,15 @@
-//! The `pixelize` stage for the pixel style (port of `core/stages.pixel` and `_write_pixel_sets`, with
-//! the parts of `core/job_palette.py`, `core/processing.py` and `export/receipt.py` it needs): the union of
-//! a clip's selected sets is pixelized as ONE batch (one palette, temporal order), then every set is laid
-//! out in its cell and written to `04_pixel/<facing>/<action>/<n>f/`.
-//!
-//! The painted styles (anime, comic, hand-painted) are not ported: their jobs stay with the Python worker.
+//! The `pixelize` stage (port of `core/stages.pixel` and `_write_pixel_sets`, with the parts of
+//! `core/job_palette.py`, `core/processing.py` and `export/receipt.py` it needs). Pixel style: the union of a
+//! clip's selected sets is pixelized as ONE batch (one palette, temporal order). Painted styles (hand-painted,
+//! anime, comic): keyed and scaled by one factor for the clip, full colour (`sw_frames::smooth`). Then every
+//! set is laid out in its cell and written to `04_pixel/<facing>/<action>/<n>f/`.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 use sw_frames::layout::{self, Placement};
+use sw_frames::smooth;
 use sw_job::pyjson::dumps;
 use sw_job::worker::Failed;
 use sw_job::{write, Job};
@@ -30,6 +30,18 @@ pub(crate) fn this_time(e: impl std::fmt::Display) -> Failed {
 pub fn style(job: &Job) -> String {
     job.inputs().get("style").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or("pixel").to_string()
 }
+
+/// A style's post-processing (`prompts/styles.py`): "pixel", or "smooth" for the painted styles. None: unknown.
+pub(crate) fn style_post(name: &str) -> Option<&'static str> {
+    match name {
+        "pixel" => Some("pixel"),
+        "painted" | "anime" | "comic" => Some("smooth"),
+        _ => None,
+    }
+}
+
+/// The painted styles are laid out at this many times the profile's sizes (`styles.STYLES[...]["scale"]`).
+const SMOOTH_SCALE: usize = 4;
 
 /// A PNG as Pillow's `convert("RGBA" if mode == "RGBA" else "RGB")` gives it (`frames.video.load`): alpha
 /// is kept only from an RGBA file; any other picture is opaque.
@@ -262,13 +274,15 @@ fn require_current(job: &Job, profile: &Profile, dir: &Path, out: &Path, clip: &
         if require_extracted(dir).is_err() {
             return Ok(false);
         }
-        let palette = if !override_.is_null() && override_ != &json!(0) && override_ != &json!(false) {
-            override_.clone()
-        } else {
-            current(job, profile)?.map(|c| json!(c)).unwrap_or(json!(profile.palette_size()))
+        let style = style(job);
+        // The painted styles keep no palette, so Python never reads it for them.
+        let palette = match style_post(&style).ok_or_else(|| format!("unknown style '{style}'"))? {
+            "pixel" if !override_.is_null() && override_ != &json!(0) && override_ != &json!(false) => Some(override_.clone()),
+            "pixel" => Some(current(job, profile)?.map(|c| json!(c)).unwrap_or(json!(profile.palette_size()))),
+            _ => None,
         };
         let (sets, looped, paths) = selection(dir)?;
-        let now = snapshot(job, dir, &sets, looped, &paths, "pixel", Some(&palette));
+        let now = snapshot(job, dir, &sets, looped, &paths, &style, palette.as_ref());
         let before = &record["inputs"];
         Ok(before["files"] == now["files"] && before["settings"] == now["settings"])
     };
@@ -439,8 +453,8 @@ pub(crate) fn write_sets(out: &Path, cell: usize, profile_cell: usize, sets: Vec
     Ok(info)
 }
 
-/// The `pixelize` stage (pixel style). `palette` in the arguments: fit this many colours for this clip
-/// instead of the job's palette.
+/// The `pixelize` stage. `palette` in the arguments (pixel style): fit this many colours for this clip instead
+/// of the job's palette.
 pub fn pixelize(job: &Job, profile: &Profile, args: &Map<String, Value>) -> Result<Value, Failed> {
     let (facing, action) = facing_action(job, args)?;
     let clip = format!("{facing}/{action}");
@@ -448,10 +462,11 @@ pub fn pixelize(job: &Job, profile: &Profile, args: &Map<String, Value>) -> Resu
     require_extracted(&dir)?;
     let (sets, looped, paths) = selection(&dir).map_err(Failed::for_good)?;
     let style = style(job);
-    if style != "pixel" {
-        return Err(Failed::for_good(format!("the {style} style is not pixelized here yet; the Python worker does it")));
-    }
+    let post = style_post(&style).ok_or_else(|| Failed::for_good(format!("unknown style '{style}'; known: pixel, painted, anime, comic")))?;
     let override_ = args.get("palette").cloned().unwrap_or(Value::Null);
+    if post == "smooth" {
+        return painted(job, profile, &facing, &clip, &dir, (sets, looped, paths), &style, override_);
+    }
     let overridden = override_.as_u64().is_some_and(|n| n != 0);
     let pal = if overridden { override_.clone() } else { resolve(job, profile).map_err(Failed::for_good)? };
     let mut tracked = json!({"version": 1, "palette_override": override_, "profile_palette": profile.locked_palette().is_some(),
@@ -491,6 +506,35 @@ pub fn pixelize(job: &Job, profile: &Profile, args: &Map<String, Value>) -> Resu
     let info = write_sets(&out, profile.cell_size as usize, profile.cell_size as usize, art, Some(&res.palette), info)?;
     require_current(job, profile, &dir, &out, &clip, &override_)?;
     let entry = Map::from_iter([("grid".to_string(), grid), ("palette_size".to_string(), json!(res.palette.len()))]);
+    write::set_stage(&job.root, &format!("pixelize:{clip}"), "done", entry).map_err(this_time)?;
+    Ok(Value::Object(info))
+}
+
+/// The painted styles' branch of `stages.pixel`: no grid, no palette; the clip keyed and scaled so its median
+/// sprite is the character height times the style's scale, laid out in a cell that much larger.
+#[allow(clippy::too_many_arguments)]
+fn painted(job: &Job, profile: &Profile, facing: &str, clip: &str, dir: &Path, picked: (Map<String, Value>, bool, BTreeMap<usize, PathBuf>), style: &str, override_: Value) -> Result<Value, Failed> {
+    let (sets, looped, paths) = picked;
+    let tracked = json!({"version": 1, "palette_override": override_, "profile_palette": profile.locked_palette().is_some(),
+                         "inputs": snapshot(job, dir, &sets, looped, &paths, style, None)});
+    let frames: Vec<Rgba> = paths.values().map(|p| read_png(p)).collect::<Result<_, _>>().map_err(Failed::for_good)?;
+    let pos: BTreeMap<usize, usize> = paths.keys().enumerate().map(|(n, s)| (*s, n)).collect();
+    let gaps = green_gaps(job, facing).map_err(Failed::for_good)?;
+    let tall = character_height(job, profile).map_err(Failed::for_good)? * SMOOTH_SCALE;
+    let (art, k) = smooth::process(&frames, tall, profile.despill == "all", gaps).map_err(Failed::for_good)?;
+    let scale = np::py_round(k, 4);
+    let picked: Vec<(String, Vec<Rgba>, Vec<Value>)> = sets.iter().map(|(n, sources)| {
+        let sources = sources.as_array().cloned().unwrap_or_default();
+        let frames = sources.iter().filter_map(Value::as_u64).map(|s| art[pos[&(s as usize)]].clone()).collect();
+        (n.clone(), frames, sources)
+    }).collect();
+    let out = job.root.join("04_pixel").join(facing).join(clip.split_once('/').map_or(clip, |(_, a)| a));
+    let info = Map::from_iter([("style".to_string(), json!(style)), ("scale".to_string(), json!(scale)),
+                               ("processing".to_string(), tracked), ("green_gaps".to_string(), json!(gaps))]);
+    let cell = profile.cell_size as usize;
+    let info = write_sets(&out, cell * SMOOTH_SCALE, cell, picked, None, info)?;
+    require_current(job, profile, dir, &out, clip, &override_)?;
+    let entry = Map::from_iter([("style".to_string(), json!(style)), ("scale".to_string(), json!(scale))]);
     write::set_stage(&job.root, &format!("pixelize:{clip}"), "done", entry).map_err(this_time)?;
     Ok(Value::Object(info))
 }
