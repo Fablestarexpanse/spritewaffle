@@ -54,19 +54,42 @@ fn permit(free: &AtomicUsize, ask: &mut dyn FnMut() -> Result<String, String>) -
     }
 }
 
+/// Said of a provider on another machine that is switched off. Nothing was sent to it.
+const OFF: &str = "switched off";
+
+/// The provider with its key from Credential Manager, when it is on another machine and has one.
+fn keyed(mut provider: sw_agent::Provider) -> sw_agent::Provider {
+    if !provider.local() {
+        provider.key = sw_agent::keys::get(&provider.name);
+    }
+    provider
+}
+
+/// The chosen provider and model, ready to send to; refuses one that is gone or switched off.
+fn chosen(settings: &Settings) -> Result<(sw_agent::Provider, String), String> {
+    let (provider, model) = settings.chosen.clone().ok_or("No model is chosen yet. Choose one on the Settings screen.")?;
+    let provider = settings.provider(&provider).ok_or(format!("The chosen provider, {provider}, is gone. Choose a model on the Settings screen."))?;
+    if !provider.usable() {
+        return Err(format!("{} is switched off, so nothing was sent. Switch it on on the Settings screen, or choose a model on this computer.", provider.name));
+    }
+    Ok((keyed(provider), model))
+}
+
 /// Every provider with its models, or with why it cannot be reached, and what is chosen.
 /// The providers are asked at the same time, so one that is away does not hold up the rest.
+/// One on another machine that is switched off is not asked at all.
 fn state_at(home: &Path) -> Result<Value, String> {
     let settings = Settings::load(home)?;
     let presets = sw_agent::presets();
     let asked: Vec<_> = settings.providers().into_iter().map(|p| {
-        let ask = p.clone();
-        (p, std::thread::spawn(move || ask.models()))
+        let ask = keyed(p.clone());
+        (p, std::thread::spawn(move || if ask.usable() { ask.models() } else { Err(format!("{} at {}: {OFF}", ask.name, ask.base)) }))
     }).collect();
     let providers: Vec<Value> = asked.into_iter().map(|(p, models)| {
         let models = models.join().unwrap_or_else(|_| Err("the check failed".into()));
         json!({
             "name": p.name, "base": p.base, "local": p.local(), "preset": presets.contains(&p),
+            "on": p.usable(), "pictures": p.takes_pictures(), "has_key": !p.local() && sw_agent::keys::get(&p.name).is_some(),
             "models": models.as_ref().ok(),
             // the provider's name and address are already on the row
             "error": models.as_ref().err().map(|e| e.strip_prefix(&format!("{} at {}: ", p.name, p.base)).unwrap_or(e)),
@@ -80,9 +103,7 @@ fn state_at(home: &Path) -> Result<Value, String> {
 
 /// Send `messages` to the chosen model. Refuses when none is chosen.
 fn ask_at(home: &Path, messages: &[Value], on: &mut dyn FnMut(Piece) -> bool) -> Result<Reply, String> {
-    let settings = Settings::load(home)?;
-    let (provider, model) = settings.chosen.clone().ok_or("No model is chosen yet. Choose one on the Settings screen.")?;
-    let provider = settings.provider(&provider).ok_or(format!("The chosen provider, {provider}, is gone. Choose a model on the Settings screen."))?;
+    let (provider, model) = chosen(&Settings::load(home)?)?;
     provider.chat(&model, messages, &[], on)
 }
 
@@ -104,9 +125,38 @@ pub fn agent_add(name: String, base: String) -> Result<Value, String> {
     change(|s| s.add(&name, &base))
 }
 
+/// Removing a provider forgets its key too.
 #[tauri::command(async)]
 pub fn agent_remove(name: String) -> Result<Value, String> {
-    change(|s| s.remove(&name))
+    change(|s| s.remove(&name).and_then(|_| sw_agent::keys::forget(&name)))
+}
+
+#[tauri::command(async)]
+pub fn agent_switch(name: String, on: bool) -> Result<Value, String> {
+    change(|s| s.switch(&name, on))
+}
+
+#[tauri::command(async)]
+pub fn agent_pictures(name: String, allow: bool) -> Result<Value, String> {
+    change(|s| s.allow_pictures(&name, allow))
+}
+
+/// Keep the key of a provider on another machine in Credential Manager. The key is not given back.
+#[tauri::command(async)]
+pub fn agent_key(name: String, key: String) -> Result<Value, String> {
+    let settings = Settings::load(&crate::root())?;
+    match settings.provider(&name) {
+        None => return Err(format!("there is no provider named {name}")),
+        Some(p) if p.local() => return Err(format!("{name} is on this computer: it needs no key")),
+        Some(_) => sw_agent::keys::set(&name, &key)?,
+    }
+    state_at(&crate::root())
+}
+
+#[tauri::command(async)]
+pub fn agent_forget_key(name: String) -> Result<Value, String> {
+    sw_agent::keys::forget(&name)?;
+    state_at(&crate::root())
 }
 
 #[tauri::command(async)]
@@ -142,13 +192,11 @@ const SHOWN: usize = 1500;
 /// conversation so far, the new message last. `tell` gets each step as JSON and gives `false` to stop.
 /// Gives why it ended and the messages to add to the conversation.
 fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec<Value>, open: Option<&str>, tell: &dyn Fn(Value) -> bool) -> Result<Value, String> {
-    let settings = Settings::load(home)?;
-    let (provider, model) = settings.chosen.clone().ok_or("No model is chosen yet. Choose one on the Settings screen.")?;
-    let provider = settings.provider(&provider).ok_or(format!("The chosen provider, {provider}, is gone. Choose a model on the Settings screen."))?;
-    // pictures stay on this computer until plan question 2 is answered, and go only to a model that sees
+    let (provider, model) = chosen(&Settings::load(home)?)?;
+    // pictures go to a model on another machine only when the person allowed it for that provider, and only to a model that sees
     let pictures = messages.iter().any(has_picture);
-    if pictures && !provider.local() {
-        return Err(format!("Pictures go only to a model on this computer for now, and {} is not one. Send the message without the picture.", provider.name));
+    if pictures && !provider.takes_pictures() {
+        return Err(format!("Pictures are not sent to {} until you allow it: tick \"Send pictures\" for it on the Settings screen, or send the message without the picture.", provider.name));
     }
     let found = provider.models().ok().and_then(|all| all.into_iter().find(|m| m.id == model));
     let sees = shown_pictures(&provider, found.as_ref());
@@ -224,9 +272,10 @@ fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec
     Ok(json!({"finish": finish, "messages": all[1 + asked..], "changed": changed}))
 }
 
-/// Whether the model is given pictures: only one on this computer that the server says sees.
+/// Whether the model is given pictures: one the server says sees, on this computer or on a provider
+/// the person allowed pictures for.
 fn shown_pictures(provider: &sw_agent::Provider, model: Option<&sw_agent::Model>) -> bool {
-    provider.local() && model.and_then(|m| m.vision) == Some(true)
+    provider.takes_pictures() && model.and_then(|m| m.vision) == Some(true)
 }
 
 /// After which tools a model that sees is shown the open picture, and the words that say when: after a
@@ -337,19 +386,23 @@ mod tests {
         let mut settings = Settings::default();
         settings.add("Away", &format!("http://{free}/v1")).unwrap();
         settings.add("Elsewhere", "http://192.0.2.1:9/v1").unwrap(); // an address kept for documentation: nobody is there
+        settings.add("Off", "http://192.0.2.2:9/v1").unwrap();
+        settings.switch("Elsewhere", true).unwrap();
         settings.choose("Away", "some-model").unwrap();
         settings.save(&home).unwrap();
 
         let state = state_at(&home).unwrap();
         let rows = state["providers"].as_array().unwrap();
-        assert_eq!(rows.iter().map(|r| r["name"].as_str().unwrap()).collect::<Vec<_>>(), ["LM Studio", "Ollama", "Away", "Elsewhere"]);
-        assert_eq!(rows.iter().map(|r| (r["preset"] == true, r["local"] == true)).collect::<Vec<_>>(), [(true, true), (true, true), (false, true), (false, false)]);
+        assert_eq!(rows.iter().map(|r| r["name"].as_str().unwrap()).collect::<Vec<_>>(), ["LM Studio", "Ollama", "Away", "Elsewhere", "Off"]);
+        assert_eq!(rows.iter().map(|r| (r["preset"] == true, r["local"] == true, r["on"] == true)).collect::<Vec<_>>(),
+            [(true, true, true), (true, true, true), (false, true, true), (false, false, true), (false, false, false)]);
+        assert_eq!((&rows[4]["models"], &rows[4]["error"], &rows[4]["has_key"]), (&Value::Null, &json!(OFF), &json!(false)), "switched off: not asked");
         assert_eq!((&rows[2]["models"], &rows[2]["error"]), (&Value::Null, &json!("nothing is listening there")));
         assert_eq!(rows[3]["error"], "nothing is listening there");
         assert_eq!(state["chosen"], json!({"provider": "Away", "model": "some-model"}));
         assert_eq!(ask_at(&home, &[], &mut |_| true).unwrap_err(), format!("Away at http://{free}/v1: nothing is listening there"));
 
-        // a picture goes only to a model on this computer that sees; nothing is sent otherwise
+        // a picture goes only to a model that sees, on this computer or where pictures are allowed; nothing is sent otherwise
         let jobs = home.join("jobs");
         let editor = crate::edit::Editor::default();
         let asked = vec![json!({"role": "user", "content": [{"type": "text", "text": "remake this"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}]})];
@@ -360,15 +413,26 @@ mod tests {
         settings.choose("Elsewhere", "some-model").unwrap();
         settings.save(&home).unwrap();
         let started = std::time::Instant::now();
-        assert_eq!(chat_at(&home, &jobs, &editor, asked, None, &tell).unwrap_err(), "Pictures go only to a model on this computer for now, and Elsewhere is not one. Send the message without the picture.");
+        assert_eq!(chat_at(&home, &jobs, &editor, asked.clone(), None, &tell).unwrap_err(), "Pictures are not sent to Elsewhere until you allow it: tick \"Send pictures\" for it on the Settings screen, or send the message without the picture.");
+        assert!(started.elapsed() < Duration::from_secs(1), "refused before anything was sent");
+        // a provider switched off gets nothing at all, with or without a picture
+        settings.choose("Off", "some-model").unwrap();
+        settings.save(&home).unwrap();
+        let off = "Off is switched off, so nothing was sent. Switch it on on the Settings screen, or choose a model on this computer.";
+        assert_eq!(chat_at(&home, &jobs, &editor, asked, None, &tell).unwrap_err(), off);
+        assert_eq!(chat_at(&home, &jobs, &editor, vec![json!({"role": "user", "content": "hello"})], None, &tell).unwrap_err(), off);
+        assert_eq!(ask_at(&home, &[], &mut |_| true).unwrap_err(), off);
         assert!(started.elapsed() < Duration::from_secs(1), "refused before anything was sent");
         assert!(told.borrow().is_empty());
 
-        // the open picture goes with the picture tool only to a model on this computer that sees
+        // the open picture goes with the picture tool only to a model that sees, where pictures may go
         let model = |vision| sw_agent::Model { id: "m".into(), tools: None, vision, context: None, loaded_context: None, loaded: None };
-        let here = sw_agent::Provider { name: "Here".into(), base: "http://127.0.0.1:1234/v1".into() };
-        let away = sw_agent::Provider { name: "Away".into(), base: "https://openrouter.ai/api/v1".into() };
-        assert!(shown_pictures(&here, Some(&model(Some(true)))));
+        let here = sw_agent::Provider::new("Here", "http://127.0.0.1:1234/v1");
+        let away = sw_agent::Provider::new("Away", "https://openrouter.ai/api/v1");
+        let mut allowed = sw_agent::Provider::new("Allowed", "https://openrouter.ai/api/v1");
+        (allowed.on, allowed.pictures) = (true, true);
+        assert!(shown_pictures(&here, Some(&model(Some(true)))) && shown_pictures(&allowed, Some(&model(Some(true)))));
+        assert!(!shown_pictures(&allowed, Some(&model(Some(false)))), "allowed, but the model does not see");
         for (provider, vision) in [(&away, Some(true)), (&here, Some(false)), (&here, None)] {
             assert!(!shown_pictures(provider, Some(&model(vision))), "{} {vision:?}", provider.name);
         }

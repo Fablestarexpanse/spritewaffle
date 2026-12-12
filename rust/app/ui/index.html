@@ -115,6 +115,10 @@
   .prov { border-top: 1px solid var(--line-soft); padding: var(--s3) 0 var(--s2); }
   .prov header { display: flex; align-items: center; gap: var(--s2); min-height: 26px; }
   .prov .why { margin: var(--s1) 0 0; color: var(--muted); max-width: 70ch; }
+  .prov .away { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; margin: var(--s1) 0 var(--s2); }
+  .prov .away label { display: inline-flex; align-items: center; gap: var(--s1); }
+  .prov .key { display: flex; gap: var(--s1); } .prov .key input { width: 260px; }
+  .prov .find { width: 320px; margin: var(--s1) 0 var(--s2); }
   .mrow { display: grid; grid-template-columns: 76px minmax(160px, 1fr) auto; gap: var(--s3); align-items: center; padding: 3px var(--s2) 3px 0; border-radius: var(--r2); }
   .mrow[aria-current="true"] { background: var(--raised); } .mrow[aria-current="true"] > .chip { justify-self: start; margin-left: var(--s2); }
   .mrow .facts { display: flex; gap: var(--s1); flex-wrap: wrap; justify-content: flex-end; }
@@ -303,8 +307,8 @@
         <p class="next">The agent talks to a model server that is already running, such as LM Studio or Ollama. SpriteWaffle does not start one, and a model loads only when you send it a message.</p>
         <div id="setProviders"></div>
         <h2>Add a server</h2>
-        <p class="next">Any server with an OpenAI-style API on an http:// address. Servers on https://, such as OpenRouter, are not built yet.</p>
-        <form class="line" id="setAdd"><input id="setName" placeholder="Name" aria-label="Name of the server" maxlength="40" style="width:180px"><input id="setBase" placeholder="http://192.168.1.20:1234/v1" aria-label="Address of the server" class="num" style="flex:1"><button>Add</button></form>
+        <p class="next">Any server with an OpenAI-style API, on http:// or https://. One on another machine starts switched off: nothing is sent to it until you switch it on, and pictures only once you allow them too. It uses your own account there.</p>
+        <form class="line" id="setAdd"><button type="button" id="setOpenRouter" title="Fill in OpenRouter's name and address">OpenRouter</button><input id="setName" placeholder="Name" aria-label="Name of the server" maxlength="40" style="width:180px"><input id="setBase" placeholder="http://192.168.1.20:1234/v1" aria-label="Address of the server" class="num" style="flex:1"><button>Add</button></form>
         <h2>Try the chosen model</h2>
         <p class="next" id="tryLead"></p>
         <form class="line" id="tryForm"><input id="tryIn" placeholder="Ask it anything short" aria-label="Question for the model" style="flex:1"><button class="primary" id="tryAsk">Ask</button><button type="button" id="tryStop" hidden>Stop</button></form>
@@ -704,14 +708,32 @@ function modelRow(p, m) {
     m.context && !m.loaded_context ? `<span class="chip num" title="The longest conversation this model can hold, in tokens. What it loads with is set in the server">up to ${kilo(m.context)}</span>` : ""].join("");
   return `<div class="mrow" aria-current="${on}">${on ? `<span class="chip ok">chosen</span>` : `<button data-use="${esc(m.id)}" data-of="${esc(p.name)}">Use</button>`}<span class="sel">${esc(m.id)}</span><span class="facts">${facts}</span></div>`;
 }
+// The switches of a provider on another machine: on, pictures, and its key (kept by Windows, never shown again).
+function elsewhere(p) {
+  const n = esc(p.name);
+  return `<div class="away"><label><input type="checkbox" data-switch="${n}" ${p.on ? "checked" : ""}> On</label>
+    <label title="${p.on ? "" : "Switch it on first"}"><input type="checkbox" data-pictures="${n}" ${p.pictures ? "checked" : ""} ${p.on ? "" : "disabled"}> Send pictures to it</label>
+    <span class="sp"></span>${p.has_key ? `<span class="chip ok" title="Kept in Windows Credential Manager as &quot;SpriteWaffle agent: ${n}&quot;">key saved</span><button class="quiet" data-forget="${n}">Forget key</button>`
+    : `<form class="key" data-key="${n}"><input type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key" aria-label="Key for ${n}"><button>Save key</button></form>`}</div>`;
+}
+// A long list (OpenRouter has hundreds) shows what the search matches, the chosen model always.
+const FIND = {}, SHOW = 30;
+function models(p) {
+  const want = (FIND[p.name] || "").toLowerCase(), chosen = m => AG.chosen && AG.chosen.provider === p.name && AG.chosen.model === m.id;
+  if (p.models.length <= SHOW) return p.models.map(m => modelRow(p, m)).join("");
+  const hit = p.models.filter(m => chosen(m) || (want && m.id.toLowerCase().includes(want))), shown = (want ? hit : p.models.filter(chosen)).slice(0, SHOW);
+  return `<input class="find" data-find="${esc(p.name)}" value="${esc(FIND[p.name] || "")}" placeholder="Find a model among ${p.models.length}" aria-label="Find a model of ${esc(p.name)}">${shown.map(m => modelRow(p, m)).join("")}${
+    want && hit.length > SHOW ? `<p class="why">${hit.length - SHOW} more match: type more to narrow.</p>` : want && !hit.length ? `<p class="why">No model matches.</p>` : ""}`;
+}
 function drawSettings() {
   const found = AG.providers.filter(p => p.models), n = found.reduce((sum, p) => sum + p.models.length, 0);
   $("#setChip").className = "chip " + (n ? "ok" : "warn"); $("#setChip").textContent = n ? `${n} model${n === 1 ? "" : "s"} on ${found.length} server${found.length === 1 ? "" : "s"}` : "no model server found";
-  $("#setProviders").innerHTML = AG.providers.map(p => `<div class="prov"><header><b>${esc(p.name)}</b><span class="num muted sel">${esc(p.base)}</span>${p.local ? "" : `<span class="chip warn" title="What you send to this model goes to another machine">leaves this machine</span>`}<span class="sp"></span>${p.models ? `<span class="chip ok">running</span>` : `<span class="chip">${p.error === "nothing is listening there" ? "not running" : "no answer"}</span>`}${p.preset ? "" : `<button class="quiet" data-remove="${esc(p.name)}">Remove</button>`}</header>${
-    p.models ? (p.models.length ? p.models.map(m => modelRow(p, m)).join("") : `<p class="why">It is running but lists no model. Load or download one there, then look again.</p>`)
+  $("#setProviders").innerHTML = AG.providers.map(p => `<div class="prov"><header><b>${esc(p.name)}</b><span class="num muted sel">${esc(p.base)}</span>${p.local ? "" : `<span class="chip warn" title="What you send to this model goes to another machine">leaves this machine</span>`}<span class="sp"></span>${p.models ? `<span class="chip ok">${p.local ? "running" : "answers"}</span>` : !p.on ? `<span class="chip">off</span>` : `<span class="chip">${p.error === "nothing is listening there" ? "not running" : "no answer"}</span>`}${p.preset ? "" : `<button class="quiet" data-remove="${esc(p.name)}" title="Take it off this list${p.has_key ? " and forget its key" : ""}">Remove</button>`}</header>${p.local ? "" : elsewhere(p)}${
+    !p.on ? `<p class="why">Off: nothing is sent to ${esc(p.name)}, not even a request for its models. Switch it on to see them.</p>`
+    : p.models ? (p.models.length ? models(p) : `<p class="why">It is running but lists no model. Load or download one there, then look again.</p>`)
     : `<p class="why">${p.error === "nothing is listening there" ? `Nothing is listening at this address. Start ${esc(p.name)}'s server, then look again.` : esc(p.error)}</p>`}</div>`).join("");
   const c = AG.chosen, ready = c && AG.providers.some(p => p.name === c.provider && p.models && p.models.some(m => m.id === c.model));
-  $("#tryLead").textContent = !c ? "Choose a model above first." : ready ? `${c.model} on ${c.provider} answers. If it is not loaded yet, the first answer waits for it to load.` : `${c.model} on ${c.provider} is chosen, but that server does not list it now.`;
+  $("#tryLead").textContent = !c ? "Choose a model above first." : ready ? `${c.model} on ${c.provider} answers.${AG.providers.some(p => p.name === c.provider && p.local) ? " If it is not loaded yet, the first answer waits for it to load." : ""}` : `${c.model} on ${c.provider} is chosen, but that server does not list it now.`;
   $("#tryAsk").disabled = !c || asking; $("#tryIn").disabled = !c;
 }
 async function showSettings(state) {
@@ -724,8 +746,29 @@ $("#setProviders").addEventListener("click", async e => {
   try {
     if (use) showSettings(await invoke("agent_choose", {provider: use.dataset.of, model: use.dataset.use}));
     if (gone) showSettings(await invoke("agent_remove", {name: gone.dataset.remove}));
+    const forget = e.target.closest("[data-forget]");
+    if (forget && confirm(`Forget the key of ${forget.dataset.forget}? It is taken out of Windows Credential Manager; you would paste it again to use it.`)) showSettings(await invoke("agent_forget_key", {name: forget.dataset.forget}));
   } catch (why) { note(String(why), true); }
 });
+$("#setProviders").addEventListener("change", async e => {
+  const sw = e.target.closest("[data-switch]"), pic = e.target.closest("[data-pictures]");
+  try {
+    if (sw) showSettings(await invoke("agent_switch", {name: sw.dataset.switch, on: sw.checked}));
+    if (pic) showSettings(await invoke("agent_pictures", {name: pic.dataset.pictures, allow: pic.checked}));
+  } catch (why) { note(String(why), true); showSettings(); }
+});
+$("#setProviders").addEventListener("input", e => {
+  const f = e.target.closest("[data-find]"); if (!f) return;
+  FIND[f.dataset.find] = f.value; drawSettings();
+  const again = $(`[data-find="${CSS.escape(f.dataset.find)}"]`); again.focus(); again.setSelectionRange(f.value.length, f.value.length);
+});
+$("#setProviders").addEventListener("submit", async e => {
+  const form = e.target.closest("[data-key]"); if (!form) return;
+  e.preventDefault();
+  const input = $("input", form);
+  try { const state = await invoke("agent_key", {name: form.dataset.key, key: input.value}); input.value = ""; showSettings(state); } catch (why) { note(String(why), true); }
+});
+$("#setOpenRouter").onclick = () => { $("#setName").value = "OpenRouter"; $("#setBase").value = "https://openrouter.ai/api/v1"; $("#setName").focus(); };
 $("#setAdd").addEventListener("submit", async e => {
   e.preventDefault();
   try { showSettings(await invoke("agent_add", {name: $("#setName").value, base: $("#setBase").value})); $("#setName").value = $("#setBase").value = ""; } catch (why) { note(String(why), true); }
@@ -767,10 +810,11 @@ const chatMsg = (kind, text) => { const m = chatAdd(`<p class="msg ${kind}"></p>
 const chatWords = (m, more) => { m.dataset.raw = (m.dataset.raw || "") + more; m.innerHTML = esc(m.dataset.raw).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>"); };
 function chatHead() {
   const c = AG && AG.chosen;
-  $("#chatModel").className = "chip " + (c ? "" : "warn"); $("#chatModel").textContent = c ? c.model : AG ? "no model chosen" : "looking"; $("#chatModel").title = c ? `${c.model} on ${c.provider}. Change it on the Settings screen.` : "";
+  const away = c && AG.providers.some(p => p.name === c.provider && !p.local);
+  $("#chatModel").className = "chip " + (c && !away ? "" : "warn"); $("#chatModel").textContent = c ? c.model + (away ? " · leaves this machine" : "") : AG ? "no model chosen" : "looking"; $("#chatModel").title = c ? `${c.model} on ${c.provider}. Change it on the Settings screen.` : "";
   $("#chatSend").disabled = chatting || !c; $("#chatIn").disabled = !c;
   if (!CHAT.length && !chatting) $("#chatLog").innerHTML = c
-    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can make a job, change a description, draw, and change pixels of the picture open on Draw; it asks you before it uses your GPU. It cannot approve, save or delete anything. A model on this computer that sees can also take a picture you attach.</p>`
+    ? `<p class="lead">Ask what a job needs next, what failed in the queue, or how something in SpriteWaffle works.</p><p class="lead">It can make a job, change a description, draw, and change pixels of the picture open on Draw; it asks you before it uses your GPU. It cannot approve, save or delete anything. A model that sees can also take a picture you attach (one on another machine only if you allowed pictures for it in Settings).</p>`
     : AG ? `<p class="lead">No model is chosen yet.</p><div><button data-go="settings">Choose one in Settings</button></div>` : `<p class="lead">Looking for the chosen model.</p>`;
 }
 async function chatShow(on) {

@@ -166,7 +166,8 @@ Each step ends as the others have: stop, a real run, DECISIONS.md, a commit.
 on LM Studio's 4B model: the chat panel and four reading tools (`next_step` is part of `job`; `look` is not
 built, it needs a model that sees pictures). Measured limit: an instruction planted in a job's description was
 obeyed 3 times of 12, so A3's gate must not rest on the model's judgement. Numbers: DECISIONS.md, 2026-12-11.
-The HTTPS half of A1 waits for question 5.
+The HTTPS half of A1 is built (2026-12-11): rustls, the key in Credential Manager, a switch and a pictures switch per
+provider elsewhere; OpenRouter's model list read for real. A chat with a key waits for Ronan's key.
 A3 is built for what the Rust app draws itself (plain character anchors and directions) and was run on a
 stand-in ComfyUI, then once on Ronan's real one (town guard drawn, left in review, not approved). It differs from the table below in three ways,
 each forced by a real run on the 4B model: `new_job` always draws the starting picture too (a card asks first; no switch to skip it), `draw`
@@ -194,7 +195,7 @@ with `at`; a model that sees gets the picture again after each change. Guard anc
 
 Needed before A1 can talk to OpenRouter: the app's HTTP code is a plain socket (`sw-comfy`, checked
 2026-12-11), enough for LM Studio, Ollama and ComfyUI on localhost. HTTPS needs a TLS crate, and none is
-in `Cargo.lock` yet (question 5). The local half of A1 needs no download.
+in `Cargo.lock` yet (question 5). The local half of A1 needs no download. (Done 2026-12-11 with rustls; see DECISIONS.md.)
 
 Not in this plan: voice, the agent running while the app is closed, several agents at once, fine-tuning,
 an agent in the Python web app.
@@ -204,10 +205,12 @@ an agent in the Python web app.
 1. **Rule change.** Answered 2026-12-11: yes. AGENTS.md and PRODUCT.md are changed.
 2. **Pictures to OpenRouter.** May the agent send your pictures to a remote model when you allow it for
    that provider (off by default), or never?
+   Answered 2026-12-11: yes, when allowed for that provider (off by default).
 3. **Spending.** Answered 2026-12-11: none. No cap, no cost shown, no question about money.
 4. **Reach during the port.** Only what Rust can do now (anchors, facings, pixel edits), or also queue
    Python's stages (clips, export, variants) for the Python worker so the agent can finish a character?
 5. **Crate download.** OK to download a TLS crate (rustls) for HTTPS? Needed for OpenRouter only.
+   Answered 2026-12-11: yes.
 6. **Which models.** Which LM Studio model do you use for this kind of work, and which OpenRouter models
    (chat and image)? They become the ones measured in A6.
 7. **Order.** This before the next ports (action clips, the warnings on the Job screen), or after?

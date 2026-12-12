@@ -44,7 +44,7 @@ pub type Seen = Arc<Mutex<Vec<(String, String)>>>;
 /// (request line, body). A path given more than once answers in that order; its last answer repeats.
 pub fn stand_in(routes: Vec<(&'static str, Route)>) -> (Provider, Seen) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let provider = Provider { name: "Stand-in".into(), base: format!("http://{}/v1", listener.local_addr().unwrap()) };
+    let provider = Provider::new("Stand-in", &format!("http://{}/v1", listener.local_addr().unwrap()));
     let seen: Seen = Arc::default();
     let record = seen.clone();
     let mut answers: HashMap<&'static str, Vec<Route>> = HashMap::new();

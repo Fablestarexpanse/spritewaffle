@@ -33,7 +33,12 @@ impl Settings {
         let v: Value = serde_json::from_str(&text).map_err(|_| bad())?;
         let mut settings = Settings::default();
         for p in v["providers"].as_array().ok_or_else(bad)? {
-            settings.add(p["name"].as_str().ok_or_else(bad)?, p["base"].as_str().ok_or_else(bad)?).map_err(|_| bad())?;
+            let name = p["name"].as_str().ok_or_else(bad)?;
+            settings.add(name, p["base"].as_str().ok_or_else(bad)?).map_err(|_| bad())?;
+            // files from before 2026-12-11 have neither: off, no pictures
+            let added = settings.added.last_mut().expect("just added");
+            added.on = p["on"].as_bool().unwrap_or(false);
+            added.pictures = p["pictures"].as_bool().unwrap_or(false);
         }
         if let (Some(provider), Some(model)) = (v["provider"].as_str(), v["model"].as_str()) {
             settings.chosen = Some((provider.into(), model.into()));
@@ -43,7 +48,7 @@ impl Settings {
 
     pub fn save(&self, home: &Path) -> Result<(), String> {
         let v = json!({
-            "providers": self.added.iter().map(|p| json!({"name": p.name, "base": p.base})).collect::<Vec<_>>(),
+            "providers": self.added.iter().map(|p| json!({"name": p.name, "base": p.base, "on": p.on, "pictures": p.pictures})).collect::<Vec<_>>(),
             "provider": self.chosen.as_ref().map(|c| &c.0),
             "model": self.chosen.as_ref().map(|c| &c.1),
         });
@@ -71,7 +76,7 @@ impl Settings {
             return Err(format!("there is already a provider named {name}"));
         }
         http::split(base)?;
-        self.added.push(Provider { name: name.into(), base: base.trim_end_matches('/').into() });
+        self.added.push(Provider::new(name, base.trim_end_matches('/')));
         Ok(())
     }
 
@@ -82,6 +87,27 @@ impl Settings {
         if self.chosen.as_ref().is_some_and(|c| c.0 == name) {
             self.chosen = None;
         }
+        Ok(())
+    }
+
+    /// A provider on another machine that the person added: only those have switches.
+    fn elsewhere(&mut self, name: &str) -> Result<&mut Provider, String> {
+        let p = self.added.iter_mut().find(|p| p.name == name).ok_or_else(|| format!("{name} is not a provider you added"))?;
+        if p.local() {
+            return Err(format!("{name} is on this computer: it needs no switch"));
+        }
+        Ok(p)
+    }
+
+    /// Switch a provider on another machine on or off. Off, nothing is sent to it, not even a request for its models.
+    pub fn switch(&mut self, name: &str, on: bool) -> Result<(), String> {
+        self.elsewhere(name)?.on = on;
+        Ok(())
+    }
+
+    /// Allow pictures to go to a provider on another machine, or stop them.
+    pub fn allow_pictures(&mut self, name: &str, allow: bool) -> Result<(), String> {
+        self.elsewhere(name)?.pictures = allow;
         Ok(())
     }
 
