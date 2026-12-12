@@ -1,0 +1,137 @@
+{
+  "start": 0,
+  "end": 11,
+  "loop": true,
+  "loop_seam": 0.11647727272727271,
+  "keys": [
+    {
+      "source": 6,
+      "reason": "key:fast"
+    }
+  ],
+  "dropped": {},
+  "warnings": [
+    "only 11 frames in range, 12f set will be short",
+    "only 11 frames in range, 24f set will be short"
+  ],
+  "sets": {
+    "12": [
+      {
+        "out": 0,
+        "source": 0,
+        "reason": "start"
+      },
+      {
+        "out": 1,
+        "source": 1,
+        "reason": "inbetween"
+      },
+      {
+        "out": 2,
+        "source": 2,
+        "reason": "inbetween"
+      },
+      {
+        "out": 3,
+        "source": 3,
+        "reason": "inbetween"
+      },
+      {
+        "out": 4,
+        "source": 4,
+        "reason": "inbetween"
+      },
+      {
+        "out": 5,
+        "source": 5,
+        "reason": "inbetween"
+      },
+      {
+        "out": 6,
+        "source": 6,
+        "reason": "key:fast"
+      },
+      {
+        "out": 7,
+        "source": 7,
+        "reason": "inbetween"
+      },
+      {
+        "out": 8,
+        "source": 8,
+        "reason": "inbetween"
+      },
+      {
+        "out": 9,
+        "source": 9,
+        "reason": "inbetween"
+      },
+      {
+        "out": 10,
+        "source": 10,
+        "reason": "inbetween"
+      }
+    ],
+    "24": [
+      {
+        "out": 0,
+        "source": 0,
+        "reason": "start"
+      },
+      {
+        "out": 1,
+        "source": 1,
+        "reason": "inbetween"
+      },
+      {
+        "out": 2,
+        "source": 2,
+        "reason": "inbetween"
+      },
+      {
+        "out": 3,
+        "source": 3,
+        "reason": "inbetween"
+      },
+      {
+        "out": 4,
+        "source": 4,
+        "reason": "inbetween"
+      },
+      {
+        "out": 5,
+        "source": 5,
+        "reason": "inbetween"
+      },
+      {
+        "out": 6,
+        "source": 6,
+        "reason": "key:fast"
+      },
+      {
+        "out": 7,
+        "source": 7,
+        "reason": "inbetween"
+      },
+      {
+        "out": 8,
+        "source": 8,
+        "reason": "inbetween"
+      },
+      {
+        "out": 9,
+        "source": 9,
+        "reason": "inbetween"
+      },
+      {
+        "out": 10,
+        "source": 10,
+        "reason": "inbetween"
+      }
+    ]
+  },
+  "source": {
+    "method": "flow",
+    "motion": "walk_e"
+  }
+}

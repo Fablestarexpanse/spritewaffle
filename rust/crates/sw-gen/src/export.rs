@@ -55,27 +55,9 @@ fn step(report: &Value) -> &str {
     }
 }
 
-/// Whether this app can check the clip's frames: they and any mirror source were pixelized, mirrored or swayed,
-/// not made by flow (that stays with the Python app).
-pub fn checkable(job: &Job, facing: &str, action: &str) -> bool {
-    let mut seen = vec![];
-    let mut facing = json!(facing);
-    loop {
-        let Ok(Some(report)) = pixel_report(job, &facing, action) else { return true };
-        match step(&report) {
-            "flow" => return false,
-            "mirror" if !seen.contains(&facing) => {
-                seen.push(facing);
-                facing = report["source"].clone();
-            }
-            _ => return true,
-        }
-    }
-}
-
-/// Whether the app's worker takes an export task: its clip resolves, and `checkable` says yes.
+/// Whether the app's worker takes an export task: its clip resolves.
 pub fn mine(job: &Job, args: &Map<String, Value>) -> bool {
-    facing_action(job, args).is_ok_and(|(facing, action)| checkable(job, &facing, &action))
+    facing_action(job, args).is_ok()
 }
 
 fn style_post(name: &str) -> Option<&'static str> {
@@ -158,7 +140,11 @@ pub(crate) fn status(job: &Job, profile: &Profile, facing: &Value, action: &str,
                 let palette = previous.get("settings").and_then(|s| s.get("palette")).cloned().unwrap_or(Value::Null);
                 crate::sway::snapshot(job, f, &crate::sway::saved_settings(job), &palette)
             }
-            "flow" => return Err(()), // not checked here: `checkable` keeps it with Python
+            "flow" => {
+                let base = job.root.parent().and_then(Path::parent).ok_or(())?;
+                let guide = crate::motion::get(report["motion"].as_str().ok_or(())?, base).map_err(|_| ())?;
+                crate::flow::snapshot(job, profile, f, &guide, None).map_err(|_| ())?
+            }
             _ => {
                 if require_extracted(&dir).is_err() {
                     let raw = crate::pixel::extracted_source(&dir).ok_or(())?;

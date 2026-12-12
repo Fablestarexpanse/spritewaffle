@@ -1,0 +1,21 @@
+{
+  "character": "hero",
+  "job_id": "jobpal",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+  },
+  "stages": {
+    "facings": {
+      "status": "approved"
+    }
+  },
+  "provenance": [
+    {
+      "output": "04_pixel/palette.json",
+      "method": "job palette",
+      "source": "made up",
+      "colours": 7
+    }
+  ]
+}

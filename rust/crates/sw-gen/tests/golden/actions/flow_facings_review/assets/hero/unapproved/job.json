@@ -1,0 +1,14 @@
+{
+  "character": "hero",
+  "job_id": "unapproved",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+  },
+  "stages": {
+    "facings": {
+      "status": "review"
+    }
+  },
+  "provenance": []
+}

@@ -1,5 +1,6 @@
-"""Golden for the Rust `mirror` and `sway` stages: made-up jobs, run through Python's `stages.mirror_action` and the
-queue's sway task (`sway.make`, then `stages.qa` and `stages.export` for each facing, as the worker does).
+"""Golden for the Rust `mirror`, `sway` and `flow` stages: made-up jobs, run through Python's `stages.mirror_action`,
+the queue's sway task (`sway.make`, then `stages.qa` and `stages.export` for each facing, as the worker does) and
+`stages.flow_transfer` (a made-up library motion: a walker on green, encoded with the ffmpeg program).
 
 Writes rust/crates/sw-gen/tests/golden/actions/: per case the job before (base folder `assets`) and actions.json
 with Python's result or error, the job's stages (no times) and inputs, and every file the stage wrote or changed,
@@ -13,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -23,7 +25,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_pixelize_golden import GREEN, figure, job_json, write_clip  # noqa: E402
-from spritewaffle.core import stages, sway  # noqa: E402
+from spritewaffle.core import job_palette, stages, sway  # noqa: E402
 from spritewaffle.core.job import Job  # noqa: E402
 from spritewaffle.core.profile import GameProfile  # noqa: E402
 
@@ -48,6 +50,13 @@ def describe(root: Path) -> dict:
             out[rel] = json.loads(p.read_text(encoding="utf-8"))
         elif p.name.endswith(("_preview.gif", "_preview.png", ".aseprite", ".lock")):
             out[rel] = "present"
+        elif p.name == "contact_sheet.png":                 # its numbers are Pillow's font: the label corners are left out
+            with Image.open(p) as im:
+                a = np.array(im.convert("RGBA"))
+            for y in range(0, a.shape[0], 128):
+                for x in range(0, a.shape[1], 128):
+                    a[y:y + 15, x:x + 29] = 0
+            out[rel] = "sheet " + rgba_digest(a)
         elif p.suffix == ".png":
             with Image.open(p) as im:
                 out[rel] = "pixels " + rgba_digest(np.array(im.convert("RGBA")))
@@ -222,6 +231,84 @@ MIRROR = [mirror_plain, mirror_asym, mirror_painted, mirror_source, mirror_chain
 SWAY = [sway_pixel, sway_painted, sway_every, sway_set, sway_anchor, sway_anchor_review, sway_unapproved, sway_too_strong, sway_nothing]
 
 
+# ---- flow cases: a facing moved by a library motion ----
+
+def motion(base: Path, name="walk_e", status="approved", n=24):
+    d = base / "_library" / "motions" / name
+    d.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(n):
+            figure(i).save(Path(tmp) / f"{i:03d}.png")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "12", "-i", str(Path(tmp) / "%03d.png"),
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(d / "clip.mp4")], check=True)
+    (d / "motion.json").write_text(json.dumps({"name": name, "action": "walk", "facing": "E", "status": status}, indent=2))
+
+def flowed(base: Path, name: str, status="approved", style=None) -> Job:
+    """A knight facing E (cape and shield: parts the plain walker lacks)."""
+    job = new_job(base, name, {"style": style} if style else {}, {"facings": {"status": status}})
+    (job.root / "02_facings").mkdir(parents=True)
+    figure(0, cape=(30, 60, 140), shield=True).save(job.root / "02_facings/E.png")
+    return job
+
+def flow_plain(base):
+    flowed(base, "plain"); motion(base)
+    return "plain", {"facing": "E", "action": "walk", "motion": "walk_e"}, PROFILE
+
+def flow_job_palette(base):
+    job = flowed(base, "jobpal"); motion(base)
+    job_palette.save(job, ["#101010", "#de9f80", "#962832", "#f0d25a", "#3c281e", "#bec8d2", "#1e3c8c"], "made up")
+    return "jobpal", {"facing": "E", "action": "walk", "motion": "walk_e"}, PROFILE
+
+def flow_counts(base):
+    flowed(base, "counts"); motion(base, n=10)
+    return "counts", {"facing": "E", "action": "attack", "motion": "walk_e", "counts": [4, 6]}, PROFILE
+
+def flow_again(base):
+    job = flowed(base, "again"); motion(base)
+    stages.flow_transfer(job, PROFILE, "E", "walk", "walk_e", loop=False)
+    return "again", {"facing": "E", "action": "walk", "motion": "walk_e"}, PROFILE
+
+def flow_motion_review(base):
+    flowed(base, "review"); motion(base, status="review", n=4)
+    return "review", {"facing": "E", "action": "walk", "motion": "walk_e"}, PROFILE
+
+def flow_no_motion(base):
+    flowed(base, "nomotion")
+    return "nomotion", {"facing": "E", "action": "walk", "motion": "nope"}, PROFILE
+
+def flow_bad_name(base):
+    flowed(base, "badname")
+    return "badname", {"facing": "E", "action": "walk", "motion": "../up"}, PROFILE
+
+def flow_painted(base):
+    flowed(base, "painted", style="painted"); motion(base, n=4)
+    return "painted", {"facing": "E", "action": "walk", "motion": "walk_e"}, PROFILE
+
+def flow_facings_review(base):
+    flowed(base, "unapproved", status="review"); motion(base, n=4)
+    return "unapproved", {"facing": "E", "action": "walk", "motion": "walk_e"}, PROFILE
+
+def flow_no_facing(base):
+    flowed(base, "noface"); motion(base, n=4)
+    return "noface", {"facing": "W", "action": "walk", "motion": "walk_e"}, PROFILE
+
+def flow_export_unapproved(base):
+    """Flow frames made while the motion was approved, exported after it went back to review: stale."""
+    job = flowed(base, "exportstale"); motion(base, n=12)
+    stages.flow_transfer(job, PROFILE, "E", "walk", "walk_e")
+    p = base / "_library/motions/walk_e/motion.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "status": "review"}, indent=2))
+    return "exportstale", {"facing": "E", "action": "walk"}, PROFILE
+
+def flow_export(base):
+    job = flowed(base, "export"); motion(base, n=12)
+    stages.flow_transfer(job, PROFILE, "E", "walk", "walk_e")
+    return "export", {"facing": "E", "action": "walk"}, PROFILE
+
+FLOW = [flow_plain, flow_job_palette, flow_counts, flow_again, flow_motion_review, flow_no_motion, flow_bad_name,
+        flow_painted, flow_facings_review, flow_no_facing]
+EXPORT = [flow_export, flow_export_unapproved]
+
 def sway_task(job: Job, prof: GameProfile, a: dict) -> dict:
     """The worker's `sway` handler (core/queue.py), step for step."""
     facings = [a["facing"]] if a.get("facing") else sway.facings(job)
@@ -245,12 +332,19 @@ def run(stage: str, tree: Path, job_name: str, args: dict, prof: GameProfile) ->
         try:
             if stage == "mirror":
                 out = stages.mirror_action(job, prof, args["facing"], args["action"], args.get("source"))
+            elif stage == "export":                             # the queue's export task
+                out = stages.export(job, prof, args["facing"], args["action"], args.get("format", "both"))
+            elif stage == "flow":                               # the queue's flow task
+                out = stages.flow_transfer(job, prof, args["facing"], args["action"], args["motion"],
+                                           counts=args.get("counts", (12, 24)), loop=args.get("loop"))
             else:
                 out = sway_task(job, prof, args)
         except Exception as e:
-            result["error"] = f"{type(e).__name__}: {e}"
+            # a KeyError's str() is its message quoted; the worker's text is the message
+            result["error"] = f"{type(e).__name__}: {e.args[0] if isinstance(e, KeyError) and e.args else e}"
         else:
-            result["result"] = json.loads(json.dumps(out))
+            # export answers with the paths it wrote: kept relative to the job
+            result["result"] = json.loads(json.dumps(out).replace(json.dumps(str(root) + "\\")[1:-1], "").replace("\\\\", "/"))
         meta = Job.open(root).read_meta()
         result["stages"] = {k: {kk: vv for kk, vv in v.items() if kk != "time"} for k, v in meta["stages"].items()}
         result["inputs"] = meta["inputs"]
@@ -265,7 +359,7 @@ if __name__ == "__main__":
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     cases = []
-    for stage, makers in (("mirror", MIRROR), ("sway", SWAY)):
+    for stage, makers in (("mirror", MIRROR), ("sway", SWAY), ("flow", FLOW), ("export", EXPORT)):
         for make in makers:
             tree = OUT / make.__name__ / "assets"
             job_name, args, prof = make(tree)

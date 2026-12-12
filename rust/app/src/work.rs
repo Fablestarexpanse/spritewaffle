@@ -179,7 +179,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 
 /// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames,
 /// pixelizing a pixel-art clip, checking a clip (qa), exporting, reading a clip's frames (extract, when
-/// the ffmpeg program is there; without it the Python worker does), mirroring a facing or swaying a prop.
+/// the ffmpeg program is there; without it the Python worker does), mirroring a facing, swaying a prop, or
+/// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -190,9 +191,10 @@ fn mine(task: &Value) -> bool {
         Some("select") => true,
         Some("pixelize") => sw_gen::pixel::style(&job) == "pixel", // the painted styles stay with Python
         Some("qa") => true,
-        Some("export") => sw_gen::export::mine(&job, args), // frames made by flow stay with Python
-        Some("mirror") => sw_gen::mirror::mine(&job, args), // so do mirrors of them
+        Some("export") => sw_gen::export::mine(&job, args),
+        Some("mirror") => sw_gen::mirror::mine(&job, args),
         Some("sway") => true,
+        Some("flow") => sw_gen::video::ffmpeg_version().is_some(),
         _ => false,
     }
 }
@@ -264,6 +266,7 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
                    ("export", manifest(with_profile(sw_gen::export::export))),
                    ("mirror", manifest(with_profile(sw_gen::mirror::mirror))),
+                   ("flow", manifest(with_profile(sw_gen::flow::flow))),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -309,7 +312,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -490,6 +493,46 @@ mod tests {
         assert_eq!(status(&root, "action:W/walk"), "review", "a mirror waits for the person to look at it");
         assert!(root.join("04_pixel/W/walk/24f/frames/023.png").is_file());
         assert_eq!((&w["status"], &w["error"]), (&json!("failed"), &json!("nothing to sway: approve the anchor (or generate facings) first")));
+        std::fs::remove_dir_all(jobs).unwrap();
+    }
+
+    /// The flow golden's plain case (a knight moved by a made-up walker motion), run from the queue, then checked
+    /// and exported: export used to leave flow frames to Python.
+    #[test]
+    fn a_flow_task_moves_the_facing_and_its_frames_export() {
+        let jobs = std::env::temp_dir().join(format!("sw-work-flow-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&jobs);
+        let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/sw-gen/tests/golden/actions/flow_plain/assets");
+        fn copy(from: &Path, to: &Path) {
+            std::fs::create_dir_all(to).unwrap();
+            for e in std::fs::read_dir(from).unwrap() {
+                let p = e.unwrap().path();
+                if p.is_dir() { copy(&p, &to.join(p.file_name().unwrap())) } else { std::fs::copy(&p, to.join(p.file_name().unwrap())).unwrap(); }
+            }
+        }
+        copy(&golden, &jobs);
+        let root = jobs.join("hero").join("plain");
+        let missing = queue::submit(&jobs, &root, "flow", object(json!({"facing": "E", "action": "walk", "motion": "nope"})), None).unwrap();
+        let f = queue::submit(&jobs, &root, "flow", object(json!({"facing": "E", "action": "walk", "motion": "walk_e"})), None).unwrap();
+        assert!(mine(&f) && !draws(&f), "a flow task is the app's when ffmpeg is there");
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 2);
+        let tasks = queue::list(&jobs);
+        let find = |id: &Value| tasks.iter().find(|t| &t["id"] == id).unwrap().clone();
+        let (missing, f) = (find(&missing["id"]), find(&f["id"]));
+        assert_eq!((&missing["status"], &missing["error"]), (&json!("failed"), &json!("no motion 'nope' in the library")));
+        assert_eq!(f["status"], "done", "{f}");
+        assert_eq!(status(&root, "action:E/walk"), "review", "flow frames wait for the person to look at them");
+        assert_eq!(f["result"]["sets"]["24"]["frames"], 23, "a looped walk drops its seam frame: {f}");
+        assert!(root.join("04_pixel/E/walk/24f/frames/022.png").is_file(), "the 24-frame set");
+        assert!(root.join("manifest.json").is_file(), "the manifest, rebuilt after flow");
+        for stage in ["qa", "export"] {
+            let t = queue::submit(&jobs, &root, stage, object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+            assert!(mine(&t), "{stage} takes flow frames");
+            assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 1);
+            let t = queue::list(&jobs).into_iter().find(|x| x["id"] == t["id"]).unwrap();
+            assert_eq!(t["status"], "done", "{t}");
+        }
+        assert!(root.join("06_export/E/walk/24f/walk_E_24f.png").is_file());
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

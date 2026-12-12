@@ -59,6 +59,19 @@ fn loops(dir: &Path, action: &str) -> bool {
     }
 }
 
+/// `selection_report.json` of a pick: its range, loop, keys, what was dropped, warnings and each set's frames.
+pub(crate) fn selection_report(picked: &picker::Picked, looped: bool) -> Value {
+    let sets: Map<String, Value> = picked.sets.iter().map(|(n, sel)| (n.to_string(), json!(sel.indices.iter().zip(&sel.reasons).enumerate()
+        .map(|(out, (source, reason))| json!({"out": out, "source": source, "reason": reason})).collect::<Vec<_>>()))).collect();
+    json!({
+        "start": picked.start, "end": picked.end, "loop": looped, "loop_seam": picked.loop_seam,
+        "keys": picked.keys.iter().map(|(k, why)| json!({"source": k, "reason": why})).collect::<Vec<_>>(),
+        "dropped": picked.dropped.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<Map<_, _>>(),
+        "warnings": picked.warnings,
+        "sets": sets,
+    })
+}
+
 /// The `select` stage: pick the 12- and 24-frame sets (or the frames in `indices`) from
 /// `03_actions/<facing>/<action>/extracted`, write them to `selected_<n>f/` and `selection_report.json`.
 /// `loop` in the arguments overrides the action's own setting.
@@ -81,7 +94,6 @@ pub fn select(job: &Job, args: &Map<String, Value>) -> Result<Value, Failed> {
     let manual = args.get("indices").and_then(Value::as_str);
     let picked = picker::select(&clip, &[12, 24], looped, manual).map_err(Failed::for_good)?;
 
-    let mut sets = Map::new();
     for (n, sel) in &picked.sets {
         let folder = dir.join(format!("selected_{n}f"));
         if folder.exists() {
@@ -91,16 +103,9 @@ pub fn select(job: &Job, args: &Map<String, Value>) -> Result<Value, Failed> {
         for (out, source) in sel.indices.iter().enumerate() {
             frames[*source].write(&folder.join(format!("{out:03}_src{source:05}.png"))).map_err(Failed::this_time)?;
         }
-        sets.insert(n.to_string(), json!(sel.indices.iter().zip(&sel.reasons).enumerate()
-            .map(|(out, (source, reason))| json!({"out": out, "source": source, "reason": reason})).collect::<Vec<_>>()));
     }
-    let report = json!({
-        "start": picked.start, "end": picked.end, "loop": looped, "loop_seam": picked.loop_seam,
-        "keys": picked.keys.iter().map(|(k, why)| json!({"source": k, "reason": why})).collect::<Vec<_>>(),
-        "dropped": picked.dropped.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<Map<_, _>>(),
-        "warnings": picked.warnings,
-        "sets": sets,
-    });
+    let report = selection_report(&picked, looped);
+    let sets = report["sets"].as_object().cloned().unwrap_or_default();
     let text = serde_json::to_string_pretty(&report).expect("plain JSON");
     std::fs::write(dir.join("selection_report.json"), text).map_err(|e| Failed::this_time(format!("cannot write the selection report: {e}")))?;
     let info = Map::from_iter([("sets".to_string(), json!(sets.keys().collect::<Vec<_>>())), ("warnings".to_string(), json!(picked.warnings))]);

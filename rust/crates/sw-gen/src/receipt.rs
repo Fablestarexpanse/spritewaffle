@@ -9,8 +9,20 @@ use sw_job::write;
 
 use crate::clip::hex_sha256;
 
+/// `os.path.relpath(p, root)` with forward slashes: a file outside the job (a library motion's clip) goes up
+/// with `..` from the job to the folder both share.
 fn rel(root: &Path, p: &Path) -> String {
-    p.strip_prefix(root).unwrap_or(p).components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/")
+    let names = |p: &Path| p.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>();
+    if let Ok(inside) = p.strip_prefix(root) {
+        return names(inside).join("/");
+    }
+    let (a, b) = (std::path::absolute(root).unwrap_or(root.into()), std::path::absolute(p).unwrap_or(p.into()));
+    let (a, b) = (names(&a), names(&b));
+    let shared = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    if shared == 0 {
+        return b.join("/"); // another drive (Python refuses those)
+    }
+    std::iter::repeat_n("..".to_string(), a.len() - shared).chain(b[shared..].iter().cloned()).collect::<Vec<_>>().join("/")
 }
 
 /// `{"settings": ..., "files": {relative path: sha256}}` for the files that exist.

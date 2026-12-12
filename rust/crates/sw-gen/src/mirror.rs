@@ -23,12 +23,9 @@ pub fn partner(facing: &str) -> Option<&'static str> {
     })
 }
 
-/// Whether the app's worker takes a mirror task: its clip resolves and the source's frames are ones this app can
-/// check (not made by flow, which stays with Python).
+/// Whether the app's worker takes a mirror task: its clip resolves.
 pub fn mine(job: &Job, args: &Map<String, Value>) -> bool {
-    let Ok((facing, action)) = facing_action(job, args) else { return false };
-    let source = args.get("source").and_then(Value::as_str).filter(|s| !s.is_empty()).or(partner(&facing));
-    source.is_none_or(|s| crate::export::checkable(job, s, &action))
+    facing_action(job, args).is_ok()
 }
 
 fn this_time(e: impl std::fmt::Display) -> Failed {

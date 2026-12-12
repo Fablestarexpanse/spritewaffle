@@ -1,0 +1,1332 @@
+{
+ "opencv": "4.10.0",
+ "cases": [
+  {
+   "kind": "resize_area",
+   "name": "area0",
+   "params": {
+    "w": 20,
+    "h": 15
+   },
+   "inputs": {
+    "src": [
+     "area0.src.bin",
+     "u8",
+     [
+      30,
+      40
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area0.out.dst.bin",
+     "u8",
+     [
+      15,
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "resize_area",
+   "name": "area1",
+   "params": {
+    "w": 18,
+    "h": 14
+   },
+   "inputs": {
+    "src": [
+     "area1.src.bin",
+     "u8",
+     [
+      29,
+      37
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area1.out.dst.bin",
+     "u8",
+     [
+      14,
+      18
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "resize_area",
+   "name": "area2",
+   "params": {
+    "w": 32,
+    "h": 24
+   },
+   "inputs": {
+    "src": [
+     "area2.src.bin",
+     "u8",
+     [
+      48,
+      64
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area2.out.dst.bin",
+     "u8",
+     [
+      24,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "resize_area",
+   "name": "area3",
+   "params": {
+    "w": 16,
+    "h": 15
+   },
+   "inputs": {
+    "src": [
+     "area3.src.bin",
+     "u8",
+     [
+      31,
+      33
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area3.out.dst.bin",
+     "u8",
+     [
+      15,
+      16
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "resize_area",
+   "name": "area4",
+   "params": {
+    "w": 25,
+    "h": 19
+   },
+   "inputs": {
+    "src": [
+     "area4.src.bin",
+     "u8",
+     [
+      77,
+      101
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area4.out.dst.bin",
+     "u8",
+     [
+      19,
+      25
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "resize_area",
+   "name": "area5",
+   "params": {
+    "w": 9,
+    "h": 7
+   },
+   "inputs": {
+    "src": [
+     "area5.src.bin",
+     "u8",
+     [
+      14,
+      18
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area5.out.dst.bin",
+     "u8",
+     [
+      7,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "resize_area",
+   "name": "area6",
+   "params": {
+    "w": 9,
+    "h": 7
+   },
+   "inputs": {
+    "src": [
+     "area6.src.bin",
+     "u8",
+     [
+      15,
+      19
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area6.out.dst.bin",
+     "u8",
+     [
+      7,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "resize_area",
+   "name": "area7",
+   "params": {
+    "w": 48,
+    "h": 27
+   },
+   "inputs": {
+    "src": [
+     "area7.src.bin",
+     "u8",
+     [
+      54,
+      96
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "area7.out.dst.bin",
+     "u8",
+     [
+      27,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "gradient",
+   "name": "grad0",
+   "params": {},
+   "inputs": {
+    "src": [
+     "grad0.src.bin",
+     "u8",
+     [
+      17,
+      23
+     ]
+    ]
+   },
+   "outputs": {
+    "dx": [
+     "grad0.out.dx.bin",
+     "i16",
+     [
+      17,
+      23
+     ]
+    ],
+    "dy": [
+     "grad0.out.dy.bin",
+     "i16",
+     [
+      17,
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "gradient",
+   "name": "grad1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "grad1.src.bin",
+     "u8",
+     [
+      8,
+      8
+     ]
+    ]
+   },
+   "outputs": {
+    "dx": [
+     "grad1.out.dx.bin",
+     "i16",
+     [
+      8,
+      8
+     ]
+    ],
+    "dy": [
+     "grad1.out.dy.bin",
+     "i16",
+     [
+      8,
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "gradient",
+   "name": "grad2",
+   "params": {},
+   "inputs": {
+    "src": [
+     "grad2.src.bin",
+     "u8",
+     [
+      31,
+      40
+     ]
+    ]
+   },
+   "outputs": {
+    "dx": [
+     "grad2.out.dx.bin",
+     "i16",
+     [
+      31,
+      40
+     ]
+    ],
+    "dy": [
+     "grad2.out.dy.bin",
+     "i16",
+     [
+      31,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "linear",
+   "name": "linear0",
+   "params": {
+    "w": 23,
+    "h": 15
+   },
+   "inputs": {
+    "src": [
+     "linear0.src.bin",
+     "f32",
+     [
+      7,
+      11
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "linear0.out.dst.bin",
+     "f32",
+     [
+      15,
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "linear",
+   "name": "linear1",
+   "params": {
+    "w": 25,
+    "h": 19
+   },
+   "inputs": {
+    "src": [
+     "linear1.src.bin",
+     "f32",
+     [
+      9,
+      12,
+      2
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "linear1.out.dst.bin",
+     "f32",
+     [
+      19,
+      25,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "linear",
+   "name": "linear2",
+   "params": {
+    "w": 40,
+    "h": 30
+   },
+   "inputs": {
+    "src": [
+     "linear2.src.bin",
+     "f32",
+     [
+      15,
+      20
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "linear2.out.dst.bin",
+     "f32",
+     [
+      30,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "linear",
+   "name": "linear3",
+   "params": {
+    "w": 48,
+    "h": 27
+   },
+   "inputs": {
+    "src": [
+     "linear3.src.bin",
+     "f32",
+     [
+      13,
+      24,
+      2
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "linear3.out.dst.bin",
+     "f32",
+     [
+      27,
+      48,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "linear",
+   "name": "linear4",
+   "params": {
+    "w": 9,
+    "h": 6
+   },
+   "inputs": {
+    "src": [
+     "linear4.src.bin",
+     "f32",
+     [
+      6,
+      9
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "linear4.out.dst.bin",
+     "f32",
+     [
+      6,
+      9
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "linear",
+   "name": "linear5",
+   "params": {
+    "w": 13,
+    "h": 11
+   },
+   "inputs": {
+    "src": [
+     "linear5.src.bin",
+     "f32",
+     [
+      4,
+      5,
+      2
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "linear5.out.dst.bin",
+     "f32",
+     [
+      11,
+      13,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "remap",
+   "name": "remap0",
+   "params": {},
+   "inputs": {
+    "src": [
+     "remap0.src.bin",
+     "f32",
+     [
+      13,
+      19
+     ]
+    ],
+    "mx": [
+     "remap0.mx.bin",
+     "f32",
+     [
+      13,
+      19
+     ]
+    ],
+    "my": [
+     "remap0.my.bin",
+     "f32",
+     [
+      13,
+      19
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "remap0.out.dst.bin",
+     "f32",
+     [
+      13,
+      19
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "remap",
+   "name": "remap1",
+   "params": {},
+   "inputs": {
+    "src": [
+     "remap1.src.bin",
+     "f32",
+     [
+      24,
+      32
+     ]
+    ],
+    "mx": [
+     "remap1.mx.bin",
+     "f32",
+     [
+      24,
+      32
+     ]
+    ],
+    "my": [
+     "remap1.my.bin",
+     "f32",
+     [
+      24,
+      32
+     ]
+    ]
+   },
+   "outputs": {
+    "dst": [
+     "remap1.out.dst.bin",
+     "f32",
+     [
+      24,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "refine",
+   "name": "refine0",
+   "params": {
+    "epsilon": 0.01
+   },
+   "inputs": {
+    "i0": [
+     "refine0.i0.bin",
+     "u8",
+     [
+      32,
+      40
+     ]
+    ],
+    "i1": [
+     "refine0.i1.bin",
+     "u8",
+     [
+      32,
+      40
+     ]
+    ],
+    "u": [
+     "refine0.u.bin",
+     "f32",
+     [
+      32,
+      40
+     ]
+    ],
+    "v": [
+     "refine0.v.bin",
+     "f32",
+     [
+      32,
+      40
+     ]
+    ]
+   },
+   "outputs": {
+    "u": [
+     "refine0.out.u.bin",
+     "f32",
+     [
+      32,
+      40
+     ]
+    ],
+    "v": [
+     "refine0.out.v.bin",
+     "f32",
+     [
+      32,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "refine",
+   "name": "refine1",
+   "params": {
+    "epsilon": 0.01
+   },
+   "inputs": {
+    "i0": [
+     "refine1.i0.bin",
+     "u8",
+     [
+      27,
+      33
+     ]
+    ],
+    "i1": [
+     "refine1.i1.bin",
+     "u8",
+     [
+      27,
+      33
+     ]
+    ],
+    "u": [
+     "refine1.u.bin",
+     "f32",
+     [
+      27,
+      33
+     ]
+    ],
+    "v": [
+     "refine1.v.bin",
+     "f32",
+     [
+      27,
+      33
+     ]
+    ]
+   },
+   "outputs": {
+    "u": [
+     "refine1.out.u.bin",
+     "f32",
+     [
+      27,
+      33
+     ]
+    ],
+    "v": [
+     "refine1.out.v.bin",
+     "f32",
+     [
+      27,
+      33
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "refine",
+   "name": "refine2",
+   "params": {
+    "epsilon": 0.001
+   },
+   "inputs": {
+    "i0": [
+     "refine2.i0.bin",
+     "u8",
+     [
+      20,
+      24
+     ]
+    ],
+    "i1": [
+     "refine2.i1.bin",
+     "u8",
+     [
+      20,
+      24
+     ]
+    ],
+    "u": [
+     "refine2.u.bin",
+     "f32",
+     [
+      20,
+      24
+     ]
+    ],
+    "v": [
+     "refine2.v.bin",
+     "f32",
+     [
+      20,
+      24
+     ]
+    ]
+   },
+   "outputs": {
+    "u": [
+     "refine2.out.u.bin",
+     "f32",
+     [
+      20,
+      24
+     ]
+    ],
+    "v": [
+     "refine2.out.v.bin",
+     "f32",
+     [
+      20,
+      24
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "nearest",
+   "name": "nearest0",
+   "params": {},
+   "inputs": {
+    "on": [
+     "nearest0.on.bin",
+     "u8",
+     [
+      17,
+      23
+     ]
+    ]
+   },
+   "outputs": {
+    "labels": [
+     "nearest0.out.labels.bin",
+     "i32",
+     [
+      17,
+      23
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "nearest",
+   "name": "nearest1",
+   "params": {},
+   "inputs": {
+    "on": [
+     "nearest1.on.bin",
+     "u8",
+     [
+      30,
+      40
+     ]
+    ]
+   },
+   "outputs": {
+    "labels": [
+     "nearest1.out.labels.bin",
+     "i32",
+     [
+      30,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "nearest",
+   "name": "nearest2",
+   "params": {},
+   "inputs": {
+    "on": [
+     "nearest2.on.bin",
+     "u8",
+     [
+      29,
+      31
+     ]
+    ]
+   },
+   "outputs": {
+    "labels": [
+     "nearest2.out.labels.bin",
+     "i32",
+     [
+      29,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "nearest",
+   "name": "nearest3",
+   "params": {},
+   "inputs": {
+    "on": [
+     "nearest3.on.bin",
+     "u8",
+     [
+      9,
+      12
+     ]
+    ]
+   },
+   "outputs": {
+    "labels": [
+     "nearest3.out.labels.bin",
+     "i32",
+     [
+      9,
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "nearest",
+   "name": "nearest4",
+   "params": {},
+   "inputs": {
+    "on": [
+     "nearest4.on.bin",
+     "u8",
+     [
+      41,
+      60
+     ]
+    ]
+   },
+   "outputs": {
+    "labels": [
+     "nearest4.out.labels.bin",
+     "i32",
+     [
+      41,
+      60
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis0",
+   "params": {
+    "refine": 0
+   },
+   "inputs": {
+    "frames": [
+     "dis0.frames.bin",
+     "u8",
+     [
+      3,
+      72,
+      96
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis0.out.flows.bin",
+     "f32",
+     [
+      2,
+      72,
+      96,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis1",
+   "params": {
+    "refine": 5
+   },
+   "inputs": {
+    "frames": [
+     "dis1.frames.bin",
+     "u8",
+     [
+      3,
+      72,
+      96
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis1.out.flows.bin",
+     "f32",
+     [
+      2,
+      72,
+      96,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis2",
+   "params": {
+    "refine": 5
+   },
+   "inputs": {
+    "frames": [
+     "dis2.frames.bin",
+     "u8",
+     [
+      2,
+      47,
+      61
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis2.out.flows.bin",
+     "f32",
+     [
+      1,
+      47,
+      61,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis3",
+   "params": {
+    "refine": 5
+   },
+   "inputs": {
+    "frames": [
+     "dis3.frames.bin",
+     "u8",
+     [
+      2,
+      90,
+      160
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis3.out.flows.bin",
+     "f32",
+     [
+      1,
+      90,
+      160,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis4",
+   "params": {
+    "refine": 5
+   },
+   "inputs": {
+    "frames": [
+     "dis4.frames.bin",
+     "u8",
+     [
+      2,
+      12,
+      32
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis4.out.flows.bin",
+     "f32",
+     [
+      1,
+      12,
+      32,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis5",
+   "params": {
+    "refine": 5
+   },
+   "inputs": {
+    "frames": [
+     "dis5.frames.bin",
+     "u8",
+     [
+      2,
+      13,
+      17
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis5.out.flows.bin",
+     "f32",
+     [
+      1,
+      13,
+      17,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis6",
+   "params": {
+    "refine": 5
+   },
+   "inputs": {
+    "frames": [
+     "dis6.frames.bin",
+     "u8",
+     [
+      2,
+      16,
+      100
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis6.out.flows.bin",
+     "f32",
+     [
+      1,
+      16,
+      100,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "dis",
+   "name": "dis7",
+   "params": {
+    "refine": 5
+   },
+   "inputs": {
+    "frames": [
+     "dis7.frames.bin",
+     "u8",
+     [
+      2,
+      40,
+      13
+     ]
+    ]
+   },
+   "outputs": {
+    "flows": [
+     "dis7.out.flows.bin",
+     "f32",
+     [
+      1,
+      40,
+      13,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "warp",
+   "name": "warp0",
+   "params": {
+    "canvas": null
+   },
+   "inputs": {
+    "clip": [
+     "warp0.clip.bin",
+     "u8",
+     [
+      4,
+      48,
+      64,
+      3
+     ]
+    ],
+    "target": [
+     "warp0.target.bin",
+     "u8",
+     [
+      24,
+      20,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "frames": [
+     "warp0.out.frames.bin",
+     "u8",
+     [
+      4,
+      24,
+      20,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "warp",
+   "name": "warp1",
+   "params": {
+    "canvas": [
+     32,
+     30
+    ]
+   },
+   "inputs": {
+    "clip": [
+     "warp1.clip.bin",
+     "u8",
+     [
+      3,
+      48,
+      64,
+      3
+     ]
+    ],
+    "target": [
+     "warp1.target.bin",
+     "u8",
+     [
+      24,
+      20,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "frames": [
+     "warp1.out.frames.bin",
+     "u8",
+     [
+      3,
+      30,
+      32,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "warp",
+   "name": "warp2",
+   "params": {
+    "canvas": null
+   },
+   "inputs": {
+    "clip": [
+     "warp2.clip.bin",
+     "u8",
+     [
+      3,
+      60,
+      50,
+      4
+     ]
+    ],
+    "target": [
+     "warp2.target.bin",
+     "u8",
+     [
+      40,
+      24,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "frames": [
+     "warp2.out.frames.bin",
+     "u8",
+     [
+      3,
+      40,
+      24,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "warp",
+   "name": "warp3",
+   "params": {
+    "canvas": [
+     20,
+     20
+    ]
+   },
+   "inputs": {
+    "clip": [
+     "warp3.clip.bin",
+     "u8",
+     [
+      5,
+      64,
+      80,
+      3
+     ]
+    ],
+    "target": [
+     "warp3.target.bin",
+     "u8",
+     [
+      16,
+      14,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "frames": [
+     "warp3.out.frames.bin",
+     "u8",
+     [
+      5,
+      20,
+      20,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "warp",
+   "name": "warp4",
+   "params": {
+    "canvas": null
+   },
+   "inputs": {
+    "clip": [
+     "warp4.clip.bin",
+     "u8",
+     [
+      3,
+      62,
+      57,
+      3
+     ]
+    ],
+    "target": [
+     "warp4.target.bin",
+     "u8",
+     [
+      32,
+      15,
+      4
+     ]
+    ]
+   },
+   "outputs": {
+    "frames": [
+     "warp4.out.frames.bin",
+     "u8",
+     [
+      3,
+      32,
+      15,
+      4
+     ]
+    ]
+   }
+  }
+ ]
+}

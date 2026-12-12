@@ -4,5 +4,7 @@
 pub mod analysis;
 pub mod contact;
 pub mod cv;
+pub mod dis;
+pub mod flowtransfer;
 pub mod layout;
 pub mod picker;

@@ -19267,5 +19267,4542 @@
   },
   "files": {},
   "removed": []
+ },
+ {
+  "name": "flow_plain",
+  "stage": "flow",
+  "job": "hero/plain",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walk_e"
+  },
+  "profile": "std-24",
+  "result": {
+   "grid": {
+    "size": 3,
+    "source": "override",
+    "resample": 1.0
+   },
+   "method": "flow",
+   "motion": "walk_e",
+   "processing": {
+    "version": 1,
+    "profile_palette": false,
+    "counts": [
+     12,
+     24
+    ],
+    "loop": true,
+    "inputs": {
+     "settings": {
+      "palette": [
+       "#c8a028",
+       "#3c281e",
+       "#1e3c8c",
+       "#962832",
+       "#f0d25a",
+       "#bec8d2",
+       "#dea080"
+      ],
+      "style": "pixel",
+      "motion_approved": true,
+      "facing_approved": true
+     },
+     "files": {
+      "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+      "../../_library/motions/walk_e/clip.mp4": "d87466851a5b76869ed301bc9567e758e4ac811d1bd85e0df25ee3005cc33e76"
+     }
+    }
+   },
+   "palette": [
+    "#c8a028",
+    "#3c281e",
+    "#1e3c8c",
+    "#962832",
+    "#f0d25a",
+    "#bec8d2",
+    "#dea080"
+   ],
+   "cell": 32,
+   "sets": {
+    "12": {
+     "frames": 12,
+     "sources": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      16,
+      18,
+      19,
+      21
+     ]
+    },
+    "24": {
+     "frames": 23,
+     "sources": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+     ]
+    }
+   },
+   "warnings": []
+  },
+  "stages": {
+   "facings": {
+    "status": "approved"
+   },
+   "action:E/walk": {
+    "status": "review",
+    "mode": "flow",
+    "motion": "walk_e"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {
+   "03_actions/E/walk/action_report.json": {
+    "experimental": true,
+    "mode_used": "flow",
+    "motion": "walk_e",
+    "facing": "E",
+    "action": "walk",
+    "frames": 24
+   },
+   "03_actions/E/walk/contact_sheet.png": "sheet 22c8b0c758ab430a23357ff5d2593c1a6e8d27c288d6f2e7ac62d997b1cc15a5",
+   "03_actions/E/walk/selection_report.json": {
+    "start": 0,
+    "end": 23,
+    "loop": true,
+    "loop_seam": 0.17065073041168655,
+    "keys": [
+     {
+      "source": 5,
+      "reason": "key:fast"
+     },
+     {
+      "source": 9,
+      "reason": "key:hold"
+     },
+     {
+      "source": 18,
+      "reason": "key:hold"
+     },
+     {
+      "source": 21,
+      "reason": "key:fast"
+     }
+    ],
+    "dropped": {},
+    "warnings": [
+     "loop seam weak: best end 23 differs from start by 0.17 (1-IoU)",
+     "only 23 frames in range, 24f set will be short"
+    ],
+    "sets": {
+     "12": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 3,
+       "source": 7,
+       "reason": "inbetween"
+      },
+      {
+       "out": 4,
+       "source": 9,
+       "reason": "key:hold"
+      },
+      {
+       "out": 5,
+       "source": 11,
+       "reason": "inbetween"
+      },
+      {
+       "out": 6,
+       "source": 13,
+       "reason": "inbetween"
+      },
+      {
+       "out": 7,
+       "source": 15,
+       "reason": "inbetween"
+      },
+      {
+       "out": 8,
+       "source": 16,
+       "reason": "inbetween"
+      },
+      {
+       "out": 9,
+       "source": 18,
+       "reason": "key:hold"
+      },
+      {
+       "out": 10,
+       "source": 19,
+       "reason": "inbetween"
+      },
+      {
+       "out": 11,
+       "source": 21,
+       "reason": "key:fast"
+      }
+     ],
+     "24": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 1,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 3,
+       "source": 3,
+       "reason": "inbetween"
+      },
+      {
+       "out": 4,
+       "source": 4,
+       "reason": "inbetween"
+      },
+      {
+       "out": 5,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 6,
+       "source": 6,
+       "reason": "inbetween"
+      },
+      {
+       "out": 7,
+       "source": 7,
+       "reason": "inbetween"
+      },
+      {
+       "out": 8,
+       "source": 8,
+       "reason": "inbetween"
+      },
+      {
+       "out": 9,
+       "source": 9,
+       "reason": "key:hold"
+      },
+      {
+       "out": 10,
+       "source": 10,
+       "reason": "inbetween"
+      },
+      {
+       "out": 11,
+       "source": 11,
+       "reason": "inbetween"
+      },
+      {
+       "out": 12,
+       "source": 12,
+       "reason": "inbetween"
+      },
+      {
+       "out": 13,
+       "source": 13,
+       "reason": "inbetween"
+      },
+      {
+       "out": 14,
+       "source": 14,
+       "reason": "inbetween"
+      },
+      {
+       "out": 15,
+       "source": 15,
+       "reason": "inbetween"
+      },
+      {
+       "out": 16,
+       "source": 16,
+       "reason": "inbetween"
+      },
+      {
+       "out": 17,
+       "source": 17,
+       "reason": "inbetween"
+      },
+      {
+       "out": 18,
+       "source": 18,
+       "reason": "key:hold"
+      },
+      {
+       "out": 19,
+       "source": 19,
+       "reason": "inbetween"
+      },
+      {
+       "out": 20,
+       "source": 20,
+       "reason": "inbetween"
+      },
+      {
+       "out": 21,
+       "source": 21,
+       "reason": "key:fast"
+      },
+      {
+       "out": 22,
+       "source": 22,
+       "reason": "inbetween"
+      }
+     ]
+    },
+    "source": {
+     "method": "flow",
+     "motion": "walk_e"
+    }
+   },
+   "04_pixel/E/walk/12f/footpoints.json": [
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ]
+   ],
+   "04_pixel/E/walk/12f/frames/000.png": "pixels 6f744edcfd26d3b4bbc3d3f433969304471787eac8dc805a475d8710a3772a8b",
+   "04_pixel/E/walk/12f/frames/001.png": "pixels 7bf4aa25660a34f523b891b59f0fe165815fc6cc473e1fe369c3a2f3de5d709e",
+   "04_pixel/E/walk/12f/frames/002.png": "pixels fc1fbfb9256de00a8aa679fe6a25d3f4158f63ae63d32d5a87f385ea51ea53cc",
+   "04_pixel/E/walk/12f/frames/003.png": "pixels fc1fbfb9256de00a8aa679fe6a25d3f4158f63ae63d32d5a87f385ea51ea53cc",
+   "04_pixel/E/walk/12f/frames/004.png": "pixels 2bc1df77a3b6a35827f0182a23731c13d10ccf910870d550ef59da3fd03db1ce",
+   "04_pixel/E/walk/12f/frames/005.png": "pixels 2bc1df77a3b6a35827f0182a23731c13d10ccf910870d550ef59da3fd03db1ce",
+   "04_pixel/E/walk/12f/frames/006.png": "pixels fc1fbfb9256de00a8aa679fe6a25d3f4158f63ae63d32d5a87f385ea51ea53cc",
+   "04_pixel/E/walk/12f/frames/007.png": "pixels fc1fbfb9256de00a8aa679fe6a25d3f4158f63ae63d32d5a87f385ea51ea53cc",
+   "04_pixel/E/walk/12f/frames/008.png": "pixels 6f744edcfd26d3b4bbc3d3f433969304471787eac8dc805a475d8710a3772a8b",
+   "04_pixel/E/walk/12f/frames/009.png": "pixels 7bf4aa25660a34f523b891b59f0fe165815fc6cc473e1fe369c3a2f3de5d709e",
+   "04_pixel/E/walk/12f/frames/010.png": "pixels 2bc1df77a3b6a35827f0182a23731c13d10ccf910870d550ef59da3fd03db1ce",
+   "04_pixel/E/walk/12f/frames/011.png": "pixels 6b0c377bca9d39a44807608ed997f54f99c324f2959e675bcbcc6c33eef6bcd7",
+   "04_pixel/E/walk/12f/indices.npy": "values 5addb43d5d3f056450adb9b5f7b84f3516e7c69aa5fdc6e654c28ead03d85f5a",
+   "04_pixel/E/walk/12f/placements.json": [
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    }
+   ],
+   "04_pixel/E/walk/12f/preview_4x.png": "pixels 50689629746310d0d122ee6e025b7e4037d1ab48561987fbeac6e7788d8213ce",
+   "04_pixel/E/walk/24f/footpoints.json": [
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ]
+   ],
+   "04_pixel/E/walk/24f/frames/000.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "04_pixel/E/walk/24f/frames/001.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "04_pixel/E/walk/24f/frames/002.png": "pixels 7e4bd31914d0ba940d5f3e73dffdf78ab6a253266ae3d01d11b124b56b996e84",
+   "04_pixel/E/walk/24f/frames/003.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "04_pixel/E/walk/24f/frames/004.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "04_pixel/E/walk/24f/frames/005.png": "pixels 6584d9809f59ffa1d3085eaff0c2afd076b1e7765fc4316cb1fdfea8b5f0f0a3",
+   "04_pixel/E/walk/24f/frames/006.png": "pixels 36f5d6a13daf6526873fbd1b3e95061b15040105b278a98b10ca3cb251a658db",
+   "04_pixel/E/walk/24f/frames/007.png": "pixels 6584d9809f59ffa1d3085eaff0c2afd076b1e7765fc4316cb1fdfea8b5f0f0a3",
+   "04_pixel/E/walk/24f/frames/008.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "04_pixel/E/walk/24f/frames/009.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "04_pixel/E/walk/24f/frames/010.png": "pixels 7e4bd31914d0ba940d5f3e73dffdf78ab6a253266ae3d01d11b124b56b996e84",
+   "04_pixel/E/walk/24f/frames/011.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "04_pixel/E/walk/24f/frames/012.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "04_pixel/E/walk/24f/frames/013.png": "pixels 6584d9809f59ffa1d3085eaff0c2afd076b1e7765fc4316cb1fdfea8b5f0f0a3",
+   "04_pixel/E/walk/24f/frames/014.png": "pixels 36f5d6a13daf6526873fbd1b3e95061b15040105b278a98b10ca3cb251a658db",
+   "04_pixel/E/walk/24f/frames/015.png": "pixels 6584d9809f59ffa1d3085eaff0c2afd076b1e7765fc4316cb1fdfea8b5f0f0a3",
+   "04_pixel/E/walk/24f/frames/016.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "04_pixel/E/walk/24f/frames/017.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "04_pixel/E/walk/24f/frames/018.png": "pixels 7e4bd31914d0ba940d5f3e73dffdf78ab6a253266ae3d01d11b124b56b996e84",
+   "04_pixel/E/walk/24f/frames/019.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "04_pixel/E/walk/24f/frames/020.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "04_pixel/E/walk/24f/frames/021.png": "pixels 6294f842aecea1d232fadb3e0dfa04ad913675a47bbccf75649835cd3b8ea653",
+   "04_pixel/E/walk/24f/frames/022.png": "pixels d4c101c6d3b2cb699d1c03dcf812299daf51e090a60b6caf82650a59013d0623",
+   "04_pixel/E/walk/24f/indices.npy": "values 60d253c38f251f30386fc62ea743f6eea8e91edbc5f3a2a02e7a062e7f4fa1b2",
+   "04_pixel/E/walk/24f/placements.json": [
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    }
+   ],
+   "04_pixel/E/walk/24f/preview_4x.png": "pixels b1a0b73deea933238379398fe61c98e20ee5002abe54b7fdb87adb1e6cf3aab1",
+   "04_pixel/E/walk/pixel_report.json": {
+    "grid": {
+     "size": 3,
+     "source": "override",
+     "resample": 1.0
+    },
+    "method": "flow",
+    "motion": "walk_e",
+    "processing": {
+     "version": 1,
+     "profile_palette": false,
+     "counts": [
+      12,
+      24
+     ],
+     "loop": true,
+     "inputs": {
+      "settings": {
+       "palette": [
+        "#c8a028",
+        "#3c281e",
+        "#1e3c8c",
+        "#962832",
+        "#f0d25a",
+        "#bec8d2",
+        "#dea080"
+       ],
+       "style": "pixel",
+       "motion_approved": true,
+       "facing_approved": true
+      },
+      "files": {
+       "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+       "../../_library/motions/walk_e/clip.mp4": "d87466851a5b76869ed301bc9567e758e4ac811d1bd85e0df25ee3005cc33e76"
+      }
+     }
+    },
+    "palette": [
+     "#c8a028",
+     "#3c281e",
+     "#1e3c8c",
+     "#962832",
+     "#f0d25a",
+     "#bec8d2",
+     "#dea080"
+    ],
+    "cell": 32,
+    "sets": {
+     "12": {
+      "frames": 12,
+      "sources": [
+       0,
+       2,
+       5,
+       7,
+       9,
+       11,
+       13,
+       15,
+       16,
+       18,
+       19,
+       21
+      ]
+     },
+     "24": {
+      "frames": 23,
+      "sources": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22
+      ]
+     }
+    },
+    "warnings": []
+   },
+   "04_pixel/palette.json": {
+    "colours": [
+     "#c8a028",
+     "#3c281e",
+     "#1e3c8c",
+     "#962832",
+     "#f0d25a",
+     "#bec8d2",
+     "#dea080"
+    ],
+    "source": "anchor + facings (1 stills)"
+   }
+  },
+  "removed": []
+ },
+ {
+  "name": "flow_job_palette",
+  "stage": "flow",
+  "job": "hero/jobpal",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walk_e"
+  },
+  "profile": "std-24",
+  "result": {
+   "grid": {
+    "size": 3,
+    "source": "override",
+    "resample": 1.0
+   },
+   "method": "flow",
+   "motion": "walk_e",
+   "processing": {
+    "version": 1,
+    "profile_palette": false,
+    "counts": [
+     12,
+     24
+    ],
+    "loop": true,
+    "inputs": {
+     "settings": {
+      "palette": [
+       "#101010",
+       "#de9f80",
+       "#962832",
+       "#f0d25a",
+       "#3c281e",
+       "#bec8d2",
+       "#1e3c8c"
+      ],
+      "style": "pixel",
+      "motion_approved": true,
+      "facing_approved": true
+     },
+     "files": {
+      "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+      "../../_library/motions/walk_e/clip.mp4": "d87466851a5b76869ed301bc9567e758e4ac811d1bd85e0df25ee3005cc33e76"
+     }
+    }
+   },
+   "palette": [
+    "#101010",
+    "#de9f80",
+    "#962832",
+    "#f0d25a",
+    "#3c281e",
+    "#bec8d2",
+    "#1e3c8c"
+   ],
+   "cell": 32,
+   "sets": {
+    "12": {
+     "frames": 12,
+     "sources": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      16,
+      18,
+      19,
+      21
+     ]
+    },
+    "24": {
+     "frames": 23,
+     "sources": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+     ]
+    }
+   },
+   "warnings": []
+  },
+  "stages": {
+   "facings": {
+    "status": "approved"
+   },
+   "action:E/walk": {
+    "status": "review",
+    "mode": "flow",
+    "motion": "walk_e"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {
+   "03_actions/E/walk/action_report.json": {
+    "experimental": true,
+    "mode_used": "flow",
+    "motion": "walk_e",
+    "facing": "E",
+    "action": "walk",
+    "frames": 24
+   },
+   "03_actions/E/walk/contact_sheet.png": "sheet 22c8b0c758ab430a23357ff5d2593c1a6e8d27c288d6f2e7ac62d997b1cc15a5",
+   "03_actions/E/walk/selection_report.json": {
+    "start": 0,
+    "end": 23,
+    "loop": true,
+    "loop_seam": 0.17065073041168655,
+    "keys": [
+     {
+      "source": 5,
+      "reason": "key:fast"
+     },
+     {
+      "source": 9,
+      "reason": "key:hold"
+     },
+     {
+      "source": 18,
+      "reason": "key:hold"
+     },
+     {
+      "source": 21,
+      "reason": "key:fast"
+     }
+    ],
+    "dropped": {},
+    "warnings": [
+     "loop seam weak: best end 23 differs from start by 0.17 (1-IoU)",
+     "only 23 frames in range, 24f set will be short"
+    ],
+    "sets": {
+     "12": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 3,
+       "source": 7,
+       "reason": "inbetween"
+      },
+      {
+       "out": 4,
+       "source": 9,
+       "reason": "key:hold"
+      },
+      {
+       "out": 5,
+       "source": 11,
+       "reason": "inbetween"
+      },
+      {
+       "out": 6,
+       "source": 13,
+       "reason": "inbetween"
+      },
+      {
+       "out": 7,
+       "source": 15,
+       "reason": "inbetween"
+      },
+      {
+       "out": 8,
+       "source": 16,
+       "reason": "inbetween"
+      },
+      {
+       "out": 9,
+       "source": 18,
+       "reason": "key:hold"
+      },
+      {
+       "out": 10,
+       "source": 19,
+       "reason": "inbetween"
+      },
+      {
+       "out": 11,
+       "source": 21,
+       "reason": "key:fast"
+      }
+     ],
+     "24": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 1,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 3,
+       "source": 3,
+       "reason": "inbetween"
+      },
+      {
+       "out": 4,
+       "source": 4,
+       "reason": "inbetween"
+      },
+      {
+       "out": 5,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 6,
+       "source": 6,
+       "reason": "inbetween"
+      },
+      {
+       "out": 7,
+       "source": 7,
+       "reason": "inbetween"
+      },
+      {
+       "out": 8,
+       "source": 8,
+       "reason": "inbetween"
+      },
+      {
+       "out": 9,
+       "source": 9,
+       "reason": "key:hold"
+      },
+      {
+       "out": 10,
+       "source": 10,
+       "reason": "inbetween"
+      },
+      {
+       "out": 11,
+       "source": 11,
+       "reason": "inbetween"
+      },
+      {
+       "out": 12,
+       "source": 12,
+       "reason": "inbetween"
+      },
+      {
+       "out": 13,
+       "source": 13,
+       "reason": "inbetween"
+      },
+      {
+       "out": 14,
+       "source": 14,
+       "reason": "inbetween"
+      },
+      {
+       "out": 15,
+       "source": 15,
+       "reason": "inbetween"
+      },
+      {
+       "out": 16,
+       "source": 16,
+       "reason": "inbetween"
+      },
+      {
+       "out": 17,
+       "source": 17,
+       "reason": "inbetween"
+      },
+      {
+       "out": 18,
+       "source": 18,
+       "reason": "key:hold"
+      },
+      {
+       "out": 19,
+       "source": 19,
+       "reason": "inbetween"
+      },
+      {
+       "out": 20,
+       "source": 20,
+       "reason": "inbetween"
+      },
+      {
+       "out": 21,
+       "source": 21,
+       "reason": "key:fast"
+      },
+      {
+       "out": 22,
+       "source": 22,
+       "reason": "inbetween"
+      }
+     ]
+    },
+    "source": {
+     "method": "flow",
+     "motion": "walk_e"
+    }
+   },
+   "04_pixel/E/walk/12f/footpoints.json": [
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ]
+   ],
+   "04_pixel/E/walk/12f/frames/000.png": "pixels fe1e81438556a34346ab2055065ef3b62c95af0aaf72747581fcc2ddc30a6477",
+   "04_pixel/E/walk/12f/frames/001.png": "pixels ad4ed149c5247ac3a19de8c0fe4cf4d7e007e79623a050c6ba219756b7b7c19f",
+   "04_pixel/E/walk/12f/frames/002.png": "pixels d32440fcd64f95b8ec6f6e62dd53ecc5f4c103d8c9da651f680b61021937d8d8",
+   "04_pixel/E/walk/12f/frames/003.png": "pixels d32440fcd64f95b8ec6f6e62dd53ecc5f4c103d8c9da651f680b61021937d8d8",
+   "04_pixel/E/walk/12f/frames/004.png": "pixels b6fcc85bdd3dbc7adf6602ac484f8777baa0f2b3f6822d689c00683da18ab2aa",
+   "04_pixel/E/walk/12f/frames/005.png": "pixels b6fcc85bdd3dbc7adf6602ac484f8777baa0f2b3f6822d689c00683da18ab2aa",
+   "04_pixel/E/walk/12f/frames/006.png": "pixels d32440fcd64f95b8ec6f6e62dd53ecc5f4c103d8c9da651f680b61021937d8d8",
+   "04_pixel/E/walk/12f/frames/007.png": "pixels d32440fcd64f95b8ec6f6e62dd53ecc5f4c103d8c9da651f680b61021937d8d8",
+   "04_pixel/E/walk/12f/frames/008.png": "pixels fe1e81438556a34346ab2055065ef3b62c95af0aaf72747581fcc2ddc30a6477",
+   "04_pixel/E/walk/12f/frames/009.png": "pixels ad4ed149c5247ac3a19de8c0fe4cf4d7e007e79623a050c6ba219756b7b7c19f",
+   "04_pixel/E/walk/12f/frames/010.png": "pixels b6fcc85bdd3dbc7adf6602ac484f8777baa0f2b3f6822d689c00683da18ab2aa",
+   "04_pixel/E/walk/12f/frames/011.png": "pixels 101dc154fbf9ebf266b6a3097cacb76bd23fe2039870715ca9824afd36006385",
+   "04_pixel/E/walk/12f/indices.npy": "values c1a709a38bb2595bb79f453ae4e328912a66e2d0877454f72b359c7993b8f189",
+   "04_pixel/E/walk/12f/placements.json": [
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    }
+   ],
+   "04_pixel/E/walk/12f/preview_4x.png": "pixels c3af5b01655d9f192d84d8c0c404934d8f7bf429fb434901d63756ed45755d97",
+   "04_pixel/E/walk/24f/footpoints.json": [
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ]
+   ],
+   "04_pixel/E/walk/24f/frames/000.png": "pixels 5b428580648d946fe34f79223c8ad1ac476a59f3c9821da9a51a22182cdafe96",
+   "04_pixel/E/walk/24f/frames/001.png": "pixels 3c61803405eaf03e777849d27fed114d456fb95b09e16806d36e2454f754e5db",
+   "04_pixel/E/walk/24f/frames/002.png": "pixels 5a537b8b460dc784b75abd99a5a070e785a7d0147f555f69d9157c3780b52431",
+   "04_pixel/E/walk/24f/frames/003.png": "pixels 3c61803405eaf03e777849d27fed114d456fb95b09e16806d36e2454f754e5db",
+   "04_pixel/E/walk/24f/frames/004.png": "pixels 5b428580648d946fe34f79223c8ad1ac476a59f3c9821da9a51a22182cdafe96",
+   "04_pixel/E/walk/24f/frames/005.png": "pixels ffdac6a4f4b377d46477334402e122f926e4638a44f4d473b6458b07d2e52b5f",
+   "04_pixel/E/walk/24f/frames/006.png": "pixels a48dfbca4a6c895cdd757c11c8657d7fdd41b479efaad40b55e748d735e31755",
+   "04_pixel/E/walk/24f/frames/007.png": "pixels ffdac6a4f4b377d46477334402e122f926e4638a44f4d473b6458b07d2e52b5f",
+   "04_pixel/E/walk/24f/frames/008.png": "pixels 5b428580648d946fe34f79223c8ad1ac476a59f3c9821da9a51a22182cdafe96",
+   "04_pixel/E/walk/24f/frames/009.png": "pixels 3c61803405eaf03e777849d27fed114d456fb95b09e16806d36e2454f754e5db",
+   "04_pixel/E/walk/24f/frames/010.png": "pixels 5a537b8b460dc784b75abd99a5a070e785a7d0147f555f69d9157c3780b52431",
+   "04_pixel/E/walk/24f/frames/011.png": "pixels 3c61803405eaf03e777849d27fed114d456fb95b09e16806d36e2454f754e5db",
+   "04_pixel/E/walk/24f/frames/012.png": "pixels 5b428580648d946fe34f79223c8ad1ac476a59f3c9821da9a51a22182cdafe96",
+   "04_pixel/E/walk/24f/frames/013.png": "pixels ffdac6a4f4b377d46477334402e122f926e4638a44f4d473b6458b07d2e52b5f",
+   "04_pixel/E/walk/24f/frames/014.png": "pixels a48dfbca4a6c895cdd757c11c8657d7fdd41b479efaad40b55e748d735e31755",
+   "04_pixel/E/walk/24f/frames/015.png": "pixels ffdac6a4f4b377d46477334402e122f926e4638a44f4d473b6458b07d2e52b5f",
+   "04_pixel/E/walk/24f/frames/016.png": "pixels 5b428580648d946fe34f79223c8ad1ac476a59f3c9821da9a51a22182cdafe96",
+   "04_pixel/E/walk/24f/frames/017.png": "pixels 3c61803405eaf03e777849d27fed114d456fb95b09e16806d36e2454f754e5db",
+   "04_pixel/E/walk/24f/frames/018.png": "pixels 5a537b8b460dc784b75abd99a5a070e785a7d0147f555f69d9157c3780b52431",
+   "04_pixel/E/walk/24f/frames/019.png": "pixels 3c61803405eaf03e777849d27fed114d456fb95b09e16806d36e2454f754e5db",
+   "04_pixel/E/walk/24f/frames/020.png": "pixels 5b428580648d946fe34f79223c8ad1ac476a59f3c9821da9a51a22182cdafe96",
+   "04_pixel/E/walk/24f/frames/021.png": "pixels 4402f371a863e5d3171e7e71844dfa462ef1619264820eba4ea3e36addbb5ed3",
+   "04_pixel/E/walk/24f/frames/022.png": "pixels 9448bfcc1e562c24677d7eaef865cb880c06a7c42cfd8a92a5ec7cd4c9fe3244",
+   "04_pixel/E/walk/24f/indices.npy": "values 4fabefb9a85b56254b0752fa4f5ad6cb9265f43cca35783966af8ec486bae74e",
+   "04_pixel/E/walk/24f/placements.json": [
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    }
+   ],
+   "04_pixel/E/walk/24f/preview_4x.png": "pixels 219fb3342626201123a9687aa12f4409c713380047a332c8675fbf1a4b7c1731",
+   "04_pixel/E/walk/pixel_report.json": {
+    "grid": {
+     "size": 3,
+     "source": "override",
+     "resample": 1.0
+    },
+    "method": "flow",
+    "motion": "walk_e",
+    "processing": {
+     "version": 1,
+     "profile_palette": false,
+     "counts": [
+      12,
+      24
+     ],
+     "loop": true,
+     "inputs": {
+      "settings": {
+       "palette": [
+        "#101010",
+        "#de9f80",
+        "#962832",
+        "#f0d25a",
+        "#3c281e",
+        "#bec8d2",
+        "#1e3c8c"
+       ],
+       "style": "pixel",
+       "motion_approved": true,
+       "facing_approved": true
+      },
+      "files": {
+       "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+       "../../_library/motions/walk_e/clip.mp4": "d87466851a5b76869ed301bc9567e758e4ac811d1bd85e0df25ee3005cc33e76"
+      }
+     }
+    },
+    "palette": [
+     "#101010",
+     "#de9f80",
+     "#962832",
+     "#f0d25a",
+     "#3c281e",
+     "#bec8d2",
+     "#1e3c8c"
+    ],
+    "cell": 32,
+    "sets": {
+     "12": {
+      "frames": 12,
+      "sources": [
+       0,
+       2,
+       5,
+       7,
+       9,
+       11,
+       13,
+       15,
+       16,
+       18,
+       19,
+       21
+      ]
+     },
+     "24": {
+      "frames": 23,
+      "sources": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22
+      ]
+     }
+    },
+    "warnings": []
+   }
+  },
+  "removed": []
+ },
+ {
+  "name": "flow_counts",
+  "stage": "flow",
+  "job": "hero/counts",
+  "args": {
+   "facing": "E",
+   "action": "attack",
+   "motion": "walk_e",
+   "counts": [
+    4,
+    6
+   ]
+  },
+  "profile": "std-24",
+  "result": {
+   "grid": {
+    "size": 3,
+    "source": "override",
+    "resample": 1.0
+   },
+   "method": "flow",
+   "motion": "walk_e",
+   "processing": {
+    "version": 1,
+    "profile_palette": false,
+    "counts": [
+     4,
+     6
+    ],
+    "loop": false,
+    "inputs": {
+     "settings": {
+      "palette": [
+       "#c8a028",
+       "#3c281e",
+       "#1e3c8c",
+       "#962832",
+       "#f0d25a",
+       "#bec8d2",
+       "#dea080"
+      ],
+      "style": "pixel",
+      "motion_approved": true,
+      "facing_approved": true
+     },
+     "files": {
+      "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+      "../../_library/motions/walk_e/clip.mp4": "3753cb0a2b1d091d192caab0324e13ad2d960f835726f225383133b33852c27a"
+     }
+    }
+   },
+   "palette": [
+    "#c8a028",
+    "#3c281e",
+    "#1e3c8c",
+    "#962832",
+    "#f0d25a",
+    "#bec8d2",
+    "#dea080"
+   ],
+   "cell": 32,
+   "sets": {
+    "4": {
+     "frames": 4,
+     "sources": [
+      0,
+      2,
+      5,
+      9
+     ]
+    },
+    "6": {
+     "frames": 6,
+     "sources": [
+      0,
+      2,
+      3,
+      5,
+      7,
+      9
+     ]
+    }
+   },
+   "warnings": []
+  },
+  "stages": {
+   "facings": {
+    "status": "approved"
+   },
+   "action:E/attack": {
+    "status": "review",
+    "mode": "flow",
+    "motion": "walk_e"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {
+   "03_actions/E/attack/action_report.json": {
+    "experimental": true,
+    "mode_used": "flow",
+    "motion": "walk_e",
+    "facing": "E",
+    "action": "attack",
+    "frames": 10
+   },
+   "03_actions/E/attack/contact_sheet.png": "sheet 247f2b92e3fe412c84796b43b775570b965a7b608cc8b729a2bc1d38a4457941",
+   "03_actions/E/attack/selection_report.json": {
+    "start": 0,
+    "end": 9,
+    "loop": false,
+    "loop_seam": null,
+    "keys": [
+     {
+      "source": 5,
+      "reason": "key:fast"
+     }
+    ],
+    "dropped": {},
+    "warnings": [],
+    "sets": {
+     "4": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 3,
+       "source": 9,
+       "reason": "end"
+      }
+     ],
+     "6": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 3,
+       "reason": "inbetween"
+      },
+      {
+       "out": 3,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 4,
+       "source": 7,
+       "reason": "inbetween"
+      },
+      {
+       "out": 5,
+       "source": 9,
+       "reason": "end"
+      }
+     ]
+    },
+    "source": {
+     "method": "flow",
+     "motion": "walk_e"
+    }
+   },
+   "04_pixel/E/attack/4f/footpoints.json": [
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.0,
+     31.0
+    ]
+   ],
+   "04_pixel/E/attack/4f/frames/000.png": "pixels 6f744edcfd26d3b4bbc3d3f433969304471787eac8dc805a475d8710a3772a8b",
+   "04_pixel/E/attack/4f/frames/001.png": "pixels 7bf4aa25660a34f523b891b59f0fe165815fc6cc473e1fe369c3a2f3de5d709e",
+   "04_pixel/E/attack/4f/frames/002.png": "pixels 6b0c377bca9d39a44807608ed997f54f99c324f2959e675bcbcc6c33eef6bcd7",
+   "04_pixel/E/attack/4f/frames/003.png": "pixels 79902d848ddc5c86eb98f35663c988bc5dd79984aac4d97aa70c9e0e5e196046",
+   "04_pixel/E/attack/4f/indices.npy": "values 448678c2655b7f628142b4a030b058c0854f8fbc521ba8d79ee8927aea5eb34e",
+   "04_pixel/E/attack/4f/placements.json": [
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    }
+   ],
+   "04_pixel/E/attack/4f/preview_4x.png": "pixels 5c35ade9820d58e94c886998eb5e775982c2ffc12b3b6d7547906be5b190dbf9",
+   "04_pixel/E/attack/6f/footpoints.json": [
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.5,
+     31.0
+    ],
+    [
+     15.0,
+     31.0
+    ]
+   ],
+   "04_pixel/E/attack/6f/frames/000.png": "pixels 6f744edcfd26d3b4bbc3d3f433969304471787eac8dc805a475d8710a3772a8b",
+   "04_pixel/E/attack/6f/frames/001.png": "pixels 7bf4aa25660a34f523b891b59f0fe165815fc6cc473e1fe369c3a2f3de5d709e",
+   "04_pixel/E/attack/6f/frames/002.png": "pixels 2bc1df77a3b6a35827f0182a23731c13d10ccf910870d550ef59da3fd03db1ce",
+   "04_pixel/E/attack/6f/frames/003.png": "pixels 6b0c377bca9d39a44807608ed997f54f99c324f2959e675bcbcc6c33eef6bcd7",
+   "04_pixel/E/attack/6f/frames/004.png": "pixels 6b0c377bca9d39a44807608ed997f54f99c324f2959e675bcbcc6c33eef6bcd7",
+   "04_pixel/E/attack/6f/frames/005.png": "pixels 79902d848ddc5c86eb98f35663c988bc5dd79984aac4d97aa70c9e0e5e196046",
+   "04_pixel/E/attack/6f/indices.npy": "values 920706e347e3d25fdfcc5bf2018a6f8d371bef2857f9c1c004ae7179a77f1c92",
+   "04_pixel/E/attack/6f/placements.json": [
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      10,
+      3,
+      15,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    }
+   ],
+   "04_pixel/E/attack/6f/preview_4x.png": "pixels b1976a25bb3ffaf87cd88d9c95e574ac074861a34e3f98d15b97303b4d09c4eb",
+   "04_pixel/E/attack/pixel_report.json": {
+    "grid": {
+     "size": 3,
+     "source": "override",
+     "resample": 1.0
+    },
+    "method": "flow",
+    "motion": "walk_e",
+    "processing": {
+     "version": 1,
+     "profile_palette": false,
+     "counts": [
+      4,
+      6
+     ],
+     "loop": false,
+     "inputs": {
+      "settings": {
+       "palette": [
+        "#c8a028",
+        "#3c281e",
+        "#1e3c8c",
+        "#962832",
+        "#f0d25a",
+        "#bec8d2",
+        "#dea080"
+       ],
+       "style": "pixel",
+       "motion_approved": true,
+       "facing_approved": true
+      },
+      "files": {
+       "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+       "../../_library/motions/walk_e/clip.mp4": "3753cb0a2b1d091d192caab0324e13ad2d960f835726f225383133b33852c27a"
+      }
+     }
+    },
+    "palette": [
+     "#c8a028",
+     "#3c281e",
+     "#1e3c8c",
+     "#962832",
+     "#f0d25a",
+     "#bec8d2",
+     "#dea080"
+    ],
+    "cell": 32,
+    "sets": {
+     "4": {
+      "frames": 4,
+      "sources": [
+       0,
+       2,
+       5,
+       9
+      ]
+     },
+     "6": {
+      "frames": 6,
+      "sources": [
+       0,
+       2,
+       3,
+       5,
+       7,
+       9
+      ]
+     }
+    },
+    "warnings": []
+   },
+   "04_pixel/palette.json": {
+    "colours": [
+     "#c8a028",
+     "#3c281e",
+     "#1e3c8c",
+     "#962832",
+     "#f0d25a",
+     "#bec8d2",
+     "#dea080"
+    ],
+    "source": "anchor + facings (1 stills)"
+   }
+  },
+  "removed": []
+ },
+ {
+  "name": "flow_again",
+  "stage": "flow",
+  "job": "hero/again",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walk_e"
+  },
+  "profile": "std-24",
+  "result": {
+   "grid": {
+    "size": 3,
+    "source": "override",
+    "resample": 1.0
+   },
+   "method": "flow",
+   "motion": "walk_e",
+   "processing": {
+    "version": 1,
+    "profile_palette": false,
+    "counts": [
+     12,
+     24
+    ],
+    "loop": true,
+    "inputs": {
+     "settings": {
+      "palette": [
+       "#c8a028",
+       "#3c281e",
+       "#1e3c8c",
+       "#962832",
+       "#f0d25a",
+       "#bec8d2",
+       "#dea080"
+      ],
+      "style": "pixel",
+      "motion_approved": true,
+      "facing_approved": true
+     },
+     "files": {
+      "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+      "../../_library/motions/walk_e/clip.mp4": "d87466851a5b76869ed301bc9567e758e4ac811d1bd85e0df25ee3005cc33e76"
+     }
+    }
+   },
+   "palette": [
+    "#c8a028",
+    "#3c281e",
+    "#1e3c8c",
+    "#962832",
+    "#f0d25a",
+    "#bec8d2",
+    "#dea080"
+   ],
+   "cell": 32,
+   "sets": {
+    "12": {
+     "frames": 12,
+     "sources": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      16,
+      18,
+      19,
+      21
+     ]
+    },
+    "24": {
+     "frames": 23,
+     "sources": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+     ]
+    }
+   },
+   "warnings": []
+  },
+  "stages": {
+   "facings": {
+    "status": "approved"
+   },
+   "action:E/walk": {
+    "status": "review",
+    "mode": "flow",
+    "motion": "walk_e"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {
+   "03_actions/E/walk/selection_report.json": {
+    "start": 0,
+    "end": 23,
+    "loop": true,
+    "loop_seam": 0.17065073041168655,
+    "keys": [
+     {
+      "source": 5,
+      "reason": "key:fast"
+     },
+     {
+      "source": 9,
+      "reason": "key:hold"
+     },
+     {
+      "source": 18,
+      "reason": "key:hold"
+     },
+     {
+      "source": 21,
+      "reason": "key:fast"
+     }
+    ],
+    "dropped": {},
+    "warnings": [
+     "loop seam weak: best end 23 differs from start by 0.17 (1-IoU)",
+     "only 23 frames in range, 24f set will be short"
+    ],
+    "sets": {
+     "12": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 3,
+       "source": 7,
+       "reason": "inbetween"
+      },
+      {
+       "out": 4,
+       "source": 9,
+       "reason": "key:hold"
+      },
+      {
+       "out": 5,
+       "source": 11,
+       "reason": "inbetween"
+      },
+      {
+       "out": 6,
+       "source": 13,
+       "reason": "inbetween"
+      },
+      {
+       "out": 7,
+       "source": 15,
+       "reason": "inbetween"
+      },
+      {
+       "out": 8,
+       "source": 16,
+       "reason": "inbetween"
+      },
+      {
+       "out": 9,
+       "source": 18,
+       "reason": "key:hold"
+      },
+      {
+       "out": 10,
+       "source": 19,
+       "reason": "inbetween"
+      },
+      {
+       "out": 11,
+       "source": 21,
+       "reason": "key:fast"
+      }
+     ],
+     "24": [
+      {
+       "out": 0,
+       "source": 0,
+       "reason": "start"
+      },
+      {
+       "out": 1,
+       "source": 1,
+       "reason": "inbetween"
+      },
+      {
+       "out": 2,
+       "source": 2,
+       "reason": "inbetween"
+      },
+      {
+       "out": 3,
+       "source": 3,
+       "reason": "inbetween"
+      },
+      {
+       "out": 4,
+       "source": 4,
+       "reason": "inbetween"
+      },
+      {
+       "out": 5,
+       "source": 5,
+       "reason": "key:fast"
+      },
+      {
+       "out": 6,
+       "source": 6,
+       "reason": "inbetween"
+      },
+      {
+       "out": 7,
+       "source": 7,
+       "reason": "inbetween"
+      },
+      {
+       "out": 8,
+       "source": 8,
+       "reason": "inbetween"
+      },
+      {
+       "out": 9,
+       "source": 9,
+       "reason": "key:hold"
+      },
+      {
+       "out": 10,
+       "source": 10,
+       "reason": "inbetween"
+      },
+      {
+       "out": 11,
+       "source": 11,
+       "reason": "inbetween"
+      },
+      {
+       "out": 12,
+       "source": 12,
+       "reason": "inbetween"
+      },
+      {
+       "out": 13,
+       "source": 13,
+       "reason": "inbetween"
+      },
+      {
+       "out": 14,
+       "source": 14,
+       "reason": "inbetween"
+      },
+      {
+       "out": 15,
+       "source": 15,
+       "reason": "inbetween"
+      },
+      {
+       "out": 16,
+       "source": 16,
+       "reason": "inbetween"
+      },
+      {
+       "out": 17,
+       "source": 17,
+       "reason": "inbetween"
+      },
+      {
+       "out": 18,
+       "source": 18,
+       "reason": "key:hold"
+      },
+      {
+       "out": 19,
+       "source": 19,
+       "reason": "inbetween"
+      },
+      {
+       "out": 20,
+       "source": 20,
+       "reason": "inbetween"
+      },
+      {
+       "out": 21,
+       "source": 21,
+       "reason": "key:fast"
+      },
+      {
+       "out": 22,
+       "source": 22,
+       "reason": "inbetween"
+      }
+     ]
+    },
+    "source": {
+     "method": "flow",
+     "motion": "walk_e"
+    }
+   },
+   "04_pixel/E/walk/12f/frames/008.png": "pixels 6f744edcfd26d3b4bbc3d3f433969304471787eac8dc805a475d8710a3772a8b",
+   "04_pixel/E/walk/12f/frames/009.png": "pixels 7bf4aa25660a34f523b891b59f0fe165815fc6cc473e1fe369c3a2f3de5d709e",
+   "04_pixel/E/walk/12f/frames/010.png": "pixels 2bc1df77a3b6a35827f0182a23731c13d10ccf910870d550ef59da3fd03db1ce",
+   "04_pixel/E/walk/12f/indices.npy": "values 5addb43d5d3f056450adb9b5f7b84f3516e7c69aa5fdc6e654c28ead03d85f5a",
+   "04_pixel/E/walk/12f/preview_4x.png": "pixels 50689629746310d0d122ee6e025b7e4037d1ab48561987fbeac6e7788d8213ce",
+   "04_pixel/E/walk/24f/footpoints.json": [
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ],
+    [
+     16.5,
+     31.0
+    ]
+   ],
+   "04_pixel/E/walk/24f/indices.npy": "values 60d253c38f251f30386fc62ea743f6eea8e91edbc5f3a2a02e7a062e7f4fa1b2",
+   "04_pixel/E/walk/24f/placements.json": [
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    },
+    {
+     "scale": 1.0,
+     "crop": [
+      9,
+      3,
+      17,
+      27
+     ],
+     "paste": [
+      8,
+      4
+     ],
+     "pivot": [
+      16.0,
+      31.0
+     ]
+    }
+   ],
+   "04_pixel/E/walk/24f/preview_4x.png": "pixels b1a0b73deea933238379398fe61c98e20ee5002abe54b7fdb87adb1e6cf3aab1",
+   "04_pixel/E/walk/pixel_report.json": {
+    "grid": {
+     "size": 3,
+     "source": "override",
+     "resample": 1.0
+    },
+    "method": "flow",
+    "motion": "walk_e",
+    "processing": {
+     "version": 1,
+     "profile_palette": false,
+     "counts": [
+      12,
+      24
+     ],
+     "loop": true,
+     "inputs": {
+      "settings": {
+       "palette": [
+        "#c8a028",
+        "#3c281e",
+        "#1e3c8c",
+        "#962832",
+        "#f0d25a",
+        "#bec8d2",
+        "#dea080"
+       ],
+       "style": "pixel",
+       "motion_approved": true,
+       "facing_approved": true
+      },
+      "files": {
+       "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+       "../../_library/motions/walk_e/clip.mp4": "d87466851a5b76869ed301bc9567e758e4ac811d1bd85e0df25ee3005cc33e76"
+      }
+     }
+    },
+    "palette": [
+     "#c8a028",
+     "#3c281e",
+     "#1e3c8c",
+     "#962832",
+     "#f0d25a",
+     "#bec8d2",
+     "#dea080"
+    ],
+    "cell": 32,
+    "sets": {
+     "12": {
+      "frames": 12,
+      "sources": [
+       0,
+       2,
+       5,
+       7,
+       9,
+       11,
+       13,
+       15,
+       16,
+       18,
+       19,
+       21
+      ]
+     },
+     "24": {
+      "frames": 23,
+      "sources": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22
+      ]
+     }
+    },
+    "warnings": []
+   }
+  },
+  "removed": [
+   "04_pixel/E/walk/24f/frames/023.png"
+  ]
+ },
+ {
+  "name": "flow_motion_review",
+  "stage": "flow",
+  "job": "hero/review",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walk_e"
+  },
+  "profile": "std-24",
+  "error": "RuntimeError: motion 'walk_e' is review; approve it first",
+  "stages": {
+   "facings": {
+    "status": "approved"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {},
+  "removed": []
+ },
+ {
+  "name": "flow_no_motion",
+  "stage": "flow",
+  "job": "hero/nomotion",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "nope"
+  },
+  "profile": "std-24",
+  "error": "KeyError: no motion 'nope' in the library",
+  "stages": {
+   "facings": {
+    "status": "approved"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {},
+  "removed": []
+ },
+ {
+  "name": "flow_bad_name",
+  "stage": "flow",
+  "job": "hero/badname",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "../up"
+  },
+  "profile": "std-24",
+  "error": "ValueError: motion name: letters, digits, _ and - only",
+  "stages": {
+   "facings": {
+    "status": "approved"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {},
+  "removed": []
+ },
+ {
+  "name": "flow_painted",
+  "stage": "flow",
+  "job": "hero/painted",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walk_e"
+  },
+  "profile": "std-24",
+  "error": "RuntimeError: pixel-exact flow transfer works on pixel art only; this job's style is 'painted' (use an H3 render)",
+  "stages": {
+   "facings": {
+    "status": "approved"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker",
+   "style": "painted"
+  },
+  "files": {},
+  "removed": []
+ },
+ {
+  "name": "flow_facings_review",
+  "stage": "flow",
+  "job": "hero/unapproved",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walk_e"
+  },
+  "profile": "std-24",
+  "error": "RuntimeError: stage 'facings' is review; approve it first",
+  "stages": {
+   "facings": {
+    "status": "review"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {},
+  "removed": []
+ },
+ {
+  "name": "flow_no_facing",
+  "stage": "flow",
+  "job": "hero/noface",
+  "args": {
+   "facing": "W",
+   "action": "walk",
+   "motion": "walk_e"
+  },
+  "profile": "std-24",
+  "error": "FileNotFoundError: facing W not generated",
+  "stages": {
+   "facings": {
+    "status": "approved"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {},
+  "removed": []
+ },
+ {
+  "name": "flow_export",
+  "stage": "export",
+  "job": "hero/export",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "profile": "std-24",
+  "result": {
+   "12f": {
+    "strip": "06_export/E/walk/12f/walk_E_12f.png",
+    "json": "06_export/E/walk/12f/walk_E_12f.json",
+    "gif": "06_export/E/walk/12f/walk_E_12f_preview.gif",
+    "apng": "06_export/E/walk/12f/walk_E_12f_preview.png",
+    "aseprite": "06_export/E/walk/12f/walk_E_12f.aseprite"
+   },
+   "24f": {
+    "strip": "06_export/E/walk/24f/walk_E_24f.png",
+    "json": "06_export/E/walk/24f/walk_E_24f.json",
+    "gif": "06_export/E/walk/24f/walk_E_24f_preview.gif",
+    "apng": "06_export/E/walk/24f/walk_E_24f_preview.png",
+    "aseprite": "06_export/E/walk/24f/walk_E_24f.aseprite"
+   }
+  },
+  "stages": {
+   "facings": {
+    "status": "approved"
+   },
+   "action:E/walk": {
+    "status": "review",
+    "mode": "flow",
+    "motion": "walk_e"
+   },
+   "export:E/walk": {
+    "status": "done",
+    "formats": "both"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {
+   "06_export/E/.walk.aseprite.receipt": {
+    "version": 1,
+    "options": {},
+    "inputs": {
+     "settings": {
+      "fps": 12,
+      "sets": [
+       "12f",
+       "24f"
+      ],
+      "loop": true,
+      "indexed_sets": [
+       "12f",
+       "24f"
+      ],
+      "palette": [
+       "#c8a028",
+       "#3c281e",
+       "#1e3c8c",
+       "#962832",
+       "#f0d25a",
+       "#bec8d2",
+       "#dea080"
+      ]
+     },
+     "files": {
+      "04_pixel/E/walk/12f/placements.json": "9170cd218aff668210e8b5c188ae34a230b294630d5595ce5fc536b2debcf85a",
+      "04_pixel/E/walk/24f/placements.json": "9170cd218aff668210e8b5c188ae34a230b294630d5595ce5fc536b2debcf85a",
+      "04_pixel/E/walk/12f/indices.npy": "c290cb4a8a8fd25863874864746bef6b12f396dc961ae9ef2c0d68f81552a7b9",
+      "04_pixel/E/walk/24f/indices.npy": "c290cb4a8a8fd25863874864746bef6b12f396dc961ae9ef2c0d68f81552a7b9",
+      "04_pixel/E/walk/12f/frames/000.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/12f/frames/001.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/12f/frames/002.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+      "04_pixel/E/walk/12f/frames/003.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/12f/frames/004.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/12f/frames/005.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/12f/frames/006.png": "5a70a7ea275f093c29b7e8581f4ddec3e643b197600e53986bac26b74d0f2160",
+      "04_pixel/E/walk/12f/frames/007.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/12f/frames/008.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/12f/frames/009.png": "ed3846cfef03af9fea1581800226e8036df3b5de46fd682739ca3b238bcf85f5",
+      "04_pixel/E/walk/12f/frames/010.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+      "04_pixel/E/walk/24f/frames/000.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/24f/frames/001.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/24f/frames/002.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+      "04_pixel/E/walk/24f/frames/003.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/24f/frames/004.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/24f/frames/005.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/24f/frames/006.png": "5a70a7ea275f093c29b7e8581f4ddec3e643b197600e53986bac26b74d0f2160",
+      "04_pixel/E/walk/24f/frames/007.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/24f/frames/008.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/24f/frames/009.png": "ed3846cfef03af9fea1581800226e8036df3b5de46fd682739ca3b238bcf85f5",
+      "04_pixel/E/walk/24f/frames/010.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932"
+     }
+    },
+    "outputs": {
+     "12f/walk_E_12f.aseprite": "170d98f1521169db5862cebab49e3d7297d6b1eea2d611f4f3a7d368b9285f33",
+     "24f/walk_E_24f.aseprite": "cffad79e1c92c3ae7192f945e139324597105959066b29bbe5c08c979e0efe09"
+    }
+   },
+   "06_export/E/.walk.export.lock": "present",
+   "06_export/E/.walk.png.receipt": {
+    "version": 1,
+    "options": {},
+    "inputs": {
+     "settings": {
+      "fps": 12,
+      "sets": [
+       "12f",
+       "24f"
+      ],
+      "loop": true,
+      "indexed_sets": [
+       "12f",
+       "24f"
+      ],
+      "events": []
+     },
+     "files": {
+      "04_pixel/E/walk/12f/placements.json": "9170cd218aff668210e8b5c188ae34a230b294630d5595ce5fc536b2debcf85a",
+      "04_pixel/E/walk/24f/placements.json": "9170cd218aff668210e8b5c188ae34a230b294630d5595ce5fc536b2debcf85a",
+      "04_pixel/E/walk/12f/frames/000.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/12f/frames/001.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/12f/frames/002.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+      "04_pixel/E/walk/12f/frames/003.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/12f/frames/004.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/12f/frames/005.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/12f/frames/006.png": "5a70a7ea275f093c29b7e8581f4ddec3e643b197600e53986bac26b74d0f2160",
+      "04_pixel/E/walk/12f/frames/007.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/12f/frames/008.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/12f/frames/009.png": "ed3846cfef03af9fea1581800226e8036df3b5de46fd682739ca3b238bcf85f5",
+      "04_pixel/E/walk/12f/frames/010.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+      "04_pixel/E/walk/24f/frames/000.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/24f/frames/001.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/24f/frames/002.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+      "04_pixel/E/walk/24f/frames/003.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+      "04_pixel/E/walk/24f/frames/004.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/24f/frames/005.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/24f/frames/006.png": "5a70a7ea275f093c29b7e8581f4ddec3e643b197600e53986bac26b74d0f2160",
+      "04_pixel/E/walk/24f/frames/007.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+      "04_pixel/E/walk/24f/frames/008.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+      "04_pixel/E/walk/24f/frames/009.png": "ed3846cfef03af9fea1581800226e8036df3b5de46fd682739ca3b238bcf85f5",
+      "04_pixel/E/walk/24f/frames/010.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932"
+     }
+    },
+    "outputs": {
+     "12f/frames/walk_E_12f_000.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+     "12f/frames/walk_E_12f_001.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+     "12f/frames/walk_E_12f_002.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+     "12f/frames/walk_E_12f_003.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+     "12f/frames/walk_E_12f_004.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+     "12f/frames/walk_E_12f_005.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+     "12f/frames/walk_E_12f_006.png": "5a70a7ea275f093c29b7e8581f4ddec3e643b197600e53986bac26b74d0f2160",
+     "12f/frames/walk_E_12f_007.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+     "12f/frames/walk_E_12f_008.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+     "12f/frames/walk_E_12f_009.png": "ed3846cfef03af9fea1581800226e8036df3b5de46fd682739ca3b238bcf85f5",
+     "12f/frames/walk_E_12f_010.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+     "12f/walk_E_12f.png": "00e33cb37877cc5a4cb22f7ccb850804ef649cc75565e62ad4b258ce027f33d7",
+     "12f/walk_E_12f.json": "a141c919c7793834c97853b375269912a26829a9a7f0f629c1fd58e0a4f0f742",
+     "12f/walk_E_12f_preview.gif": "67e57241e926b1ef078f1a35ecb285ffc2aa892da51ca2f77f66f80133aff162",
+     "12f/walk_E_12f_preview.png": "4dc06b18e2d6b498b5b1f5b93833732de2778f9cc30aa2acf3b643e0b6f1b8c1",
+     "24f/frames/walk_E_24f_000.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+     "24f/frames/walk_E_24f_001.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+     "24f/frames/walk_E_24f_002.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+     "24f/frames/walk_E_24f_003.png": "4ed48b6a4f3ebc7e931e41187a5f05fc04d3897046572391d7772393b957ce29",
+     "24f/frames/walk_E_24f_004.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+     "24f/frames/walk_E_24f_005.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+     "24f/frames/walk_E_24f_006.png": "5a70a7ea275f093c29b7e8581f4ddec3e643b197600e53986bac26b74d0f2160",
+     "24f/frames/walk_E_24f_007.png": "a61b948d11c501a471e8d1bafb0947246ed61624dfc0f404c77565b50cc4768e",
+     "24f/frames/walk_E_24f_008.png": "69f74314fc434ccd17ce3b1d46fe3eaf239304db78c8dba92aab8655da9861e2",
+     "24f/frames/walk_E_24f_009.png": "ed3846cfef03af9fea1581800226e8036df3b5de46fd682739ca3b238bcf85f5",
+     "24f/frames/walk_E_24f_010.png": "aaa89d45b947d978e7b36af36ccadaa8b296cf7bec07721fbf3540481ca3f932",
+     "24f/walk_E_24f.png": "00e33cb37877cc5a4cb22f7ccb850804ef649cc75565e62ad4b258ce027f33d7",
+     "24f/walk_E_24f.json": "b128928d91842a3866ecda665d7fbcf9d05078570ec68719649efa93071091fd",
+     "24f/walk_E_24f_preview.gif": "26a8677a3bb66bf0d5a9cce3510e2e268ee37ea47e49eeb862565f8dc1e6200d",
+     "24f/walk_E_24f_preview.png": "d0cfe86ef277451a28888127a1632286b3b9ccdb0304cd71903f8c3c1b17755d"
+    }
+   },
+   "06_export/E/walk/12f/frames/walk_E_12f_000.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "06_export/E/walk/12f/frames/walk_E_12f_001.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "06_export/E/walk/12f/frames/walk_E_12f_002.png": "pixels 7e4bd31914d0ba940d5f3e73dffdf78ab6a253266ae3d01d11b124b56b996e84",
+   "06_export/E/walk/12f/frames/walk_E_12f_003.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "06_export/E/walk/12f/frames/walk_E_12f_004.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "06_export/E/walk/12f/frames/walk_E_12f_005.png": "pixels 6294f842aecea1d232fadb3e0dfa04ad913675a47bbccf75649835cd3b8ea653",
+   "06_export/E/walk/12f/frames/walk_E_12f_006.png": "pixels 96f49c1f293843bc8238d545669fa45a9a67802256781f975c9f6f724286c6d9",
+   "06_export/E/walk/12f/frames/walk_E_12f_007.png": "pixels 6294f842aecea1d232fadb3e0dfa04ad913675a47bbccf75649835cd3b8ea653",
+   "06_export/E/walk/12f/frames/walk_E_12f_008.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "06_export/E/walk/12f/frames/walk_E_12f_009.png": "pixels 81c6fc6770f3c5aaff59ae39f055bc002ce7aed91c1fc25fbfc983faa0dd1d27",
+   "06_export/E/walk/12f/frames/walk_E_12f_010.png": "pixels 7e4bd31914d0ba940d5f3e73dffdf78ab6a253266ae3d01d11b124b56b996e84",
+   "06_export/E/walk/12f/walk_E_12f.aseprite": "present",
+   "06_export/E/walk/12f/walk_E_12f.json": {
+    "name": "walk_E_12f",
+    "cell": [
+     32,
+     32
+    ],
+    "frame_count": 11,
+    "fps": 12,
+    "loop": true,
+    "pivot": [
+     16.0,
+     31.0
+    ],
+    "pivot_norm": [
+     0.5,
+     0.03125
+    ],
+    "frames": [
+     {
+      "index": 0,
+      "rect": [
+       0,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 1,
+      "rect": [
+       32,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 2,
+      "rect": [
+       64,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 3,
+      "rect": [
+       96,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 4,
+      "rect": [
+       128,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 5,
+      "rect": [
+       160,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 6,
+      "rect": [
+       192,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 7,
+      "rect": [
+       224,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 8,
+      "rect": [
+       256,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 9,
+      "rect": [
+       288,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     },
+     {
+      "index": 10,
+      "rect": [
+       320,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 83
+     }
+    ],
+    "events": []
+   },
+   "06_export/E/walk/12f/walk_E_12f.png": "pixels 8fe6fad1267f84d5c0c303599fec26fc5f86489bced139c300b1fc5dcd801db9",
+   "06_export/E/walk/12f/walk_E_12f_preview.gif": "present",
+   "06_export/E/walk/12f/walk_E_12f_preview.png": "present",
+   "06_export/E/walk/24f/frames/walk_E_24f_000.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "06_export/E/walk/24f/frames/walk_E_24f_001.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "06_export/E/walk/24f/frames/walk_E_24f_002.png": "pixels 7e4bd31914d0ba940d5f3e73dffdf78ab6a253266ae3d01d11b124b56b996e84",
+   "06_export/E/walk/24f/frames/walk_E_24f_003.png": "pixels 58841ae7c10ea24eb7a162b1c5f7c0e1f7baf8a23fef278f52be5a6f444cb92b",
+   "06_export/E/walk/24f/frames/walk_E_24f_004.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "06_export/E/walk/24f/frames/walk_E_24f_005.png": "pixels 6294f842aecea1d232fadb3e0dfa04ad913675a47bbccf75649835cd3b8ea653",
+   "06_export/E/walk/24f/frames/walk_E_24f_006.png": "pixels 96f49c1f293843bc8238d545669fa45a9a67802256781f975c9f6f724286c6d9",
+   "06_export/E/walk/24f/frames/walk_E_24f_007.png": "pixels 6294f842aecea1d232fadb3e0dfa04ad913675a47bbccf75649835cd3b8ea653",
+   "06_export/E/walk/24f/frames/walk_E_24f_008.png": "pixels 579806ea9a63145390e458d10dca23b756a799a35b99088dc68201ffb6d73315",
+   "06_export/E/walk/24f/frames/walk_E_24f_009.png": "pixels 81c6fc6770f3c5aaff59ae39f055bc002ce7aed91c1fc25fbfc983faa0dd1d27",
+   "06_export/E/walk/24f/frames/walk_E_24f_010.png": "pixels 7e4bd31914d0ba940d5f3e73dffdf78ab6a253266ae3d01d11b124b56b996e84",
+   "06_export/E/walk/24f/walk_E_24f.aseprite": "present",
+   "06_export/E/walk/24f/walk_E_24f.json": {
+    "name": "walk_E_24f",
+    "cell": [
+     32,
+     32
+    ],
+    "frame_count": 11,
+    "fps": 24,
+    "loop": true,
+    "pivot": [
+     16.0,
+     31.0
+    ],
+    "pivot_norm": [
+     0.5,
+     0.03125
+    ],
+    "frames": [
+     {
+      "index": 0,
+      "rect": [
+       0,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 1,
+      "rect": [
+       32,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 2,
+      "rect": [
+       64,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 3,
+      "rect": [
+       96,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 4,
+      "rect": [
+       128,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 5,
+      "rect": [
+       160,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 6,
+      "rect": [
+       192,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 7,
+      "rect": [
+       224,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 8,
+      "rect": [
+       256,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 9,
+      "rect": [
+       288,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     },
+     {
+      "index": 10,
+      "rect": [
+       320,
+       0,
+       32,
+       32
+      ],
+      "duration_ms": 42
+     }
+    ],
+    "events": []
+   },
+   "06_export/E/walk/24f/walk_E_24f.png": "pixels 8fe6fad1267f84d5c0c303599fec26fc5f86489bced139c300b1fc5dcd801db9",
+   "06_export/E/walk/24f/walk_E_24f_preview.gif": "present",
+   "06_export/E/walk/24f/walk_E_24f_preview.png": "present"
+  },
+  "removed": []
+ },
+ {
+  "name": "flow_export_unapproved",
+  "stage": "export",
+  "job": "hero/exportstale",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "profile": "std-24",
+  "error": "RuntimeError: Re-process E/walk using its approved facing and motion-library clip before exporting.",
+  "stages": {
+   "facings": {
+    "status": "approved"
+   },
+   "action:E/walk": {
+    "status": "review",
+    "mode": "flow",
+    "motion": "walk_e"
+   }
+  },
+  "inputs": {
+   "asset_type": "character",
+   "description": "a walker"
+  },
+  "files": {
+   "06_export/E/.walk.export.lock": "present"
+  },
+  "removed": []
  }
 ]

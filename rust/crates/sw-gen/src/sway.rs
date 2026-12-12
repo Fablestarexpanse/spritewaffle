@@ -256,29 +256,8 @@ pub fn make(job: &Job, profile: &Profile, facing: &str, strength: Option<&Value>
     let pixel = style(job) == "pixel";
     let (art, palette, grid) = if pixel {
         let pal = resolve(job, profile).map_err(Failed::for_good)?;
-        let size = profile.pixel_size.filter(|s| *s != 0).map(|s| s as usize)
-            .unwrap_or_else(|| (format!("{:.0}", tall / profile.sprite_height_px as f64).parse::<f64>().unwrap_or(1.0) as usize).max(1));
-        let params = Params {
-            palette: match &pal {
-                Value::Array(list) => Palette::Fixed(pipeline::colours(&list.iter().filter_map(|v| v.as_str().map(str::to_string)).collect::<Vec<_>>()).map_err(Failed::for_good)?),
-                n => Palette::Size(n.as_u64().unwrap_or(16) as usize),
-            },
-            pixel_size: Some(size),
-            target_height: None,
-            looped: false,
-            outline: profile.outline.clone(),
-            despill_all: profile.despill == "all",
-            green_gaps: false,
-            base_palette: None,
-        };
-        // Python opens the facing as RGB: any alpha it has is dropped and the green keyed instead
-        let opaque = Rgba { w: img.w, h: img.h, px: rgb.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect() };
-        let res = pipeline::pixelize(&[opaque], &params).map_err(Failed::for_good)?;
-        if !pal.is_array() && !palette_path(job).exists() {
-            save_palette(job, &res.palette.iter().map(hex).collect::<Vec<_>>(), &format!("first pixelized clip ({facing}/{ACTION})")).map_err(this_time)?;
-        }
-        let grid = json!({"size": res.grid.size, "source": res.grid.source, "resample": res.resample});
-        (res.rgba(0), Some(res.palette.clone()), grid)
+        let (art, palette, grid) = pixel_still(job, profile, &rgb, img.w, img.h, tall, &pal, &format!("{facing}/{ACTION}"))?;
+        (art, Some(palette), grid)
     } else {
         let k = profile.sprite_height_px as f64 / tall;
         let round = |v: f64| format!("{v:.0}").parse::<f64>().unwrap_or(1.0) as usize;
@@ -305,6 +284,36 @@ pub fn make(job: &Job, profile: &Profile, facing: &str, strength: Option<&Value>
     write::set_stage(&job.root, &format!("action:{facing}/{ACTION}"), "review", stage).map_err(this_time)?;
     let made: Map<String, Value> = info["sets"].as_object().map(|m| m.iter().map(|(n, v)| (n.clone(), v["frames"].clone())).collect()).unwrap_or_default();
     Ok(json!({"facing": facing, "sets": made, "settings": s}))
+}
+
+/// A facing pixelized once at the profile's sprite height (`tall`: its keyed height in pixels), as sway and flow
+/// do: the palette `pal` (a list, or a number of colours), locked to the job when it is a number and the job has
+/// none yet (`clip` names the clip in the lock's note). The art, its palette and the grid for the report.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn pixel_still(job: &Job, profile: &Profile, rgb: &[u8], w: usize, h: usize, tall: f64, pal: &Value, clip: &str) -> Result<(Rgba, Vec<[u8; 3]>, Value), Failed> {
+    let size = profile.pixel_size.filter(|s| *s != 0).map(|s| s as usize)
+        .unwrap_or_else(|| (format!("{:.0}", tall / profile.sprite_height_px as f64).parse::<f64>().unwrap_or(1.0) as usize).max(1));
+    let params = Params {
+        palette: match pal {
+            Value::Array(list) => Palette::Fixed(pipeline::colours(&list.iter().filter_map(|v| v.as_str().map(str::to_string)).collect::<Vec<_>>()).map_err(Failed::for_good)?),
+            n => Palette::Size(n.as_u64().unwrap_or(16) as usize),
+        },
+        pixel_size: Some(size),
+        target_height: None,
+        looped: false,
+        outline: profile.outline.clone(),
+        despill_all: profile.despill == "all",
+        green_gaps: false,
+        base_palette: None,
+    };
+    // Python opens the facing as RGB: any alpha it has is dropped and the green keyed instead
+    let opaque = Rgba { w, h, px: rgb.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect() };
+    let res = pipeline::pixelize(&[opaque], &params).map_err(Failed::for_good)?;
+    if !pal.is_array() && !palette_path(job).exists() {
+        save_palette(job, &res.palette.iter().map(hex).collect::<Vec<_>>(), &format!("first pixelized clip ({clip})")).map_err(this_time)?;
+    }
+    let grid = json!({"size": res.grid.size, "source": res.grid.source, "resample": res.resample});
+    Ok((res.rgba(0), res.palette.clone(), grid))
 }
 
 /// The queue's `sway` task: sway the given facing (else every facing that can), then check and export each,

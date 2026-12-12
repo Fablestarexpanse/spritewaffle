@@ -1,0 +1,27 @@
+{
+  "character": "hero",
+  "job_id": "again",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+  },
+  "stages": {
+    "facings": {
+      "status": "approved"
+    },
+    "action:E/walk": {
+      "status": "review",
+      "time": "2026-12-12T10:27:02",
+      "mode": "flow",
+      "motion": "walk_e"
+    }
+  },
+  "provenance": [
+    {
+      "output": "04_pixel/palette.json",
+      "method": "job palette",
+      "source": "anchor + facings (1 stills)",
+      "colours": 7
+    }
+  ]
+}

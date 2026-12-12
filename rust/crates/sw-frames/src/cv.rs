@@ -96,12 +96,23 @@ pub fn resize_area(img: &Img, k: f64) -> Img {
     if (dw, dh) == (img.w, img.h) {
         return img.clone();
     }
-    let scale = 1.0 / k;
-    let whole = cv_round(scale);
-    if (scale - whole as f64).abs() < f64::EPSILON {
-        area_fast(img, dw, dh, whole as usize)
+    area_scaled(img, dw, dh, 1.0 / k, 1.0 / k)
+}
+
+/// `cv2.resize(img, (dw, dh), interpolation=cv2.INTER_AREA)` to a size no larger than the picture.
+pub fn resize_area_to(img: &Img, dw: usize, dh: usize) -> Img {
+    if (dw, dh) == (img.w, img.h) {
+        return img.clone();
+    }
+    area_scaled(img, dw, dh, 1.0 / (dw as f64 / img.w as f64), 1.0 / (dh as f64 / img.h as f64))
+}
+
+fn area_scaled(img: &Img, dw: usize, dh: usize, sx: f64, sy: f64) -> Img {
+    let (wx, wy) = (cv_round(sx), cv_round(sy));
+    if (sx - wx as f64).abs() < f64::EPSILON && (sy - wy as f64).abs() < f64::EPSILON {
+        area_fast(img, dw, dh, wx as usize, wy as usize)
     } else {
-        area(img, dw, dh, scale)
+        area(img, dw, dh, sx, sy)
     }
 }
 
@@ -135,9 +146,9 @@ fn shares(ssize: usize, dsize: usize, scale: f64) -> Vec<Share> {
 }
 
 /// OpenCV's `ResizeArea_Invoker<uchar, float>`: rows are summed in float in the table's order.
-fn area(img: &Img, dw: usize, dh: usize, scale: f64) -> Img {
+fn area(img: &Img, dw: usize, dh: usize, scale_x: f64, scale_y: f64) -> Img {
     let cn = img.cn;
-    let (xtab, ytab) = (shares(img.w, dw, scale), shares(img.h, dh, scale));
+    let (xtab, ytab) = (shares(img.w, dw, scale_x), shares(img.h, dh, scale_y));
     let width = dw * cn;
     let mut out = vec![0u8; width * dh];
     let (mut buf, mut sum) = (vec![0f32; width], vec![0f32; width]);
@@ -171,24 +182,24 @@ fn area(img: &Img, dw: usize, dh: usize, scale: f64) -> Img {
 /// OpenCV's whole-number area resize (`resizeAreaFast_`): the mean of each block. For 2 x 2 blocks of 1, 3
 /// or 4 channels OpenCV's vector code rounds a half up, `(sum + 2) >> 2`; otherwise `sum * (1/area)` rounded
 /// to even. A block cut by the edge is the mean of what is inside.
-fn area_fast(img: &Img, dw: usize, dh: usize, s: usize) -> Img {
+fn area_fast(img: &Img, dw: usize, dh: usize, sx: usize, sy: usize) -> Img {
     let cn = img.cn;
     let mut out = vec![0u8; dw * dh * cn];
-    let inv = 1.0f32 / (s * s) as f32;
-    let shift = s == 2 && matches!(cn, 1 | 3 | 4);
+    let inv = 1.0f32 / (sx * sy) as f32;
+    let shift = (sx, sy) == (2, 2) && matches!(cn, 1 | 3 | 4);
     for dy in 0..dh {
         for dx in 0..dw {
             for c in 0..cn {
                 let (mut sum, mut count) = (0u32, 0u32);
-                for sy in dy * s..(dy * s + s).min(img.h) {
-                    for sx in dx * s..(dx * s + s).min(img.w) {
-                        sum += img.px[(sy * img.w + sx) * cn + c] as u32;
+                for y in dy * sy..(dy * sy + sy).min(img.h) {
+                    for x in dx * sx..(dx * sx + sx).min(img.w) {
+                        sum += img.px[(y * img.w + x) * cn + c] as u32;
                         count += 1;
                     }
                 }
                 out[(dy * dw + dx) * cn + c] = if count == 0 {
                     0
-                } else if count as usize == s * s {
+                } else if count as usize == sx * sy {
                     if shift { ((sum + 2) >> 2) as u8 } else { to_u8(sum as f32 * inv) }
                 } else {
                     to_u8(sum as f32 / count as f32)

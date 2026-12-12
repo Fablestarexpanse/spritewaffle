@@ -1,5 +1,5 @@
-//! The mirror and sway stages on made-up jobs against Python's (`stages.mirror_action`; the worker's sway task:
-//! `sway.make`, `stages.qa`, `stages.export`), golden written by rust/parity/make_actions_golden.py. Every file
+//! The mirror, sway and flow stages on made-up jobs against Python's (`stages.mirror_action`; the worker's sway
+//! task: `sway.make`, `stages.qa`, `stages.export`; `stages.flow_transfer`), golden written by rust/parity/make_actions_golden.py. Every file
 //! the stage writes is described by content as the generator describes Python's. Receipts hash the frame files by
 //! their bytes, and this app's PNG and JSON bytes differ from Python's: those digests are checked against the
 //! files this app wrote, the rest of each receipt as Python wrote it.
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
-use sw_gen::{mirror, pixel, profile::Profile, sheet, sway};
+use sw_gen::{flow, mirror, pixel, profile::Profile, sheet, sway};
 use sw_job::Job;
 
 struct Tmp(PathBuf);
@@ -76,6 +76,17 @@ fn describe(root: &Path) -> BTreeMap<String, Value> {
             serde_json::from_str(std::fs::read_to_string(&p).unwrap().trim_start_matches('\u{feff}')).unwrap()
         } else if ["_preview.gif", "_preview.png", ".aseprite", ".lock"].iter().any(|s| name.ends_with(s)) {
             json!("present")
+        } else if name == "contact_sheet.png" {
+            // its numbers are Pillow's font: the label corner of every cell (up to "999") is left out
+            let mut img = pixel::read_png(&p).unwrap();
+            for y in 0..img.h {
+                for x in 0..img.w {
+                    if y % 128 < 15 && x % 128 < 29 {
+                        img.px[(y * img.w + x) * 4..][..4].fill(0);
+                    }
+                }
+            }
+            json!(format!("sheet {}", shaped(&[img.h, img.w, 4], img.px.chunks_exact(4).flat_map(|c| if c[3] == 0 { [0; 4] } else { [c[0], c[1], c[2], c[3]] }))))
         } else if name.ends_with(".png") {
             let img = pixel::read_png(&p).unwrap();
             json!(format!("pixels {}", shaped(&[img.h, img.w, 4], img.px.chunks_exact(4).flat_map(|c| if c[3] == 0 { [0; 4] } else { [c[0], c[1], c[2], c[3]] }))))
@@ -119,10 +130,10 @@ fn profile(name: &str) -> Profile {
 }
 
 #[test]
-fn mirror_and_sway_match_python() {
+fn mirror_sway_and_flow_match_python() {
     let g = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/actions");
     let cases: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(g.join("actions.json")).unwrap()).unwrap();
-    assert_eq!(cases.len(), 20);
+    assert_eq!(cases.len(), 32);
     for c in &cases {
         let name = c["name"].as_str().unwrap();
         let tmp = Tmp::new(name);
@@ -135,10 +146,16 @@ fn mirror_and_sway_match_python() {
         let args = c["args"].as_object().unwrap().clone();
         let got = match c["stage"].as_str().unwrap() {
             "mirror" => mirror::mirror(&job, &prof, &args),
+            "flow" => flow::flow(&job, &prof, &args),
+            "export" => sw_gen::export::export(&job, &prof, &args),
             _ => sway::task(&job, &prof, &args),
         };
         match (&got, c.get("error")) {
-            (Ok(v), None) => assert_eq!(v, &c["result"], "{name}: result"),
+            (Ok(v), None) => {
+                // export answers with the paths it wrote: kept relative to the job, as the generator keeps them
+                let text = v.to_string().replace(&json!(format!("{}\\", root.display())).to_string().trim_matches('"').to_string(), "").replace("\\\\", "/");
+                assert_eq!(&serde_json::from_str::<Value>(&text).unwrap(), &c["result"], "{name}: result")
+            }
             (Err(e), Some(py)) => {
                 let py = py.as_str().unwrap();
                 assert_eq!(e.message, py.split_once(": ").unwrap().1, "{name}: message");

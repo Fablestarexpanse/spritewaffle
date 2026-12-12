@@ -1,0 +1,8 @@
+{
+  "experimental": true,
+  "mode_used": "flow",
+  "motion": "walk_e",
+  "facing": "E",
+  "action": "walk",
+  "frames": 24
+}

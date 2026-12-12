@@ -1,0 +1,83 @@
+{
+  "grid": {
+    "size": 3,
+    "source": "override",
+    "resample": 1.0
+  },
+  "method": "flow",
+  "motion": "walk_e",
+  "processing": {
+    "version": 1,
+    "profile_palette": false,
+    "counts": [
+      12,
+      24
+    ],
+    "loop": true,
+    "inputs": {
+      "settings": {
+        "palette": [
+          "#c8a028",
+          "#3c281e",
+          "#1e3c8c",
+          "#962832",
+          "#f0d25a",
+          "#bec8d2",
+          "#dea080"
+        ],
+        "style": "pixel",
+        "motion_approved": true,
+        "facing_approved": true
+      },
+      "files": {
+        "02_facings/E.png": "cad83df0c4d53e92ab88837be15d89d8dbb9ff6118ef4be546d0254f1ca11d60",
+        "../../_library/motions/walk_e/clip.mp4": "dccfd02a278f4951c09a47579a52f9517d05fb2d94fd156e23f4c36760a4c3f5"
+      }
+    }
+  },
+  "palette": [
+    "#c8a028",
+    "#3c281e",
+    "#1e3c8c",
+    "#962832",
+    "#f0d25a",
+    "#bec8d2",
+    "#dea080"
+  ],
+  "cell": 32,
+  "sets": {
+    "12": {
+      "frames": 11,
+      "sources": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "24": {
+      "frames": 11,
+      "sources": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    }
+  },
+  "warnings": []
+}
