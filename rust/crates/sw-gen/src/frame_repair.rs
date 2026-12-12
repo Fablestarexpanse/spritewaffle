@@ -400,32 +400,7 @@ pub fn bridge(job: &Job, render: &mut dyn crate::still::Render, a: &Path, b: &Pa
         ("frames".into(), json!((BRIDGE_SECONDS * 24.0).round() as i64)),
         ("seed".into(), json!(seed.unwrap_or_else(crate::still::seed))),
     ]);
-    // Python's `_run_video`
-    let stem = clip.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
-    let tmp = folder.join(format!(".{stem}_tmp"));
-    let made = render.run_template(BRIDGE_SLOT, &values, &tmp).map_err(Failed::this_time).and_then(|prov| {
-        let files: Vec<String> = prov["files"].as_array().into_iter().flatten().filter_map(|f| f.as_str().map(str::to_string)).collect();
-        let video = files.iter().find(|f| Path::new(f).extension().and_then(|e| e.to_str()).is_some_and(|e| ["mp4", "webm", "mov"].contains(&e.to_lowercase().as_str())));
-        match video {
-            Some(v) => Ok((prov.clone(), PathBuf::from(v))),
-            None => Err(Failed::this_time(format!("{BRIDGE_SLOT} produced no video: [{}]", files.iter().map(|f| crate::timeline::py_repr(f)).collect::<Vec<_>>().join(", ")))),
-        }
-    });
-    let (prov, video) = match made {
-        Ok(got) => got,
-        Err(failed) => {
-            let _ = std::fs::remove_dir_all(&tmp);
-            return Err(failed);
-        }
-    };
-    let clip_rel = rel(&job.root, &clip);
-    write::stash(&job.root, &clip_rel).map_err(Failed::for_good)?;
-    let _ = std::fs::remove_file(&clip);
-    std::fs::rename(&video, &clip).or_else(|_| std::fs::copy(&video, &clip).map(|_| ())).map_err(|e| Failed::for_good(format!("cannot keep the clip {}: {e}", clip.display())))?;
-    let _ = std::fs::remove_dir_all(&tmp);
-    let mut info = prov.as_object().cloned().unwrap_or_default();
-    info.insert("files".into(), json!([clip_rel]));
-    write::log_provenance(&job.root, &clip_rel, info).map_err(Failed::for_good)?;
+    let clip_rel = crate::still::run_video(job, render, BRIDGE_SLOT, values, &clip)?;
 
     let mut frames = Vec::new();
     let count = crate::video::frames(&clip, |f| {
@@ -436,7 +411,7 @@ pub fn bridge(job: &Job, render: &mut dyn crate::still::Render, a: &Path, b: &Pa
     let flat = sw_pixel::chroma::flatten_background(&middle.px, middle.w, middle.h);
     crate::still::write_rgb(dest, middle.w, middle.h, &flat).map_err(Failed::for_good)?;
     let info = Map::from_iter([("bridge_clip".to_string(), json!(clip_rel)), ("frame".into(), json!(count / 2)), ("of".into(), json!(count))]);
-    write::log_provenance(&job.root, &rel(&job.root, dest), info).map_err(Failed::for_good)
+    write::log_provenance(&job.root, &crate::still::py_rel(&job.root, dest), info).map_err(Failed::for_good)
 }
 
 /// Python's `fill_between`: draw the pose between `frame` and the frame after it (the first after the last, so

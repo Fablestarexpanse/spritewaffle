@@ -1,0 +1,2582 @@
+[
+ {
+  "name": "walk_e",
+  "facing": "E",
+  "action": "walk",
+  "args": {
+   "seed": 7
+  },
+  "gives": [
+   "pose.png",
+   "walk.mp4"
+  ],
+  "result": {
+   "out": {
+    "facing": "E",
+    "action": "walk",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "marches in place: left foot up, right foot up, steady rhythm, arms swinging a little",
+     "transition": "just beginning to march in place: one foot lifted slightly off the ground, arms barely moving",
+     "sound": "Soft footstep taps in a steady rhythm.",
+     "cyclic": true,
+     "writer": "template"
+    },
+    "fl2va_frozen": {
+     "frozen": false,
+     "mean_diff": 7.372
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "mode_used": "fl2va"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 7
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "frames": 48,
+      "seed": 7
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "fl2va",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 7
+     },
+     "files": [
+      "03_actions/E/walk/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "frames": 48,
+      "seed": 7
+     },
+     "files": [
+      "03_actions/E/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "source": "<JOB>/03_actions/E/walk/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "facing": "E",
+    "action": "walk"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "E",
+     "action": "walk",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "marches in place: left foot up, right foot up, steady rhythm, arms swinging a little",
+      "transition": "just beginning to march in place: one foot lifted slightly off the ground, arms barely moving",
+      "sound": "Soft footstep taps in a steady rhythm.",
+      "cyclic": true,
+      "writer": "template"
+     },
+     "fl2va_frozen": {
+      "frozen": false,
+      "mean_diff": 7.372
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/E/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     },
+     "mode_used": "fl2va"
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65",
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "idle_s",
+  "facing": "S",
+  "action": "idle",
+  "args": {
+   "seed": 3,
+   "seconds": 1.5
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "result": {
+   "out": {
+    "facing": "S",
+    "action": "idle",
+    "mode": "fl2va",
+    "seconds": 1.5,
+    "spec": {
+     "motion": "breathes gently while standing still, with a small up-and-down body bob",
+     "transition": null,
+     "sound": "Near silence with soft breathing.",
+     "cyclic": true,
+     "writer": "template"
+    },
+    "fl2va_frozen": {
+     "frozen": false,
+     "mean_diff": 7.372
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/S/idle/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "mode_used": "fl2va"
+   },
+   "calls": [
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.50-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and breathes gently while standing still, with a small up-and-down body bob. It keeps facing the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Near silence with soft breathing.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/02_facings/S.png",
+      "last_frame": "<JOB>/02_facings/S.png",
+      "frames": 36,
+      "seed": 3
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:S/idle": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:S/idle": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "fl2va",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/S/idle/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.50-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and breathes gently while standing still, with a small up-and-down body bob. It keeps facing the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Near silence with soft breathing.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/02_facings/S.png",
+      "last_frame": "<JOB>/02_facings/S.png",
+      "frames": 36,
+      "seed": 3
+     },
+     "files": [
+      "03_actions/S/idle/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/S/idle/raw.mp4",
+     "source": "<JOB>/03_actions/S/idle/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "facing": "S",
+    "action": "idle"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "S",
+     "action": "idle",
+     "mode": "fl2va",
+     "seconds": 1.5,
+     "spec": {
+      "motion": "breathes gently while standing still, with a small up-and-down body bob",
+      "transition": null,
+      "sound": "Near silence with soft breathing.",
+      "cyclic": true,
+      "writer": "template"
+     },
+     "fl2va_frozen": {
+      "frozen": false,
+      "mean_diff": 7.372
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/S/idle/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     },
+     "mode_used": "fl2va"
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/S/idle/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65"
+   }
+  }
+ },
+ {
+  "name": "attack_e",
+  "facing": "E",
+  "action": "attack",
+  "args": {},
+  "gives": [
+   "pose.png",
+   "strike.mp4"
+  ],
+  "result": {
+   "out": {
+    "facing": "E",
+    "action": "attack",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "makes one forward strike and then returns to the starting pose",
+     "transition": "just beginning an attack: weapon or fists raised slightly from the idle pose",
+     "sound": "A short swoosh and a soft impact.",
+     "cyclic": false,
+     "writer": "template"
+    },
+    "fl2va_frozen": {
+     "frozen": false,
+     "mean_diff": 6.485
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/E/attack/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 6.485,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+     }
+    },
+    "mode_used": "fl2va"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning an attack: weapon or fists raised slightly from the idle pose. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": "SEED"
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and makes one forward strike and then returns to the starting pose. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: A short swoosh and a soft impact.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/attack/transition.png",
+      "last_frame": "<JOB>/02_facings/E.png",
+      "frames": 48,
+      "seed": "SEED"
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/attack": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/attack": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "fl2va",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/attack/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning an attack: weapon or fists raised slightly from the idle pose. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": "SEED"
+     },
+     "files": [
+      "03_actions/E/attack/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/E/attack/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and makes one forward strike and then returns to the starting pose. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: A short swoosh and a soft impact.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/attack/transition.png",
+      "last_frame": "<JOB>/02_facings/E.png",
+      "frames": 48,
+      "seed": "SEED"
+     },
+     "files": [
+      "03_actions/E/attack/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/attack/raw.mp4",
+     "source": "<JOB>/03_actions/E/attack/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "facing": "E",
+    "action": "attack"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "E",
+     "action": "attack",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "makes one forward strike and then returns to the starting pose",
+      "transition": "just beginning an attack: weapon or fists raised slightly from the idle pose",
+      "sound": "A short swoosh and a soft impact.",
+      "cyclic": false,
+      "writer": "template"
+     },
+     "fl2va_frozen": {
+      "frozen": false,
+      "mean_diff": 6.485
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/E/attack/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 6.485,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+      }
+     },
+     "mode_used": "fl2va"
+    },
+    "contact_sheet.png": "sheet d62c444fe85e6f492b572369950d63166c57f5585e26da56cdb6d0f42e8917f0",
+    "extracted/00000.png": "7fd074ea66abf3f7",
+    "extracted/00001.png": "7948a721d03d3c77",
+    "extracted/00002.png": "31d0abd814528fe5",
+    "extracted/00003.png": "1e95231d4b41d187",
+    "extracted/00004.png": "b85bef74e288d8f1",
+    "extracted/00005.png": "63f1d2fa61ea2c68",
+    "extracted/00006.png": "e70b7fd26c1ccf60",
+    "extracted/00007.png": "04ef70a63a2b57a4",
+    "extracted/00008.png": "5a53e14a34c67c11",
+    "extracted/00009.png": "e7b034f208a3fde8",
+    "extracted/00010.png": "dfb85954b85bff10",
+    "extracted/00011.png": "02281dc8e98bd948",
+    "extracted/00012.png": "749044426073cd27",
+    "extracted/00013.png": "53c3921d0fb7d2fb",
+    "extracted/00014.png": "b4c3fdcd25371fcc",
+    "extracted/00015.png": "0977440a1466199d",
+    "extracted/00016.png": "cf14f36c2b49fc0d",
+    "extracted/00017.png": "d99935146a0efb22",
+    "extracted/00018.png": "8d716a30517c8fcb",
+    "extracted/00019.png": "9efe63043ec68854",
+    "extracted/00020.png": "1eed9efe8090283d",
+    "extracted/00021.png": "294356071b10f0fe",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/attack/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 6.485,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+     }
+    },
+    "raw.mp4": "db903012ad9c813e",
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "frozen_walk",
+  "facing": "N",
+  "action": "walk",
+  "args": {
+   "seed": 9
+  },
+  "gives": [
+   "pose.png",
+   "frozen.mp4",
+   "walk.mp4"
+  ],
+  "old_raw": "strike.mp4",
+  "result": {
+   "out": {
+    "facing": "N",
+    "action": "walk",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "marches in place: left foot up, right foot up, steady rhythm, arms swinging a little",
+     "transition": "just beginning to march in place: one foot lifted slightly off the ground, arms barely moving",
+     "sound": "Soft footstep taps in a steady rhythm.",
+     "cyclic": true,
+     "writer": "template"
+    },
+    "fl2va_frozen": {
+     "frozen": true,
+     "mean_diff": 0.005
+    },
+    "fallback": "frozen FL2VA -> regenerated as I2V; ending picked from footage (loop search)",
+    "extract": {
+     "source": "<JOB>/03_actions/N/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "mode_used": "i2v"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, back view, facing directly away from the viewer, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/N.png"
+      ],
+      "seed": 9
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. It keeps its back to the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/N/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/N/walk/transition.png",
+      "frames": 48,
+      "seed": 9
+     }
+    },
+    {
+     "slot": "h3_action_i2v",
+     "values": {
+      "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. It keeps its back to the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/N/walk/transition.png",
+      "frames": 48,
+      "seed": 9
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:N/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:N/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "i2v",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/N/walk/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, back view, facing directly away from the viewer, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/N.png"
+      ],
+      "seed": 9
+     },
+     "files": [
+      "03_actions/N/walk/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/N/walk/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. It keeps its back to the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/N/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/N/walk/transition.png",
+      "frames": 48,
+      "seed": 9
+     },
+     "files": [
+      "03_actions/N/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/N/walk/raw.mp4",
+     "slot": "h3_action_i2v",
+     "prompt_id": "p-3",
+     "values": {
+      "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. It keeps its back to the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/N/walk/transition.png",
+      "frames": 48,
+      "seed": 9
+     },
+     "files": [
+      "03_actions/N/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/N/walk/raw.mp4",
+     "source": "<JOB>/03_actions/N/walk/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "facing": "N",
+    "action": "walk"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "N",
+     "action": "walk",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "marches in place: left foot up, right foot up, steady rhythm, arms swinging a little",
+      "transition": "just beginning to march in place: one foot lifted slightly off the ground, arms barely moving",
+      "sound": "Soft footstep taps in a steady rhythm.",
+      "cyclic": true,
+      "writer": "template"
+     },
+     "fl2va_frozen": {
+      "frozen": true,
+      "mean_diff": 0.005
+     },
+     "fallback": "frozen FL2VA -> regenerated as I2V; ending picked from footage (loop search)",
+     "extract": {
+      "source": "<JOB>/03_actions/N/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     },
+     "mode_used": "i2v"
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/N/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65",
+    "raw_frozen_fl2va.mp4": "e5f67e17f84154b9",
+    "takes/index.json": [
+     {
+      "take": "STAMP",
+      "of": "raw.mp4",
+      "kept": "STAMP"
+     }
+    ],
+    "takes/take:db903012ad9c813e": "clip",
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "throw_free",
+  "facing": "E",
+  "action": "throw",
+  "args": {
+   "seed": 4
+  },
+  "gives": [
+   "pose_cape.png",
+   "strike.mp4"
+  ],
+  "inputs": {
+   "action_overrides": {
+    "throw": {
+     "motion": "throws the shield — far",
+     "transition": "arm back",
+     "sound": "A whoosh.",
+     "end": "free",
+     "cyclic": null,
+     "ignored": ""
+    }
+   }
+  },
+  "result": {
+   "out": {
+    "facing": "E",
+    "action": "throw",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "throws the shield — far",
+     "transition": "arm back",
+     "sound": "A whoosh.",
+     "cyclic": false,
+     "writer": "template"
+    },
+    "end": "free (no last frame)",
+    "extract": {
+     "source": "<JOB>/03_actions/E/throw/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 6.485,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+     }
+    },
+    "mode_used": "i2v"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, arm back. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 4
+     }
+    },
+    {
+     "slot": "h3_action_i2v",
+     "values": {
+      "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and throws the shield — far. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same.\n\noverall_soundscape: A whoosh.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/throw/transition.png",
+      "frames": 48,
+      "seed": 4
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/throw": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/throw": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "i2v",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/throw/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, arm back. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 4
+     },
+     "files": [
+      "03_actions/E/throw/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/E/throw/raw.mp4",
+     "slot": "h3_action_i2v",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and throws the shield — far. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same.\n\noverall_soundscape: A whoosh.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/throw/transition.png",
+      "frames": 48,
+      "seed": 4
+     },
+     "files": [
+      "03_actions/E/throw/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/throw/raw.mp4",
+     "source": "<JOB>/03_actions/E/throw/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "action_overrides": {
+     "throw": {
+      "motion": "throws the shield — far",
+      "transition": "arm back",
+      "sound": "A whoosh.",
+      "end": "free",
+      "cyclic": null,
+      "ignored": ""
+     }
+    },
+    "facing": "E",
+    "action": "throw"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "E",
+     "action": "throw",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "throws the shield — far",
+      "transition": "arm back",
+      "sound": "A whoosh.",
+      "cyclic": false,
+      "writer": "template"
+     },
+     "end": "free (no last frame)",
+     "extract": {
+      "source": "<JOB>/03_actions/E/throw/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 6.485,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+      }
+     },
+     "mode_used": "i2v"
+    },
+    "contact_sheet.png": "sheet d62c444fe85e6f492b572369950d63166c57f5585e26da56cdb6d0f42e8917f0",
+    "extracted/00000.png": "7fd074ea66abf3f7",
+    "extracted/00001.png": "7948a721d03d3c77",
+    "extracted/00002.png": "31d0abd814528fe5",
+    "extracted/00003.png": "1e95231d4b41d187",
+    "extracted/00004.png": "b85bef74e288d8f1",
+    "extracted/00005.png": "63f1d2fa61ea2c68",
+    "extracted/00006.png": "e70b7fd26c1ccf60",
+    "extracted/00007.png": "04ef70a63a2b57a4",
+    "extracted/00008.png": "5a53e14a34c67c11",
+    "extracted/00009.png": "e7b034f208a3fde8",
+    "extracted/00010.png": "dfb85954b85bff10",
+    "extracted/00011.png": "02281dc8e98bd948",
+    "extracted/00012.png": "749044426073cd27",
+    "extracted/00013.png": "53c3921d0fb7d2fb",
+    "extracted/00014.png": "b4c3fdcd25371fcc",
+    "extracted/00015.png": "0977440a1466199d",
+    "extracted/00016.png": "cf14f36c2b49fc0d",
+    "extracted/00017.png": "d99935146a0efb22",
+    "extracted/00018.png": "8d716a30517c8fcb",
+    "extracted/00019.png": "9efe63043ec68854",
+    "extracted/00020.png": "1eed9efe8090283d",
+    "extracted/00021.png": "294356071b10f0fe",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/throw/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 6.485,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+     }
+    },
+    "raw.mp4": "db903012ad9c813e",
+    "transition.png": "10bfd928b2d49b49"
+   }
+  }
+ },
+ {
+  "name": "i2v_painted",
+  "facing": "S",
+  "action": "run",
+  "args": {
+   "seed": 5,
+   "mode": "i2v",
+   "seconds": 2
+  },
+  "gives": [
+   "pose.png",
+   "walk.mp4"
+  ],
+  "inputs": {
+   "style": "painted"
+  },
+  "result": {
+   "out": {
+    "facing": "S",
+    "action": "run",
+    "mode": "i2v",
+    "seconds": 2,
+    "spec": {
+     "motion": "runs in place with quick high-knee strides and pumping arms",
+     "transition": "just beginning to run in place: one knee lifted slightly, leaning forward a little",
+     "sound": "Quick light footstep taps.",
+     "cyclic": true,
+     "writer": "template"
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/S/run/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "mode_used": "i2v"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, front view, facing the viewer, in its idle pose. Draw this exact character in the same facing, just beginning to run in place: one knee lifted slightly, leaning forward a little. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, hand-painted style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "seed": 5
+     }
+    },
+    {
+     "slot": "h3_action_i2v",
+     "values": {
+      "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] 2D hand-painted game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and runs in place with quick high-knee strides and pumping arms. It keeps facing the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the hand-painted look stays the same.\n\noverall_soundscape: Quick light footstep taps.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/S/run/transition.png",
+      "frames": 48,
+      "seed": 5
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:S/run": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:S/run": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "i2v",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/S/run/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, front view, facing the viewer, in its idle pose. Draw this exact character in the same facing, just beginning to run in place: one knee lifted slightly, leaning forward a little. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, hand-painted style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "seed": 5
+     },
+     "files": [
+      "03_actions/S/run/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/S/run/raw.mp4",
+     "slot": "h3_action_i2v",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] 2D hand-painted game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and runs in place with quick high-knee strides and pumping arms. It keeps facing the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the hand-painted look stays the same.\n\noverall_soundscape: Quick light footstep taps.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/S/run/transition.png",
+      "frames": 48,
+      "seed": 5
+     },
+     "files": [
+      "03_actions/S/run/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/S/run/raw.mp4",
+     "source": "<JOB>/03_actions/S/run/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "style": "painted",
+    "facing": "S",
+    "action": "run"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "S",
+     "action": "run",
+     "mode": "i2v",
+     "seconds": 2,
+     "spec": {
+      "motion": "runs in place with quick high-knee strides and pumping arms",
+      "transition": "just beginning to run in place: one knee lifted slightly, leaning forward a little",
+      "sound": "Quick light footstep taps.",
+      "cyclic": true,
+      "writer": "template"
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/S/run/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     },
+     "mode_used": "i2v"
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/S/run/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65",
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "animal_pounce",
+  "facing": "E",
+  "action": "pounce",
+  "args": {
+   "seed": 6
+  },
+  "gives": [
+   "pose.png",
+   "strike.mp4"
+  ],
+  "inputs": {
+   "asset_type": "animal"
+  },
+  "result": {
+   "out": {
+    "facing": "E",
+    "action": "pounce",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "crouches low, springs forward a short way with front paws raised, and lands back in place",
+     "transition": "crouching slightly on all four legs, ready to spring",
+     "sound": "A quick rustle and a soft landing.",
+     "cyclic": false,
+     "writer": "template"
+    },
+    "fl2va_frozen": {
+     "frozen": false,
+     "mean_diff": 6.485
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/E/pounce/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 6.485,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+     }
+    },
+    "mode_used": "fl2va"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, crouching slightly on all four legs, ready to spring. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 6
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and crouches low, springs forward a short way with front paws raised, and lands back in place. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: A quick rustle and a soft landing.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/pounce/transition.png",
+      "last_frame": "<JOB>/02_facings/E.png",
+      "frames": 48,
+      "seed": 6
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/pounce": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/pounce": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "fl2va",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/pounce/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, crouching slightly on all four legs, ready to spring. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 6
+     },
+     "files": [
+      "03_actions/E/pounce/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/E/pounce/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and crouches low, springs forward a short way with front paws raised, and lands back in place. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: A quick rustle and a soft landing.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/pounce/transition.png",
+      "last_frame": "<JOB>/02_facings/E.png",
+      "frames": 48,
+      "seed": 6
+     },
+     "files": [
+      "03_actions/E/pounce/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/pounce/raw.mp4",
+     "source": "<JOB>/03_actions/E/pounce/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "animal",
+    "description": "a walker",
+    "facing": "E",
+    "action": "pounce"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "E",
+     "action": "pounce",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "crouches low, springs forward a short way with front paws raised, and lands back in place",
+      "transition": "crouching slightly on all four legs, ready to spring",
+      "sound": "A quick rustle and a soft landing.",
+      "cyclic": false,
+      "writer": "template"
+     },
+     "fl2va_frozen": {
+      "frozen": false,
+      "mean_diff": 6.485
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/E/pounce/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 6.485,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+      }
+     },
+     "mode_used": "fl2va"
+    },
+    "contact_sheet.png": "sheet d62c444fe85e6f492b572369950d63166c57f5585e26da56cdb6d0f42e8917f0",
+    "extracted/00000.png": "7fd074ea66abf3f7",
+    "extracted/00001.png": "7948a721d03d3c77",
+    "extracted/00002.png": "31d0abd814528fe5",
+    "extracted/00003.png": "1e95231d4b41d187",
+    "extracted/00004.png": "b85bef74e288d8f1",
+    "extracted/00005.png": "63f1d2fa61ea2c68",
+    "extracted/00006.png": "e70b7fd26c1ccf60",
+    "extracted/00007.png": "04ef70a63a2b57a4",
+    "extracted/00008.png": "5a53e14a34c67c11",
+    "extracted/00009.png": "e7b034f208a3fde8",
+    "extracted/00010.png": "dfb85954b85bff10",
+    "extracted/00011.png": "02281dc8e98bd948",
+    "extracted/00012.png": "749044426073cd27",
+    "extracted/00013.png": "53c3921d0fb7d2fb",
+    "extracted/00014.png": "b4c3fdcd25371fcc",
+    "extracted/00015.png": "0977440a1466199d",
+    "extracted/00016.png": "cf14f36c2b49fc0d",
+    "extracted/00017.png": "d99935146a0efb22",
+    "extracted/00018.png": "8d716a30517c8fcb",
+    "extracted/00019.png": "9efe63043ec68854",
+    "extracted/00020.png": "1eed9efe8090283d",
+    "extracted/00021.png": "294356071b10f0fe",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/pounce/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 6.485,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "db903012ad9c813ecee525498f77de72c190321570b7a49b4fd9da47293b438b"
+     }
+    },
+    "raw.mp4": "db903012ad9c813e",
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "outfit_layers",
+  "facing": "E",
+  "action": "walk",
+  "args": {
+   "seed": 8
+  },
+  "gives": [
+   "pose_cape.png",
+   "walk.mp4"
+  ],
+  "inputs": {
+   "item_description": "The long blue cloak featuring a hood, lined in red",
+   "base_job": "<BASES>/vest"
+  },
+  "result": {
+   "out": {
+    "facing": "E",
+    "action": "walk",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "marches in place: left foot up, right foot up, steady rhythm, arms swinging a little",
+     "transition": "just beginning to march in place: one foot lifted slightly off the ground, arms barely moving",
+     "sound": "Soft footstep taps in a steady rhythm.",
+     "cyclic": true,
+     "writer": "template"
+    },
+    "outfit": "Under the long blue cloak the character keeps wearing the brown leather armor vest withstanding rain and a plain grey sleeveless undershirt, plain grey knee-length shorts and simple brown cloth shoes, unchanged wherever the cloak moves aside or does not cover them.",
+    "fl2va_frozen": {
+     "frozen": false,
+     "mean_diff": 7.372
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "mode_used": "fl2va"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 8
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. Under the long blue cloak the character keeps wearing the brown leather armor vest withstanding rain and a plain grey sleeveless undershirt, plain grey knee-length shorts and simple brown cloth shoes, unchanged wherever the cloak moves aside or does not cover them. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "frames": 48,
+      "seed": 8
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "fl2va",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 8
+     },
+     "files": [
+      "03_actions/E/walk/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. Under the long blue cloak the character keeps wearing the brown leather armor vest withstanding rain and a plain grey sleeveless undershirt, plain grey knee-length shorts and simple brown cloth shoes, unchanged wherever the cloak moves aside or does not cover them. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "frames": 48,
+      "seed": 8
+     },
+     "files": [
+      "03_actions/E/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "source": "<JOB>/03_actions/E/walk/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "item_description": "The long blue cloak featuring a hood, lined in red",
+    "base_job": "<BASES>/vest",
+    "facing": "E",
+    "action": "walk"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "E",
+     "action": "walk",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "marches in place: left foot up, right foot up, steady rhythm, arms swinging a little",
+      "transition": "just beginning to march in place: one foot lifted slightly off the ground, arms barely moving",
+      "sound": "Soft footstep taps in a steady rhythm.",
+      "cyclic": true,
+      "writer": "template"
+     },
+     "outfit": "Under the long blue cloak the character keeps wearing the brown leather armor vest withstanding rain and a plain grey sleeveless undershirt, plain grey knee-length shorts and simple brown cloth shoes, unchanged wherever the cloak moves aside or does not cover them.",
+     "fl2va_frozen": {
+      "frozen": false,
+      "mean_diff": 7.372
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/E/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     },
+     "mode_used": "fl2va"
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65",
+    "transition.png": "10bfd928b2d49b49"
+   }
+  }
+ },
+ {
+  "name": "outfit_edited",
+  "facing": "E",
+  "action": "run",
+  "args": {
+   "seed": 8
+  },
+  "gives": [
+   "pose_cape.png",
+   "walk.mp4"
+  ],
+  "inputs": {
+   "item_description": "The long blue cloak",
+   "base_job": "<BASES>/vest",
+   "action_overrides": {
+    "run": {
+     "motion": "runs with the cloak flying"
+    }
+   }
+  },
+  "result": {
+   "out": {
+    "facing": "E",
+    "action": "run",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "runs with the cloak flying",
+     "transition": "just beginning to run in place: one knee lifted slightly, leaning forward a little",
+     "sound": "Quick light footstep taps.",
+     "cyclic": true,
+     "writer": "template"
+    },
+    "fl2va_frozen": {
+     "frozen": false,
+     "mean_diff": 7.372
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/E/run/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "mode_used": "fl2va"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to run in place: one knee lifted slightly, leaning forward a little. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 8
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and runs with the cloak flying. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Quick light footstep taps.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/run/transition.png",
+      "last_frame": "<JOB>/03_actions/E/run/transition.png",
+      "frames": 48,
+      "seed": 8
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/run": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/run": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "fl2va",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/run/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to run in place: one knee lifted slightly, leaning forward a little. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 8
+     },
+     "files": [
+      "03_actions/E/run/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/E/run/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and runs with the cloak flying. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Quick light footstep taps.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/run/transition.png",
+      "last_frame": "<JOB>/03_actions/E/run/transition.png",
+      "frames": 48,
+      "seed": 8
+     },
+     "files": [
+      "03_actions/E/run/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/run/raw.mp4",
+     "source": "<JOB>/03_actions/E/run/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "item_description": "The long blue cloak",
+    "base_job": "<BASES>/vest",
+    "action_overrides": {
+     "run": {
+      "motion": "runs with the cloak flying"
+     }
+    },
+    "facing": "E",
+    "action": "run"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "E",
+     "action": "run",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "runs with the cloak flying",
+      "transition": "just beginning to run in place: one knee lifted slightly, leaning forward a little",
+      "sound": "Quick light footstep taps.",
+      "cyclic": true,
+      "writer": "template"
+     },
+     "fl2va_frozen": {
+      "frozen": false,
+      "mean_diff": 7.372
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/E/run/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     },
+     "mode_used": "fl2va"
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/run/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65",
+    "transition.png": "10bfd928b2d49b49"
+   }
+  }
+ },
+ {
+  "name": "cached_ai",
+  "facing": "S",
+  "action": "walk",
+  "args": {
+   "seed": 2
+  },
+  "gives": [
+   "pose.png",
+   "walk.mp4"
+  ],
+  "inputs": {
+   "prompt_writer": "ai",
+   "action_specs": {
+    "walk": {
+     "cyclic": true,
+     "transition": "one foot up",
+     "motion": "walks in place",
+     "sound": "Taps.",
+     "writer": "qwen3vl_4b"
+    }
+   }
+  },
+  "result": {
+   "out": {
+    "facing": "S",
+    "action": "walk",
+    "mode": "fl2va",
+    "seconds": 2.0,
+    "spec": {
+     "motion": "walks in place",
+     "transition": "one foot up",
+     "sound": "Taps.",
+     "cyclic": true,
+     "writer": "qwen3vl_4b"
+    },
+    "fl2va_frozen": {
+     "frozen": false,
+     "mean_diff": 7.372
+    },
+    "extract": {
+     "source": "<JOB>/03_actions/S/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "mode_used": "fl2va"
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, front view, facing the viewer, in its idle pose. Draw this exact character in the same facing, one foot up. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "seed": 2
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and walks in place. It keeps facing the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Taps.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/S/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/S/walk/transition.png",
+      "frames": 48,
+      "seed": 2
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:S/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:S/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "fl2va",
+     "frozen": false
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/S/walk/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, front view, facing the viewer, in its idle pose. Draw this exact character in the same facing, one foot up. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "seed": 2
+     },
+     "files": [
+      "03_actions/S/walk/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "03_actions/S/walk/raw.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and walks in place. It keeps facing the viewer; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Taps.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/S/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/S/walk/transition.png",
+      "frames": 48,
+      "seed": 2
+     },
+     "files": [
+      "03_actions/S/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/S/walk/raw.mp4",
+     "source": "<JOB>/03_actions/S/walk/raw.mp4"
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "prompt_writer": "ai",
+    "action_specs": {
+     "walk": {
+      "cyclic": true,
+      "transition": "one foot up",
+      "motion": "walks in place",
+      "sound": "Taps.",
+      "writer": "qwen3vl_4b"
+     }
+    },
+    "facing": "S",
+    "action": "walk"
+   },
+   "files": {
+    "action_report.json": {
+     "facing": "S",
+     "action": "walk",
+     "mode": "fl2va",
+     "seconds": 2.0,
+     "spec": {
+      "motion": "walks in place",
+      "transition": "one foot up",
+      "sound": "Taps.",
+      "cyclic": true,
+      "writer": "qwen3vl_4b"
+     },
+     "fl2va_frozen": {
+      "frozen": false,
+      "mean_diff": 7.372
+     },
+     "extract": {
+      "source": "<JOB>/03_actions/S/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     },
+     "mode_used": "fl2va"
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/S/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65",
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "facings_in_review",
+  "facing": "E",
+  "action": "walk",
+  "args": {},
+  "gives": [],
+  "stages": {
+   "facings": {
+    "status": "review"
+   }
+  },
+  "result": {
+   "out": {
+    "error": "stage 'facings' is review; approve it first",
+    "retry": true
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "files": null
+  }
+ },
+ {
+  "name": "facings_not_run",
+  "facing": "E",
+  "action": "walk",
+  "args": {},
+  "gives": [],
+  "stages": {},
+  "result": {
+   "out": {
+    "error": "stage 'facings' is not run yet; approve it first",
+    "retry": true
+   },
+   "calls": [],
+   "stages": {},
+   "provenance": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "files": null
+  }
+ },
+ {
+  "name": "unknown_action",
+  "facing": "E",
+  "action": "dance",
+  "args": {},
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "no preset for action 'dance'; known: ['attack', 'idle', 'jump', 'run', 'walk'] (turn on the AI prompt writer for new actions)",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "files": null
+  }
+ },
+ {
+  "name": "edited_without_transition",
+  "facing": "E",
+  "action": "dance",
+  "args": {},
+  "gives": [],
+  "inputs": {
+   "action_overrides": {
+    "dance": {
+     "motion": "spins"
+    }
+   }
+  },
+  "result": {
+   "out": {
+    "error": "action 'dance' needs transition text (Animations -> Prompts)",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "action_overrides": {
+     "dance": {
+      "motion": "spins"
+     }
+    }
+   },
+   "files": null
+  }
+ },
+ {
+  "name": "facing_missing",
+  "facing": "W",
+  "action": "walk",
+  "args": {},
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "facing W not generated",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "files": null
+  }
+ },
+ {
+  "name": "unknown_style",
+  "facing": "E",
+  "action": "walk",
+  "args": {},
+  "gives": [],
+  "inputs": {
+   "style": "oil"
+  },
+  "result": {
+   "out": {
+    "error": "unknown style 'oil'; known: pixel, painted, anime, comic",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "style": "oil"
+   },
+   "files": null
+  }
+ },
+ {
+  "name": "no_video",
+  "facing": "E",
+  "action": "walk",
+  "args": {
+   "seed": 1
+  },
+  "gives": [
+   "pose.png",
+   "still.png"
+  ],
+  "result": {
+   "out": {
+    "error": "h3_action_fl2va produced no video: ['<JOB>//03_actions//E//walk//.raw_tmp//still.png']",
+    "retry": true
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 1
+     }
+    },
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 2.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and marches in place: left foot up, right foot up, steady rhythm, arms swinging a little. It keeps facing screen right in side view; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the chunky pixel-art look stays the same. At the end of the shot it settles into the pose and position established by Picture 2.\n\noverall_soundscape: Soft footstep taps in a steady rhythm.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "last_frame": "<JOB>/03_actions/E/walk/transition.png",
+      "frames": 48,
+      "seed": 1
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, just beginning to march in place: one foot lifted slightly off the ground, arms barely moving. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 1
+     },
+     "files": [
+      "03_actions/E/walk/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "files": {
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "cached_without_cyclic",
+  "facing": "E",
+  "action": "walk",
+  "args": {
+   "seed": 1
+  },
+  "gives": [
+   "pose.png"
+  ],
+  "inputs": {
+   "prompt_writer": "ai",
+   "action_specs": {
+    "walk": {
+     "transition": "one foot up",
+     "motion": "walks in place",
+     "sound": "Taps.",
+     "writer": "qwen3vl_4b"
+    }
+   }
+  },
+  "result": {
+   "out": {
+    "error": "'cyclic'",
+    "retry": false
+   },
+   "calls": [
+    {
+     "slot": "transition_pose",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, one foot up. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 1
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/transition.png",
+     "slot": "transition_pose",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows the character, side view (profile), facing screen right, in its idle pose. Draw this exact character in the same facing, one foot up. This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, pixel-art style and outline. Same camera angle, scale and position in the frame as <Picture 1>. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "seed": 1
+     },
+     "files": [
+      "03_actions/E/walk/transition.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "prompt_writer": "ai",
+    "action_specs": {
+     "walk": {
+      "transition": "one foot up",
+      "motion": "walks in place",
+      "sound": "Taps.",
+      "writer": "qwen3vl_4b"
+     }
+    }
+   },
+   "files": {
+    "transition.png": "ccf9d683d137d8f4"
+   }
+  }
+ }
+]

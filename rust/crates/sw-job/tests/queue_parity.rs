@@ -73,7 +73,8 @@ fn a_queued_task_is_the_task_python_writes() {
 fn what_the_app_cannot_queue_is_refused_and_leaves_no_file() {
     let (base, root) = made_up("refuse", &golden()["start"]);
     let none = Map::new;
-    assert_eq!(queue::submit(&base, &root, "action", none(), None).unwrap_err(), "the app cannot queue action yet; it queues: anchor, facings, extract, select, pixelize, qa, export, mirror, sway, flow, fill");
+    assert_eq!(queue::submit(&base, &root, "transfer", none(), None).unwrap_err(), "the app cannot queue transfer yet; it queues: anchor, facings, extract, select, pixelize, qa, export, mirror, sway, flow, fill, action");
+    assert_eq!(queue::submit_after(&base, &root, "qa", none(), None, &["nope".to_string()]).unwrap_err(), "unknown task in after: nope");
     let reference = json!({"project_reference_id": "r1"}).as_object().unwrap().clone();
     assert_eq!(queue::submit(&base, &root, "anchor", reference, None).unwrap_err(), "a project reference cannot be chosen from this app yet");
     assert!(queue::submit(&base, &base.join("made_up/nope"), "anchor", none(), None).unwrap_err().starts_with("no job.json in"));
@@ -98,5 +99,49 @@ fn approving_and_taking_it_back_match_python() {
     assert_eq!(approve(&root, "ortho").unwrap_err(), golden["refusals"]["approve_missing"].as_str().unwrap());
     assert_eq!(unapprove(&root, "anchor").unwrap_err(), golden["refusals"]["unapprove_review"].as_str().unwrap());
     assert_eq!(std::fs::read(root.join("job.json")).unwrap(), before, "a refusal changes nothing");
+    std::fs::remove_dir_all(base).unwrap();
+}
+
+#[test]
+fn approve_and_animate_queues_what_python_queues() {
+    for case in golden()["animate"].as_array().unwrap() {
+        let c = case["case"].as_array().unwrap();
+        let name = c[0].as_str().unwrap();
+        let mut meta = golden()["start"].clone();
+        meta["stages"]["anchor"]["status"] = json!("approved");
+        if let Some(policy) = c[5].as_str() {
+            meta["inputs"]["mirror_policy"] = json!(policy);
+        }
+        let (base, root) = made_up(&format!("animate-{name}"), &meta);
+        for (clip, report) in c[6].as_object().unwrap() {
+            let d = root.join("04_pixel").join(clip);
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join("pixel_report.json"), report.to_string()).unwrap();
+        }
+        let names = |v: &Value| v.as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect::<Vec<_>>();
+        let tasks = queue::submit_animate(&base, &root, &names(&c[1]), &names(&c[2]), Some("human104"), c[3].as_bool().unwrap(), c[4].as_object().unwrap()).unwrap();
+        let ids: Vec<Value> = tasks.iter().map(|t| t["id"].clone()).collect();
+        let got: Vec<Value> = tasks.iter().map(|t| {
+            let mut t = t.clone();
+            let after: Vec<Value> = t["after"].as_array().unwrap().iter().map(|a| json!(ids.iter().position(|i| i == a).unwrap())).collect();
+            for (k, v) in [("id", "ID"), ("seq", "SEQ"), ("created", "TIME"), ("job", "JOB")] {
+                t[k] = json!(v);
+            }
+            t["after"] = json!(after);
+            t
+        }).collect();
+        assert_eq!(json!(got), case["tasks"], "{name}");
+        assert_eq!(queue::list(&base).len(), tasks.len(), "{name}: every task is on disk");
+        std::fs::remove_dir_all(base).unwrap();
+    }
+    // a policy whose plan uses the angle tables is refused before anything is queued
+    let mut meta = golden()["start"].clone();
+    meta["inputs"]["mirror_policy"] = json!("mirror_left_from_right");
+    let (base, root) = made_up("animate-policy", &meta);
+    let one = |s: &str| vec![s.to_string()];
+    assert_eq!(queue::submit_animate(&base, &root, &one("E"), &one("walk"), None, true, &Map::new()).unwrap_err(),
+               "this job's mirror policy (mirror_left_from_right) is planned by the SpriteWaffle browser app only for now");
+    assert_eq!(queue::submit_animate(&base, &root, &[], &one("walk"), None, true, &Map::new()).unwrap_err(), "pick at least one facing and one action");
+    assert!(queue::list(&base).is_empty());
     std::fs::remove_dir_all(base).unwrap();
 }

@@ -5,6 +5,8 @@ A made-up job only. Recorded from the real Python code:
   1. `Queue.submit` for the two stages the Rust app queues: the task file each writes
      (id, seq, created and the job's path replaced, they differ every run).
   2. `generate.approve` and `generate.unapprove`: job.json's stages afterwards and what unapprove returns.
+  3. `Queue.submit_animate` (the guide's "Approve and animate"): every task it queues, in order, each `after` as
+     the index of the task it waits for.
 """
 import json
 import tempfile
@@ -25,6 +27,36 @@ START = {
 SUBMITS = [["anchor", {"describe": "a guard", "asset_type": "character"}, "human104"],
            ["facings", {"only": ["E"]}, None],
            ["facings", {}, "human104"]]
+
+
+FACINGS8 = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]
+# name, facings, actions, mirror, action args, mirror policy, pixel reports already there {facing/action: report}
+ANIMATES = [
+    ["all8_two_actions", FACINGS8, ["walk", "idle"], True, {}, None, {}],
+    ["no_mirror_args", ["E", "W", "N"], ["attack"], False, {"seconds": 1.5, "seed": 3}, None, {}],
+    ["partner_not_asked", ["W", "NW"], ["walk"], True, {}, None, {}],
+    # E is done and W is currently a flip of it: drawing E again flips W again after it
+    ["mirrored_follow", ["E", "SW"], ["walk"], True, {}, None,
+     {"E/walk": {"method": "render"}, "W/walk": {"method": "mirror", "source": "E"}, "SE/walk": {"method": "render"}}],
+    ["policy_none", ["E", "W"], ["walk"], True, {}, "none", {}],
+]
+
+
+def animate(base: Path, case: list) -> list:
+    name, facings, actions, mirror, args, policy, reports = case
+    root = base / name / "made_up" / "j1"
+    root.mkdir(parents=True)
+    meta = json.loads(json.dumps(START))
+    meta["stages"]["anchor"]["status"] = "approved"
+    if policy:
+        meta["inputs"]["mirror_policy"] = policy
+    (root / "job.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    for clip, report in reports.items():
+        (root / "04_pixel" / clip).mkdir(parents=True)
+        (root / "04_pixel" / clip / "pixel_report.json").write_text(json.dumps(report), encoding="utf-8")
+    tasks = Queue(base / name).submit_animate(root, facings, actions, "human104", mirror=mirror, **args)
+    index = {t["id"]: i for i, t in enumerate(tasks)}
+    return [masked(t) | {"after": [index[a] for a in t["after"]]} for t in tasks]
 
 
 def masked(task: dict) -> dict:
@@ -59,5 +91,6 @@ if __name__ == "__main__":
             except ValueError as e:
                 refusals[name] = str(e)
         out["refusals"] = refusals
+        out["animate"] = [{"case": case, "tasks": animate(base / "animate", case)} for case in ANIMATES]
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     print("wrote", OUT)

@@ -155,5 +155,2530 @@
  "refusals": {
   "approve_missing": "stage ortho has not run",
   "unapprove_review": "stage anchor is not approved"
- }
+ },
+ "animate": [
+  {
+   "case": [
+    "all8_two_actions",
+    [
+     "S",
+     "SE",
+     "E",
+     "NE",
+     "N",
+     "NW",
+     "W",
+     "SW"
+    ],
+    [
+     "walk",
+     "idle"
+    ],
+    true,
+    {},
+    null,
+    {}
+   ],
+   "tasks": [
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "S",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      0
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      1
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      2
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      3
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "SE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      5
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      6
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      7
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      8
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      10
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      11
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      12
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      13
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "NE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      15
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      16
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      17
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      18
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "N",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      20
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      21
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      22
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      23
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "mirror",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk",
+      "source": "NE"
+     },
+     "profile": "human104",
+     "after": [
+      17
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      25
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      26
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "mirror",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk",
+      "source": "E"
+     },
+     "profile": "human104",
+     "after": [
+      12
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      28
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      29
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "mirror",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk",
+      "source": "SE"
+     },
+     "profile": "human104",
+     "after": [
+      7
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      31
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      32
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "S",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      34
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      35
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      36
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "S",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      37
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "SE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      39
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      40
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      41
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "SE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      42
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "E",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      44
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      45
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      46
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      47
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "NE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      49
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      50
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      51
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "NE",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      52
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "N",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      54
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      55
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      56
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      57
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "mirror",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "idle",
+      "source": "NE"
+     },
+     "profile": "human104",
+     "after": [
+      51
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      59
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      60
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "mirror",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "idle",
+      "source": "E"
+     },
+     "profile": "human104",
+     "after": [
+      46
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      62
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      63
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "mirror",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "idle",
+      "source": "SE"
+     },
+     "profile": "human104",
+     "after": [
+      41
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      65
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "idle"
+     },
+     "profile": "human104",
+     "after": [
+      66
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    }
+   ]
+  },
+  {
+   "case": [
+    "no_mirror_args",
+    [
+     "E",
+     "W",
+     "N"
+    ],
+    [
+     "attack"
+    ],
+    false,
+    {
+     "seconds": 1.5,
+     "seed": 3
+    },
+    null,
+    {}
+   ],
+   "tasks": [
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "E",
+      "action": "attack",
+      "seconds": 1.5,
+      "seed": 3
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      0
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      1
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      2
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      3
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "W",
+      "action": "attack",
+      "seconds": 1.5,
+      "seed": 3
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      5
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      6
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      7
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      8
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "N",
+      "action": "attack",
+      "seconds": 1.5,
+      "seed": 3
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      10
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      11
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      12
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "N",
+      "action": "attack"
+     },
+     "profile": "human104",
+     "after": [
+      13
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    }
+   ]
+  },
+  {
+   "case": [
+    "partner_not_asked",
+    [
+     "W",
+     "NW"
+    ],
+    [
+     "walk"
+    ],
+    true,
+    {},
+    null,
+    {}
+   ],
+   "tasks": [
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      0
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      1
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      2
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      3
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      5
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      6
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      7
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "NW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      8
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    }
+   ]
+  },
+  {
+   "case": [
+    "mirrored_follow",
+    [
+     "E",
+     "SW"
+    ],
+    [
+     "walk"
+    ],
+    true,
+    {},
+    null,
+    {
+     "E/walk": {
+      "method": "render"
+     },
+     "W/walk": {
+      "method": "mirror",
+      "source": "E"
+     },
+     "SE/walk": {
+      "method": "render"
+     }
+    }
+   ],
+   "tasks": [
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      0
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      1
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      2
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      3
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "mirror",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk",
+      "source": "E"
+     },
+     "profile": "human104",
+     "after": [
+      4
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      5
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      6
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      8
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      9
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      10
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "SW",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      11
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    }
+   ]
+  },
+  {
+   "case": [
+    "policy_none",
+    [
+     "E",
+     "W"
+    ],
+    [
+     "walk"
+    ],
+    true,
+    {},
+    "none",
+    {}
+   ],
+   "tasks": [
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      0
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      1
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      2
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "E",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      3
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "action",
+     "resource": "gpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "select",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      5
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "pixelize",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      6
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "qa",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      7
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    },
+    {
+     "id": "ID",
+     "seq": "SEQ",
+     "job": "JOB",
+     "stage": "export",
+     "resource": "cpu",
+     "args": {
+      "facing": "W",
+      "action": "walk"
+     },
+     "profile": "human104",
+     "after": [
+      8
+     ],
+     "status": "queued",
+     "created": "TIME",
+     "started": null,
+     "finished": null,
+     "error": null,
+     "result": null
+    }
+   ]
+  }
+ ]
 }

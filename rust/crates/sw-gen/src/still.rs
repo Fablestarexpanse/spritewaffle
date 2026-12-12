@@ -124,3 +124,42 @@ pub fn run(job: &Job, profiles_dir: &Path, render: &mut dyn Render, slot: &str, 
     info.insert("camera".to_string(), snapshot);
     write::log_provenance(&job.root, rel, info).map_err(Failed::for_good)
 }
+
+/// A path inside the job as Python's `str(path.relative_to(job.root))` writes it: with this system's separator.
+pub fn py_rel(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root).unwrap_or(path).components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>()
+        .join(std::path::MAIN_SEPARATOR_STR)
+}
+
+/// Python's `generate._run_video`: run a video template, keep its clip as `clip` (the one it replaces is kept as a take
+/// when it is one, as a raw clip is) and log where it came from. Gives the clip's path inside the job, as logged.
+pub fn run_video(job: &Job, render: &mut dyn Render, slot: &str, values: Map<String, Value>, clip: &Path) -> Result<String, Failed> {
+    let folder = clip.parent().expect("a clip has a folder");
+    let stem = clip.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
+    let tmp = folder.join(format!(".{stem}_tmp"));
+    let made = render.run_template(slot, &values, &tmp).map_err(Failed::this_time).and_then(|prov| {
+        let files: Vec<String> = prov["files"].as_array().into_iter().flatten().filter_map(|f| f.as_str().map(str::to_string)).collect();
+        let video = files.iter().find(|f| Path::new(f).extension().and_then(|e| e.to_str()).is_some_and(|e| ["mp4", "webm", "mov"].contains(&e.to_lowercase().as_str())));
+        match video {
+            Some(v) => Ok((prov.clone(), std::path::PathBuf::from(v))),
+            None => Err(Failed::this_time(format!("{slot} produced no video: [{}]", files.iter().map(|f| crate::timeline::py_repr(f)).collect::<Vec<_>>().join(", ")))),
+        }
+    });
+    let (prov, video) = match made {
+        Ok(got) => got,
+        Err(failed) => {
+            let _ = std::fs::remove_dir_all(&tmp);
+            return Err(failed);
+        }
+    };
+    let slashed = clip.strip_prefix(&job.root).unwrap_or(clip).components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/");
+    write::stash(&job.root, &slashed).map_err(Failed::for_good)?;
+    let _ = std::fs::remove_file(clip);
+    std::fs::rename(&video, clip).or_else(|_| std::fs::copy(&video, clip).map(|_| ())).map_err(|e| Failed::for_good(format!("cannot keep the clip {}: {e}", clip.display())))?;
+    let _ = std::fs::remove_dir_all(&tmp);
+    let clip_rel = py_rel(&job.root, clip);
+    let mut info = prov.as_object().cloned().unwrap_or_default();
+    info.insert("files".into(), json!([clip_rel]));
+    write::log_provenance(&job.root, &clip_rel, info).map_err(Failed::for_good)?;
+    Ok(clip_rel)
+}

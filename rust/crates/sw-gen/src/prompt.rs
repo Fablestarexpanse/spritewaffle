@@ -1,6 +1,8 @@
 //! Prompt text for the anchor (port of `prompts/builder.py` and `prompts/styles.py`, anchor part).
 //! The wording was measured on the real models (DECISIONS.md); it must stay equal to Python's.
 
+use serde_json::{json, Value};
+
 use crate::profile::Profile;
 
 const VIEW_S: &str = "front view, facing the viewer";
@@ -55,6 +57,147 @@ fn noun(style_name: &str) -> Result<&'static str, String> {
         "comic" => "comic ink",
         _ => "pixel-art",
     })
+}
+
+/// Python's `styles.get()["look"]`.
+fn look(style_name: &str) -> Result<&'static str, String> {
+    style(style_name)?;
+    Ok(match style_name {
+        "painted" => "hand-painted look",
+        "anime" => "anime cel-shaded look",
+        "comic" => "comic ink look",
+        _ => "chunky pixel-art look",
+    })
+}
+
+/// Python's `builder.ACTIONS` and `ANIMAL_ACTIONS` (by `actions_for`): per action, whether it loops, the transition
+/// pose (none for idle), the motion and the sound. Order kept: the refusal lists the names sorted.
+pub fn actions_for(asset_type: Option<&str>) -> Value {
+    if asset_type == Some("animal") {
+        return json!({
+            "idle": {"cyclic": true, "transition": null,
+                     "motion": "stands on all four legs breathing gently, tail swaying slowly, ears twitching",
+                     "sound": "Soft breathing."},
+            "walk": {"cyclic": true,
+                     "transition": "just beginning to walk in place on all four legs: one front paw lifted slightly",
+                     "motion": "walks in place on all four legs: the legs move in diagonal pairs, front left with back right, then front right with back left, body level, tail swaying",
+                     "sound": "Soft padded paw steps."},
+            "run": {"cyclic": true,
+                    "transition": "just beginning to gallop in place: front paws lifted slightly, body leaning forward",
+                    "motion": "gallops in place on all four legs: front legs reach out together, back legs push together, the back flexing, ears back",
+                    "sound": "Quick padded paw steps."},
+            "pounce": {"cyclic": false, "transition": "crouching slightly on all four legs, ready to spring",
+                       "motion": "crouches low, springs forward a short way with front paws raised, and lands back in place",
+                       "sound": "A quick rustle and a soft landing."},
+            "sit": {"cyclic": false, "transition": "just beginning to sit: hindquarters lowering slightly",
+                    "motion": "lowers its hindquarters and sits down, front legs straight, tail curling around its paws",
+                    "sound": "A soft rustle."},
+            "sleep": {"cyclic": true, "transition": "lying curled up on the ground with eyes closed",
+                      "motion": "lies curled up asleep, breathing slowly, the body gently rising and falling",
+                      "sound": "Slow, soft breathing."},
+            "jump": {"cyclic": false, "transition": "crouching slightly on all four legs, ready to leap",
+                     "motion": "crouches and leaps straight up on all fours, then lands back on the same spot",
+                     "sound": "A soft push-off and a light landing."},
+        });
+    }
+    json!({
+        "idle": {"cyclic": true, "transition": null,
+                 "motion": "breathes gently while standing still, with a small up-and-down body bob",
+                 "sound": "Near silence with soft breathing."},
+        "walk": {"cyclic": true,
+                 "transition": "just beginning to march in place: one foot lifted slightly off the ground, arms barely moving",
+                 "motion": "marches in place: left foot up, right foot up, steady rhythm, arms swinging a little",
+                 "sound": "Soft footstep taps in a steady rhythm."},
+        "run": {"cyclic": true,
+                "transition": "just beginning to run in place: one knee lifted slightly, leaning forward a little",
+                "motion": "runs in place with quick high-knee strides and pumping arms",
+                "sound": "Quick light footstep taps."},
+        "attack": {"cyclic": false,
+                   "transition": "just beginning an attack: weapon or fists raised slightly from the idle pose",
+                   "motion": "makes one forward strike and then returns to the starting pose",
+                   "sound": "A short swoosh and a soft impact."},
+        "jump": {"cyclic": false,
+                 "transition": "just beginning to jump: knees bent slightly, arms drawn back a little",
+                 "motion": "crouches, jumps straight up in place and lands back on the same spot",
+                 "sound": "A soft push-off and a light landing thud."},
+    })
+}
+
+/// Python's `builder.HOLD`: how the character keeps its facing during a clip.
+fn hold(facing: &str) -> Option<&'static str> {
+    Some(match facing {
+        "S" => "keeps facing the viewer",
+        "N" => "keeps its back to the viewer",
+        "E" => "keeps facing screen right in side view",
+        "W" => "keeps facing screen left in side view",
+        "SE" => "keeps the three-quarter front view toward screen right",
+        "SW" => "keeps the three-quarter front view toward screen left",
+        "NE" => "keeps the three-quarter back view toward screen right",
+        "NW" => "keeps the three-quarter back view toward screen left",
+        _ => return None,
+    })
+}
+
+/// Python's `str(KeyError(key))`.
+fn key_error(key: &str) -> String {
+    crate::timeline::py_repr(key)
+}
+
+/// Python's `str(value)` inside an f-string.
+fn py_text(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        Value::Null => "None".into(),
+        Value::Bool(b) => if *b { "True".into() } else { "False".into() },
+        other => sw_job::pyjson::dumps(other, None),
+    }
+}
+
+fn spec_text(spec: &Value, key: &str) -> Result<String, String> {
+    spec.get(key).map(py_text).ok_or_else(|| key_error(key))
+}
+
+/// Python's `builder.transition`: the image-edit prompt for the pose that becomes the clip's first frame (rule 5).
+pub fn transition(facing: &str, spec: &Value, style_name: &str) -> Result<String, String> {
+    let view = Some(view(facing)).filter(|v| !v.is_empty()).ok_or_else(|| key_error(facing))?;
+    Ok(format!("<Picture 1> shows the character, {view}, in its idle pose. Draw this exact character in the same facing, {}. \
+        This is only a small step away from the idle pose, not the extreme pose. Keep the identical outfit, colors, proportions, size, \
+        {} style and outline. Same camera angle, scale and position in the frame as <Picture 1>. {FRAMING} {KEY_BACKGROUND}", spec_text(spec, "transition")?, noun(style_name)?))
+}
+
+/// Python's `builder.outfit_line`: what a fitted top layer hides, said in the clip's prompt.
+pub fn outfit_line(top: &str, under: &[String]) -> String {
+    if top.is_empty() || under.is_empty() {
+        return String::new();
+    }
+    let names = match under {
+        [one] => one.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [] => unreachable!(),
+    };
+    let last_word = top.split_whitespace().last().unwrap_or(top);
+    format!("Under the {top} the character keeps wearing {names}, unchanged wherever the {last_word} moves aside or does not cover them.")
+}
+
+/// Python's `builder.action_video`: the H3 prompt, FL2VA when `last_frame`, else I2VA.
+pub fn action_video(facing: &str, seconds: f64, last_frame: bool, spec: &Value, outfit: &str, style_name: &str) -> Result<String, String> {
+    let (head, end) = if last_frame {
+        (format!("How the reference pictures align with the target video \u{2014} Picture 1 (from Shot 1) aligns with the 0.00-second mark \
+            of the target video; Picture 2 (from Shot 1) aligns with the {seconds:.2}-second mark of the target video."),
+         " At the end of the shot it settles into the pose and position established by Picture 2.")
+    } else {
+        ("For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.".to_string(), "")
+    };
+    let noun = noun(style_name)?;
+    let motion = spec_text(spec, "motion")?;
+    let outfit = if outfit.is_empty() { String::new() } else { format!("{outfit} ") };
+    let hold = hold(facing).ok_or_else(|| key_error(facing))?;
+    let look = look(style_name)?;
+    let body = format!("[Shot 1] 2D {noun} game sprite with a locked camera: no zoom, no pan, the same camera height and angle as Picture 1. \
+        The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and {motion}. {outfit}\
+        It {hold}; it must not turn or move across the screen. The flat #00FF00 background stays unchanged for the whole shot, and the \
+        {look} stays the same.{end}");
+    Ok(format!("{head}\n\nintegrated_multimodal_description: {body}\n\noverall_soundscape: {}\n\nnon_diegetic_music: None.", spec_text(spec, "sound")?))
 }
 
 /// Python's `builder.bridge_video`: the FL2VA prompt for a short clip from Picture 1's pose to Picture 2's.

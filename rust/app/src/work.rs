@@ -145,6 +145,22 @@ fn approve_and_run(jobs: &Path, root: &Path) -> Result<Value, String> {
     let (Some("approve_and_run"), Some(approve), Some(stage)) = (action["kind"].as_str(), action["approve"].as_str(), action["stage"].as_str()) else {
         return Err("the next step of this job is not an approval".into());
     };
+    if stage == "animate" {
+        // as Python's server: every facing x action, drawn (or mirrored), then picked, pixelized, checked, exported
+        let args = &action["args"];
+        let names = |k: &str| args[k].as_array().map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect::<Vec<_>>()).unwrap_or_default();
+        let mut rest = object(args.clone());
+        for k in ["facings", "actions", "mirror"] {
+            rest.remove(k);
+        }
+        if names("facings").is_empty() || names("actions").is_empty() {
+            return Err("pick at least one facing and one action".into());
+        }
+        write::approve(root, approve)?;
+        let profile = Job::open(root)?.inputs()["profile"].as_str().map(str::to_string);
+        let tasks = queue::submit_animate(jobs, root, &names("facings"), &names("actions"), profile.as_deref(), args["mirror"].as_bool().unwrap_or(true), &rest)?;
+        return Ok(json!({"approved": approve, "task": tasks[0], "tasks": tasks.len()}));
+    }
     if !queue::STAGES.contains(&stage) {
         return Err(format!("the app cannot queue {stage} yet; approve here, then go on in the browser app"));
     }
@@ -197,13 +213,15 @@ fn mine(task: &Value) -> bool {
         Some("sway") => true,
         Some("flow") => sw_gen::video::ffmpeg_version().is_some(),
         Some("fill") => sw_gen::video::ffmpeg_version().is_some(),
+        // a new action's text from the AI prompt writer stays with the Python worker
+        Some("action") => sw_gen::action::mine(&job, args) && sw_gen::video::ffmpeg_version().is_some(),
         _ => false,
     }
 }
 
 /// Whether the task draws on ComfyUI (the clip stages run on the processor).
 fn draws(task: &Value) -> bool {
-    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill"))
+    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action"))
 }
 
 /// A clip task's arguments; as Python's queue, it must name its facing and action.
@@ -283,6 +301,13 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         let mut comfy = anchor::Comfy { client, templates: fill_home.join("templates"), timeout: RENDER_TIMEOUT };
         sw_gen::frame_repair::fill_between(job, &fill_home.join("profiles"), &mut comfy, text("facing")?, text("action")?, set, text("frame")?, args.get("seed").and_then(Value::as_u64))
     });
+    let (action_home, action_comfy) = (home.clone(), comfy.clone());
+    let action: Stage = Box::new(move |job, task| {
+        let args = clip_args(task)?;
+        let client = sw_comfy::Client::new(&action_comfy).map_err(Failed::this_time)?;
+        let mut comfy = anchor::Comfy { client, templates: action_home.join("templates"), timeout: RENDER_TIMEOUT };
+        sw_gen::action::action(job, &action_home.join("profiles"), &mut comfy, &args)
+    });
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
                    ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
@@ -291,6 +316,8 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
                    ("flow", manifest(with_profile(sw_gen::flow::flow))),
                    // Python's "fill": not one of its MANIFEST_STAGES (inserting into the timeline refreshes the manifest)
                    ("fill", fill),
+                   // Python's "action": not one of its MANIFEST_STAGES (the pixelize after it refreshes the manifest)
+                   ("action", action),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -336,7 +363,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, drawing an in-between, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, drawing an in-between or a clip, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -444,6 +471,35 @@ mod tests {
         let errors: Vec<(Value, Value)> = tasks.iter().map(|t| done.iter().find(|d| d["id"] == t["id"]).unwrap()).map(|t| (t["status"].clone(), t["error"].clone())).collect();
         assert_eq!(errors, [("missing args ['frame']"), ("missing args ['action']"), ("missing args ['frame']"), ("missing args ['frame']")]
             .map(|e| (json!("failed"), json!(e))));
+        std::fs::remove_dir_all(jobs).unwrap();
+    }
+
+    #[test]
+    fn approve_and_animate_queues_every_clip_and_the_app_draws_them() {
+        let (jobs, root) = made_up("animate", json!({"inputs": {"asset_type": "character", "description": "a guard", "profile": "human104"},
+                                                     "stages": {"anchor": {"status": "approved"}, "facings": {"status": "review"}}, "provenance": []}));
+        std::fs::create_dir_all(root.join("02_facings")).unwrap();
+        std::fs::write(root.join("02_facings/N.png"), b"").unwrap();
+        std::fs::create_dir_all(root.join("01_anchor")).unwrap();
+        std::fs::write(root.join("01_anchor/anchor.png"), b"").unwrap();
+        let r = approve_and_run(&jobs, &root).unwrap();
+        assert_eq!(r["approved"], "facings");
+        let tasks = queue::list(&jobs);
+        assert_eq!(r["tasks"], tasks.len());
+        let drawn: Vec<&Value> = tasks.iter().filter(|t| t["stage"] == "action").collect();
+        // the guide's default moves (walk, idle) on 8 facings, W/NW/SW flipped from E/NE/SE
+        assert_eq!(drawn.len(), 10);
+        assert_eq!(tasks.iter().filter(|t| t["stage"] == "mirror").count(), 6);
+        assert!(drawn.iter().all(|t| t["resource"] == "gpu" && draws(t) && mine(t) == sw_gen::video::ffmpeg_version().is_some()));
+        assert!(tasks.iter().all(|t| t["profile"] == "human104"));
+        // the AI prompt writer's new action stays with the Python worker; the person's own text does not
+        let ai = json!({"inputs": {"prompt_writer": "ai"}, "stages": {}, "provenance": []});
+        std::fs::write(root.join("job.json"), ai.to_string()).unwrap();
+        let task = |action: &str| json!({"job": root.display().to_string(), "stage": "action", "args": {"facing": "E", "action": action}});
+        assert!(!mine(&task("walk")));
+        let edited = json!({"inputs": {"prompt_writer": "ai", "action_overrides": {"walk": {"motion": "m", "transition": "t"}}}, "stages": {}, "provenance": []});
+        std::fs::write(root.join("job.json"), edited.to_string()).unwrap();
+        assert_eq!(mine(&task("walk")), sw_gen::video::ffmpeg_version().is_some());
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

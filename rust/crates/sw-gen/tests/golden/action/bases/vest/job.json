@@ -1,0 +1,12 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "item_description": "a brown leather armor vest withstanding rain with brass buckles",
+    "base_job": "<BASES>/body"
+  },
+  "stages": {},
+  "provenance": []
+}

@@ -2,6 +2,7 @@
 //! stage `select` (picking frames). Everything
 //! else stays with the Python worker until it is ported and checked against it.
 
+pub mod action;
 pub mod anchor;
 pub mod clip;
 pub mod export;

@@ -510,7 +510,7 @@ $("#jobBody").addEventListener("click", async e => {
     else if (b.dataset.do === "unapprove") {
       const r = await invoke("unapprove", {...who, stage: b.dataset.stage});
       note(`${r.stage} is back in review.${r.built_from_it.length ? ` Already built from it, unchanged: ${r.built_from_it.join(", ")}.` : ""}`);
-    } else if (b.dataset.do === "go") { const r = await invoke("approve_and_go", who); note(`${r.approved} approved; ${r.task.stage} queued (${r.task.id}). ${await workerLine()}`); }
+    } else if (b.dataset.do === "go") { const r = await invoke("approve_and_go", who); note(`${r.approved} approved; ${r.tasks ? `${r.tasks} tasks queued (clips drawn, then picked, pixelized, checked and exported)` : `${r.task.stage} queued (${r.task.id})`}. ${await workerLine()}`); }
   } catch (why) { note(String(why), true); }
   await reloadJob();
 });
