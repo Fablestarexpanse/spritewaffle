@@ -13,8 +13,45 @@ const M2: M3 = [
     [0.0259040371, 0.7827717662, -0.8086757660],
 ];
 
+/// numpy's `np.linalg.inv` of M1 and M2, as it prints them (LAPACK's last digits, not the cofactors').
+const M1I: M3 = [
+    [4.076741661347994, -3.3077115904081933, 0.23096992872942793],
+    [-1.2684380040921763, 2.6097574006633715, -0.3413193963102196],
+    [-0.004196086541837079, -0.7034186144594495, 1.7076147009309446],
+];
+const M2I: M3 = [
+    [0.9999999984505196, 0.39633779217376774, 0.2158037580607588],
+    [1.0000000088817607, -0.10556134232365633, -0.0638541747717059],
+    [1.0000000546724108, -0.08948418209496574, -1.2914855378640917],
+];
+
 fn mul(m: &M3, v: [f64; 3]) -> [f64; 3] {
     [0, 1, 2].map(|r| m[r][0] * v[0] + m[r][1] * v[1] + m[r][2] * v[2])
+}
+
+/// `rows @ m.T` as numpy's BLAS does it (measured on numpy 2.1 / OpenBLAS): with two rows or more
+/// (dgemm) each value is fma(x2, m2, fma(x1, m1, x0 * m0)); a single row (dgemv) is
+/// fma(x2, m2, fma(x0, m0, x1 * m1)). Plain arithmetic differs in the last digit.
+fn matmul(m: &M3, rows: &[[f64; 3]]) -> Vec<[f64; 3]> {
+    let one = rows.len() == 1;
+    rows.iter().map(|v| [0, 1, 2].map(|r| if one {
+        v[2].mul_add(m[r][2], v[0].mul_add(m[r][0], v[1] * m[r][1]))
+    } else {
+        v[2].mul_add(m[r][2], v[1].mul_add(m[r][1], v[0] * m[r][0]))
+    })).collect()
+}
+
+/// `srgb_to_oklab(array)` on an array of `rows` colours, to the bit (numpy's pow, cbrt and BLAS).
+pub fn srgb_to_oklab_rows(rows: &[[f64; 3]]) -> Vec<[f64; 3]> {
+    let lin: Vec<[f64; 3]> = rows.iter().map(|c| c.map(to_linear)).collect();
+    let lms: Vec<[f64; 3]> = matmul(&M1, &lin).into_iter().map(|c| c.map(f64::cbrt)).collect();
+    matmul(&M2, &lms)
+}
+
+/// `oklab_to_srgb(array)` on an array of `rows` colours, to the bit.
+pub fn oklab_to_srgb_rows(rows: &[[f64; 3]]) -> Vec<[f64; 3]> {
+    let lms: Vec<[f64; 3]> = matmul(&M2I, rows).into_iter().map(|c| c.map(|v| v.powf(3.0))).collect();
+    matmul(&M1I, &lms).into_iter().map(|c| c.map(to_srgb)).collect()
 }
 
 /// The inverse of a 3x3 matrix by cofactors (the Python side uses `numpy.linalg.inv`).

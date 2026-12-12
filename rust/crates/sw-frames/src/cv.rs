@@ -230,34 +230,4 @@ pub fn laplacian_variance(grey: &[u8], w: usize, h: usize) -> f64 {
     np_sum(&squares) / values.len() as f64
 }
 
-/// numpy's sum of a float array as `np.var` and `np.mean` of a 1-D array make it, in its order: chunks of
-/// 8192 values (its buffer) added one after another, each chunk summed pairwise (8 running sums in blocks
-/// of up to 128, halves above that). Another order changes the last digits. Checked against numpy 2.1.
-pub fn np_sum(values: &[f64]) -> f64 {
-    values.chunks(8192).fold(0.0, |sum, chunk| sum + pairwise(chunk))
-}
-
-fn pairwise(a: &[f64]) -> f64 {
-    let n = a.len();
-    if n < 8 {
-        a.iter().fold(0.0, |s, v| s + v)
-    } else if n <= 128 {
-        let mut r = [a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]];
-        let mut i = 8;
-        while i < n - n % 8 {
-            for j in 0..8 {
-                r[j] += a[i + j];
-            }
-            i += 8;
-        }
-        let mut res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
-        for v in &a[i..] {
-            res += v;
-        }
-        res
-    } else {
-        let half = n / 2;
-        let half = half - half % 8;
-        pairwise(&a[..half]) + pairwise(&a[half..])
-    }
-}
+pub use sw_pixel::np::sum as np_sum;

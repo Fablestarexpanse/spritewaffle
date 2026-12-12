@@ -1,5 +1,5 @@
 //! Conservative chroma key for flat #00FF00 backgrounds (rule 11). Port of `spritewaffle/pixel/chroma.py`
-//! as the generation stages call it (`clean_holes` on, `green_gaps` off).
+//! with `clean_holes` on (as every stage calls it); `green_gaps` on request (the pixel stage).
 //!
 //! 1. Background colour = median of the border if it is near #00FF00 (handles video compression).
 //! 2. Key near-background pixels that are connected to the border (loose tolerance).
@@ -313,6 +313,12 @@ fn clean_holes(rgb: &[u8], dist: &[f64], mut keyed: Mask, loose: &Mask, outer: &
 /// `despill_all` clamps green on every opaque pixel (video models tint dark outlines green deep inside the
 /// sprite); it also greys out deliberately green parts, so the edge band is the default in Python.
 pub fn key(rgb: &[u8], w: usize, h: usize, despill_all: bool) -> Vec<u8> {
+    key_with(rgb, w, h, despill_all, false)
+}
+
+/// `key`, and with `green_gaps` also the wide dark-green mush a video model leaves in gaps (only for
+/// sprites with no green of their own: the caller decides from the approved facing).
+pub fn key_with(rgb: &[u8], w: usize, h: usize, despill_all: bool, green_gaps: bool) -> Vec<u8> {
     assert_eq!(rgb.len(), w * h * 3, "RGB bytes for a {w} x {h} picture");
     if w == 0 || h == 0 {
         return Vec::new();
@@ -333,6 +339,7 @@ pub fn key(rgb: &[u8], w: usize, h: usize, despill_all: bool) -> Vec<u8> {
     touches[0] = false;
     let outer = Mask::from(w, h, |i| touches[labels[i] as usize]);
     let keyed = Mask::from(w, h, |i| outer.on[i] || dist[i] <= STRICT_TOL);
+    let keyed = if green_gaps { gaps(rgb, keyed) } else { keyed };
     let keyed = clean_holes(rgb, &dist, keyed, &loose, &outer);
 
     let band = if despill_all { Mask::from(w, h, |i| !keyed.on[i]) } else { let grown = keyed.dilate(DESPILL_PX); Mask::from(w, h, |i| grown.on[i] && !keyed.on[i]) };
@@ -345,6 +352,87 @@ pub fn key(rgb: &[u8], w: usize, h: usize, despill_all: bool) -> Vec<u8> {
         let (r, g, b) = (rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]);
         let cap = r.max(b);
         out.extend_from_slice(&[r, if band.on[i] && g > cap { cap } else { g }, b, 255]);
+    }
+    out
+}
+
+fn greenish(p: &[u8]) -> bool {
+    p[1] as i32 > (p[0] as i32).max(p[2] as i32) + 25
+}
+
+/// OpenCV's `distanceTransform(mask, DIST_L2, 3)`: the 3x3 chamfer (0.955 straight, 1.3693 diagonal) in
+/// 16-bit fixed point, two passes, as float32.
+fn distance(mask: &Mask) -> Vec<f32> {
+    let (w, h) = (mask.w, mask.h);
+    let fix = |v: f32| (v as f64 * 65536.0).round_ties_even() as u32;
+    let (hv, diag) = (fix(0.955), fix(1.3693));
+    let far = i32::MAX as u32;
+    let (tw, th) = (w + 2, h + 2);
+    let mut t = vec![far; tw * th];
+    for y in 0..h {
+        for x in 0..w {
+            let j = (y + 1) * tw + x + 1;
+            t[j] = if !mask.on[y * w + x] { 0 } else {
+                [t[j - tw - 1] + diag, t[j - tw] + hv, t[j - tw + 1] + diag, t[j - 1] + hv].into_iter().min().unwrap()
+            };
+        }
+    }
+    let scale = 1.0f32 / 65536.0;
+    let mut out = vec![0f32; w * h];
+    for y in (0..h).rev() {
+        for x in (0..w).rev() {
+            let j = (y + 1) * tw + x + 1;
+            let mut t0 = t[j];
+            if t0 > hv {
+                t0 = [t0, t[j + tw + 1] + diag, t[j + tw] + hv, t[j + tw - 1] + diag, t[j + 1] + hv].into_iter().min().unwrap();
+                t[j] = t0;
+            }
+            out[y * w + x] = t0 as f32 * scale;
+        }
+    }
+    out
+}
+
+/// Wide green-hue mush (dark green mixed with black) where a video model blurred a gap: key every
+/// 8-connected part of it that is wider than an outline (distance transform), with the black between.
+fn gaps(rgb: &[u8], keyed: Mask) -> Mask {
+    let (w, h) = (keyed.w, keyed.h);
+    let hue = Mask::from(w, h, |i| greenish(&rgb[i * 3..i * 3 + 3]) && !keyed.on[i]);
+    if hue.count() == 0 {
+        return keyed;
+    }
+    let dark = |i: usize| rgb[i * 3..i * 3 + 3].iter().max().copied().unwrap_or(0) < 48;
+    let wide = f64::max(2.5, 2.5 * w.min(h) as f64 / 800.0);
+    let closed = hue.close(2);
+    let mush = Mask::from(w, h, |i| closed.on[i] && (hue.on[i] || dark(i)));
+    let dt = distance(&mush);
+    let (labels, parts) = label(&mush, true);
+    let mut big = vec![false; parts.len() + 1];
+    for i in 0..w * h {
+        if dt[i] as f64 >= wide {
+            big[labels[i] as usize] = true;
+        }
+    }
+    big[0] = false;
+    Mask::from(w, h, |i| keyed.on[i] || big[labels[i] as usize])
+}
+
+/// Does a keyed sprite have green parts of its own (more than 0.2% of its opaque pixels)?
+pub fn has_green(rgba: &[u8]) -> bool {
+    let opaque = rgba.chunks_exact(4).filter(|p| p[3] > 0).count();
+    let green = rgba.chunks_exact(4).filter(|p| p[3] > 0 && greenish(p)).count();
+    opaque > 0 && green as f64 > 0.002 * opaque as f64
+}
+
+/// Drop opaque 8-connected parts smaller than `min_px` pixels (RGBA bytes, `w` x `h`).
+pub fn remove_specks(rgba: &[u8], w: usize, h: usize, min_px: usize) -> Vec<u8> {
+    let opaque = Mask::from(w, h, |i| rgba[i * 4 + 3] > 0);
+    let (labels, parts) = label(&opaque, true);
+    let mut out = rgba.to_vec();
+    for i in 0..w * h {
+        if labels[i] > 0 && parts[labels[i] as usize - 1].area < min_px {
+            out[i * 4..i * 4 + 4].fill(0);
+        }
     }
     out
 }
