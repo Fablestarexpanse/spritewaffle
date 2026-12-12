@@ -1,0 +1,284 @@
+[
+ {
+  "name": "fit",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "files": {
+   "E/walk/4f/footpoints.json": "[[32.5, 63.0], [32.0, 63.0], [32.5, 63.0], [32.5, 63.0]]",
+   "E/walk/4f/frames/000.png": "pixels 48356d0aa689389f05db482624bcf25dd3d3be5b2d6ce361a85e55690df8f84b",
+   "E/walk/4f/frames/001.png": "pixels 33791d0de399d08eddf537520708974c3cd2b40600b8dde1bbf45e8f1d363efa",
+   "E/walk/4f/frames/002.png": "pixels 48356d0aa689389f05db482624bcf25dd3d3be5b2d6ce361a85e55690df8f84b",
+   "E/walk/4f/frames/003.png": "pixels 6ce3ea4f2c05bdafd098023bbc91dc0d2b5e36b8525abaac20679a025edc1bbd",
+   "E/walk/4f/indices.npy": "bytes 22ecfd67d549ff1fe61b9fea9309270a66c25d635f6852ca8c73ee79c0d1065c",
+   "E/walk/4f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  }\n]",
+   "E/walk/4f/preview_4x.png": "pixels f4326697437e6c53122d6cba27607b9a1819a062efe9c686ac61a047a9601bca",
+   "E/walk/8f/footpoints.json": "[[32.5, 63.0], [32.5, 63.0], [32.0, 63.0], [32.5, 63.0], [32.5, 63.0], [32.0, 63.0], [32.5, 63.0], [32.0, 63.0]]",
+   "E/walk/8f/frames/000.png": "pixels 48356d0aa689389f05db482624bcf25dd3d3be5b2d6ce361a85e55690df8f84b",
+   "E/walk/8f/frames/001.png": "pixels 0dd03c8221b7f1a21fcc743e1a8e45994a5ec9d1c157f09144f47800271cb077",
+   "E/walk/8f/frames/002.png": "pixels 33791d0de399d08eddf537520708974c3cd2b40600b8dde1bbf45e8f1d363efa",
+   "E/walk/8f/frames/003.png": "pixels 0dd03c8221b7f1a21fcc743e1a8e45994a5ec9d1c157f09144f47800271cb077",
+   "E/walk/8f/frames/004.png": "pixels 48356d0aa689389f05db482624bcf25dd3d3be5b2d6ce361a85e55690df8f84b",
+   "E/walk/8f/frames/005.png": "pixels 026777efd8442fdc8d9b626f52dfe7a11f4b8f74817e90c8279380895dde433a",
+   "E/walk/8f/frames/006.png": "pixels 6ce3ea4f2c05bdafd098023bbc91dc0d2b5e36b8525abaac20679a025edc1bbd",
+   "E/walk/8f/frames/007.png": "pixels 026777efd8442fdc8d9b626f52dfe7a11f4b8f74817e90c8279380895dde433a",
+   "E/walk/8f/indices.npy": "bytes 23f875198b53d9a2ca67ad2d6d56c8844f4ec1b35c9c7c7eb5fc591dba36aa55",
+   "E/walk/8f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      23,\n      6,\n      17,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  }\n]",
+   "E/walk/8f/preview_4x.png": "pixels 00a2e1f6ea63f3dc58446d38eeafd12189cfc36c406714d138778676596f01d1",
+   "E/walk/pixel_report.json": "{\n  \"grid\": {\n    \"size\": 2,\n    \"ox\": 0,\n    \"oy\": 0,\n    \"source\": \"fallback\",\n    \"score\": 0.0,\n    \"resample\": 1.2151898734177216\n  },\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"4\": [\n            0,\n            2,\n            4,\n            6\n          ],\n          \"8\": [\n            0,\n            1,\n            2,\n            3,\n            4,\n            5,\n            6,\n            7\n          ]\n        },\n        \"loop\": true,\n        \"style\": \"pixel\",\n        \"palette\": [\n          \"#c8a028\",\n          \"#3c281e\",\n          \"#962832\",\n          \"#dea080\",\n          \"#f0d25a\"\n        ]\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"87886f01674b8fc56353309f58f546fa24bf3105e2c84c4f9519a97846686321\",\n        \"03_actions/E/walk/extracted/00001.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\",\n        \"03_actions/E/walk/extracted/00002.png\": \"0988858d4026cd408b62a418445a01749feff2550f4d238dc217ddf2780992fa\",\n        \"03_actions/E/walk/extracted/00003.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\",\n        \"03_actions/E/walk/extracted/00004.png\": \"87886f01674b8fc56353309f58f546fa24bf3105e2c84c4f9519a97846686321\",\n        \"03_actions/E/walk/extracted/00005.png\": \"438d65fe2b0f089a0637e10321657d26cbb986b8051d0d2c8ea2caa14fd180b8\",\n        \"03_actions/E/walk/extracted/00006.png\": \"9a1f01cc41009384a523f6d0af033117f08a192866280e998c0e7ec5a568b3e0\",\n        \"03_actions/E/walk/extracted/00007.png\": \"438d65fe2b0f089a0637e10321657d26cbb986b8051d0d2c8ea2caa14fd180b8\",\n        \"03_actions/E/walk/raw.mp4\": \"7c0e5de0983261ac64439a164d25703589e98aa260c87c60802fa6feaca1e4d0\"\n      }\n    }\n  },\n  \"green_gaps\": false,\n  \"palette\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\"\n  ],\n  \"cell\": 64,\n  \"sets\": {\n    \"4\": {\n      \"frames\": 4,\n      \"sources\": [\n        0,\n        2,\n        4,\n        6\n      ]\n    },\n    \"8\": {\n      \"frames\": 8,\n      \"sources\": [\n        0,\n        1,\n        2,\n        3,\n        4,\n        5,\n        6,\n        7\n      ]\n    }\n  },\n  \"warnings\": []\n}",
+   "palette.json": "{\n  \"colours\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\"\n  ],\n  \"source\": \"first pixelized clip (E/walk)\"\n}"
+  },
+  "stage": {
+   "status": "done",
+   "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2151898734177216
+   },
+   "palette_size": 5
+  },
+  "provenance": [
+   {
+    "output": "04_pixel/palette.json",
+    "method": "job palette",
+    "source": "first pixelized clip (E/walk)",
+    "colours": 5
+   }
+  ]
+ },
+ {
+  "name": "stills",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "files": {
+   "E/walk/4f/footpoints.json": "[[32.5, 63.0], [32.5, 63.0], [32.0, 63.0], [32.0, 63.0]]",
+   "E/walk/4f/frames/000.png": "pixels 6b3d90aa24c65efa5ac35c38f0d1a8fc14c58412e1a92ff0786b49cedfc94d96",
+   "E/walk/4f/frames/001.png": "pixels 6b3d90aa24c65efa5ac35c38f0d1a8fc14c58412e1a92ff0786b49cedfc94d96",
+   "E/walk/4f/frames/002.png": "pixels 8a9d32b31f09ed17ab267f74bbd7240b0df0c3c907eec487fc02f4cd1d84479f",
+   "E/walk/4f/frames/003.png": "pixels 8a9d32b31f09ed17ab267f74bbd7240b0df0c3c907eec487fc02f4cd1d84479f",
+   "E/walk/4f/indices.npy": "bytes 7017573c6cf5b76f5435f3b632c29baa81fe8a5d6616bd762dde461e79466625",
+   "E/walk/4f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      21,\n      49\n    ],\n    \"paste\": [\n      25,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      21,\n      49\n    ],\n    \"paste\": [\n      25,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      21,\n      49\n    ],\n    \"paste\": [\n      25,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      21,\n      49\n    ],\n    \"paste\": [\n      25,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  }\n]",
+   "E/walk/4f/preview_4x.png": "pixels e7318a6c38c426d173fe2c8c628e399783da9a83d54f3b2690a80116e3118665",
+   "E/walk/pixel_report.json": "{\n  \"grid\": {\n    \"size\": 2,\n    \"ox\": 0,\n    \"oy\": 0,\n    \"source\": \"fallback\",\n    \"score\": 0.0,\n    \"resample\": 1.2151898734177216\n  },\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"4\": [\n            1,\n            3,\n            5,\n            7\n          ]\n        },\n        \"loop\": true,\n        \"style\": \"pixel\",\n        \"palette\": [\n          \"#c8a028\",\n          \"#3c281e\",\n          \"#962832\",\n          \"#dea080\",\n          \"#f0d25a\"\n        ]\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00001.png\": \"55432e69053ef4d8a0bae63c2257668d2ea60b466f7e1d4b7e84f0f23cd7f545\",\n        \"03_actions/E/walk/extracted/00003.png\": \"55432e69053ef4d8a0bae63c2257668d2ea60b466f7e1d4b7e84f0f23cd7f545\",\n        \"03_actions/E/walk/extracted/00005.png\": \"0d4cddcd13f486bf2b3ace121538c15c32a3fa6136ac46e69dc71db362a8b799\",\n        \"03_actions/E/walk/extracted/00007.png\": \"0d4cddcd13f486bf2b3ace121538c15c32a3fa6136ac46e69dc71db362a8b799\"\n      }\n    }\n  },\n  \"green_gaps\": true,\n  \"palette\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\"\n  ],\n  \"cell\": 64,\n  \"sets\": {\n    \"4\": {\n      \"frames\": 4,\n      \"sources\": [\n        1,\n        3,\n        5,\n        7\n      ]\n    }\n  },\n  \"warnings\": []\n}",
+   "palette.json": "{\n  \"colours\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\"\n  ],\n  \"source\": \"anchor + facings (2 stills)\"\n}"
+  },
+  "stage": {
+   "status": "done",
+   "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2151898734177216
+   },
+   "palette_size": 5
+  },
+  "provenance": [
+   {
+    "output": "04_pixel/palette.json",
+    "method": "job palette",
+    "source": "anchor + facings (2 stills)",
+    "colours": 5
+   }
+  ]
+ },
+ {
+  "name": "locked",
+  "profile": {
+   "name": "tiny",
+   "cell_size": 32,
+   "sprite_height_px": 24,
+   "outline": "dark_1px",
+   "despill": "edge",
+   "pixel_size": 3,
+   "palette": [
+    "#101010",
+    "#de9f80",
+    "#962832",
+    "#f0d25a",
+    "#3c281e",
+    "#bec8d2",
+    "#c8a028"
+   ]
+  },
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "files": {
+   "E/walk/6f/footpoints.json": "[[15.0, 31.0], [15.0, 31.0], [15.0, 31.0], [15.0, 31.0], [15.0, 31.0], [15.0, 31.0]]",
+   "E/walk/6f/frames/000.png": "pixels 604fe9c8b367c7fb0c6ce0da59624a1c54bbb973147b5d274e86b982ccc201e2",
+   "E/walk/6f/frames/001.png": "pixels cc2324d968fd4a6b7e58fd657f5613e6c206d3aadef48f40bc03468c43a2fac1",
+   "E/walk/6f/frames/002.png": "pixels b32a21448c6ff6bf4e7dc5700598be7e87a7217873bab032fd9c38bbc1e01845",
+   "E/walk/6f/frames/003.png": "pixels 656294f1f53826f42f4203773dac22c4a43bbedd4092f218c44649680629ee0f",
+   "E/walk/6f/frames/004.png": "pixels 23b3af9065291c9995ca96204cb7ed4603cc840e03336a0ee23505ff825336ba",
+   "E/walk/6f/frames/005.png": "pixels 1187241c6b5ab5082f826d5023f7b4f0786c1e0fa7e400785f69cd0c95405bba",
+   "E/walk/6f/indices.npy": "bytes 354313f6519a030c647ffa619aab71582910a1b69964b0091d1d3c2d707923b8",
+   "E/walk/6f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      12,\n      2,\n      21,\n      29\n    ],\n    \"paste\": [\n      10,\n      2\n    ],\n    \"pivot\": [\n      15.0,\n      31.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      12,\n      2,\n      21,\n      29\n    ],\n    \"paste\": [\n      10,\n      2\n    ],\n    \"pivot\": [\n      15.0,\n      31.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      12,\n      2,\n      21,\n      29\n    ],\n    \"paste\": [\n      10,\n      2\n    ],\n    \"pivot\": [\n      15.0,\n      31.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      12,\n      2,\n      21,\n      29\n    ],\n    \"paste\": [\n      10,\n      2\n    ],\n    \"pivot\": [\n      15.0,\n      31.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      12,\n      2,\n      21,\n      29\n    ],\n    \"paste\": [\n      10,\n      2\n    ],\n    \"pivot\": [\n      15.0,\n      31.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      12,\n      2,\n      21,\n      29\n    ],\n    \"paste\": [\n      10,\n      2\n    ],\n    \"pivot\": [\n      15.0,\n      31.0\n    ]\n  }\n]",
+   "E/walk/6f/preview_4x.png": "pixels 407c30c838f69d762ff47a5c6ce827f6cb8c15082ef37432cbf448263e825972",
+   "E/walk/pixel_report.json": "{\n  \"grid\": {\n    \"size\": 3,\n    \"ox\": 0,\n    \"oy\": 0,\n    \"source\": \"override\",\n    \"score\": 0.0,\n    \"resample\": 1.0\n  },\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": true,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"6\": [\n            0,\n            1,\n            2,\n            3,\n            4,\n            5\n          ]\n        },\n        \"loop\": false,\n        \"style\": \"pixel\",\n        \"palette\": [\n          \"#101010\",\n          \"#de9f80\",\n          \"#962832\",\n          \"#f0d25a\",\n          \"#3c281e\",\n          \"#bec8d2\",\n          \"#c8a028\"\n        ]\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"e70f04062ec08586afc5755eeb68fa5b8c263a79c9c454201a6fcba543442838\",\n        \"03_actions/E/walk/extracted/00001.png\": \"beb65bef59fd28b2f720a7d682779ce48a1dd4e4eac7cc8c9be9f4e6ffad6b4d\",\n        \"03_actions/E/walk/extracted/00002.png\": \"e5d481ac0ec5f73b5e85c020e85b7800480ffe358165ce90b477f6cf335b0fe0\",\n        \"03_actions/E/walk/extracted/00003.png\": \"d88da367520f375740bd908ad247cdf8c6951ce6e3a6b84a007af50fc396fc7e\",\n        \"03_actions/E/walk/extracted/00004.png\": \"97e46b2f8042af426c88f1793095d66d9ba0c75ab5fe3a1f1aced0054e8755f3\",\n        \"03_actions/E/walk/extracted/00005.png\": \"db5fe1178c9337a46c942ac75da651c449387b420d6e6a69d81335fa0302c8ab\"\n      }\n    }\n  },\n  \"green_gaps\": false,\n  \"palette\": [\n    \"#101010\",\n    \"#de9f80\",\n    \"#962832\",\n    \"#f0d25a\",\n    \"#3c281e\",\n    \"#bec8d2\",\n    \"#c8a028\"\n  ],\n  \"cell\": 32,\n  \"sets\": {\n    \"6\": {\n      \"frames\": 6,\n      \"sources\": [\n        0,\n        1,\n        2,\n        3,\n        4,\n        5\n      ]\n    }\n  },\n  \"warnings\": [\n    \"pivot: the action is too wide for the 32px cell, so the feet sit 1px left of centre in the 6f frames (a 40px profile cell would fit it: Sizes\\u2026)\"\n  ]\n}"
+  },
+  "stage": {
+   "status": "done",
+   "grid": {
+    "size": 3,
+    "ox": 0,
+    "oy": 0,
+    "source": "override",
+    "score": 0.0,
+    "resample": 1.0
+   },
+   "palette_size": 7
+  },
+  "provenance": []
+ },
+ {
+  "name": "override",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "palette": 5
+  },
+  "files": {
+   "E/walk/4f/footpoints.json": "[[31.5, 63.0], [31.5, 63.0], [31.0, 63.0], [31.5, 63.0]]",
+   "E/walk/4f/frames/000.png": "pixels 2a6c496924ad6b6579f9eeade538d61af3b340fcec394af46088bf39dccbcad6",
+   "E/walk/4f/frames/001.png": "pixels b92d3f35bd9a789b1663c42b4034b04054076292f9670466fb33ba3b5eca7bb3",
+   "E/walk/4f/frames/002.png": "pixels f6f3d09c765a2a11c88cc75b0d4ab9fb0f6856ebbef091066755fdbc97de8dee",
+   "E/walk/4f/frames/003.png": "pixels b92d3f35bd9a789b1663c42b4034b04054076292f9670466fb33ba3b5eca7bb3",
+   "E/walk/4f/indices.npy": "bytes fc7f76790998e00c9dabc268e73296b1ada4b8d340cbaa8343e079a851aa2012",
+   "E/walk/4f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  }\n]",
+   "E/walk/4f/preview_4x.png": "pixels 9809c8d341aa6391274fa0f21944f2ed887767fc5e7dab8eb79641689c940e56",
+   "E/walk/pixel_report.json": "{\n  \"grid\": {\n    \"size\": 2,\n    \"ox\": 0,\n    \"oy\": 0,\n    \"source\": \"fallback\",\n    \"score\": 0.0,\n    \"resample\": 1.2151898734177216\n  },\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": 5,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"4\": [\n            0,\n            1,\n            2,\n            3\n          ]\n        },\n        \"loop\": true,\n        \"style\": \"pixel\",\n        \"palette\": 5\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"87886f01674b8fc56353309f58f546fa24bf3105e2c84c4f9519a97846686321\",\n        \"03_actions/E/walk/extracted/00001.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\",\n        \"03_actions/E/walk/extracted/00002.png\": \"0988858d4026cd408b62a418445a01749feff2550f4d238dc217ddf2780992fa\",\n        \"03_actions/E/walk/extracted/00003.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\"\n      }\n    }\n  },\n  \"green_gaps\": false,\n  \"palette\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\"\n  ],\n  \"cell\": 64,\n  \"sets\": {\n    \"4\": {\n      \"frames\": 4,\n      \"sources\": [\n        0,\n        1,\n        2,\n        3\n      ]\n    }\n  },\n  \"warnings\": []\n}",
+   "palette.json": "{\n  \"colours\": [\n    \"#000000\",\n    \"#ffffff\"\n  ],\n  \"source\": \"set by hand\"\n}"
+  },
+  "stage": {
+   "status": "done",
+   "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2151898734177216
+   },
+   "palette_size": 5
+  },
+  "provenance": []
+ },
+ {
+  "name": "project",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "files": {
+   "E/walk/4f/footpoints.json": "[[31.5, 63.0], [31.5, 63.0], [31.0, 63.0], [31.5, 63.0]]",
+   "E/walk/4f/frames/000.png": "pixels 18b3008edafa208f4cb54ee65eb2f593489fff0d7c0cef240e9eaa4f1810d63c",
+   "E/walk/4f/frames/001.png": "pixels ad29d4609fde715f7bb2f2b6e17cd0182db3b88890623b30fd55e287de9a3305",
+   "E/walk/4f/frames/002.png": "pixels 907b642fefd7a92c2952e2dfbbab5bbc215bf5ad904cf0ce85a0b7a2d43896c0",
+   "E/walk/4f/frames/003.png": "pixels ad29d4609fde715f7bb2f2b6e17cd0182db3b88890623b30fd55e287de9a3305",
+   "E/walk/4f/indices.npy": "bytes e7488d83ba7050dc28b925394cfc5923d49ffb605a8e703309674e0167437da8",
+   "E/walk/4f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      24,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  }\n]",
+   "E/walk/4f/preview_4x.png": "pixels 58e5e90d458ba48731dd6be420d091aa9e3464adbe513d3d91f7d60b5ae22ac9",
+   "E/walk/pixel_report.json": "{\n  \"grid\": {\n    \"size\": 2,\n    \"ox\": 0,\n    \"oy\": 0,\n    \"source\": \"fallback\",\n    \"score\": 0.0,\n    \"resample\": 1.2151898734177216\n  },\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"4\": [\n            0,\n            1,\n            2,\n            3\n          ]\n        },\n        \"loop\": true,\n        \"style\": \"pixel\",\n        \"palette\": [\n          \"#de9f80\",\n          \"#962832\",\n          \"#f0d25a\",\n          \"#3c281e\",\n          \"#c8a028\",\n          \"#000000\",\n          \"#de9f80\"\n        ]\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"87886f01674b8fc56353309f58f546fa24bf3105e2c84c4f9519a97846686321\",\n        \"03_actions/E/walk/extracted/00001.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\",\n        \"03_actions/E/walk/extracted/00002.png\": \"0988858d4026cd408b62a418445a01749feff2550f4d238dc217ddf2780992fa\",\n        \"03_actions/E/walk/extracted/00003.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\"\n      }\n    }\n  },\n  \"green_gaps\": false,\n  \"palette\": [\n    \"#de9f80\",\n    \"#962832\",\n    \"#f0d25a\",\n    \"#3c281e\",\n    \"#c8a028\",\n    \"#000000\",\n    \"#de9f80\"\n  ],\n  \"cell\": 64,\n  \"sets\": {\n    \"4\": {\n      \"frames\": 4,\n      \"sources\": [\n        0,\n        1,\n        2,\n        3\n      ]\n    }\n  },\n  \"warnings\": []\n}"
+  },
+  "stage": {
+   "status": "done",
+   "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2151898734177216
+   },
+   "palette_size": 7
+  },
+  "provenance": []
+ },
+ {
+  "name": "variant",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "base": "hero/base",
+  "files": {
+   "E/walk/6f/footpoints.json": "[[32.5, 63.0], [32.5, 63.0], [32.0, 63.0], [32.5, 63.0], [32.5, 63.0], [32.0, 63.0]]",
+   "E/walk/6f/frames/000.png": "pixels 3ff5ec50b46cd5e4e13464deed9673bac15038d51aeb662e70e9c0b248ebcb4e",
+   "E/walk/6f/frames/001.png": "pixels 4ca6e43ec1e6c418610d7898597c9f14179a5fc27b9789ae24f69e59637efc94",
+   "E/walk/6f/frames/002.png": "pixels 1efdcce725e0f81740f6b03a16c3fefe4f9f4ed21589205034d2aaf954a41b83",
+   "E/walk/6f/frames/003.png": "pixels 4ca6e43ec1e6c418610d7898597c9f14179a5fc27b9789ae24f69e59637efc94",
+   "E/walk/6f/frames/004.png": "pixels 3ff5ec50b46cd5e4e13464deed9673bac15038d51aeb662e70e9c0b248ebcb4e",
+   "E/walk/6f/frames/005.png": "pixels 5419826259cb4529eb5190ae6b2144b73736c36ebac516d55dd52f6383d711c5",
+   "E/walk/6f/indices.npy": "bytes 46a2c605ba7ce232c7e55ddaeec8101fe24053da9391a7fc42d374a2d54620c8",
+   "E/walk/6f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      21,\n      6,\n      20,\n      49\n    ],\n    \"paste\": [\n      22,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      21,\n      6,\n      20,\n      49\n    ],\n    \"paste\": [\n      22,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      21,\n      6,\n      20,\n      49\n    ],\n    \"paste\": [\n      22,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      21,\n      6,\n      20,\n      49\n    ],\n    \"paste\": [\n      22,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      21,\n      6,\n      20,\n      49\n    ],\n    \"paste\": [\n      22,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      21,\n      6,\n      20,\n      49\n    ],\n    \"paste\": [\n      22,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  }\n]",
+   "E/walk/6f/preview_4x.png": "pixels f41f8a6beef5b8ad7c276e2461aed329d86191fb302649d4716dc302ad7df9e3",
+   "E/walk/pixel_report.json": "{\n  \"grid\": {\n    \"size\": 2,\n    \"ox\": 0,\n    \"oy\": 0,\n    \"source\": \"fallback\",\n    \"score\": 0.0,\n    \"resample\": 1.2151898734177216\n  },\n  \"processing\": {\n    \"version\": 1,\n    \"palette_override\": null,\n    \"profile_palette\": false,\n    \"inputs\": {\n      \"settings\": {\n        \"selection\": {\n          \"6\": [\n            0,\n            1,\n            2,\n            3,\n            4,\n            5\n          ]\n        },\n        \"loop\": true,\n        \"style\": \"pixel\",\n        \"palette\": [\n          \"#c8a028\",\n          \"#3c281e\",\n          \"#962832\",\n          \"#dea080\",\n          \"#f0d25a\",\n          \"#283c3c\"\n        ]\n      },\n      \"files\": {\n        \"03_actions/E/walk/extracted/00000.png\": \"a7380ef51ab1affc60bebd481087e388e7ae876a73774dec5e66af309e6ab95f\",\n        \"03_actions/E/walk/extracted/00001.png\": \"8e50dec70075cdcd9a8f6e80b9efe58e8c3ad6f10a695feffcc599e8bec663ef\",\n        \"03_actions/E/walk/extracted/00002.png\": \"c2d1d9081989fda683981ecf1a8ba05e1efbcec8e8001223a2cf07db22a9646f\",\n        \"03_actions/E/walk/extracted/00003.png\": \"8e50dec70075cdcd9a8f6e80b9efe58e8c3ad6f10a695feffcc599e8bec663ef\",\n        \"03_actions/E/walk/extracted/00004.png\": \"a7380ef51ab1affc60bebd481087e388e7ae876a73774dec5e66af309e6ab95f\",\n        \"03_actions/E/walk/extracted/00005.png\": \"91da5c7f941bc3148133188c92a22b9786b8f9d4b4464f9c033f754aabe0de0e\"\n      }\n    }\n  },\n  \"green_gaps\": false,\n  \"palette\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\",\n    \"#283c3c\"\n  ],\n  \"cell\": 64,\n  \"sets\": {\n    \"6\": {\n      \"frames\": 6,\n      \"sources\": [\n        0,\n        1,\n        2,\n        3,\n        4,\n        5\n      ]\n    }\n  },\n  \"warnings\": []\n}",
+   "palette.json": "{\n  \"colours\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\",\n    \"#283c3c\"\n  ],\n  \"source\": \"anchor + facings (2 stills), family: 5 colours from hero/base + 1 new\"\n}"
+  },
+  "stage": {
+   "status": "done",
+   "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2151898734177216
+   },
+   "palette_size": 6
+  },
+  "provenance": [
+   {
+    "output": "04_pixel/palette.json",
+    "method": "job palette",
+    "source": "anchor + facings (2 stills), family: 5 colours from hero/base + 1 new",
+    "colours": 6
+   }
+  ]
+ },
+ {
+  "name": "blocked",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "any_error": true,
+  "error": "[WinError 183] Cannot create a file when that file already exists: 'C:\\\\Users\\\\Brian\\\\AppData\\\\Local\\\\Temp\\\\tmp4wcqjcw3\\\\jobs\\\\hero\\\\blocked\\\\04_pixel\\\\E\\\\walk\\\\4f'",
+  "files": {
+   "E/walk/2f/footpoints.json": "[[32.5, 63.0], [32.0, 63.0]]",
+   "E/walk/2f/frames/000.png": "pixels 48356d0aa689389f05db482624bcf25dd3d3be5b2d6ce361a85e55690df8f84b",
+   "E/walk/2f/frames/001.png": "pixels 33791d0de399d08eddf537520708974c3cd2b40600b8dde1bbf45e8f1d363efa",
+   "E/walk/2f/indices.npy": "bytes a5d43882be2718ce89f94e3a0801191fa2f45b4c9aaa72f4c182cbc15e5819cc",
+   "E/walk/2f/placements.json": "[\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      25,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  },\n  {\n    \"scale\": 1.0,\n    \"crop\": [\n      24,\n      6,\n      14,\n      49\n    ],\n    \"paste\": [\n      25,\n      14\n    ],\n    \"pivot\": [\n      32.0,\n      63.0\n    ]\n  }\n]",
+   "E/walk/2f/preview_4x.png": "pixels 5246f0031add138d3758c26101be3059417b12535d1693c2049c255b70068f87",
+   "E/walk/4f": "bytes 0e365a207a703710e184cb394a9098efd65a5744471613e0dc4d661e97c1da92",
+   "E/walk/pixel_report.json": "{\"grid\": {\"size\": 2, \"ox\": 0, \"oy\": 0, \"source\": \"fallback\", \"score\": 0.0, \"resample\": 1.2151898734177216}, \"processing\": {\"version\": 1, \"palette_override\": null, \"profile_palette\": false, \"inputs\": {\"settings\": {\"selection\": {\"2\": [0, 2], \"4\": [0, 1, 2, 3]}, \"loop\": true, \"style\": \"pixel\", \"palette\": [\"#c8a028\", \"#3c281e\", \"#962832\", \"#dea080\", \"#f0d25a\"]}, \"files\": {\"03_actions/E/walk/extracted/00000.png\": \"87886f01674b8fc56353309f58f546fa24bf3105e2c84c4f9519a97846686321\", \"03_actions/E/walk/extracted/00001.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\", \"03_actions/E/walk/extracted/00002.png\": \"0988858d4026cd408b62a418445a01749feff2550f4d238dc217ddf2780992fa\", \"03_actions/E/walk/extracted/00003.png\": \"79d260e980a1a62e221c83ab95b70d298c7b59f89e484a132662f244e7f3b94c\"}}, \"incomplete\": true}, \"green_gaps\": false, \"palette\": [\"#c8a028\", \"#3c281e\", \"#962832\", \"#dea080\", \"#f0d25a\"], \"cell\": 64, \"sets\": {}, \"warnings\": []}",
+   "palette.json": "{\n  \"colours\": [\n    \"#c8a028\",\n    \"#3c281e\",\n    \"#962832\",\n    \"#dea080\",\n    \"#f0d25a\"\n  ],\n  \"source\": \"first pixelized clip (E/walk)\"\n}"
+  }
+ },
+ {
+  "name": "changed",
+  "profile": null,
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "error": "raw.mp4 changed, is missing, or was not fully decoded. Re-process frames from the saved clip.",
+  "files": {}
+ }
+]

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 pub mod guide;
+pub mod pyjson;
 pub mod queue;
 pub mod view;
 pub mod worker;

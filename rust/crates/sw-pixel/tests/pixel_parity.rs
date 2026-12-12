@@ -147,3 +147,16 @@ fn real_clips_pixelize_as_in_python() {
     println!("{runs} runs on {} real clips", clips.as_array().unwrap().len());
     assert!(off.is_empty(), "{} differ:\n{}", off.len(), off.join("\n"));
 }
+
+/// Weighted k-means on random clouds, among them ones where only the fourth start finds Python's answer.
+#[test]
+fn kmeans_finds_what_python_finds() {
+    let cases: Value = serde_json::from_str(&std::fs::read_to_string(folder().join("kmeans.json")).unwrap()).unwrap();
+    let cases = cases.as_array().unwrap();
+    assert!(cases.iter().filter(|c| c["fourth_start_matters"] == true).count() >= 3, "the golden keeps clouds where every start counts");
+    for (i, c) in cases.iter().enumerate() {
+        let x = triples(&c["x"]);
+        let got = palette::kmeans(&x, &floats(&c["w"]), c["k"].as_u64().unwrap() as usize, 0);
+        assert_eq!(got, triples(&c["out"]), "cloud {i}");
+    }
+}

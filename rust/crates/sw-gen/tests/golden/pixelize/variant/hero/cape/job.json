@@ -1,0 +1,11 @@
+{
+  "character": "hero",
+  "job_id": "cape",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "base_job": "<BASE>"
+  },
+  "stages": {},
+  "provenance": []
+}

@@ -73,7 +73,7 @@ fn a_queued_task_is_the_task_python_writes() {
 fn what_the_app_cannot_queue_is_refused_and_leaves_no_file() {
     let (base, root) = made_up("refuse", &golden()["start"]);
     let none = Map::new;
-    assert_eq!(queue::submit(&base, &root, "action", none(), None).unwrap_err(), "the app cannot queue action yet; it queues: anchor, facings, select");
+    assert_eq!(queue::submit(&base, &root, "action", none(), None).unwrap_err(), "the app cannot queue action yet; it queues: anchor, facings, select, pixelize");
     let reference = json!({"project_reference_id": "r1"}).as_object().unwrap().clone();
     assert_eq!(queue::submit(&base, &root, "anchor", reference, None).unwrap_err(), "a project reference cannot be chosen from this app yet");
     assert!(queue::submit(&base, &base.join("made_up/nope"), "anchor", none(), None).unwrap_err().starts_with("no job.json in"));

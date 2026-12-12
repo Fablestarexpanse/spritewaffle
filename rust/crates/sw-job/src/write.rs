@@ -13,7 +13,7 @@ use crate::Job;
 
 const ANCHOR: &str = "01_anchor/anchor.png";
 
-fn replace(path: &Path, text: &str) -> Result<(), String> {
+pub fn replace(path: &Path, text: &str) -> Result<(), String> {
     let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
     std::fs::write(&tmp, text).map_err(|e| format!("cannot write {}: {e}", tmp.display()))?;
     for attempt in 0..50 {

@@ -1,0 +1,11 @@
+{
+  "character": "hero",
+  "job_id": "locked",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "profile": "tiny"
+  },
+  "stages": {},
+  "provenance": []
+}

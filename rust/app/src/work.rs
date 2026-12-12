@@ -177,7 +177,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
     approve_and_run(&jobs, &job_root(&jobs, &character, &job_id)?)
 }
 
-/// Whether `task` is one this app runs itself: a plain anchor, plain facings, or picking frames.
+/// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames, or
+/// pixelizing a pixel-art clip.
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -185,6 +186,7 @@ fn mine(task: &Value) -> bool {
         Some("anchor") => anchor::mine(&job, args),
         Some("facings") => facings::mine(&job, args),
         Some("select") => true,
+        Some("pixelize") => sw_gen::pixel::style(&job) == "pixel", // the painted styles stay with Python
         _ => false,
     }
 }
@@ -194,18 +196,27 @@ fn draws(task: &Value) -> bool {
     matches!(task["stage"].as_str(), Some("anchor" | "facings"))
 }
 
-/// A clip stage from the queue: as Python's queue, the task names its facing and action.
+/// A clip task's arguments; as Python's queue, it must name its facing and action.
+fn clip_args(task: &Value) -> Result<Map<String, Value>, Failed> {
+    let args = task["args"].as_object().cloned().unwrap_or_default();
+    let missing: Vec<String> = ["facing", "action"].iter()
+        .filter(|k| args.get(**k).is_none_or(|v| v.is_null() || v == "" || v == false))
+        .map(|k| format!("'{k}'")).collect();
+    if !missing.is_empty() {
+        return Err(Failed::for_good(format!("missing args [{}]", missing.join(", "))));
+    }
+    Ok(args)
+}
+
+/// A clip stage from the queue that needs no profile.
 fn clip_stage(run: fn(&Job, &Map<String, Value>) -> Result<Value, Failed>) -> Stage {
-    Box::new(move |job, task| {
-        let args = task["args"].as_object().cloned().unwrap_or_default();
-        let missing: Vec<String> = ["facing", "action"].iter()
-            .filter(|k| args.get(**k).is_none_or(|v| v.is_null() || v == "" || v == false))
-            .map(|k| format!("'{k}'")).collect();
-        if !missing.is_empty() {
-            return Err(Failed::for_good(format!("missing args [{}]", missing.join(", "))));
-        }
-        run(job, &args)
-    })
+    Box::new(move |job, task| run(job, &clip_args(task)?))
+}
+
+/// The task's profile, else the job's (the task's wins, as in Python).
+fn task_profile(job: &Job, task: &Value, profiles: &Path) -> Result<sw_gen::profile::Profile, Failed> {
+    let named = task["profile"].as_str().or(job.inputs().get("profile").and_then(Value::as_str));
+    sw_gen::profile::resolve(named, profiles).map_err(Failed::for_good)
 }
 
 /// The stages this app has code for. `home` holds `templates/` and `profiles/`.
@@ -214,8 +225,7 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         let (home, comfy) = (home.clone(), comfy.clone());
         Box::new(move |job, task| {
             let profiles = home.join("profiles");
-            let named = task["profile"].as_str().or(job.inputs().get("profile").and_then(Value::as_str)); // the task's profile wins, as in Python
-            let profile = sw_gen::profile::resolve(named, &profiles).map_err(Failed::for_good)?;
+            let profile = task_profile(job, task, &profiles)?;
             let client = sw_comfy::Client::new(&comfy).map_err(Failed::this_time)?;
             let mut comfy = anchor::Comfy { client, templates: home.join("templates"), timeout: RENDER_TIMEOUT };
             let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -226,7 +236,12 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
             }
         })
     };
-    HashMap::from([("anchor", stage(false)), ("facings", stage(true)), ("select", clip_stage(sw_gen::clip::select))])
+    let profiles = home.join("profiles");
+    let pixelize: Stage = Box::new(move |job, task| {
+        let args = clip_args(task)?;
+        sw_gen::pixel::pixelize(job, &task_profile(job, task, &profiles)?, &args)
+    });
+    HashMap::from([("anchor", stage(false)), ("facings", stage(true)), ("select", clip_stage(sw_gen::clip::select)), ("pixelize", pixelize)])
 }
 
 /// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
@@ -385,6 +400,23 @@ mod tests {
         assert_eq!((&bad["status"], &bad["error"]), (&json!("failed"), &json!("missing args ['action']")));
         assert_eq!(status(&root, "select:E/walk"), "done");
         assert_eq!(std::fs::read_dir(root.join("03_actions/E/walk/selected_24f")).unwrap().count(), 24);
+
+        // then pixelizing the picked frames, also without ComfyUI; a painted job's is left for Python
+        let px = queue::submit(&jobs, &root, "pixelize", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+        assert!(mine(&px) && !draws(&px), "a pixelize task for a pixel-art job is the app's");
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 1);
+        let px = queue::list(&jobs).into_iter().find(|t| t["id"] == px["id"]).unwrap();
+        assert_eq!(px["status"], "done", "{px}");
+        assert_eq!(status(&root, "pixelize:E/walk"), "done");
+        for set in ["12f", "24f"] {
+            assert!(root.join(format!("04_pixel/E/walk/{set}/indices.npy")).is_file(), "{set}");
+        }
+        assert!(root.join("04_pixel/palette.json").is_file(), "the first clip locks the job's palette");
+        let painted = jobs.join("made_up").join("j2");
+        std::fs::create_dir_all(&painted).unwrap();
+        std::fs::write(painted.join("job.json"), json!({"inputs": {"asset_type": "character", "style": "anime"}, "stages": {}, "provenance": []}).to_string()).unwrap();
+        let task = queue::submit(&jobs, &painted, "pixelize", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+        assert!(!mine(&task), "the painted styles stay with the Python worker");
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

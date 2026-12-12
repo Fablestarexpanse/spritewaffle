@@ -12,6 +12,8 @@ license = "MIT"
 # (Python 10 s; a release build is faster than Python).
 [profile.dev.package.sw-frames]
 opt-level = 3
+[profile.dev.package.sw-pixel]
+opt-level = 3
 [profile.dev.package.png]
 opt-level = 3
 [profile.dev.package.fdeflate]

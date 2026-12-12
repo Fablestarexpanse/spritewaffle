@@ -1,0 +1,19 @@
+{
+  "character": "hero",
+  "job_id": "project",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "project_palette": [
+      "#DE9F80",
+      "#962832",
+      "#F0D25A",
+      "#3c281e",
+      "#c8a028",
+      "#000000",
+      "#de9f80"
+    ]
+  },
+  "stages": {},
+  "provenance": []
+}

@@ -73,6 +73,36 @@ def soft(n):
     return out
 
 
+def noisy(n):
+    """Keyed frames (so the key's own cleanup is skipped) with specks of 9 and 16 px on the clear area
+    (the 9 px ones go), and whole 3x3 cells a shade off the tunic (orphans at the 3 px grid)."""
+    out = []
+    for i in range(n):
+        k = chroma.key(figure(200, 210, i / 2), despill="all")
+        for j, (y, x) in enumerate([(21, 21), (30, 171), (180, 24), (189, 162)]):
+            sz = 3 + j % 2
+            k[y + i:y + i + sz, x:x + sz] = (120, 30, 160, 255)
+        for y, x in [(41, 93), (65, 105), (71, 87)]:
+            y, x = y - y % 3, x - x % 3
+            k[y:y + 3, x:x + 3] = (172, 58, 66, 255)
+        out.append(k)
+    return out
+
+
+def kmeans_cases():
+    """Weighted k-means on random clouds, among them ones where a fourth start finds a better fit."""
+    r = np.random.default_rng(5)
+    out = []
+    for t in range(50):
+        n, k = int(r.integers(30, 120)), int(r.integers(3, 9))
+        x = r.random((n, 3)) * [1, 0.4, 0.4] - [0, 0.2, 0.2]
+        w = r.random(n) * 3 + 0.1
+        if t in (3, 16, 17, 24, 0, 1):
+            out.append({"x": x.tolist(), "w": w.tolist(), "k": k, "out": palmod.kmeans(x, w, k).tolist(),
+                        "fourth_start_matters": not np.array_equal(palmod.kmeans(x, w, k), palmod.kmeans(x, w, k, n_init=3))})
+    return out
+
+
 CASES = [
     ("walk", lambda: [figure(200, 210, i / 2) for i in range(10)], dict(palette=12, target_height=40, loop=True)),
     ("pixelart", lambda: pixel_art(6), dict(palette=8)),
@@ -85,6 +115,7 @@ CASES = [
     ("soft", lambda: soft(5), dict(palette=10, target_height=34)),
     ("empty", lambda: [np.full((60, 60, 3), (0, 255, 0), np.uint8) for _ in range(3)], dict(palette=8, target_height=20)),
     ("manual", lambda: [figure(150, 160, i / 2) for i in range(4)], dict(palette=6, pixel_size=4, outline="none")),
+    ("noisy", lambda: noisy(3), dict(palette=16, pixel_size=3)),
 ]
 
 
@@ -144,6 +175,7 @@ def main():
                 case["merged"] = [[float(v) for v in c] for c in palmod.merge_close(km, xs, ws, 0.04)]
         cases.append(case)
         print(name, "grid", case["grid"], "colours", len(res.palette), "resample", round(res.resample, 4))
+    (OUT / "kmeans.json").write_text(json.dumps(kmeans_cases()), encoding="utf-8")
     (OUT / "pixel.json").write_text(json.dumps(cases), encoding="utf-8")
     print(OUT, sum(1 for _ in OUT.rglob("*.png")), "pictures", round(sum(f.stat().st_size for f in OUT.rglob("*")) / 1024), "KB")
 

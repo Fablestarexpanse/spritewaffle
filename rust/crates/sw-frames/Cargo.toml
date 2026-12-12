@@ -8,7 +8,5 @@ license.workspace = true
 [dependencies]
 sw-pixel = { path = "../sw-pixel" }
 png = "0.18"
-
-[dev-dependencies]
 # float_roundtrip: Python's numbers are read back to the last digit (the default parser can be one off)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

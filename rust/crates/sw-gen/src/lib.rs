@@ -7,6 +7,7 @@ pub mod clip;
 pub mod camera;
 pub mod facings;
 pub mod measure;
+pub mod pixel;
 pub mod profile;
 pub mod prompt;
 pub mod still;

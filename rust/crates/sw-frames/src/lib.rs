@@ -3,4 +3,5 @@
 
 pub mod analysis;
 pub mod cv;
+pub mod layout;
 pub mod picker;

@@ -13,7 +13,7 @@ use sw_job::{write, Job};
 pub const CYCLIC: [&str; 4] = ["idle", "walk", "run", "march"];
 
 /// The facing and action of a task: its arguments, else the job's last ones (Python's `_ctx`).
-fn facing_action(job: &Job, args: &Map<String, Value>) -> Result<(String, String), Failed> {
+pub(crate) fn facing_action(job: &Job, args: &Map<String, Value>) -> Result<(String, String), Failed> {
     let pick = |key: &str| args.get(key).and_then(Value::as_str).or(job.inputs()[key].as_str()).filter(|v| !v.is_empty()).map(str::to_string);
     let (Some(facing), Some(action)) = (pick("facing"), pick("action")) else {
         return Err(Failed::for_good("facing/action unknown: pass --facing/--action or run extract first"));
@@ -24,7 +24,7 @@ fn facing_action(job: &Job, args: &Map<String, Value>) -> Result<(String, String
     Ok((facing, action))
 }
 
-fn hex_sha256(path: &Path) -> Option<String> {
+pub(crate) fn hex_sha256(path: &Path) -> Option<String> {
     use sha2::Digest;
     let bytes = std::fs::read(path).ok()?;
     Some(sha2::Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect())
@@ -32,7 +32,7 @@ fn hex_sha256(path: &Path) -> Option<String> {
 
 /// Refuse frames decoded from a clip that has changed since, is gone, or was not fully decoded
 /// (Python's `processing.require_extracted`).
-fn require_extracted(dir: &Path) -> Result<(), Failed> {
+pub(crate) fn require_extracted(dir: &Path) -> Result<(), Failed> {
     let Ok(text) = std::fs::read_to_string(dir.join("extracted").join("extraction_report.json")) else { return Ok(()) };
     let Ok(report) = serde_json::from_str::<Value>(&text) else { return Ok(()) };
     let source = &report["clip_source"];
