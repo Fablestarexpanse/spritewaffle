@@ -1,0 +1,1788 @@
+[
+ {
+  "name": "walker_e",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker",
+   "seed": 7
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "E",
+    "action": "walk",
+    "motion": "walker",
+    "size": 768,
+    "steps": 8,
+    "frames": 22,
+    "identity_drift": {
+     "mean": 0.266,
+     "max": 0.307
+    },
+    "warnings": [],
+    "extract": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 7
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "walker",
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 7
+     },
+     "files": [
+      "03_actions/E/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "source": "<JOB>/03_actions/E/walk/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "E",
+     "action": "walk",
+     "motion": "walker",
+     "size": 768,
+     "steps": 8,
+     "frames": 22,
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": [],
+     "extract": {
+      "source": "<JOB>/03_actions/E/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65"
+   }
+  }
+ },
+ {
+  "name": "sized",
+  "args": {
+   "facing": "S",
+   "action": "run",
+   "motion": "walker",
+   "size": 512,
+   "steps": 4
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "S",
+    "action": "run",
+    "motion": "walker",
+    "size": 512,
+    "steps": 4,
+    "frames": 22,
+    "identity_drift": {
+     "mean": 0.266,
+     "max": 0.307
+    },
+    "warnings": [],
+    "extract": {
+     "source": "<JOB>/03_actions/S/run/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 512,
+      "height": 512,
+      "steps": 4,
+      "seed": "SEED"
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:S/run": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:S/run": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "walker",
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/S/run/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 512,
+      "height": 512,
+      "steps": 4,
+      "seed": "SEED"
+     },
+     "files": [
+      "03_actions/S/run/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/S/run/raw.mp4",
+     "source": "<JOB>/03_actions/S/run/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "S",
+     "action": "run",
+     "motion": "walker",
+     "size": 512,
+     "steps": 4,
+     "frames": 22,
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": [],
+     "extract": {
+      "source": "<JOB>/03_actions/S/run/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/S/run/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65"
+   }
+  }
+ },
+ {
+  "name": "exact_length",
+  "args": {
+   "facing": "N",
+   "action": "walk",
+   "motion": "exact",
+   "seed": 2
+  },
+  "gives": [
+   "short.mp4"
+  ],
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "N",
+    "action": "walk",
+    "motion": "exact",
+    "size": 768,
+    "steps": 8,
+    "frames": 39,
+    "identity_drift": {
+     "mean": 0.239,
+     "max": 0.268
+    },
+    "warnings": [],
+    "extract": {
+     "source": "<JOB>/03_actions/N/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 5,
+     "duration_s": 0.20833333333333334,
+     "frozen": false,
+     "mean_frame_diff": 7.73,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "efe48e94f2f95601d123491b8f9fb983b20d43c842df572fcab88bff3a646256"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/N.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/exact/clip.mp4",
+      "frames": 39,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 2
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:N/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 5,
+     "frozen": false
+    },
+    "action:N/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "exact",
+     "identity_drift": {
+      "mean": 0.239,
+      "max": 0.268
+     },
+     "warnings": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/N/walk/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/N.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/exact/clip.mp4",
+      "frames": 39,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 2
+     },
+     "files": [
+      "03_actions/N/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/N/walk/raw.mp4",
+     "source": "<JOB>/03_actions/N/walk/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "N",
+     "action": "walk",
+     "motion": "exact",
+     "size": 768,
+     "steps": 8,
+     "frames": 39,
+     "identity_drift": {
+      "mean": 0.239,
+      "max": 0.268
+     },
+     "warnings": [],
+     "extract": {
+      "source": "<JOB>/03_actions/N/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 5,
+      "duration_s": 0.20833333333333334,
+      "frozen": false,
+      "mean_frame_diff": 7.73,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "efe48e94f2f95601d123491b8f9fb983b20d43c842df572fcab88bff3a646256"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet 4f04c2a9233131087e3e8a626ffb071066306d8a86fc1b68c795a5147235a2f3",
+    "extracted/00000.png": "72e116cbb1532301",
+    "extracted/00001.png": "d3a9eeeacb10765f",
+    "extracted/00002.png": "a88815e358d77df9",
+    "extracted/00003.png": "e8e3f03826552291",
+    "extracted/00004.png": "ab807064b8c4150c",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/N/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 5,
+     "duration_s": 0.20833333333333334,
+     "frozen": false,
+     "mean_frame_diff": 7.73,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "efe48e94f2f95601d123491b8f9fb983b20d43c842df572fcab88bff3a646256"
+     }
+    },
+    "raw.mp4": "efe48e94f2f95601"
+   }
+  }
+ },
+ {
+  "name": "tiny_motion",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "tiny",
+   "seed": 2
+  },
+  "gives": [
+   "short.mp4"
+  ],
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "E",
+    "action": "walk",
+    "motion": "tiny",
+    "size": 768,
+    "steps": 8,
+    "frames": -12,
+    "identity_drift": {
+     "mean": 0.236,
+     "max": 0.268
+    },
+    "warnings": [],
+    "extract": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 5,
+     "duration_s": 0.20833333333333334,
+     "frozen": false,
+     "mean_frame_diff": 7.73,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "efe48e94f2f95601d123491b8f9fb983b20d43c842df572fcab88bff3a646256"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/tiny/clip.mp4",
+      "frames": -12,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 2
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 5,
+     "frozen": false
+    },
+    "action:E/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "tiny",
+     "identity_drift": {
+      "mean": 0.236,
+      "max": 0.268
+     },
+     "warnings": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/tiny/clip.mp4",
+      "frames": -12,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 2
+     },
+     "files": [
+      "03_actions/E/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "source": "<JOB>/03_actions/E/walk/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "E",
+     "action": "walk",
+     "motion": "tiny",
+     "size": 768,
+     "steps": 8,
+     "frames": -12,
+     "identity_drift": {
+      "mean": 0.236,
+      "max": 0.268
+     },
+     "warnings": [],
+     "extract": {
+      "source": "<JOB>/03_actions/E/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 5,
+      "duration_s": 0.20833333333333334,
+      "frozen": false,
+      "mean_frame_diff": 7.73,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "efe48e94f2f95601d123491b8f9fb983b20d43c842df572fcab88bff3a646256"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet 4f04c2a9233131087e3e8a626ffb071066306d8a86fc1b68c795a5147235a2f3",
+    "extracted/00000.png": "72e116cbb1532301",
+    "extracted/00001.png": "d3a9eeeacb10765f",
+    "extracted/00002.png": "a88815e358d77df9",
+    "extracted/00003.png": "e8e3f03826552291",
+    "extracted/00004.png": "ab807064b8c4150c",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 5,
+     "duration_s": 0.20833333333333334,
+     "frozen": false,
+     "mean_frame_diff": 7.73,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "efe48e94f2f95601d123491b8f9fb983b20d43c842df572fcab88bff3a646256"
+     }
+    },
+    "raw.mp4": "efe48e94f2f95601"
+   }
+  }
+ },
+ {
+  "name": "long_clip",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker",
+   "seed": 4
+  },
+  "gives": [
+   "alternate.mp4"
+  ],
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "E",
+    "action": "walk",
+    "motion": "walker",
+    "size": 768,
+    "steps": 8,
+    "frames": 22,
+    "identity_drift": {
+     "mean": 0.241,
+     "max": 0.294
+    },
+    "warnings": [],
+    "extract": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 42,
+     "duration_s": 1.75,
+     "frozen": false,
+     "mean_frame_diff": 22.736,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "f947cbfafddb86988bb3ff3aa83c21dc5b7110aaf72a56b983d7b9e046615940"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 4
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 42,
+     "frozen": false
+    },
+    "action:E/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "walker",
+     "identity_drift": {
+      "mean": 0.241,
+      "max": 0.294
+     },
+     "warnings": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 4
+     },
+     "files": [
+      "03_actions/E/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "source": "<JOB>/03_actions/E/walk/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "E",
+     "action": "walk",
+     "motion": "walker",
+     "size": 768,
+     "steps": 8,
+     "frames": 22,
+     "identity_drift": {
+      "mean": 0.241,
+      "max": 0.294
+     },
+     "warnings": [],
+     "extract": {
+      "source": "<JOB>/03_actions/E/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 42,
+      "duration_s": 1.75,
+      "frozen": false,
+      "mean_frame_diff": 22.736,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "f947cbfafddb86988bb3ff3aa83c21dc5b7110aaf72a56b983d7b9e046615940"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet 7cd87199d6c0c03dedb5ef0e222a983ff710c3bfccd752858a3f276af9ea7d66",
+    "extracted/00000.png": "156ac9ad6aee65ae",
+    "extracted/00001.png": "e50b5ea8ec561790",
+    "extracted/00002.png": "89bbc3d00249534e",
+    "extracted/00003.png": "e50b5ea8ec561790",
+    "extracted/00004.png": "4ecef4e8ba2a33f9",
+    "extracted/00005.png": "9699b0c629d9bbc3",
+    "extracted/00006.png": "3d4b98131f11c15c",
+    "extracted/00007.png": "3549803cf1465407",
+    "extracted/00008.png": "4ecef4e8ba2a33f9",
+    "extracted/00009.png": "8b9ae3e421c7a63b",
+    "extracted/00010.png": "f01b0b78931bc849",
+    "extracted/00011.png": "8b9ae3e421c7a63b",
+    "extracted/00012.png": "4ecef4e8ba2a33f9",
+    "extracted/00013.png": "2b97ced997e56f7b",
+    "extracted/00014.png": "0f39c7aa059044e8",
+    "extracted/00015.png": "6bd125e944808274",
+    "extracted/00016.png": "4ecef4e8ba2a33f9",
+    "extracted/00017.png": "8b9ae3e421c7a63b",
+    "extracted/00018.png": "9483871b5a6b4e85",
+    "extracted/00019.png": "8b9ae3e421c7a63b",
+    "extracted/00020.png": "4ecef4e8ba2a33f9",
+    "extracted/00021.png": "9134845e5c448dd4",
+    "extracted/00022.png": "ac57babe7c9137fd",
+    "extracted/00023.png": "7fbe0501cfaf8255",
+    "extracted/00024.png": "4ecef4e8ba2a33f9",
+    "extracted/00025.png": "8b9ae3e421c7a63b",
+    "extracted/00026.png": "e52a680d03bc0236",
+    "extracted/00027.png": "8b9ae3e421c7a63b",
+    "extracted/00028.png": "4ecef4e8ba2a33f9",
+    "extracted/00029.png": "cd38050d04aa318c",
+    "extracted/00030.png": "63f57ed4f1092434",
+    "extracted/00031.png": "2b162fc4c494e55c",
+    "extracted/00032.png": "4ecef4e8ba2a33f9",
+    "extracted/00033.png": "8b9ae3e421c7a63b",
+    "extracted/00034.png": "889612e6a70be98b",
+    "extracted/00035.png": "8b9ae3e421c7a63b",
+    "extracted/00036.png": "4ecef4e8ba2a33f9",
+    "extracted/00037.png": "6a914341d7d4a657",
+    "extracted/00038.png": "b64d775532845c73",
+    "extracted/00039.png": "e5a483e23e48cbcb",
+    "extracted/00040.png": "4ecef4e8ba2a33f9",
+    "extracted/00041.png": "4d76356f83491814",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 42,
+     "duration_s": 1.75,
+     "frozen": false,
+     "mean_frame_diff": 22.736,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "f947cbfafddb86988bb3ff3aa83c21dc5b7110aaf72a56b983d7b9e046615940"
+     }
+    },
+    "raw.mp4": "f947cbfafddb8698"
+   }
+  }
+ },
+ {
+  "name": "drift_warning",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker",
+   "seed": 3
+  },
+  "gives": [
+   "recolour.mp4"
+  ],
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "E",
+    "action": "walk",
+    "motion": "walker",
+    "size": 768,
+    "steps": 8,
+    "frames": 22,
+    "identity_drift": {
+     "mean": 0.994,
+     "max": 0.995
+    },
+    "warnings": [
+     "identity drift 0.994 > 0.35: the transfer is losing the character; re-roll (seed) or render with H3"
+    ],
+    "extract": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 11.532,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "bbc2b0882fef91aacbdc3e2ce3a4a3c8203108e76ba1e18a090ac0b721cbe730"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 3
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "walker",
+     "identity_drift": {
+      "mean": 0.994,
+      "max": 0.995
+     },
+     "warnings": [
+      "identity drift 0.994 > 0.35: the transfer is losing the character; re-roll (seed) or render with H3"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 3
+     },
+     "files": [
+      "03_actions/E/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "source": "<JOB>/03_actions/E/walk/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "E",
+     "action": "walk",
+     "motion": "walker",
+     "size": 768,
+     "steps": 8,
+     "frames": 22,
+     "identity_drift": {
+      "mean": 0.994,
+      "max": 0.995
+     },
+     "warnings": [
+      "identity drift 0.994 > 0.35: the transfer is losing the character; re-roll (seed) or render with H3"
+     ],
+     "extract": {
+      "source": "<JOB>/03_actions/E/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 11.532,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "bbc2b0882fef91aacbdc3e2ce3a4a3c8203108e76ba1e18a090ac0b721cbe730"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet f5e845bb58e6fe372014574589d897d3e9c0fa5ffe344294d78e7f25fc1b56a4",
+    "extracted/00000.png": "a193aac6efee85b4",
+    "extracted/00001.png": "0be69475fe03129f",
+    "extracted/00002.png": "f25c2d7d63bbe1a6",
+    "extracted/00003.png": "0be69475fe03129f",
+    "extracted/00004.png": "3f2ae56f45af2407",
+    "extracted/00005.png": "fa64108d64c45475",
+    "extracted/00006.png": "5e2a6e8ab4d0db57",
+    "extracted/00007.png": "9282c55f27f1087e",
+    "extracted/00008.png": "d24fd9c9b497cfd5",
+    "extracted/00009.png": "a8371efaf9dc3813",
+    "extracted/00010.png": "4b0ba700db86b8b4",
+    "extracted/00011.png": "a8371efaf9dc3813",
+    "extracted/00012.png": "d24fd9c9b497cfd5",
+    "extracted/00013.png": "d991aea69a8a9013",
+    "extracted/00014.png": "c6350c5427ec7316",
+    "extracted/00015.png": "d55775b58f3efaaa",
+    "extracted/00016.png": "d24fd9c9b497cfd5",
+    "extracted/00017.png": "a8371efaf9dc3813",
+    "extracted/00018.png": "07d3648e2976b214",
+    "extracted/00019.png": "a8371efaf9dc3813",
+    "extracted/00020.png": "d24fd9c9b497cfd5",
+    "extracted/00021.png": "810a6e0c7e99241f",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 11.532,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "bbc2b0882fef91aacbdc3e2ce3a4a3c8203108e76ba1e18a090ac0b721cbe730"
+     }
+    },
+    "raw.mp4": "bbc2b0882fef91aa"
+   }
+  }
+ },
+ {
+  "name": "painted",
+  "args": {
+   "facing": "S",
+   "action": "walk",
+   "motion": "walker",
+   "seed": 5
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "inputs": {
+   "style": "painted"
+  },
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "S",
+    "action": "walk",
+    "motion": "walker",
+    "size": 768,
+    "steps": 8,
+    "frames": 22,
+    "identity_drift": {
+     "mean": 0.266,
+     "max": 0.307
+    },
+    "warnings": [],
+    "extract": {
+     "source": "<JOB>/03_actions/S/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 5
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:S/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:S/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "walker",
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/S/walk/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/S.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 5
+     },
+     "files": [
+      "03_actions/S/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/S/walk/raw.mp4",
+     "source": "<JOB>/03_actions/S/walk/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "S",
+     "action": "walk",
+     "motion": "walker",
+     "size": 768,
+     "steps": 8,
+     "frames": 22,
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": [],
+     "extract": {
+      "source": "<JOB>/03_actions/S/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/S/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65"
+   }
+  }
+ },
+ {
+  "name": "old_raw",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker",
+   "seed": 9
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "old_raw": "short.mp4",
+  "result": {
+   "out": {
+    "experimental": true,
+    "mode_used": "tara",
+    "facing": "E",
+    "action": "walk",
+    "motion": "walker",
+    "size": 768,
+    "steps": 8,
+    "frames": 22,
+    "identity_drift": {
+     "mean": 0.266,
+     "max": 0.307
+    },
+    "warnings": [],
+    "extract": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    }
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 9
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "extract:E/walk": {
+     "status": "done",
+     "time": "TIME",
+     "frames": 22,
+     "frozen": false
+    },
+    "action:E/walk": {
+     "status": "review",
+     "time": "TIME",
+     "mode": "tara",
+     "motion": "walker",
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "slot": "h3_tara_transfer",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 9
+     },
+     "files": [
+      "03_actions/E/walk/raw.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/raw.mp4",
+     "source": "<JOB>/03_actions/E/walk/raw.mp4"
+    }
+   ],
+   "files": {
+    "action_report.json": {
+     "experimental": true,
+     "mode_used": "tara",
+     "facing": "E",
+     "action": "walk",
+     "motion": "walker",
+     "size": 768,
+     "steps": 8,
+     "frames": 22,
+     "identity_drift": {
+      "mean": 0.266,
+      "max": 0.307
+     },
+     "warnings": [],
+     "extract": {
+      "source": "<JOB>/03_actions/E/walk/raw.mp4",
+      "source_size": [
+       100,
+       100
+      ],
+      "fps": 24.0,
+      "frame_count": 22,
+      "duration_s": 0.9166666666666666,
+      "frozen": false,
+      "mean_frame_diff": 7.372,
+      "clip_source": {
+       "name": "raw.mp4",
+       "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+      }
+     }
+    },
+    "contact_sheet.png": "sheet f0656937e260c4fd53483c19788c061eb4dee6a57967e5659eda7934a0420ba2",
+    "extracted/00000.png": "dd0199f01fe0ae67",
+    "extracted/00001.png": "32998fcced5fe2f2",
+    "extracted/00002.png": "fbd5834267e05359",
+    "extracted/00003.png": "7868cc5c3be284aa",
+    "extracted/00004.png": "01b8feecaa375882",
+    "extracted/00005.png": "004550b903091f33",
+    "extracted/00006.png": "c7af46595d594bea",
+    "extracted/00007.png": "9535f371a1ff318b",
+    "extracted/00008.png": "7b0420d39aada1fb",
+    "extracted/00009.png": "289dad15aee6ac71",
+    "extracted/00010.png": "8ca59b14de181e0a",
+    "extracted/00011.png": "289dad15aee6ac71",
+    "extracted/00012.png": "7b0420d39aada1fb",
+    "extracted/00013.png": "adbd8d47bdcb162e",
+    "extracted/00014.png": "72b23d56c073a729",
+    "extracted/00015.png": "a34b332c98647d49",
+    "extracted/00016.png": "7b0420d39aada1fb",
+    "extracted/00017.png": "289dad15aee6ac71",
+    "extracted/00018.png": "e0843c488f2fc8ac",
+    "extracted/00019.png": "289dad15aee6ac71",
+    "extracted/00020.png": "7b0420d39aada1fb",
+    "extracted/00021.png": "19009592e3d08514",
+    "extracted/extraction_report.json": {
+     "source": "<JOB>/03_actions/E/walk/raw.mp4",
+     "source_size": [
+      100,
+      100
+     ],
+     "fps": 24.0,
+     "frame_count": 22,
+     "duration_s": 0.9166666666666666,
+     "frozen": false,
+     "mean_frame_diff": 7.372,
+     "clip_source": {
+      "name": "raw.mp4",
+      "sha256": "d1e34f6cc9031f6576ff80c5fd311e30748a6ffc4f5dad65cd27d4d6fc755af8"
+     }
+    },
+    "raw.mp4": "d1e34f6cc9031f65",
+    "takes/index.json": [
+     {
+      "take": "STAMP",
+      "of": "raw.mp4",
+      "kept": "STAMP"
+     }
+    ],
+    "takes/take:efe48e94f2f95601": "clip"
+   }
+  }
+ },
+ {
+  "name": "no_motion_arg",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": ""
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "missing args ['motion']",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "nothing_named",
+  "args": {
+   "seed": 1
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "missing args ['facing', 'action', 'motion']",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "facings_in_review",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker"
+  },
+  "gives": [],
+  "stages": {
+   "facings": {
+    "status": "review"
+   }
+  },
+  "result": {
+   "out": {
+    "error": "stage 'facings' is review; approve it first",
+    "retry": true
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "facings_not_run",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker"
+  },
+  "gives": [],
+  "stages": {},
+  "result": {
+   "out": {
+    "error": "stage 'facings' is not run yet; approve it first",
+    "retry": true
+   },
+   "calls": [],
+   "stages": {},
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "motion_in_review",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "shuffle"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "motion 'shuffle' is review; approve it first",
+    "retry": true
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "motion_without_status",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "nostatus"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "'status'",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "unknown_motion",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "nope"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "\"no motion 'nope' in the library\"",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "bad_motion_name",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "../walker"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "motion name: letters, digits, _ and - only",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "facing_missing",
+  "args": {
+   "facing": "W",
+   "action": "walk",
+   "motion": "walker"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "facing W not generated",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "unknown_style",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker"
+  },
+  "gives": [],
+  "inputs": {
+   "style": "oil"
+  },
+  "result": {
+   "out": {
+    "error": "unknown style 'oil'; known: pixel, painted, anime, comic",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "motion_without_frames",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "noframes"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "'frames'",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "no_video",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "motion": "walker",
+   "seed": 1
+  },
+  "gives": [
+   "still.png"
+  ],
+  "result": {
+   "out": {
+    "error": "h3_tara_transfer produced no video: ['<JOB>//03_actions//E//walk//.raw_tmp//still.png']",
+    "retry": true
+   },
+   "calls": [
+    {
+     "slot": "h3_tara_transfer",
+     "values": {
+      "prompt": "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n[video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\ndetailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in order and at matching times, pinned to the center of the frame at the same size as the guide figure. Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\nnon_diegetic_music:\nNone.",
+      "ref_images": [
+       "<JOB>/02_facings/E.png"
+      ],
+      "ref_video": "<BASE>/_library/motions/walker/clip.mp4",
+      "frames": 22,
+      "width": 768,
+      "height": 768,
+      "steps": 8,
+      "seed": 1
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {}
+  }
+ }
+]

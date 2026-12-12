@@ -25,4 +25,5 @@ pub mod still;
 pub mod sway;
 pub mod timeline;
 pub mod timeline_edit;
+pub mod transfer;
 pub mod video;

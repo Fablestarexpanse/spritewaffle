@@ -197,7 +197,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 /// pixelizing a clip (pixel art or painted), checking a clip (qa), exporting, reading a clip's frames (extract, when
 /// the ffmpeg program is there; without it the Python worker does), mirroring a facing, swaying a prop, or
 /// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too), or drawing an in-between
-/// for the timeline (fill: a clip on ComfyUI, read with ffmpeg).
+/// for the timeline (fill: a clip on ComfyUI, read with ffmpeg), drawing a clip (action) or carrying a library motion
+/// onto a facing on ComfyUI (transfer, TARA).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -215,13 +216,14 @@ fn mine(task: &Value) -> bool {
         Some("fill") => sw_gen::video::ffmpeg_version().is_some(),
         // a new action's text from the AI prompt writer stays with the Python worker
         Some("action") => sw_gen::action::mine(&job, args) && sw_gen::video::ffmpeg_version().is_some(),
+        Some("transfer") => sw_gen::video::ffmpeg_version().is_some(),
         _ => false,
     }
 }
 
 /// Whether the task draws on ComfyUI (the clip stages run on the processor).
 fn draws(task: &Value) -> bool {
-    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action"))
+    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action" | "transfer"))
 }
 
 /// A clip task's arguments; as Python's queue, it must name its facing and action.
@@ -308,6 +310,13 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         let mut comfy = anchor::Comfy { client, templates: action_home.join("templates"), timeout: RENDER_TIMEOUT };
         sw_gen::action::action(job, &action_home.join("profiles"), &mut comfy, &args)
     });
+    let (transfer_home, transfer_comfy) = (home.clone(), comfy.clone());
+    let transfer: Stage = Box::new(move |job, task| {
+        let args = task["args"].as_object().cloned().unwrap_or_default();
+        let client = sw_comfy::Client::new(&transfer_comfy).map_err(Failed::this_time)?;
+        let mut comfy = anchor::Comfy { client, templates: transfer_home.join("templates"), timeout: RENDER_TIMEOUT };
+        sw_gen::transfer::transfer(job, &mut comfy, &args)
+    });
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
                    ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
@@ -318,6 +327,7 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
                    ("fill", fill),
                    // Python's "action": not one of its MANIFEST_STAGES (the pixelize after it refreshes the manifest)
                    ("action", action),
+                   ("transfer", manifest(transfer)),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -363,7 +373,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, drawing an in-between or a clip, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -617,6 +627,36 @@ mod tests {
         assert_eq!(status(&root, "export:E/walk"), "done");
         assert!(root.join("06_export/E/walk/6f/walk_E_6f.png").is_file());
         let _ = std::fs::remove_dir_all(&jobs);
+    }
+
+    /// A library motion carried onto a facing on ComfyUI (TARA) is the app's to draw; an unknown motion is refused
+    /// for good, with Python's words, before anything is sent.
+    #[test]
+    fn a_transfer_task_is_drawn_here() {
+        let jobs = std::env::temp_dir().join(format!("sw-work-transfer-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&jobs);
+        let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/sw-gen/tests/golden/actions/flow_plain/assets");
+        fn copy(from: &Path, to: &Path) {
+            std::fs::create_dir_all(to).unwrap();
+            for e in std::fs::read_dir(from).unwrap() {
+                let p = e.unwrap().path();
+                if p.is_dir() { copy(&p, &to.join(p.file_name().unwrap())) } else { std::fs::copy(&p, to.join(p.file_name().unwrap())).unwrap(); }
+            }
+        }
+        copy(&golden, &jobs);
+        let root = jobs.join("hero").join("plain");
+        let chain = queue::submit_action_pipeline(&jobs, &root, "E", "walk", None, &object(json!({"motion": "nope", "seed": 3}))).unwrap();
+        assert_eq!(chain.iter().map(|t| t["stage"].as_str().unwrap()).collect::<Vec<_>>(), ["transfer", "select", "pixelize", "qa", "export"]);
+        let t = &chain[0];
+        assert!(draws(t) && t["resource"] == "gpu" && mine(t) == sw_gen::video::ffmpeg_version().is_some());
+        let stages = stages(PathBuf::from("no-home"), "http://127.0.0.1:9".into());
+        worker::acquire(&jobs, false).unwrap();
+        let ran = worker::run_one_of(&jobs, &stages, &|t: &Value| t["stage"] == "transfer");
+        worker::release(&jobs);
+        assert!(ran.unwrap().is_some());
+        let t = queue::list(&jobs).into_iter().find(|x| x["id"] == chain[0]["id"]).unwrap();
+        assert_eq!((&t["status"], &t["error"]), (&json!("failed"), &json!("\"no motion 'nope' in the library\"")));
+        std::fs::remove_dir_all(jobs).unwrap();
     }
 
     /// and exported: export used to leave flow frames to Python.

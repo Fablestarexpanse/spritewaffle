@@ -211,6 +211,21 @@ pub fn bridge_video(seconds: f64, style_name: &str) -> Result<String, String> {
         unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.", noun(style_name)?))
 }
 
+/// `builder.motion_transfer`: the TARA prompt (author's motion_transfer structure), identity from <Picture 1>,
+/// motion from <Video 1>.
+pub fn motion_transfer() -> &'static str {
+    "motion_transfer:\nsubject_definitions:\n<Subject 1> is the pixel-art game character in <Picture 1>; \
+     preserve its identity, colors, outfit, proportions and chunky pixel-art style.\nsummary:\n\
+     [video generation + reference] Transfer the performance of <Video 1> to <Subject 1>, preserving the \
+     action order, timing and the locked camera of the guide.\nretention_analysis:\n<Subject 1>: preserve \
+     the reference identity and pixel-art look throughout the clip. Keep the guide's flat #00FF00 \
+     background and framing. The guide figure is a plain grey mannequin; never copy its grey look.\n\
+     detailed_description:\n[Shot 1] <Subject 1> follows the guide's motion, poses and body movement in \
+     order and at matching times, pinned to the center of the frame at the same size as the guide figure. \
+     Do not copy <Picture 1>'s still pose as the motion.\noverall_soundscape:\nSoft footstep taps.\n\
+     non_diegetic_music:\nNone."
+}
+
 /// The edit prompt for one facing. <Picture 1> shows facing `first` (the anchor when S); `refs` are
 /// the facings shown in <Picture 2..n>; `note` is the person's extra detail for this view.
 pub fn facing(target: &str, refs: &[&str], first: &str, note: &str, raised: bool, style_name: &str) -> Result<String, String> {

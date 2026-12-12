@@ -73,7 +73,7 @@ fn a_queued_task_is_the_task_python_writes() {
 fn what_the_app_cannot_queue_is_refused_and_leaves_no_file() {
     let (base, root) = made_up("refuse", &golden()["start"]);
     let none = Map::new;
-    assert_eq!(queue::submit(&base, &root, "transfer", none(), None).unwrap_err(), "the app cannot queue transfer yet; it queues: anchor, facings, extract, select, pixelize, qa, export, mirror, sway, flow, fill, action");
+    assert_eq!(queue::submit(&base, &root, "bridge", none(), None).unwrap_err(), "the app cannot queue bridge yet; it queues: anchor, facings, extract, select, pixelize, qa, export, mirror, sway, flow, fill, action, transfer");
     assert_eq!(queue::submit_after(&base, &root, "qa", none(), None, &["nope".to_string()]).unwrap_err(), "unknown task in after: nope");
     let reference = json!({"project_reference_id": "r1"}).as_object().unwrap().clone();
     assert_eq!(queue::submit(&base, &root, "anchor", reference, None).unwrap_err(), "a project reference cannot be chosen from this app yet");
@@ -142,6 +142,10 @@ fn approve_and_animate_queues_what_python_queues() {
     assert_eq!(queue::submit_animate(&base, &root, &one("E"), &one("walk"), None, true, &Map::new()).unwrap_err(),
                "this job's mirror policy (mirror_left_from_right) is planned by the SpriteWaffle browser app only for now");
     assert_eq!(queue::submit_animate(&base, &root, &[], &one("walk"), None, true, &Map::new()).unwrap_err(), "pick at least one facing and one action");
+    // redoing a clip without drawing it (Python's generate=False) is not planned here
+    let redo = Map::from_iter([("generate".to_string(), json!(false))]);
+    assert_eq!(queue::submit_action_pipeline(&base, &root, "E", "walk", None, &redo).unwrap_err(),
+               "redoing a clip without drawing it is planned by the SpriteWaffle browser app only for now");
     assert!(queue::list(&base).is_empty());
     std::fs::remove_dir_all(base).unwrap();
 }

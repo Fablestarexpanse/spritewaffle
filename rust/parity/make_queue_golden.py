@@ -39,6 +39,12 @@ ANIMATES = [
     ["mirrored_follow", ["E", "SW"], ["walk"], True, {}, None,
      {"E/walk": {"method": "render"}, "W/walk": {"method": "mirror", "source": "E"}, "SE/walk": {"method": "render"}}],
     ["policy_none", ["E", "W"], ["walk"], True, {}, "none", {}],
+    # a library motion drawn on ComfyUI (TARA): transfer instead of action, the rest the same
+    ["tara_motion", ["E", "W", "S"], ["walk"], True, {"motion": "walker", "seed": 4, "size": 512}, None, {}],
+    # moved pixel for pixel (flow): flow picks and pixelizes itself; only counts and loop go with it
+    ["flow_motion", ["E", "W", "S"], ["walk"], True, {"motion": "walker", "method": "flow", "counts": [12], "loop": True, "seed": 2}, None, {}],
+    # no motion named: drawn as an action
+    ["motion_none", ["E"], ["walk"], True, {"motion": None, "method": "flow", "seconds": 1.0}, None, {}],
 ]
 
 

@@ -10,9 +10,9 @@ use serde_json::{json, Map, Value};
 use crate::Job;
 
 /// The stages the Rust app may queue. Python knows more; they are added here as their gates are ported.
-pub const STAGES: [&str; 12] = ["anchor", "facings", "extract", "select", "pixelize", "qa", "export", "mirror", "sway", "flow", "fill", "action"];
+pub const STAGES: [&str; 13] = ["anchor", "facings", "extract", "select", "pixelize", "qa", "export", "mirror", "sway", "flow", "fill", "action", "transfer"];
 /// Of those, the ones that draw on ComfyUI (Python's `GPU_STAGES`); the rest run on the processor.
-pub const GPU_STAGES: [&str; 4] = ["anchor", "facings", "fill", "action"];
+pub const GPU_STAGES: [&str; 5] = ["anchor", "facings", "fill", "action", "transfer"];
 /// What follows a drawn clip (Python's `POST_ACTION`).
 pub const POST_ACTION: [&str; 4] = ["select", "pixelize", "qa", "export"];
 
@@ -126,13 +126,39 @@ fn mirrored_from(job: &Path, facing: &str, action: &str) -> Vec<String> {
 
 /// One drawn clip and what follows it (Python's `submit_action_pipeline` with `generate`): action, then select,
 /// pixelize, qa and export, each after the one before; then the facings mirrored from this one are mirrored again.
+/// A `motion` (a library name) in `action_args` moves the facing with it instead: `method` "tara" (the default) draws
+/// it on ComfyUI (`transfer`, then the same four), "flow" moves the facing's pixels (`flow`, which picks and
+/// pixelizes itself, then qa and export; only `counts` and `loop` are passed on).
 pub fn submit_action_pipeline(jobs: &Path, job: &Path, facing: &str, action: &str, profile: Option<&str>, action_args: &Map<String, Value>) -> Result<Vec<Value>, String> {
+    let mut action_args = action_args.clone();
+    let named = |v: Option<Value>| v.filter(|v| !matches!(v, Value::Null | Value::Bool(false)) && *v != "" && v.as_f64() != Some(0.0)
+                                               && !v.as_array().is_some_and(Vec::is_empty) && !v.as_object().is_some_and(Map::is_empty));
+    if action_args.remove("generate").is_some_and(|g| named(Some(g)).is_none()) {
+        return Err("redoing a clip without drawing it is planned by the SpriteWaffle browser app only for now".into());
+    }
+    let motion = named(action_args.remove("motion"));
+    let method = action_args.remove("method");
     let base = args_of(&[("facing", facing), ("action", action)]);
     let mut args = base.clone();
-    args.extend(action_args.clone());
-    let mut tasks = vec![submit(jobs, job, "action", args, profile)?];
+    let (stage, post): (&str, &[&str]) = match &motion {
+        Some(m) if method.as_ref().is_some_and(|x| x == "flow") => {
+            args.insert("motion".into(), m.clone());
+            args.extend(["counts", "loop"].into_iter().filter_map(|k| action_args.get(k).map(|v| (k.to_string(), v.clone()))));
+            ("flow", &["qa", "export"])
+        }
+        Some(m) => {
+            args.insert("motion".into(), m.clone());
+            args.extend(action_args);
+            ("transfer", &POST_ACTION)
+        }
+        None => {
+            args.extend(action_args);
+            ("action", &POST_ACTION)
+        }
+    };
+    let mut tasks = vec![submit(jobs, job, stage, args, profile)?];
     let id = |t: &Value| vec![t["id"].as_str().unwrap_or_default().to_string()];
-    for stage in POST_ACTION {
+    for &stage in post {
         let prev = id(tasks.last().unwrap());
         tasks.push(submit_after(jobs, job, stage, base.clone(), profile, &prev)?);
     }
