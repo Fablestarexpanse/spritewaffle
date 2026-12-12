@@ -1,0 +1,45 @@
+{
+  "character": "hero",
+  "job_id": "four",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "profile": "tiny"
+  },
+  "stages": {
+    "pixelize:SE/walk": {
+      "status": "done",
+      "time": "2026-12-11T20:25:11",
+      "grid": {
+        "size": 2,
+        "ox": 0,
+        "oy": 0,
+        "source": "fallback",
+        "score": 0.0,
+        "resample": 1.2075471698113207
+      },
+      "palette_size": 5
+    },
+    "pixelize:NE/walk": {
+      "status": "done",
+      "time": "2026-12-11T20:25:11",
+      "grid": {
+        "size": 2,
+        "ox": 0,
+        "oy": 0,
+        "source": "fallback",
+        "score": 0.0,
+        "resample": 1.2075471698113207
+      },
+      "palette_size": 5
+    }
+  },
+  "provenance": [
+    {
+      "output": "04_pixel/palette.json",
+      "method": "job palette",
+      "source": "first pixelized clip (SE/walk)",
+      "colours": 5
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "character": "hero",
+  "job_id": "tiles",
+  "inputs": {
+    "asset_type": "tileset",
+    "description": "a walker",
+    "view_count": "7"
+  },
+  "stages": {},
+  "provenance": []
+}

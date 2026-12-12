@@ -259,9 +259,13 @@ fn range_positions(items: &[Frame], first: &Value, last: &Value) -> Result<(usiz
     Ok((s, e))
 }
 
-fn playback(root: &Path, frame_set: &Path, items: &[Frame], settings: &Value) -> Result<Playback, String> {
+fn playback(root: &Path, frame_set: &Path, items: &[Frame], settings: &Value, source_loop: Option<bool>) -> Result<Playback, String> {
     let mode = settings.get("mode").and_then(Value::as_str).unwrap_or("source").to_string();
-    let looped = if mode == "source" {
+    let looped = if mode != "source" {
+        mode == "loop"
+    } else if let Some(given) = source_loop {
+        given
+    } else {
         let rel: Vec<String> = frame_set.strip_prefix(root.join("04_pixel")).map_err(|_| "the frame set is not inside 04_pixel")?
             .components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
         let report = root.join("03_actions").join(&rel[0]).join(&rel[1]).join("selection_report.json");
@@ -274,8 +278,6 @@ fn playback(root: &Path, frame_set: &Path, items: &[Frame], settings: &Value) ->
         } else {
             true
         }
-    } else {
-        mode == "loop"
     };
     let (first, last) = (settings.get("start_frame").cloned().unwrap_or(Value::Null), settings.get("end_frame").cloned().unwrap_or(Value::Null));
     let n = items.len() as i64;
@@ -303,10 +305,15 @@ pub fn truthy(v: &Value) -> bool {
 
 /// The effective frames, playback and tags of one set, from one reading of its timeline.
 pub fn read_clip(root: &Path, frame_set: &Path) -> Result<Clip, String> {
+    read_clip_from(root, frame_set, None)
+}
+
+/// `read_clip` with the source clip's loop given (the manifest passes what selection_report.json says).
+pub fn read_clip_from(root: &Path, frame_set: &Path, source_loop: Option<bool>) -> Result<Clip, String> {
     let state = state(&edit_directory(root, frame_set).join("timeline.json"))?;
     let sources = colour_frames(&frame_set.join("frames"));
     let (items, unavailable) = frames(root, frame_set, &sources, &state);
-    let playback = playback(root, frame_set, &items, state.get("playback").unwrap_or(&json!({})))?;
+    let playback = playback(root, frame_set, &items, state.get("playback").unwrap_or(&json!({})), source_loop)?;
     let tags = state["tags"].as_array().cloned().unwrap_or_default().iter().map(|t| {
         let (start, end, error) = match range_positions(&items, &t["start_frame"], &t["end_frame"]) {
             Ok((s, e)) => (Some(s), Some(e), None),

@@ -1,0 +1,10 @@
+{
+  "character": "hero",
+  "job_id": "effect",
+  "inputs": {
+    "asset_type": "effect",
+    "description": "a walker"
+  },
+  "stages": {},
+  "provenance": []
+}

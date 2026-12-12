@@ -244,8 +244,17 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
             run(job, &task_profile(job, task, &profiles)?, &args)
         })
     };
-    HashMap::from([("anchor", stage(false)), ("facings", stage(true)), ("select", clip_stage(sw_gen::clip::select)),
-                   ("pixelize", with_profile(sw_gen::pixel::pixelize)), ("qa", with_profile(sw_gen::qa::qa))])
+    // as Python's worker (queue.MANIFEST_STAGES): after these, rebuild the job's manifest.json
+    let manifest = |run: Stage| -> Stage {
+        let profiles = home.join("profiles");
+        Box::new(move |job, task| {
+            let done = run(job, task)?;
+            sw_gen::manifest::refresh(&job.root, &profiles);
+            Ok(done)
+        })
+    };
+    HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
+                   ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa))])
 }
 
 /// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
@@ -286,7 +295,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is a plain anchor, plain facings or picking frames; the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, picking frames, pixelizing a pixel-art clip or QA); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -416,6 +425,8 @@ mod tests {
             assert!(root.join(format!("04_pixel/E/walk/{set}/indices.npy")).is_file(), "{set}");
         }
         assert!(root.join("04_pixel/palette.json").is_file(), "the first clip locks the job's palette");
+        let manifest: Value = serde_json::from_str(&std::fs::read_to_string(root.join("manifest.json")).unwrap()).unwrap();
+        assert_eq!(manifest["animations"].as_array().map(Vec::len), Some(2), "pixelize rebuilds the manifest: {manifest}");
 
         // and checking it
         let qa = queue::submit(&jobs, &root, "qa", object(json!({"facing": "E", "action": "walk"})), None).unwrap();

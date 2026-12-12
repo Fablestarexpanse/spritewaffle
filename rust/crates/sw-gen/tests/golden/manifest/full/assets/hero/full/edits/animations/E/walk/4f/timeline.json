@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "frames": {
+    "001.png": {
+      "pose_markers": [
+        "passing"
+      ]
+    }
+  }
+}

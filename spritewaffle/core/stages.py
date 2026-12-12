@@ -1,6 +1,7 @@
 """Phase 1 stages. Each reads/writes only inside the job folder and can be re-run alone."""
 from __future__ import annotations
 
+import io
 import json
 import shutil
 from pathlib import Path
@@ -27,12 +28,26 @@ def _ctx(job: Job, facing: str | None, action: str | None) -> tuple[str, str]:
     return facing, action
 
 
-def _save_pngs(frames, folder: Path, names) -> None:
+def _same_pixels(data: bytes, f: np.ndarray) -> bool:
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            return image.mode == "RGBA" and np.array_equal(np.asarray(image), f)
+    except OSError:
+        return False
+
+def _save_pngs(frames, folder: Path, names, keep_same: bool = False) -> None:
+    """keep_same: a frame whose pixels did not change keeps its file to the byte (timeline replacements pin
+    the sha256 of the frame they replace, and the Rust app writes other PNG bytes for the same pixels)."""
+    before = {p.name: p.read_bytes() for p in video.colour_frames(folder)} if keep_same and folder.exists() else {}
     if folder.exists():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
     for f, n in zip(frames, names):
-        Image.fromarray(f).save(folder / f"{n}.png")
+        old = before.get(f"{n}.png")
+        if old is not None and _same_pixels(old, f):
+            (folder / f"{n}.png").write_bytes(old)
+        else:
+            Image.fromarray(f).save(folder / f"{n}.png")
 
 
 def extract(job: Job, src: str | Path, facing: str, action: str) -> dict:
@@ -176,7 +191,7 @@ def _write_pixel_sets(job: Job, profile: GameProfile, facing: str, action: str, 
             if not any(w.split("(")[0] == x.split("(")[0] for x in info["warnings"]):
                 info["warnings"].append(w)
         sd = out / f"{n}f"
-        _save_pngs(cells, sd / "frames", [f"{k:03d}" for k in range(len(cells))])
+        _save_pngs(cells, sd / "frames", [f"{k:03d}" for k in range(len(cells))], keep_same=True)
         (sd / "indices.npy").unlink(missing_ok=True)
         if palette is not None:
             np.save(sd / "indices.npy", np.stack([_rgba_to_index(c, palette) for c in cells]))

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "frames": {
+    "002.png": {
+      "replacement": {
+        "digest": "30eefbd6b69a2d79772dfba91d2fcc6372ec465006a1f7d06d0d297de8c9578c",
+        "source": "3f8d182f599d95ebed8c08072ac1b1b6701eb00b2a49ab00c244dc83bcabdb5a"
+      },
+      "history": [
+        {
+          "digest": "30eefbd6b69a2d79772dfba91d2fcc6372ec465006a1f7d06d0d297de8c9578c",
+          "source": "3f8d182f599d95ebed8c08072ac1b1b6701eb00b2a49ab00c244dc83bcabdb5a"
+        }
+      ]
+    }
+  }
+}

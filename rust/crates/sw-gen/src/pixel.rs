@@ -5,7 +5,7 @@
 //!
 //! The painted styles (anime, comic, hand-painted) are not ported: their jobs stay with the Python worker.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
@@ -338,6 +338,26 @@ fn make_dir(path: &Path) -> Result<(), Failed> {
     std::fs::create_dir_all(path).map_err(|e| this_time(format!("cannot make {}: {e}", path.display())))
 }
 
+/// The frame files a set has now (`000.png`...), by name, so a frame whose pixels come out the same keeps its
+/// file to the byte: timeline replacements pin the sha256 of the frame they replace, and this app's PNG bytes
+/// differ from Pillow's.
+fn same_pixels_store(frames: &Path) -> HashMap<String, Vec<u8>> {
+    crate::timeline::colour_frames(frames).into_iter()
+        .filter_map(|p| Some((p.file_name()?.to_string_lossy().into_owned(), std::fs::read(&p).ok()?)))
+        .collect()
+}
+
+/// An 8-bit RGBA PNG's pixels; None for any other kind (Pillow reads those as another mode, never equal).
+fn decoded_rgba8(bytes: &[u8]) -> Option<Rgba> {
+    let mut reader = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().ok()?;
+    let mut buf = vec![0; reader.output_buffer_size()?];
+    let info = reader.next_frame(&mut buf).ok()?;
+    (info.color_type == png::ColorType::Rgba && info.bit_depth == png::BitDepth::Eight).then(|| {
+        buf.truncate(info.buffer_size());
+        Rgba { w: info.width as usize, h: info.height as usize, px: buf }
+    })
+}
+
 fn write_sets(out: &Path, cell: usize, profile_cell: usize, sets: Vec<(String, Vec<Rgba>, Vec<Value>)>, palette: &[[u8; 3]], mut info: Map<String, Value>) -> Result<Map<String, Value>, Failed> {
     info.insert("palette".into(), json!(palette.iter().map(hex).collect::<Vec<_>>()));
     info.insert("cell".into(), json!(cell));
@@ -360,12 +380,17 @@ fn write_sets(out: &Path, cell: usize, profile_cell: usize, sets: Vec<(String, V
         }
         let sd = out.join(format!("{n}f"));
         let frames = sd.join("frames");
+        let before = same_pixels_store(&frames);
         if frames.exists() {
             std::fs::remove_dir_all(&frames).map_err(|e| this_time(format!("cannot clear {}: {e}", frames.display())))?;
         }
         make_dir(&frames)?;
         for (k, c) in cells.iter().enumerate() {
-            write_png(&frames.join(format!("{k:03}.png")), c).map_err(this_time)?;
+            let name = format!("{k:03}.png");
+            match before.get(&name).filter(|old| decoded_rgba8(old).as_ref() == Some(c)) {
+                Some(old) => std::fs::write(frames.join(&name), old).map_err(|e| this_time(format!("cannot write {name}: {e}")))?,
+                None => write_png(&frames.join(&name), c).map_err(this_time)?,
+            }
         }
         let idx: Vec<i64> = cells.iter().flat_map(|c| to_indices(c, palette)).collect();
         std::fs::write(sd.join("indices.npy"), layout::npy_i64(&[cells.len(), cell, cell], &idx)).map_err(this_time)?;

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "frames": {},
+  "playback": {
+    "mode": "source",
+    "start_frame": "000.png",
+    "end_frame": "001.png"
+  }
+}

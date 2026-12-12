@@ -1,0 +1,97 @@
+{
+  "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2151898734177216
+  },
+  "style": null,
+  "method": "mirror",
+  "source": "E",
+  "processing": {
+    "version": 1,
+    "inputs": {
+      "settings": {
+        "sources": {
+          "4": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "8": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "palette": [
+          "#112233",
+          "#445566"
+        ],
+        "cell": 64,
+        "style": null,
+        "grid": {
+          "size": 2,
+          "ox": 0,
+          "oy": 0,
+          "source": "fallback",
+          "score": 0.0,
+          "resample": 1.2151898734177216
+        }
+      },
+      "files": {
+        "03_actions/E/walk/selection_report.json": "ba62fb063cc5302e54c17a03b330ff38ea7f2a21eb515eb840ccaaff66e173b6",
+        "04_pixel/E/walk/4f/frames/000.png": "a81dff15f2540c4f2f90e3f01ebcb581a3a4bd66b3dc9173bfec62b12e3e563c",
+        "04_pixel/E/walk/4f/frames/001.png": "4485ac6b40998ed96fa750009609b8d2b9205fa4eaffcb7f1e7ac60fa1e990e2",
+        "04_pixel/E/walk/4f/frames/002.png": "a81dff15f2540c4f2f90e3f01ebcb581a3a4bd66b3dc9173bfec62b12e3e563c",
+        "04_pixel/E/walk/4f/frames/003.png": "0a76417f981a6e48c3c825d68c9eabb4f7d9341eed87fc38cb9778bfb25ac207",
+        "04_pixel/E/walk/8f/frames/000.png": "a81dff15f2540c4f2f90e3f01ebcb581a3a4bd66b3dc9173bfec62b12e3e563c",
+        "04_pixel/E/walk/8f/frames/001.png": "74e85feb757ba48fc62cdb47f464b636e663b95a92cbc9243a500e35bf81256b",
+        "04_pixel/E/walk/8f/frames/002.png": "4485ac6b40998ed96fa750009609b8d2b9205fa4eaffcb7f1e7ac60fa1e990e2",
+        "04_pixel/E/walk/8f/frames/003.png": "74e85feb757ba48fc62cdb47f464b636e663b95a92cbc9243a500e35bf81256b",
+        "04_pixel/E/walk/8f/frames/004.png": "a81dff15f2540c4f2f90e3f01ebcb581a3a4bd66b3dc9173bfec62b12e3e563c",
+        "04_pixel/E/walk/8f/frames/005.png": "6d6464a9722ff3e9de1b3b99e7627b7cea5d3a84deb6c31dadbde78eb23d5cc7",
+        "04_pixel/E/walk/8f/frames/006.png": "0a76417f981a6e48c3c825d68c9eabb4f7d9341eed87fc38cb9778bfb25ac207",
+        "04_pixel/E/walk/8f/frames/007.png": "6d6464a9722ff3e9de1b3b99e7627b7cea5d3a84deb6c31dadbde78eb23d5cc7"
+      }
+    }
+  },
+  "palette": [
+    "#112233",
+    "#445566"
+  ],
+  "cell": 64,
+  "sets": {
+    "4": {
+      "frames": 4,
+      "sources": [
+        0,
+        2,
+        4,
+        6
+      ]
+    },
+    "8": {
+      "frames": 8,
+      "sources": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "frames": {},
+  "undo": [
+    null
+  ],
+  "redo": [],
+  "insertions": {
+    "insert-1": "8851fb2d026832b18e0d475f787749e5ff6a7f5dbfe2e7047df8cf5e214714da"
+  },
+  "order": [
+    "000.png",
+    "001.png",
+    "002.png",
+    "insert-1",
+    "003.png",
+    "004.png",
+    "005.png",
+    "006.png",
+    "007.png"
+  ]
+}

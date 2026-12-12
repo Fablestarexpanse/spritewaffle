@@ -1,0 +1,20 @@
+{
+  "character": "hero",
+  "job_id": "views16",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "view_count": 16,
+    "profile": "tiny",
+    "style": "painted"
+  },
+  "stages": {
+    "pixelize:S/walk": {
+      "status": "done",
+      "time": "2026-12-11T20:25:11",
+      "style": "painted",
+      "scale": 2.4151
+    }
+  },
+  "provenance": []
+}

@@ -1,0 +1,63 @@
+{
+  "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2075471698113207
+  },
+  "processing": {
+    "version": 1,
+    "palette_override": null,
+    "profile_palette": false,
+    "inputs": {
+      "settings": {
+        "selection": {
+          "4": [
+            0,
+            2,
+            4,
+            6
+          ]
+        },
+        "loop": true,
+        "style": "pixel",
+        "palette": [
+          "#c8a028",
+          "#3c281e",
+          "#962832",
+          "#dea080",
+          "#f0d25a"
+        ]
+      },
+      "files": {
+        "03_actions/N/walk/extracted/00000.png": "87886f01674b8fc56353309f58f546fa24bf3105e2c84c4f9519a97846686321",
+        "03_actions/N/walk/extracted/00002.png": "0988858d4026cd408b62a418445a01749feff2550f4d238dc217ddf2780992fa",
+        "03_actions/N/walk/extracted/00004.png": "87886f01674b8fc56353309f58f546fa24bf3105e2c84c4f9519a97846686321",
+        "03_actions/N/walk/extracted/00006.png": "9a1f01cc41009384a523f6d0af033117f08a192866280e998c0e7ec5a568b3e0"
+      }
+    }
+  },
+  "green_gaps": false,
+  "palette": [
+    "#c8a028",
+    "#3c281e",
+    "#962832",
+    "#dea080",
+    "#f0d25a"
+  ],
+  "cell": 64,
+  "sets": {
+    "4": {
+      "frames": 4,
+      "sources": [
+        0,
+        2,
+        4,
+        6
+      ]
+    }
+  },
+  "warnings": []
+}

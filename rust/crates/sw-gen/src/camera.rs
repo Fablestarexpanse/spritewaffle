@@ -104,7 +104,7 @@ pub fn effective(job: &Job, profile: &Profile) -> Result<(Map<String, Value>, &'
 }
 
 /// Python's `{:g}` for the angles used here: six significant digits, no trailing zeros.
-fn g(value: f64) -> String {
+pub(crate) fn g(value: f64) -> String {
     let digits = 5 - value.abs().max(1e-9).log10().floor() as i32;
     let text = format!("{value:.*}", digits.clamp(0, 12) as usize);
     if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text }

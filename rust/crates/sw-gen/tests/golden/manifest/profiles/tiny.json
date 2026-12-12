@@ -1,0 +1,1 @@
+{"name": "tiny", "cell_size": 32, "sprite_height_px": 24, "outline": "dark_1px", "despill": "edge", "directions": 4, "fps_per_action": {"walk": 9}}

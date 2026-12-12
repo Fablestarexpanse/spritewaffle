@@ -195,7 +195,7 @@ pub fn run(cells: &[Rgba], placements: &[Value], palette_size: i64, looped: bool
 }
 
 /// A PNG as Pillow's `convert("RGBA")` gives it (transparency kept from any kind of PNG).
-fn read_rgba(path: &Path) -> Result<Rgba, String> {
+pub(crate) fn read_rgba(path: &Path) -> Result<Rgba, String> {
     let bad = |e: &dyn std::fmt::Display| format!("cannot read the picture {}: {e}", path.display());
     let file = std::fs::File::open(path).map_err(|e| bad(&e))?;
     let mut decoder = png::Decoder::new(std::io::BufReader::new(file));

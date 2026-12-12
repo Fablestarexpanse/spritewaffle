@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "options": {},
+  "inputs": {
+    "settings": {
+      "canvas_border_px": 3
+    },
+    "files": {
+      "04_pixel/E/walk/4f/frames/000.png": "3f8d182f599d95ebed8c08072ac1b1b6701eb00b2a49ab00c244dc83bcabdb5a",
+      "04_pixel/E/walk/4f/frames/001.png": "c85c300f0c5446d160fd6b198433c0c13afec607b670020ab85833f9aac8e31c",
+      "04_pixel/E/walk/4f/frames/002.png": "3f8d182f599d95ebed8c08072ac1b1b6701eb00b2a49ab00c244dc83bcabdb5a",
+      "04_pixel/E/walk/4f/frames/003.png": "3fe839fe624ffbf7995a6fef1ba31e8e7b02c38902fc0881ac97812e258d8a11"
+    }
+  },
+  "outputs": {
+    "000.png": "8dee99c720a13dfe37482e84705e6ac581c9fc90193d0f7a4e45a4940b90e6f9",
+    "001.png": "c7aa5a2ca001d024a692b3d4b4c9dc10dda2078486bbb65f11e34625972b45e9",
+    "002.png": "8dee99c720a13dfe37482e84705e6ac581c9fc90193d0f7a4e45a4940b90e6f9",
+    "003.png": "589d191edb2b2ce03ef364d40f9fe0253ee93b4b876bcab2f6c06a5225235c05",
+    "footpoints.json": "f480b0d0cb2668e30656926e84a54810087c020c58c0189967e9385747133d3f",
+    "alignment.json": "50873c0b19381abbf44365569c5d1d445c4b34fae9e7240089aaec09f208c730"
+  }
+}

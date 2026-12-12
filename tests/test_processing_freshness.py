@@ -198,3 +198,32 @@ def test_palette_only_rebuild_keeps_manual_selection_bytes(processed, tmp_path):
     assert (job.root / "04_pixel/E/walk/24f/frames/000.png").exists()
     with pytest.raises(RuntimeError, match="no pixelized animations"):
         character.export(job.root, tmp_path / "old-set", "hero", prof.fps, "24f", require_pass=False)
+
+
+def test_repixelize_keeps_frame_files_whose_pixels_did_not_change(processed):
+    """Timeline replacements pin the sha256 of the frame they replace; the Rust app writes other PNG
+    bytes for the same pixels. Re-processing keeps a frame file whose pixels come out the same."""
+    import io
+
+    import numpy as np
+    from spritewaffle.core import timeline
+    job, prof = processed
+    sd = job.root / "04_pixel/E/walk/12f"
+    frames = sd / "frames"
+    cell = np.array(Image.open(frames / "003.png"))
+    edited = cell.copy()
+    edited[..., :3] = 255 - edited[..., :3]
+    data = io.BytesIO()
+    Image.fromarray(edited).save(data, format="PNG")
+    timeline.update(job.root, sd, "003.png", "replace", data.getvalue())
+    Image.open(frames / "003.png").save(frames / "003.png", compress_level=1)    # other bytes, same pixels
+    other = (frames / "003.png").read_bytes()
+    want = np.array(Image.open(frames / "004.png"))
+    Image.fromarray(want[::-1].copy()).save(frames / "004.png")                   # other pixels
+    Image.open(frames / "005.png").convert("RGB").save(frames / "005.png")       # another kind of PNG
+    timeline.update(job.root, sd, "003.png", "replace", data.getvalue())          # pinned to the other bytes
+    stages.pixel(job, prof, "E", "walk")
+    assert (frames / "003.png").read_bytes() == other
+    assert timeline.read_clip(job.root, sd).items[3].replaced
+    assert np.array_equal(np.array(Image.open(frames / "004.png")), want)
+    assert Image.open(frames / "004.png").mode == Image.open(frames / "005.png").mode == "RGBA"
