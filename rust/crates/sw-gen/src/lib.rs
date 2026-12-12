@@ -17,3 +17,4 @@ pub mod sheet;
 pub mod prompt;
 pub mod still;
 pub mod timeline;
+pub mod video;

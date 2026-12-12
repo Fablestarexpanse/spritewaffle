@@ -27,7 +27,9 @@ def extract(video: str | Path, out_dir: str | Path, *, write_report: bool = True
             break
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         size = [rgb.shape[1], rgb.shape[0]]
-        Image.fromarray(rgb).save(out / f"{n:05d}.png")
+        path = out / f"{n:05d}.png"
+        if not _same_rgb(path, rgb):                     # keep the file (and what was made from it) when unchanged
+            Image.fromarray(rgb).save(path)
         n += 1
     cap.release()
     if n == 0:
@@ -37,6 +39,15 @@ def extract(video: str | Path, out_dir: str | Path, *, write_report: bool = True
     if write_report:
         (out / "extraction_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
+
+
+def _same_rgb(path: Path, rgb: np.ndarray) -> bool:
+    """Whether the PNG at path already holds exactly these RGB pixels (the other app may have written it)."""
+    try:
+        with Image.open(path) as old:
+            return old.mode == "RGB" and np.array_equal(np.asarray(old), rgb)
+    except (FileNotFoundError, OSError):
+        return False
 
 
 def read_frames(video: str | Path) -> list[np.ndarray]:

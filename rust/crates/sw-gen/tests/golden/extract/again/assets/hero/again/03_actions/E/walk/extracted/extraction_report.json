@@ -1,0 +1,16 @@
+{
+  "source": "F:\\Tools\\Sprite tool\\rust\\crates\\sw-gen\\tests\\golden\\extract\\again\\assets\\hero\\again\\03_actions\\E\\walk\\raw.mp4",
+  "source_size": [
+    300,
+    200
+  ],
+  "fps": 24.0,
+  "frame_count": 19,
+  "duration_s": 0.7916666666666666,
+  "frozen": false,
+  "mean_frame_diff": 2.763,
+  "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "94e78855202b2a9e328e0cad538fd6c45cedeb5bfa60835991245c059f254baf"
+  }
+}

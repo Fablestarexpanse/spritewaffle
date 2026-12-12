@@ -178,13 +178,15 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 }
 
 /// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames,
-/// pixelizing a pixel-art clip, or checking a clip (qa).
+/// pixelizing a pixel-art clip, checking a clip (qa), exporting, or reading a clip's frames (extract, when
+/// the ffmpeg program is there; without it the Python worker does).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
     match task["stage"].as_str() {
         Some("anchor") => anchor::mine(&job, args),
         Some("facings") => facings::mine(&job, args),
+        Some("extract") => sw_gen::video::ffmpeg_version().is_some(),
         Some("select") => true,
         Some("pixelize") => sw_gen::pixel::style(&job) == "pixel", // the painted styles stay with Python
         Some("qa") => true,
@@ -255,6 +257,7 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         })
     };
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
+                   ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
                    ("export", manifest(with_profile(sw_gen::export::export)))])
 }
@@ -297,7 +300,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, picking frames, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, pixelizing a pixel-art clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -455,6 +458,16 @@ mod tests {
         std::fs::write(painted.join("job.json"), json!({"inputs": {"asset_type": "character", "style": "anime"}, "stages": {}, "provenance": []}).to_string()).unwrap();
         let task = queue::submit(&jobs, &painted, "pixelize", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
         assert!(!mine(&task), "the painted styles stay with the Python worker");
+
+        // reading a clip's frames with ffmpeg (a made-up clip from the extract golden)
+        let clip = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/sw-gen/tests/golden/extract/clips/tagged709.mp4");
+        let x = queue::submit(&jobs, &root, "extract", object(json!({"video": clip.display().to_string(), "facing": "N", "action": "wave"})), None).unwrap();
+        assert!(mine(&x) && !draws(&x), "an extract task is the app's when ffmpeg is there");
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 1);
+        let x = queue::list(&jobs).into_iter().find(|t| t["id"] == x["id"]).unwrap();
+        assert_eq!((&x["status"], &x["result"]["frame_count"]), (&json!("done"), &json!(10)), "{x}");
+        assert_eq!(status(&root, "extract:N/wave"), "warn", "the made-up clip barely moves: frozen");
+        assert!(root.join("03_actions/N/wave/extracted/00009.png").is_file() && root.join("03_actions/N/wave/contact_sheet.png").is_file());
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

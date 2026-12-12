@@ -1,0 +1,742 @@
+[
+ {
+  "name": "tagged709",
+  "job": "hero/tagged709",
+  "clip": "tagged709.mp4",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "result": {
+   "source": "03_actions/E/walk/raw.mp4",
+   "source_size": [
+    64,
+    48
+   ],
+   "fps": 12.0,
+   "frame_count": 10,
+   "duration_s": 0.8333333333333334,
+   "frozen": true,
+   "mean_frame_diff": 0.109,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "b3380aeb1d400cd0e823fdf1ae3c72ba87700100a02cab6a60827efa0ba8f36e"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 10,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\E\\walk\\raw.mp4",
+    "source": "tagged709.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet d732546115903a36c3ce41253df07f6dcaeb09a9f583a222dc3531eb0462376c",
+   "extracted/00000.png": "pixels 2fff6fa894aa5d31c0886157c73a231171d15bc421df94346f8cb12f5e9c7ec6",
+   "extracted/00001.png": "pixels 2fff6fa894aa5d31c0886157c73a231171d15bc421df94346f8cb12f5e9c7ec6",
+   "extracted/00002.png": "pixels 44a66096132672463ba028f823c2fc0c494a9f160862d17272b6cba7b0a928d4",
+   "extracted/00003.png": "pixels 3aacd0c1e5a5e37b27de40700d99977dadeb582bdedd6501f4023391142a1a7d",
+   "extracted/00004.png": "pixels 6afc7ed9d80e36dfbc8c1c8fc8644453fb89bdb1a02644302b0307907ee692ea",
+   "extracted/00005.png": "pixels dd21e4cda58b2c95fc2e30e5036b6ab4aee1b4850326064d55fc6d575bc24994",
+   "extracted/00006.png": "pixels 4678efa51775f43e36bb35fca5af5fbcf8beb5b8e0aafca4b16ca43a3d080987",
+   "extracted/00007.png": "pixels 0fe33f9005d60803b211b3a35d0e23b1c52275edb1d06c2c83de2d1222d3e6d3",
+   "extracted/00008.png": "pixels 788519a928d7d68b2217c629562894868ec63b9552787fcd37d43f1bac71d5e1",
+   "extracted/00009.png": "pixels 20930d45458094e059340f10eaf5a1c7475871e2b771d3ae4d55130b634c204e",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/E/walk/raw.mp4",
+    "source_size": [
+     64,
+     48
+    ],
+    "fps": 12.0,
+    "frame_count": 10,
+    "duration_s": 0.8333333333333334,
+    "frozen": true,
+    "mean_frame_diff": 0.109,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "b3380aeb1d400cd0e823fdf1ae3c72ba87700100a02cab6a60827efa0ba8f36e"
+    }
+   },
+   "raw.mp4": "bytes b3380aeb1d400cd0e823fdf1ae3c72ba87700100a02cab6a60827efa0ba8f36e"
+  }
+ },
+ {
+  "name": "untagged",
+  "job": "hero/untagged",
+  "clip": "untagged.mp4",
+  "args": {
+   "facing": "S",
+   "action": "run"
+  },
+  "result": {
+   "source": "03_actions/S/run/raw.mp4",
+   "source_size": [
+    64,
+    48
+   ],
+   "fps": 29.97002997002997,
+   "frame_count": 9,
+   "duration_s": 0.3003,
+   "frozen": true,
+   "mean_frame_diff": 0.035,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "43df986f1e2a34323a10bc2164fb62e9123d19cdd7cbf205d46fca7802a2b83b"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 9,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "S",
+   "action": "run"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\S\\run\\raw.mp4",
+    "source": "untagged.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet 5557c888360e493a455f86e3b8f87b6197402b2b2def87dc3dbc382279f5dcc8",
+   "extracted/00000.png": "pixels c605aaae85286a8c982c0451d750f9809024df199992035a510c18ed19af778a",
+   "extracted/00001.png": "pixels c605aaae85286a8c982c0451d750f9809024df199992035a510c18ed19af778a",
+   "extracted/00002.png": "pixels c605aaae85286a8c982c0451d750f9809024df199992035a510c18ed19af778a",
+   "extracted/00003.png": "pixels 0d9255ee12e37226f702407a2b0db734f11f6772dd7428c10853daa8eadbbcbb",
+   "extracted/00004.png": "pixels 6775d1654708181a802061a9e6dd6cf1148beb74d6fcff9adfea90d091a6ec9b",
+   "extracted/00005.png": "pixels 6775d1654708181a802061a9e6dd6cf1148beb74d6fcff9adfea90d091a6ec9b",
+   "extracted/00006.png": "pixels 6775d1654708181a802061a9e6dd6cf1148beb74d6fcff9adfea90d091a6ec9b",
+   "extracted/00007.png": "pixels ee638b57b040fc84774dc0f819aa5e518f296977a70b308b166c246123f49a94",
+   "extracted/00008.png": "pixels 617ebc54d3dbb088bb07139456647a175b93108d13ae4529969c1ca606b2848a",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/S/run/raw.mp4",
+    "source_size": [
+     64,
+     48
+    ],
+    "fps": 29.97002997002997,
+    "frame_count": 9,
+    "duration_s": 0.3003,
+    "frozen": true,
+    "mean_frame_diff": 0.035,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "43df986f1e2a34323a10bc2164fb62e9123d19cdd7cbf205d46fca7802a2b83b"
+    }
+   },
+   "raw.mp4": "bytes 43df986f1e2a34323a10bc2164fb62e9123d19cdd7cbf205d46fca7802a2b83b"
+  }
+ },
+ {
+  "name": "fullrange",
+  "job": "hero/fullrange",
+  "clip": "fullrange.mp4",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "result": {
+   "source": "03_actions/E/walk/raw.mp4",
+   "source_size": [
+    64,
+    48
+   ],
+   "fps": 10.0,
+   "frame_count": 6,
+   "duration_s": 0.6,
+   "frozen": true,
+   "mean_frame_diff": 0.067,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "5c9b40ac6596ae1de578de45f4e304e0b9672e89581b9980c0808973e64b3218"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 6,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\E\\walk\\raw.mp4",
+    "source": "fullrange.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet 404d0489a02d28c57588780682394b76d9434166edb0c24628bf359b0cefd662",
+   "extracted/00000.png": "pixels d801c245c07b6cc0bf209a9762cb0026f53b3d7afed7c6cdbdd20479f1855491",
+   "extracted/00001.png": "pixels 062186b9cbf4a07313b0b9bb4fbc7389552ed150a3598faa98c028b8c3fa790d",
+   "extracted/00002.png": "pixels 1406285a23d1cc338242c0c2275b41530912a5a8ce39c043c2cd078859b2fd92",
+   "extracted/00003.png": "pixels 9bdf228207cc55db4a86411224d2c368e7f058e3b5353291332e4b77e9770b13",
+   "extracted/00004.png": "pixels 1df1335584c6e1e3648444019eade5dc62e95477c0a8ee16948af451a18a81d2",
+   "extracted/00005.png": "pixels 1df1335584c6e1e3648444019eade5dc62e95477c0a8ee16948af451a18a81d2",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/E/walk/raw.mp4",
+    "source_size": [
+     64,
+     48
+    ],
+    "fps": 10.0,
+    "frame_count": 6,
+    "duration_s": 0.6,
+    "frozen": true,
+    "mean_frame_diff": 0.067,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "5c9b40ac6596ae1de578de45f4e304e0b9672e89581b9980c0808973e64b3218"
+    }
+   },
+   "raw.mp4": "bytes 5c9b40ac6596ae1de578de45f4e304e0b9672e89581b9980c0808973e64b3218"
+  }
+ },
+ {
+  "name": "vp9",
+  "job": "hero/vp9",
+  "clip": "vp9.webm",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "result": {
+   "source": "03_actions/E/walk/raw.webm",
+   "source_size": [
+    66,
+    50
+   ],
+   "fps": 15.0,
+   "frame_count": 7,
+   "duration_s": 0.4666666666666667,
+   "frozen": true,
+   "mean_frame_diff": 0.042,
+   "clip_source": {
+    "name": "raw.webm",
+    "sha256": "11188e18d52ea441882935e0874d917689e45a8559f869855885f00e2c11cbd5"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 7,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\E\\walk\\raw.webm",
+    "source": "vp9.webm"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet 3d0d031b361d3b607b1792dd1b8d1216a36be5e38bc1f6fd579c7154d1f84f50",
+   "extracted/00000.png": "pixels 38ec03e0587a15fabd798d916c500cf44c821fe0f0f3c7c6be1a704f1ab0058f",
+   "extracted/00001.png": "pixels 38ec03e0587a15fabd798d916c500cf44c821fe0f0f3c7c6be1a704f1ab0058f",
+   "extracted/00002.png": "pixels 39643dc1465ca361166aeacd81406050cf6ccf41c0e4f1526132b6ed54431321",
+   "extracted/00003.png": "pixels 39643dc1465ca361166aeacd81406050cf6ccf41c0e4f1526132b6ed54431321",
+   "extracted/00004.png": "pixels 3ea61954ab959bbd8c74c25f5da74fe0b8722ad402137873978af35fb8cd0614",
+   "extracted/00005.png": "pixels 3ea61954ab959bbd8c74c25f5da74fe0b8722ad402137873978af35fb8cd0614",
+   "extracted/00006.png": "pixels 3ea61954ab959bbd8c74c25f5da74fe0b8722ad402137873978af35fb8cd0614",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/E/walk/raw.webm",
+    "source_size": [
+     66,
+     50
+    ],
+    "fps": 15.0,
+    "frame_count": 7,
+    "duration_s": 0.4666666666666667,
+    "frozen": true,
+    "mean_frame_diff": 0.042,
+    "clip_source": {
+     "name": "raw.webm",
+     "sha256": "11188e18d52ea441882935e0874d917689e45a8559f869855885f00e2c11cbd5"
+    }
+   },
+   "raw.webm": "bytes 11188e18d52ea441882935e0874d917689e45a8559f869855885f00e2c11cbd5"
+  }
+ },
+ {
+  "name": "gif",
+  "job": "hero/gif",
+  "clip": "anim.GIF",
+  "args": {
+   "facing": "N",
+   "action": "idle"
+  },
+  "result": {
+   "source": "03_actions/N/idle/raw.gif",
+   "source_size": [
+    64,
+    48
+   ],
+   "fps": 10.0,
+   "frame_count": 5,
+   "duration_s": 0.5,
+   "frozen": true,
+   "mean_frame_diff": 0.065,
+   "clip_source": {
+    "name": "raw.gif",
+    "sha256": "35b6fa8a1efc113f4ba3cfe8887a0868998a17da99ffe2e9b151a07e7f9bdabf"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 5,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "N",
+   "action": "idle"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\N\\idle\\raw.gif",
+    "source": "anim.GIF"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet a9f0530e2faf634ec057a9e94bbb59ce557b37349868a80e8e0525132f669f88",
+   "extracted/00000.png": "pixels d2f4c84a987f96116eaff864a4196f0461a2271678858f8a643b2a3bc942adf0",
+   "extracted/00001.png": "pixels 22cc2238557077927f637f9a525a5063e1c89fdeb687ef968e5b037b6278b90f",
+   "extracted/00002.png": "pixels 47fa13b473e5ae574f2b090380fec724d22b3c77791efd8626b33db4fcd4544f",
+   "extracted/00003.png": "pixels 1d9bc36163d1a478916d21926874b3a5656af6ffd2f51b4d46d1c5e121241afe",
+   "extracted/00004.png": "pixels 4d44092b7b0c45c37cae6dcc0079b0fb127ddeee2a4c430d76e85a7b20020dca",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/N/idle/raw.gif",
+    "source_size": [
+     64,
+     48
+    ],
+    "fps": 10.0,
+    "frame_count": 5,
+    "duration_s": 0.5,
+    "frozen": true,
+    "mean_frame_diff": 0.065,
+    "clip_source": {
+     "name": "raw.gif",
+     "sha256": "35b6fa8a1efc113f4ba3cfe8887a0868998a17da99ffe2e9b151a07e7f9bdabf"
+    }
+   },
+   "raw.gif": "bytes 35b6fa8a1efc113f4ba3cfe8887a0868998a17da99ffe2e9b151a07e7f9bdabf"
+  }
+ },
+ {
+  "name": "rotated",
+  "job": "hero/rotated",
+  "clip": "rotated.mp4",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "result": {
+   "source": "03_actions/E/walk/raw.mp4",
+   "source_size": [
+    48,
+    64
+   ],
+   "fps": 12.0,
+   "frame_count": 10,
+   "duration_s": 0.8333333333333334,
+   "frozen": true,
+   "mean_frame_diff": 0.109,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "3d30d76acfcda1e9de810fbeead496ef2e968c3920af5fc3b4dd6887d855e586"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 10,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\E\\walk\\raw.mp4",
+    "source": "rotated.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet 8850e34339b421f949ee6848858e58ab9676e7bd2794b52cb466f04b5e031b76",
+   "extracted/00000.png": "pixels a2d74f863160843e461a1f12158dcb8eb0de9c2f9a6bdf54570f25449880c0a7",
+   "extracted/00001.png": "pixels a2d74f863160843e461a1f12158dcb8eb0de9c2f9a6bdf54570f25449880c0a7",
+   "extracted/00002.png": "pixels 1dec20646ec3072b3c1360961a599e46322de65ac7b9962cd20112cd9d501d83",
+   "extracted/00003.png": "pixels 57934f0138fa455497f156014ccc562b2215f09a5f186c7224a42e3bd490a29c",
+   "extracted/00004.png": "pixels 6e581d703e66f9afd7e75e28ea00ac4e0e26b839616faeb72ada79a2edf1feb9",
+   "extracted/00005.png": "pixels c9a0ce967550f9042dc42794870ed8334c06235723234bb00992404902bbe114",
+   "extracted/00006.png": "pixels 5a10273b737ba955ab7643e869b06a1910c332e2f47d5a1ed9b8fe01afb7f807",
+   "extracted/00007.png": "pixels 6b637cdd07d62da07ad8d4d2240430bdc97d4f6744824dd8da4897347f9fff27",
+   "extracted/00008.png": "pixels ec3160bfe7dabdaa2d2f4096c51efc35b99260543139fa245a4c6dc17366973b",
+   "extracted/00009.png": "pixels 630912f7392e4e40b71eaebc7e9fff0bf641682b5567701bc894fa49212086e0",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/E/walk/raw.mp4",
+    "source_size": [
+     48,
+     64
+    ],
+    "fps": 12.0,
+    "frame_count": 10,
+    "duration_s": 0.8333333333333334,
+    "frozen": true,
+    "mean_frame_diff": 0.109,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "3d30d76acfcda1e9de810fbeead496ef2e968c3920af5fc3b4dd6887d855e586"
+    }
+   },
+   "raw.mp4": "bytes 3d30d76acfcda1e9de810fbeead496ef2e968c3920af5fc3b4dd6887d855e586"
+  }
+ },
+ {
+  "name": "still",
+  "job": "hero/still",
+  "clip": "still.mp4",
+  "args": {
+   "facing": "E",
+   "action": "idle"
+  },
+  "result": {
+   "source": "03_actions/E/idle/raw.mp4",
+   "source_size": [
+    64,
+    48
+   ],
+   "fps": 12.0,
+   "frame_count": 8,
+   "duration_s": 0.6666666666666666,
+   "frozen": true,
+   "mean_frame_diff": 0.0,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "a70d453593b456d338b88c8a84e4882c475a3d9ae83fe3b377c8f065e4ddb8ea"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 8,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "E",
+   "action": "idle"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\E\\idle\\raw.mp4",
+    "source": "still.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet c716d6719895010e51cbbfff8664e992ff5f45f2b01eb93263a5b5186d14b3ce",
+   "extracted/00000.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/00001.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/00002.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/00003.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/00004.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/00005.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/00006.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/00007.png": "pixels a7323791cddf632f7ad98911f8445b7e04ffffc538db40e563532da9a1c80a0b",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/E/idle/raw.mp4",
+    "source_size": [
+     64,
+     48
+    ],
+    "fps": 12.0,
+    "frame_count": 8,
+    "duration_s": 0.6666666666666666,
+    "frozen": true,
+    "mean_frame_diff": 0.0,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "a70d453593b456d338b88c8a84e4882c475a3d9ae83fe3b377c8f065e4ddb8ea"
+    }
+   },
+   "raw.mp4": "bytes a70d453593b456d338b88c8a84e4882c475a3d9ae83fe3b377c8f065e4ddb8ea"
+  }
+ },
+ {
+  "name": "large",
+  "job": "hero/large",
+  "clip": "large.mp4",
+  "args": {
+   "facing": "E",
+   "action": "attack"
+  },
+  "result": {
+   "source": "03_actions/E/attack/raw.mp4",
+   "source_size": [
+    300,
+    200
+   ],
+   "fps": 24.0,
+   "frame_count": 19,
+   "duration_s": 0.7916666666666666,
+   "frozen": false,
+   "mean_frame_diff": 2.763,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "94e78855202b2a9e328e0cad538fd6c45cedeb5bfa60835991245c059f254baf"
+   }
+  },
+  "stage": {
+   "status": "done",
+   "frames": 19,
+   "frozen": false
+  },
+  "inputs": {
+   "facing": "E",
+   "action": "attack"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\E\\attack\\raw.mp4",
+    "source": "large.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet c8a5eb0dd838babd15f8923aef2257b3efbc414c8b7e8850d23d8e4038b593fa",
+   "extracted/00000.png": "pixels 313cd62a3c6ae85145359d46a8d239b4adf4bb1c93d4616c544c92e3a7627260",
+   "extracted/00001.png": "pixels 77121b611994f1f0954098658b3c5d7462e94857a8d8579b5c9992ba61ba7230",
+   "extracted/00002.png": "pixels 0f0124b2dac3c09cb16e26cec4eac057bdf339f5686b30d34898f802aa37561a",
+   "extracted/00003.png": "pixels 639a76ce55c29905de254d332cb1c3034fa6ce6589b89a25321c0cb940f338c9",
+   "extracted/00004.png": "pixels 6eff4555e00c3d19da299933004f63e0de4295bfa75d9689c6f7285903444ee8",
+   "extracted/00005.png": "pixels 0fa02797e1024da58051de0aa604c6b3b58a58021edcd3a148952e064076bb52",
+   "extracted/00006.png": "pixels 56f2de5dfa7f444d3e9f0513cc40f00b84319bc8b69d8d78335b84b62c6963c1",
+   "extracted/00007.png": "pixels 332f6329f513bf65fe3ff88cb031577318e076102720dd6f95a87fb86ea67a04",
+   "extracted/00008.png": "pixels 3ca0e5a69c004b2e3ce3492c8f791c328c80089443e6bad31657484fa71564c2",
+   "extracted/00009.png": "pixels 5e07d55ee10a6bee204d2af30d5e27e9040edd07fa50de6bd67159cd12d252fa",
+   "extracted/00010.png": "pixels a999b4814ccdb0c1e1ca8e2f00b75eb18ddc763ebaf13e6194a2533dfff82718",
+   "extracted/00011.png": "pixels 3f7b43675f048b697a34ae65f7a68ea36cd4493290c83da3cdc81c8b7ae2ba01",
+   "extracted/00012.png": "pixels 5615b92002721f81194d33f464655d9e82b5bb05669a6ef80415967bc8fd9772",
+   "extracted/00013.png": "pixels c9f7464ef7a0518be17bbef153421f5c6109fba9cbcfc7c39a058c3068c8316c",
+   "extracted/00014.png": "pixels f66e64617f0232437c0109d46bffa185fcb32fb0c8ba0954ab71a9003e7161c8",
+   "extracted/00015.png": "pixels 9513a58fa9414e6834b584c3bbd84610266df84a29108c891aaccf24569346dd",
+   "extracted/00016.png": "pixels 96dcbb793b4405f0192afef1d973bcc09f018257e5ae887f96d769d4eef953cf",
+   "extracted/00017.png": "pixels 46b31a3fbde84815fdf95f0ec5545c1f7abcd8c2923d46cfd2dbe3cd76d4303f",
+   "extracted/00018.png": "pixels 226d687fb81e16fccfc2122d7c2b0c32135e05ef14ad2e968622f87e82133f24",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/E/attack/raw.mp4",
+    "source_size": [
+     300,
+     200
+    ],
+    "fps": 24.0,
+    "frame_count": 19,
+    "duration_s": 0.7916666666666666,
+    "frozen": false,
+    "mean_frame_diff": 2.763,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "94e78855202b2a9e328e0cad538fd6c45cedeb5bfa60835991245c059f254baf"
+    }
+   },
+   "raw.mp4": "bytes 94e78855202b2a9e328e0cad538fd6c45cedeb5bfa60835991245c059f254baf"
+  }
+ },
+ {
+  "name": "vfr",
+  "job": "hero/vfr",
+  "clip": "vfr.mp4",
+  "args": {
+   "facing": "W",
+   "action": "walk"
+  },
+  "result": {
+   "source": "03_actions/W/walk/raw.mp4",
+   "source_size": [
+    64,
+    48
+   ],
+   "fps": 7.5,
+   "frame_count": 10,
+   "duration_s": 1.3333333333333333,
+   "frozen": true,
+   "mean_frame_diff": 0.111,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "e6a6150ddad513bbf51a3dc43c28d55ab60ddb6daf748ff915b2236a93a59278"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 10,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "W",
+   "action": "walk"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\W\\walk\\raw.mp4",
+    "source": "vfr.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet 8cb5df07b8c62b1689dc3e066ed431c4b000ddcde21fc1f781e05738ddf085cf",
+   "extracted/00000.png": "pixels 5e2cbbae69b4b11aa868f170e371914b53cbd0708cce708833cafa6bebaabc60",
+   "extracted/00001.png": "pixels d633ed80288f7d7714f5ce9dfb2bdb0238a8cf9d9248d77fab2544952e86d02b",
+   "extracted/00002.png": "pixels e57d1020eeebc4d22f2ea2fa1a9c02f5d0cb83eecfb2355ec419842a5c5ed3c1",
+   "extracted/00003.png": "pixels c49bdd98a5bf715c724c8efe62f4e487cea8cbb5ff6a64b5bdd7c6024b79a771",
+   "extracted/00004.png": "pixels e65a1f4f70709b8e8693fd3556c8b466b54fadae554b1a984b46ab7c18d8ce13",
+   "extracted/00005.png": "pixels 48ba86abcdbc26c384e2887a6bff10cf93211dad84edb6257d87079901f75339",
+   "extracted/00006.png": "pixels 9fbdca46474c45788bb54818021ff09e3496dc4b0395a2f2697512f9e2b6f08e",
+   "extracted/00007.png": "pixels 2e8ce58850180b029783554dbaa2819ee529c0129e713ad208399acc46f6ea3b",
+   "extracted/00008.png": "pixels d49924963559a674c4d665f03ccfe2f6a3f5c3369fbb591bad5b039726f79000",
+   "extracted/00009.png": "pixels f1280288daa414b17e9afe54a5192d72aefe5fe3c7129f643b87667679c4313e",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/W/walk/raw.mp4",
+    "source_size": [
+     64,
+     48
+    ],
+    "fps": 7.5,
+    "frame_count": 10,
+    "duration_s": 1.3333333333333333,
+    "frozen": true,
+    "mean_frame_diff": 0.111,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "e6a6150ddad513bbf51a3dc43c28d55ab60ddb6daf748ff915b2236a93a59278"
+    }
+   },
+   "raw.mp4": "bytes e6a6150ddad513bbf51a3dc43c28d55ab60ddb6daf748ff915b2236a93a59278"
+  }
+ },
+ {
+  "name": "again",
+  "job": "hero/again",
+  "clip": "tagged709.mp4",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "result": {
+   "source": "03_actions/E/walk/raw.mp4",
+   "source_size": [
+    64,
+    48
+   ],
+   "fps": 12.0,
+   "frame_count": 10,
+   "duration_s": 0.8333333333333334,
+   "frozen": true,
+   "mean_frame_diff": 0.109,
+   "clip_source": {
+    "name": "raw.mp4",
+    "sha256": "b3380aeb1d400cd0e823fdf1ae3c72ba87700100a02cab6a60827efa0ba8f36e"
+   }
+  },
+  "stage": {
+   "status": "warn",
+   "frames": 10,
+   "frozen": true
+  },
+  "inputs": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "provenance": [
+   {
+    "output": "03_actions\\E\\walk\\raw.mp4",
+    "source": "large.mp4"
+   },
+   {
+    "output": "03_actions\\E\\walk\\raw.mp4",
+    "source": "tagged709.mp4"
+   }
+  ],
+  "files": {
+   "contact_sheet.png": "sheet d732546115903a36c3ce41253df07f6dcaeb09a9f583a222dc3531eb0462376c",
+   "extracted/00000.png": "pixels 2fff6fa894aa5d31c0886157c73a231171d15bc421df94346f8cb12f5e9c7ec6",
+   "extracted/00001.png": "pixels 2fff6fa894aa5d31c0886157c73a231171d15bc421df94346f8cb12f5e9c7ec6",
+   "extracted/00002.png": "pixels 44a66096132672463ba028f823c2fc0c494a9f160862d17272b6cba7b0a928d4",
+   "extracted/00003.png": "pixels 3aacd0c1e5a5e37b27de40700d99977dadeb582bdedd6501f4023391142a1a7d",
+   "extracted/00004.png": "pixels 6afc7ed9d80e36dfbc8c1c8fc8644453fb89bdb1a02644302b0307907ee692ea",
+   "extracted/00005.png": "pixels dd21e4cda58b2c95fc2e30e5036b6ab4aee1b4850326064d55fc6d575bc24994",
+   "extracted/00006.png": "pixels 4678efa51775f43e36bb35fca5af5fbcf8beb5b8e0aafca4b16ca43a3d080987",
+   "extracted/00007.png": "pixels 0fe33f9005d60803b211b3a35d0e23b1c52275edb1d06c2c83de2d1222d3e6d3",
+   "extracted/00008.png": "pixels 788519a928d7d68b2217c629562894868ec63b9552787fcd37d43f1bac71d5e1",
+   "extracted/00009.png": "pixels 20930d45458094e059340f10eaf5a1c7475871e2b771d3ae4d55130b634c204e",
+   "extracted/extraction_report.json": {
+    "source": "03_actions/E/walk/raw.mp4",
+    "source_size": [
+     64,
+     48
+    ],
+    "fps": 12.0,
+    "frame_count": 10,
+    "duration_s": 0.8333333333333334,
+    "frozen": true,
+    "mean_frame_diff": 0.109,
+    "clip_source": {
+     "name": "raw.mp4",
+     "sha256": "b3380aeb1d400cd0e823fdf1ae3c72ba87700100a02cab6a60827efa0ba8f36e"
+    }
+   },
+   "raw.mp4": "bytes b3380aeb1d400cd0e823fdf1ae3c72ba87700100a02cab6a60827efa0ba8f36e"
+  }
+ },
+ {
+  "name": "notavideo",
+  "job": "hero/notavideo",
+  "clip": "notavideo.mp4",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "error": "ValueError: OpenCV cannot open C:\\Users\\Brian\\AppData\\Local\\Temp\\tmp5vw9tyrt\\assets\\hero\\notavideo\\03_actions\\E\\walk\\raw.mp4",
+  "stage": null,
+  "inputs": {
+   "facing": null,
+   "action": null
+  },
+  "provenance": [],
+  "files": {
+   "extracted/extraction_report.json": {
+    "clip_source": {
+     "name": "raw.mp4",
+     "incomplete": true
+    }
+   },
+   "raw.mp4": "bytes d35bd978f04463d612250625de48be47ca4c7ad5ba3388a091e8c599a9d6cded"
+  }
+ },
+ {
+  "name": "missing",
+  "job": "hero/missing",
+  "clip": "nothere.mp4",
+  "args": {
+   "facing": "E",
+   "action": "walk"
+  },
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: 'F:\\\\Tools\\\\Sprite tool\\\\rust\\\\crates\\\\sw-gen\\\\tests\\\\golden\\\\extract\\\\clips\\\\nothere.mp4'",
+  "stage": null,
+  "inputs": {
+   "facing": null,
+   "action": null
+  },
+  "provenance": [],
+  "files": {}
+ }
+]

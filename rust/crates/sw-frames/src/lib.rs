@@ -2,6 +2,7 @@
 //! (port of `spritewaffle/frames`). The OpenCV calls are written out in `cv` so the numbers are OpenCV's.
 
 pub mod analysis;
+pub mod contact;
 pub mod cv;
 pub mod layout;
 pub mod picker;

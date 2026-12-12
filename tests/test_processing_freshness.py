@@ -227,3 +227,19 @@ def test_repixelize_keeps_frame_files_whose_pixels_did_not_change(processed):
     assert timeline.read_clip(job.root, sd).items[3].replaced
     assert np.array_equal(np.array(Image.open(frames / "004.png")), want)
     assert Image.open(frames / "004.png").mode == Image.open(frames / "005.png").mode == "RGBA"
+
+
+def test_extracting_again_keeps_frame_files_whose_pixels_did_not_change(processed):
+    """The Rust app writes the same frames as different PNG bytes. Extracting the clip again in Python keeps
+    such files, so the processed frames made from them stay current; a frame whose pixels differ is written."""
+    job, prof = processed
+    extracted = job.root / "03_actions/E/walk/extracted"
+    same, changed = extracted / "00003.png", extracted / "00004.png"
+    Image.open(same).save(same, compress_level=0)                # same pixels, other bytes
+    kept = same.read_bytes()
+    with Image.open(changed) as im:
+        Image.eval(im, lambda v: 255 - v).save(changed)
+    stages.extract(job, job.root / "03_actions/E/walk/raw.mp4", "E", "walk")
+    assert same.read_bytes() == kept
+    with Image.open(changed) as im, Image.open(extracted / "00005.png") as other:
+        assert im.getpixel((0, 0)) == other.getpixel((0, 0))     # the inverted frame was decoded again

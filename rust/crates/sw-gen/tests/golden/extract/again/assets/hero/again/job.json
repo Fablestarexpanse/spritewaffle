@@ -1,0 +1,24 @@
+{
+  "character": "hero",
+  "job_id": "again",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "facing": "E",
+    "action": "walk"
+  },
+  "stages": {
+    "extract:E/walk": {
+      "status": "done",
+      "time": "2026-12-12T08:40:10",
+      "frames": 19,
+      "frozen": false
+    }
+  },
+  "provenance": [
+    {
+      "output": "03_actions\\E\\walk\\raw.mp4",
+      "source": "F:\\Tools\\Sprite tool\\rust\\crates\\sw-gen\\tests\\golden\\extract\\clips\\large.mp4"
+    }
+  ]
+}
