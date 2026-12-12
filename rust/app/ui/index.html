@@ -644,7 +644,7 @@ function drawInspector() {
     <details data-open="pose" ${tlOpen.pose ? "open" : ""}><summary>Pose markers <span class="faint">${f.pose_markers.map(m => esc(TL.pose_marker_types[m] || m)).join(", ") || "none"}</span></summary>
       <div class="marks">${Object.entries(TL.pose_marker_types).map(([k, label]) => `<label><input type="checkbox" data-mark="${esc(k)}" ${f.pose_markers.includes(k) ? "checked" : ""}> ${esc(label)}</label>`).join("")}</div>
       <div class="btns"><button data-act="pose">Save markers</button></div></details>
-    <div class="btns" role="group" aria-label="Repair"><button data-act="cmp-reprocess" aria-pressed="${!!cmp && cmp.kind === "reprocess"}" ${f.inserted ? "disabled title=\"An inserted picture has no master to reprocess\"" : "title=\"Make this frame again from its retained master with the clip's recorded grid, palette and placement\""}>Reprocess…</button><button data-act="cmp-reposition" aria-pressed="${!!cmp && cmp.kind === "reposition"}" title="Move this frame by whole pixels, or so its feet line up with another frame's">Reposition…</button></div>
+    <div class="btns" role="group" aria-label="Repair"><button data-act="cmp-reprocess" aria-pressed="${!!cmp && cmp.kind === "reprocess"}" ${f.inserted ? "disabled title=\"An inserted picture has no master to reprocess\"" : "title=\"Make this frame again from its retained master with the clip's recorded grid, palette and placement\""}>Reprocess…</button><button data-act="cmp-reposition" aria-pressed="${!!cmp && cmp.kind === "reposition"}" title="Move this frame by whole pixels, or so its feet line up with another frame's">Reposition…</button><button data-act="fill" ${fs.length < 2 || filling ? "disabled" : ""} title="Generate the pose between this frame and the next one (the first frame after the last) and insert it here. One short clip on ComfyUI; Undo order takes it out again">${filling && filling.key === clipKey() ? `Rendering after ${esc(filling.name)}…` : "Fill between…"}</button></div>
     ${cmp ? compareHtml(f) : ""}</section>`;
   const pb = TL.playback;
   h += `<section class="tl"><details data-open="pb" ${tlOpen.pb ? "open" : ""}><summary>Playback <span class="faint">${pb.mode === "source" ? (pb.loop ? "loops, as the clip" : "plays once, as the clip") : pb.mode === "loop" ? "loops" : "plays once"}${pb.start_frame && !pb.error ? ` · frames ${pb.start + 1}–${pb.end + 1}` : ""}</span></summary>
@@ -664,6 +664,30 @@ function drawInspector() {
   if (cmp && cmp.data) drawHighlight();
 }
 let tlTag = null;
+// an in-between on its way: the clip it goes into, the frame it follows, the task (as Python's timeline, one at a time)
+let filling = null;
+async function fillBetween(at, next) {
+  if (at.inserted || next.inserted) return note("Fill between needs two frames that came from the clip, not inserted ones.", true);
+  if (!confirm(`Generate a new frame between ${at.name} and ${next.name}? This renders one short clip (about half a minute) and inserts the result after ${at.name}.`)) return;
+  const place = where(), key = clipKey(), had = shown().map(x => x.id);
+  let task;
+  try { task = await invoke("timeline_fill", {...place, frame: at.id}); }
+  catch (why) { return note(String(why), true); }
+  note(`In-between queued (${task.id}). It appears here when it is rendered; you can keep working. ${await workerLine()}`);
+  filling = {key, name: at.name, id: task.id}; if (key === clipKey()) drawInspector();
+  const done = (msg, bad) => { clearInterval(watch); filling = null; if (key === clipKey() && TL) drawInspector(); if (msg) note(msg, bad); };
+  const started = Date.now(), watch = setInterval(async () => {
+    if (Date.now() - started > 600000) return done("The in-between has not arrived after ten minutes. The queue shows where it is.", true);
+    const t = (await invoke("queue_state").catch(() => ({tasks: []}))).tasks.find(x => x.id === task.id);
+    if (t && (t.status === "failed" || t.status === "cancelled")) return done(`The in-between was not made: ${t.error || t.status}`, true);
+    if (!t || t.status !== "done") return;
+    const v = await invoke("timeline_view", place).catch(() => null);
+    if (!v) return done("The in-between was made, but the timeline cannot be read now.", true);
+    const fresh = v.frames.find(f => f.inserted && !had.includes(f.id));
+    if (key === clipKey()) { TL = v; TLerr = null; cmp = null; placeSel(fresh ? fresh.id : at.id); frame = sel; drawFrames(); }
+    done(`In-between inserted${key === clipKey() ? "" : ` into ${key}`}. Look at it; Undo order removes it.`);
+  }, 4000);
+}
 function compareHtml(f) {
   const d = cmp.data, a = cmp.args;
   const opts = cmp.kind === "reprocess"
@@ -735,6 +759,7 @@ $("#jobBody").addEventListener("click", async e => {
   if (act === "edit") { const a = J.asset; return opened(discard => invoke("edit_open_frame", {...where(), frame: id, title: `${a.character} ${a.job_id} ${clip.action} ${clip.facing} frame ${sel + 1}`, discard})); }
   if (act === "pose") return tlDo({operation: "pose", frame: id, pose_markers: $$("#clipInsp [data-mark]").filter(x => x.checked).map(x => x.dataset.mark)}, "Markers saved.");
   if (act === "cmp-reprocess" || act === "cmp-reposition") { const kind = act.slice(4); cmp = cmp && cmp.kind === kind ? null : {kind, data: null, highlight: true, args: {despill: "profile", dx: 0, dy: 0, byFeet: false, reference: (shown()[sel ? 0 : 1] || {}).id, axes: "vertical"}}; return drawInspector(); }
+  if (act === "fill") return fillBetween(f, shown()[(sel + 1) % shown().length]);
   if (act === "cmp-close") { cmp = null; return drawInspector(); }
   if (act === "cmp-hand" || act === "cmp-feet") { cmp.args = {...cmpArgs(), byFeet: act === "cmp-feet"}; cmp.data = null; return drawInspector(); }
   if (act === "cmp-run") {

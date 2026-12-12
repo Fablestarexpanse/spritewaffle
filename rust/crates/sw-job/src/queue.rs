@@ -10,9 +10,9 @@ use serde_json::{json, Map, Value};
 use crate::Job;
 
 /// The stages the Rust app may queue. Python knows more; they are added here as their gates are ported.
-pub const STAGES: [&str; 10] = ["anchor", "facings", "extract", "select", "pixelize", "qa", "export", "mirror", "sway", "flow"];
+pub const STAGES: [&str; 11] = ["anchor", "facings", "extract", "select", "pixelize", "qa", "export", "mirror", "sway", "flow", "fill"];
 /// Of those, the ones that draw on ComfyUI (Python's `GPU_STAGES`); the rest run on the processor.
-pub const GPU_STAGES: [&str; 2] = ["anchor", "facings"];
+pub const GPU_STAGES: [&str; 3] = ["anchor", "facings", "fill"];
 
 pub fn folder(jobs: &Path) -> PathBuf {
     jobs.join("_queue")

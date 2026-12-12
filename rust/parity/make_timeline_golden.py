@@ -16,7 +16,10 @@ Run from the repo root: .venv/Scripts/python rust/parity/make_timeline_golden.py
 """
 from __future__ import annotations
 
+import dataclasses
+import functools
 import hashlib
+import subprocess
 import json
 import os
 import shutil
@@ -37,7 +40,9 @@ PARITY = Path(__file__).resolve().parent
 sys.path.insert(0, str(PARITY.parents[1]))
 sys.path.insert(0, str(PARITY))
 from make_pixelize_golden import figure, job_json, write_clip  # noqa: E402
-from spritewaffle.core import frame_repair, stages, timeline  # noqa: E402
+from spritewaffle.core import frame_repair, generate, stages, timeline  # noqa: E402
+from spritewaffle.core.job import Job  # noqa: E402
+from spritewaffle.core.queue import NO_RETRY  # noqa: E402
 from spritewaffle.core.job import Job  # noqa: E402
 from spritewaffle.core.profile import resolve  # noqa: E402
 
@@ -283,7 +288,29 @@ PAINT_STEPS = [
     upd("004.png", "remove"), upd("005.png", "remove"), D,
 ]
 
-CASES = [("pix", "8f", PIX_STEPS), ("paint", "6f", PAINT_STEPS)]
+def fill(frame, clip="walk100"):
+    return {"op": "fill", "frame": frame, "clip": clip, "seed": 7}
+
+
+MASTER1 = "03_actions/E/walk/selected_8f/001_src00001.png"
+REPORT8 = "04_pixel/E/walk/pixel_report.json"
+# fill between on fresh copies: the clip ComfyUI would make is a fake one (rust/parity clips below)
+FILL_STEPS = [
+    fill("000.png"), D, fill("007.png", "walk120"), fill("002.png", "green"), fill("002.png", "none"), fill("nope.png"),
+    fill("000.png"), upd("003.png", "duplicate"), fill("003.png"),
+    {"op": "backup", "path": REPORT8}, patch(REPORT8, ["method"], "flow"), fill("004.png"), {"op": "restore", "path": REPORT8},
+    {"op": "backup", "path": MASTER1}, {"op": "delete", "path": MASTER1}, fill("001.png"), {"op": "restore", "path": MASTER1},
+    {"op": "backup", "path": REPORT8}, patch(REPORT8, ["sets", "8", "sources"], []), fill("004.png"), {"op": "restore", "path": REPORT8},
+    fill("004.png", "walk100"), upd(None, "undo"), D,
+    # a profile that despills only edges, and a clip with green spill inside the tunic. It comes out as under "all":
+    # bridge's flatten_background already despills everywhere (checked 2026-12-12, 0 px differ)
+    {"op": "profile", "name": "edgy", "data": None}, {"op": "backup", "path": "job.json"},
+    patch("job.json", ["inputs", "profile"], "edgy"), fill("005.png", "walkspill"), fill("006.png", "walkspill"),
+    {"op": "restore", "path": "job.json"},
+]
+FILL_PAINT_STEPS = [fill("002.png", "walkpaint"), fill("005.png", "walkpaint"), D]
+
+CASES = [("pix", "8f", PIX_STEPS), ("paint", "6f", PAINT_STEPS), ("pix", "8f", FILL_STEPS), ("paint", "6f", FILL_PAINT_STEPS)]
 
 
 # ---- running them ----
@@ -353,6 +380,34 @@ class Runner:
         return {"view": self.tr(view, t), "receipt": self.tr(json.dumps(receipt, sort_keys=True), t),
                 "candidate": label(Image.fromarray(args["result"])), "changed": draft.changed_pixels}
 
+    def fill(self, s: dict) -> dict:
+        """fill_between with a stand-in ComfyUI that hands back a prepared clip; the result or the refusal (and
+        whether the queue would try again), the provenance it logged, and the in-between picture it kept."""
+        clip = s["clip"]
+
+        class Fake:
+            def run_template(self, slot, values, out):
+                out.mkdir(parents=True, exist_ok=True)
+                name = "still.png" if clip == "none" else f"{clip}.mp4"
+                shutil.copy(OUT / "clips" / name, out / name)
+                return {"slot": slot, "prompt_id": "fake-1", "values": dict(values), "files": [str(out / name)]}
+
+        job = Job(self.root)
+        before = len(job.read_meta().get("provenance", []))
+        try:
+            out = frame_repair.fill_between(job, "E", "walk", self.directory.name, s["frame"], seed=s["seed"],
+                                            bridge=functools.partial(generate.bridge, client=Fake()))
+        except Exception as e:  # noqa: BLE001 - every refusal is part of the golden
+            out = {"error": str(e), "retry": not isinstance(e, NO_RETRY)}
+        out["provenance"] = job.read_meta().get("provenance", [])[before:]
+        bridges = self.root / "03_actions/E/walk/bridges"
+        out["bridges"] = {f.name: label(Image.open(f)) if f.suffix == ".png" else "clip"
+                          for f in sorted(bridges.glob("*")) if f.is_file()} if bridges.exists() else {}
+        raw = json.dumps(out)
+        for k in (str(self.root).replace("\\", "\\\\"), str(self.root)):     # as in a repr, then plain
+            raw = raw.replace(json.dumps(k)[1:-1], "<JOB>")
+        return json.loads(raw.replace("\\\\", "/"))
+
     def run(self, s: dict, pngs: dict[str, bytes]) -> dict:
         op, root, d = s["op"], self.root, self.directory
         t = self.table()
@@ -413,6 +468,12 @@ class Runner:
             elif op == "delete":
                 (root / s["path"]).unlink()
                 out = {}
+            elif op == "profile":
+                (Path(HOME) / "profiles").mkdir(parents=True, exist_ok=True)
+                (Path(HOME) / "profiles" / f"{s['name']}.json").write_text(json.dumps(s["data"], indent=2), encoding="utf-8")
+                out = {}
+            elif op == "fill":
+                out = self.fill(s)
             elif op == "copy":
                 shutil.copy(root / s["from"], root / s["path"])
                 out = {}
@@ -437,6 +498,27 @@ class Runner:
         return record
 
 
+def make_clips(folder: Path) -> None:
+    """The clips the stand-in ComfyUI hands back, made with ffmpeg (H.264, as H3's): the walker at the masters' size,
+    a bigger one (the in-between is resized to the master), all green (nothing left after the key), the painted
+    walker; and a still where a video should be."""
+    folder.mkdir(parents=True)
+    looks = {"walk100": (100, {"sword": 6}), "walk120": (120, {"sword": 6}), "green": (100, None), "walkpaint": (100, {"cape": (40, 140, 60)}),
+             "walkspill": (100, {"sword": 6, "spill": True})}
+    for name, (size, look) in looks.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            for t in range(24):
+                spill = look is not None and look.pop("spill", False)
+                im = figure(t, **look) if look is not None else Image.new("RGB", (100, 100), (0, 255, 0))
+                if spill:
+                    look["spill"] = True
+                    ImageDraw.Draw(im).rectangle([44, 44, 56, 54], fill=(90, 170, 80))
+                (im if im.size == (size, size) else im.resize((size, size), Image.NEAREST)).save(Path(tmp) / f"{t:03d}.png")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "24", "-i", str(Path(tmp) / "%03d.png"),
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", str(folder / f"{name}.mp4")], check=True)
+    figure(3).save(folder / "still.png")
+
+
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -448,6 +530,11 @@ def main() -> None:
     pngs["paint_rgba"] = pictures(big)["rgba"]
     for name, data in pngs.items():
         (OUT / "pngs" / f"{name}.png").write_bytes(data)
+    make_clips(OUT / "clips")
+    edgy = {**dataclasses.asdict(resolve(None)), "name": "edgy", "despill": "edge"}
+    for step in FILL_STEPS:
+        if step["op"] == "profile":
+            step["data"] = edgy
     golden = []
     real_draft = frame_repair._draft
     for name, set_name, steps in CASES:

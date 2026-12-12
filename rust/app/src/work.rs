@@ -32,7 +32,7 @@ pub(crate) fn job_root(jobs: &Path, character: &str, job_id: &str) -> Result<Pat
 }
 
 /// Queue `stage` for the job, unless the same stage with the same arguments is already waiting or running.
-fn submit(jobs: &Path, root: &Path, stage: &str, args: Map<String, Value>) -> Result<Value, String> {
+pub(crate) fn submit(jobs: &Path, root: &Path, stage: &str, args: Map<String, Value>) -> Result<Value, String> {
     let tasks = queue::list(jobs);
     if queue::busy(&tasks, root).iter().any(|t| t["stage"] == stage && t["args"].as_object() == Some(&args)) {
         return Err(format!("{stage} is already in the queue for this job"));
@@ -180,7 +180,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 /// Whether `task` is one this app runs itself: a plain anchor, plain facings, picking frames,
 /// pixelizing a clip (pixel art or painted), checking a clip (qa), exporting, reading a clip's frames (extract, when
 /// the ffmpeg program is there; without it the Python worker does), mirroring a facing, swaying a prop, or
-/// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too).
+/// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too), or drawing an in-between
+/// for the timeline (fill: a clip on ComfyUI, read with ffmpeg).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -195,21 +196,33 @@ fn mine(task: &Value) -> bool {
         Some("mirror") => sw_gen::mirror::mine(&job, args),
         Some("sway") => true,
         Some("flow") => sw_gen::video::ffmpeg_version().is_some(),
+        Some("fill") => sw_gen::video::ffmpeg_version().is_some(),
         _ => false,
     }
 }
 
 /// Whether the task draws on ComfyUI (the clip stages run on the processor).
 fn draws(task: &Value) -> bool {
-    matches!(task["stage"].as_str(), Some("anchor" | "facings"))
+    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill"))
 }
 
 /// A clip task's arguments; as Python's queue, it must name its facing and action.
 fn clip_args(task: &Value) -> Result<Map<String, Value>, Failed> {
+    need(task, &["facing", "action"])
+}
+
+/// Python's `need`: the task's arguments, refused when one of `keys` is missing or falsy (None, "", 0, false, [], {}).
+fn need(task: &Value, keys: &[&str]) -> Result<Map<String, Value>, Failed> {
     let args = task["args"].as_object().cloned().unwrap_or_default();
-    let missing: Vec<String> = ["facing", "action"].iter()
-        .filter(|k| args.get(**k).is_none_or(|v| v.is_null() || v == "" || v == false))
-        .map(|k| format!("'{k}'")).collect();
+    let falsy = |v: &Value| match v {
+        Value::Null => true,
+        Value::Bool(b) => !b,
+        Value::Number(n) => n.as_f64() == Some(0.0),
+        Value::String(s) => s.is_empty(),
+        Value::Array(a) => a.is_empty(),
+        Value::Object(o) => o.is_empty(),
+    };
+    let missing: Vec<String> = keys.iter().filter(|k| args.get(**k).is_none_or(falsy)).map(|k| format!("'{k}'")).collect();
     if !missing.is_empty() {
         return Err(Failed::for_good(format!("missing args [{}]", missing.join(", "))));
     }
@@ -261,12 +274,23 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         })
     };
     let sway_profiles = home.join("profiles");
+    let (fill_home, fill_comfy) = (home.clone(), comfy.clone());
+    let fill: Stage = Box::new(move |job, task| {
+        let args = need(task, &["facing", "action", "frame"])?;
+        let text = |k: &str| args[k].as_str().ok_or_else(|| Failed::for_good(format!("{k} must be text")));
+        let set = args.get("frame_set").map_or(Ok("12f"), |v| v.as_str().ok_or_else(|| Failed::for_good("frame_set must be text")))?;
+        let client = sw_comfy::Client::new(&fill_comfy).map_err(Failed::this_time)?;
+        let mut comfy = anchor::Comfy { client, templates: fill_home.join("templates"), timeout: RENDER_TIMEOUT };
+        sw_gen::frame_repair::fill_between(job, &fill_home.join("profiles"), &mut comfy, text("facing")?, text("action")?, set, text("frame")?, args.get("seed").and_then(Value::as_u64))
+    });
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
                    ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
                    ("export", manifest(with_profile(sw_gen::export::export))),
                    ("mirror", manifest(with_profile(sw_gen::mirror::mirror))),
                    ("flow", manifest(with_profile(sw_gen::flow::flow))),
+                   // Python's "fill": not one of its MANIFEST_STAGES (inserting into the timeline refreshes the manifest)
+                   ("fill", fill),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -312,7 +336,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion, drawing an in-between, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -404,6 +428,22 @@ mod tests {
         assert_eq!(reroll_anchor(&jobs, &root).unwrap()["args"], json!({}));
         assert_eq!(job_root(&jobs, "..", "j1").unwrap_err(), "no job ../j1");
         assert!(job_root(&jobs, "made_up", "nope").unwrap_err().starts_with("made_up/nope: no job.json"));
+        std::fs::remove_dir_all(jobs).unwrap();
+    }
+
+    #[test]
+    fn a_fill_task_is_gpu_work_and_names_what_it_misses_as_python_does() {
+        let (jobs, root) = made_up("fill", json!({"inputs": {"asset_type": "character", "description": "a guard"}, "stages": {}, "provenance": []}));
+        let tasks: Vec<Value> = [json!({"facing": "E", "action": "walk"}), json!({"facing": "E", "frame": "000.png"}),
+                                 json!({"facing": "E", "action": "walk", "frame": 0}), json!({"facing": "E", "action": "walk", "frame": []})]
+            .into_iter().map(|a| queue::submit(&jobs, &root, "fill", object(a), None).unwrap()).collect();
+        assert!(tasks.iter().all(|t| t["resource"] == "gpu" && draws(t)), "fill draws on ComfyUI");
+        // Python's `need`: a missing or falsy argument is refused before anything is asked of ComfyUI (port 9: nothing there)
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 4);
+        let done = queue::list(&jobs);
+        let errors: Vec<(Value, Value)> = tasks.iter().map(|t| done.iter().find(|d| d["id"] == t["id"]).unwrap()).map(|t| (t["status"].clone(), t["error"].clone())).collect();
+        assert_eq!(errors, [("missing args ['frame']"), ("missing args ['action']"), ("missing args ['frame']"), ("missing args ['frame']")]
+            .map(|e| (json!("failed"), json!(e))));
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

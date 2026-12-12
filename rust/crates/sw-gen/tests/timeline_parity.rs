@@ -220,6 +220,11 @@ impl Runner {
                 std::fs::copy(root.join(s["from"].as_str().unwrap()), root.join(s["path"].as_str().unwrap())).unwrap();
                 json!({})
             }
+            "fill" => self.fill(s, &pngs.parent().unwrap().join("clips")),
+            "profile" => {
+                std::fs::write(self.profiles.join(format!("{}.json", s["name"].as_str().unwrap())), serde_json::to_string_pretty(&s["data"]).unwrap()).unwrap();
+                json!({})
+            }
             "delete_insertion" => {
                 let digest = self.state().unwrap()["insertions"][s["id"].as_str().unwrap()].as_str().unwrap().to_string();
                 std::fs::remove_file(self.edits.join("replacements").join(format!("{digest}.png"))).unwrap();
@@ -227,6 +232,46 @@ impl Runner {
             }
             other => panic!("unknown step {other}"),
         })
+    }
+
+    /// fill_between with a stand-in ComfyUI handing back a prepared clip, as the Python runner does.
+    fn fill(&self, s: &Value, clips: &Path) -> Value {
+        struct Fake(PathBuf);
+        impl sw_gen::still::Render for Fake {
+            fn run_template(&mut self, slot: &str, values: &Map<String, Value>, out: &Path) -> Result<Value, String> {
+                std::fs::create_dir_all(out).unwrap();
+                std::fs::copy(&self.0, out.join(self.0.file_name().unwrap())).unwrap();
+                Ok(json!({"slot": slot, "prompt_id": "fake-1", "values": values, "files": [out.join(self.0.file_name().unwrap()).display().to_string()]}))
+            }
+        }
+        let clip = s["clip"].as_str().unwrap();
+        let mut fake = Fake(clips.join(if clip == "none" { "still.png".to_string() } else { format!("{clip}.mp4") }));
+        let provenance = |root: &Path| serde_json::from_str::<Value>(&std::fs::read_to_string(root.join("job.json")).unwrap()).unwrap()["provenance"].as_array().cloned().unwrap_or_default();
+        let before = provenance(&self.root).len();
+        let job = sw_job::Job::open(&self.root).unwrap();
+        let set = self.dir.file_name().unwrap().to_str().unwrap();
+        let mut out = match frame_repair::fill_between(&job, &self.profiles, &mut fake, "E", "walk", set, s["frame"].as_str().unwrap(), s["seed"].as_u64()) {
+            Ok(v) => v,
+            Err(f) => json!({"error": f.message, "retry": f.retry}),
+        };
+        out["provenance"] = Value::Array(provenance(&self.root)[before..].to_vec());
+        let bridges = self.root.join("03_actions/E/walk/bridges");
+        let mut listed = Map::new();
+        let mut files: Vec<PathBuf> = std::fs::read_dir(&bridges).map(|d| d.map(|e| e.unwrap().path()).filter(|p| p.is_file()).collect()).unwrap_or_default();
+        files.sort();
+        for f in files {
+            let name = f.file_name().unwrap().to_string_lossy().into_owned();
+            let l = if f.extension().is_some_and(|e| e == "png") { label(&pixel::read_png(&f).unwrap()) } else { "clip".into() };
+            listed.insert(name, json!(l));
+        }
+        out["bridges"] = Value::Object(listed);
+        let mut raw = serde_json::to_string(&out).unwrap();
+        let root = self.root.display().to_string();
+        for k in [root.replace('\\', "\\\\"), root] {
+            let escaped = serde_json::to_string(&k).unwrap();
+            raw = raw.replace(&escaped[1..escaped.len() - 1], "<JOB>");
+        }
+        serde_json::from_str(&raw.replace("\\\\", "/")).unwrap()
     }
 
     fn run(&mut self, s: &Value, pngs: &Path) -> Value {
@@ -270,7 +315,7 @@ fn timeline_edits_and_frame_repair_do_what_python_does() {
         }
         let _ = std::fs::remove_dir_all(&tmp);
     }
-    assert!(checked > 200, "only {checked} steps");
+    assert!(checked > 290, "only {checked} steps");
     assert!(failures.is_empty(), "{} of {checked} steps differ:\n{}", failures.len(), failures.iter().take(12).cloned().collect::<Vec<_>>().join("\n"));
 }
 

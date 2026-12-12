@@ -22,6 +22,14 @@ pub(crate) fn place(character: &str, job_id: &str, facing: &str, action: &str, s
     Ok((root, dir))
 }
 
+/// Queue an in-between after `frame` (Python's "fill" stage: one clip on ComfyUI, its middle frame inserted).
+#[tauri::command(async)]
+pub fn timeline_fill(character: String, job_id: String, facing: String, action: String, set: String, frame: String) -> Result<Value, String> {
+    let (root, _) = place(&character, &job_id, &facing, &action, &set)?;
+    let args = serde_json::Map::from_iter([("facing".to_string(), json!(facing)), ("action".into(), json!(action)), ("frame".into(), json!(frame)), ("frame_set".into(), json!(set))]);
+    crate::work::submit(&crate::jobs_dir(), &root, "fill", args)
+}
+
 fn view(root: &std::path::Path, dir: &std::path::Path, action: &str) -> Result<Value, String> {
     let job = sw_job::Job::open(root)?;
     let fps = sw_gen::camera::job_profile(&job, &crate::profiles_dir()).fps(action);

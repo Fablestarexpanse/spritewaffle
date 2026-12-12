@@ -1,6 +1,6 @@
-//! Compare a reprocessed or repositioned frame before saving it as a timeline replacement. Port of
-//! `core/frame_repair.py` (`prepare`, `prepare_reposition`); `fill_between` stays with the Python app
-//! because it draws the in-between pose on ComfyUI.
+//! Compare a reprocessed or repositioned frame before saving it as a timeline replacement, or draw the
+//! pose between two frames and insert it. Port of `core/frame_repair.py` (`prepare`, `prepare_reposition`,
+//! `fill_between`, with `generate.bridge`'s video path).
 //!
 //! Reprocess redoes one frame from its retained full-size master with the clip's recorded recipe (the
 //! smooth scale, or the pixel grid and palette) and placement, so a frame someone spoiled by hand can be
@@ -13,7 +13,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 use sw_frames::layout::{foot_point, place_any, Placement};
 use sw_frames::smooth;
-use sw_job::Job;
+use sw_job::worker::Failed;
+use sw_job::{write, Job};
 use sw_pixel::grid::Grid;
 use sw_pixel::pipeline::{self, Palette, Params};
 use sw_pixel::Rgba;
@@ -336,4 +337,148 @@ pub fn prepare_reposition(root: &Path, frame_set: &Path, frame: &str, dx: &Value
         ("foot_before".into(), json!(foot)), ("foot_after".into(), json!([foot[0] + dx as f64, foot[1] + dy as f64])), ("foot_reference".into(), target),
     ]);
     Ok(draft(root, current, result, source_digest, inputs, details, provenance))
+}
+
+
+// ---- fill between: one GPU clip from a frame's master to the next one's, its middle frame inserted ----
+
+/// The ComfyUI slot and length of the in-between clip (Python's `generate.bridge`, method "video").
+pub const BRIDGE_SLOT: &str = "h3_action_fl2va";
+const BRIDGE_SECONDS: f64 = 1.0;
+
+/// Python's `_master`: the retained master of a processed frame, its downscale recipe and the pixel report.
+fn fill_master(root: &Path, frame_set: &Path, selected: &Frame, profiles_dir: &Path) -> Result<(PathBuf, Value, Value), String> {
+    if selected.inserted() {
+        return Err("An inserted frame has no retained animation master. Choose frames that came from the clip.".into());
+    }
+    let (facing, action, set_name) = set_parts(root, frame_set)?;
+    let count = set_name.trim_end_matches('f').to_string();
+    let source_stem = selected.source.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let slot: usize = source_stem.parse().map_err(|_| format!("invalid literal for int() with base 10: {}", crate::timeline::py_repr(&source_stem)))?;
+    let unrecorded = || "The pixel report has no recorded master or placement for this frame.".to_string();
+    let read = |path: &Path| -> Result<Value, String> {
+        serde_json::from_slice(&std::fs::read(path).map_err(|_| unrecorded())?).map_err(|_| unrecorded())
+    };
+    let report = read(&frame_set.parent().expect("an action folder").join("pixel_report.json"))?;
+    let places = read(&frame_set.join("placements.json"))?;
+    let source_index = report.get("sets").and_then(|s| s.get(&count)).and_then(|s| s.get("sources")).and_then(Value::as_array)
+        .and_then(|l| l.get(slot)).cloned().ok_or_else(unrecorded)?;
+    let place = places.as_array().and_then(|l| l.get(slot)).cloned().ok_or_else(unrecorded)?;
+    let method = report.get("method").unwrap_or(&Value::Null);
+    if !(method.is_null() || ["render", "pixelize", "smooth"].iter().any(|m| method == m)) {
+        return Err(format!("Fill between is unavailable for {} clips.", py_str(method)));
+    }
+    // Python's f"{source_index:05d}": a bool is a number, anything else that is not a whole number is refused
+    let source_index = match &source_index {
+        Value::Bool(b) => *b as i64,
+        Value::String(_) => return Err("Unknown format code 'd' for object of type 'str'".into()),
+        Value::Number(n) if !(n.is_i64() || n.is_u64()) => return Err("Unknown format code 'd' for object of type 'float'".into()),
+        Value::Number(n) => n.as_i64().ok_or_else(unrecorded)?,
+        other => return Err(format!("unsupported format string passed to {}.__format__", match other { Value::Array(_) => "list", Value::Object(_) => "dict", _ => "NoneType" })),
+    };
+    let master = root.join("03_actions").join(&facing).join(&action).join(format!("selected_{count}f")).join(format!("{slot:03}_src{source_index:05}.png"));
+    if !master.is_file() {
+        return Err(format!("The retained master PNG is missing for frame {}. Select the source frames again.", crate::timeline::name(&selected.source)));
+    }
+    let job = Job::open(root)?;
+    let recipe = crate::manifest::downscale_record(&report, place, &crate::camera::job_profile(&job, profiles_dir));
+    Ok((master, recipe, report))
+}
+
+/// Python's `generate.bridge` (video): an FL2VA clip from `a` to `b` on ComfyUI, its middle frame put on exact
+/// #00FF00 and saved as `dest`; the clip is kept next to it as `.mp4`.
+pub fn bridge(job: &Job, render: &mut dyn crate::still::Render, a: &Path, b: &Path, dest: &Path, seed: Option<u64>) -> Result<(), Failed> {
+    let style = crate::still::text(job.inputs().get("style")).unwrap_or("pixel");
+    let prompt = crate::prompt::bridge_video(BRIDGE_SECONDS, style).map_err(Failed::for_good)?;
+    let folder = dest.parent().expect("a bridge has a folder");
+    std::fs::create_dir_all(folder).map_err(|e| Failed::for_good(format!("cannot make {}: {e}", folder.display())))?;
+    let clip = dest.with_extension("mp4");
+    let values = Map::from_iter([
+        ("prompt".to_string(), json!(prompt)),
+        ("first_frame".into(), json!(a.display().to_string())),
+        ("last_frame".into(), json!(b.display().to_string())),
+        ("frames".into(), json!((BRIDGE_SECONDS * 24.0).round() as i64)),
+        ("seed".into(), json!(seed.unwrap_or_else(crate::still::seed))),
+    ]);
+    // Python's `_run_video`
+    let stem = clip.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
+    let tmp = folder.join(format!(".{stem}_tmp"));
+    let made = render.run_template(BRIDGE_SLOT, &values, &tmp).map_err(Failed::this_time).and_then(|prov| {
+        let files: Vec<String> = prov["files"].as_array().into_iter().flatten().filter_map(|f| f.as_str().map(str::to_string)).collect();
+        let video = files.iter().find(|f| Path::new(f).extension().and_then(|e| e.to_str()).is_some_and(|e| ["mp4", "webm", "mov"].contains(&e.to_lowercase().as_str())));
+        match video {
+            Some(v) => Ok((prov.clone(), PathBuf::from(v))),
+            None => Err(Failed::this_time(format!("{BRIDGE_SLOT} produced no video: [{}]", files.iter().map(|f| crate::timeline::py_repr(f)).collect::<Vec<_>>().join(", ")))),
+        }
+    });
+    let (prov, video) = match made {
+        Ok(got) => got,
+        Err(failed) => {
+            let _ = std::fs::remove_dir_all(&tmp);
+            return Err(failed);
+        }
+    };
+    let clip_rel = rel(&job.root, &clip);
+    write::stash(&job.root, &clip_rel).map_err(Failed::for_good)?;
+    let _ = std::fs::remove_file(&clip);
+    std::fs::rename(&video, &clip).or_else(|_| std::fs::copy(&video, &clip).map(|_| ())).map_err(|e| Failed::for_good(format!("cannot keep the clip {}: {e}", clip.display())))?;
+    let _ = std::fs::remove_dir_all(&tmp);
+    let mut info = prov.as_object().cloned().unwrap_or_default();
+    info.insert("files".into(), json!([clip_rel]));
+    write::log_provenance(&job.root, &clip_rel, info).map_err(Failed::for_good)?;
+
+    let mut frames = Vec::new();
+    let count = crate::video::frames(&clip, |f| {
+        frames.push(f);
+        Ok(())
+    }).map_err(Failed::for_good)?;
+    let middle = &frames[count / 2];
+    let flat = sw_pixel::chroma::flatten_background(&middle.px, middle.w, middle.h);
+    crate::still::write_rgb(dest, middle.w, middle.h, &flat).map_err(Failed::for_good)?;
+    let info = Map::from_iter([("bridge_clip".to_string(), json!(clip_rel)), ("frame".into(), json!(count / 2)), ("of".into(), json!(count))]);
+    write::log_provenance(&job.root, &rel(&job.root, dest), info).map_err(Failed::for_good)
+}
+
+/// Python's `fill_between`: draw the pose between `frame` and the frame after it (the first after the last, so
+/// a loop can be closed), make it with the first frame's recorded recipe and insert it after that frame. Nothing
+/// existing changes: the new frame is a timeline insertion, so Undo order takes it out.
+#[allow(clippy::too_many_arguments)]
+pub fn fill_between(job: &Job, profiles_dir: &Path, render: &mut dyn crate::still::Render, facing: &str, action: &str, frame_set: &str, frame: &str, seed: Option<u64>) -> Result<Value, Failed> {
+    let root = &job.root;
+    let directory = crate::timeline_edit::directory(root, facing, action, frame_set).map_err(Failed::for_good)?;
+    let state = crate::timeline::state(&crate::timeline_edit::state_path(root, &directory)).map_err(Failed::for_good)?;
+    let (items, _) = crate::timeline::frames(root, &directory, &crate::timeline::colour_frames(&directory.join("frames")), &state);
+    let Some(at) = items.iter().position(|f| f.id == frame) else { return Err(Failed::for_good("Choose a frame in this timeline.")) };
+    if items.len() < 2 {
+        return Err(Failed::for_good("Fill between needs two frames."));
+    }
+    let (first, second) = (&items[at], &items[(at + 1) % items.len()]);
+    let (master_a, recipe, report) = fill_master(root, &directory, first, profiles_dir).map_err(Failed::for_good)?;
+    let master_b = fill_master(root, &directory, second, profiles_dir).map_err(Failed::for_good)?.0;
+    if master_a == master_b {
+        return Err(Failed::for_good("These two frames come from the same source frame, so there is no pose between them."));
+    }
+    let stem = |p: &Path| p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let dest = root.join("03_actions").join(facing).join(action).join("bridges").join(format!("fill_{}_{}.png", stem(&master_a), stem(&master_b)));
+    bridge(job, render, &master_a, &master_b, &dest, seed)?;
+
+    let reference = decode_master(&std::fs::read(&master_a).map_err(|e| Failed::for_good(format!("cannot read {}: {e}", master_a.display())))?).map_err(Failed::for_good)?;
+    let (w, h, rgb) = crate::still::read_rgb(&dest).map_err(Failed::for_good)?;
+    let mut picture = Rgba { w, h, px: rgb.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect() };
+    if (w, h) != (reference.w, reference.h) {
+        picture = crate::sway::resize_lanczos(&picture, reference.w, reference.h);
+    }
+    let current = crate::timeline_edit::decode_rgba(&std::fs::read(&first.image).map_err(|e| Failed::for_good(format!("cannot read {}: {e}", first.image.display())))?)
+        .map_err(Failed::for_good)?;
+    let despill = recipe["despill"].as_str().unwrap_or("edge").to_string();
+    let result = repair_art(&picture, &recipe, (current.w, current.h), &despill, report.get("green_gaps") == Some(&json!(true))).map_err(Failed::for_good)?;
+    if !result.px.chunks_exact(4).any(|p| p[3] != 0) {
+        return Err(Failed::for_good("The generated in-between came out empty after pixelizing. Try again."));
+    }
+    let inserted = crate::timeline_edit::update(root, &directory, &json!(first.id), "insert", &Value::Null, Some(&encode_png(&result)), profiles_dir)
+        .map_err(Failed::for_good)?;
+    let bridge_rel = rel(root, &dest);
+    let info = Map::from_iter([("fill_between".to_string(), json!(bridge_rel)), ("after".into(), json!(first.id)), ("before".into(), json!(second.id)), ("inserted".into(), inserted.clone())]);
+    write::log_provenance(root, &format!("04_pixel/{facing}/{action}/{frame_set}"), info).map_err(Failed::for_good)?;
+    Ok(json!({"inserted": inserted, "after": first.id, "before": second.id, "bridge": bridge_rel}))
 }

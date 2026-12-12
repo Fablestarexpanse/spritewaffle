@@ -11326,5 +11326,1360 @@
     ]
    }
   ]
+ },
+ {
+  "name": "pix",
+  "set": "8f",
+  "steps": [
+   {
+    "op": "fill",
+    "frame": "000.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "describe"
+   },
+   {
+    "op": "fill",
+    "frame": "007.png",
+    "clip": "walk120",
+    "seed": 7
+   },
+   {
+    "op": "fill",
+    "frame": "002.png",
+    "clip": "green",
+    "seed": 7
+   },
+   {
+    "op": "fill",
+    "frame": "002.png",
+    "clip": "none",
+    "seed": 7
+   },
+   {
+    "op": "fill",
+    "frame": "nope.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "fill",
+    "frame": "000.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "update",
+    "target": "003.png",
+    "operation": "duplicate",
+    "value": null
+   },
+   {
+    "op": "fill",
+    "frame": "003.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "backup",
+    "path": "04_pixel/E/walk/pixel_report.json"
+   },
+   {
+    "op": "patch",
+    "path": "04_pixel/E/walk/pixel_report.json",
+    "keys": [
+     "method"
+    ],
+    "value": "flow"
+   },
+   {
+    "op": "fill",
+    "frame": "004.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "restore",
+    "path": "04_pixel/E/walk/pixel_report.json"
+   },
+   {
+    "op": "backup",
+    "path": "03_actions/E/walk/selected_8f/001_src00001.png"
+   },
+   {
+    "op": "delete",
+    "path": "03_actions/E/walk/selected_8f/001_src00001.png"
+   },
+   {
+    "op": "fill",
+    "frame": "001.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "restore",
+    "path": "03_actions/E/walk/selected_8f/001_src00001.png"
+   },
+   {
+    "op": "backup",
+    "path": "04_pixel/E/walk/pixel_report.json"
+   },
+   {
+    "op": "patch",
+    "path": "04_pixel/E/walk/pixel_report.json",
+    "keys": [
+     "sets",
+     "8",
+     "sources"
+    ],
+    "value": []
+   },
+   {
+    "op": "fill",
+    "frame": "004.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "restore",
+    "path": "04_pixel/E/walk/pixel_report.json"
+   },
+   {
+    "op": "fill",
+    "frame": "004.png",
+    "clip": "walk100",
+    "seed": 7
+   },
+   {
+    "op": "update",
+    "target": null,
+    "operation": "undo",
+    "value": null
+   },
+   {
+    "op": "describe"
+   },
+   {
+    "op": "profile",
+    "name": "edgy",
+    "data": {
+     "name": "edgy",
+     "projection": "side",
+     "cell_size": 64,
+     "sprite_height_px": 48,
+     "palette": 16,
+     "outline": "none",
+     "light_dir": "top_left",
+     "directions": 8,
+     "mirror_allowed": true,
+     "default_frames": 12,
+     "fps_per_action": {
+      "idle": 8,
+      "walk": 12,
+      "run": 14,
+      "attack": 12
+     },
+     "pixel_size": null,
+     "despill": "edge"
+    }
+   },
+   {
+    "op": "backup",
+    "path": "job.json"
+   },
+   {
+    "op": "patch",
+    "path": "job.json",
+    "keys": [
+     "inputs",
+     "profile"
+    ],
+    "value": "edgy"
+   },
+   {
+    "op": "fill",
+    "frame": "005.png",
+    "clip": "walkspill",
+    "seed": 7
+   },
+   {
+    "op": "fill",
+    "frame": "006.png",
+    "clip": "walkspill",
+    "seed": 7
+   },
+   {
+    "op": "restore",
+    "path": "job.json"
+   }
+  ],
+  "results": [
+   {
+    "out": {
+     "inserted": "insert-1",
+     "after": "000.png",
+     "before": "001.png",
+     "bridge": "03_actions/E/walk/bridges/fill_000_src00000_001_src00001.png",
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_000_src00000_001_src00001.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_8f/000_src00000.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_8f/001_src00001.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_000_src00000_001_src00001.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_000_src00000_001_src00001.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_000_src00000_001_src00001.mp4",
+       "frame": 12,
+       "of": 24
+      },
+      {
+       "output": "04_pixel/E/walk/8f",
+       "fill_between": "03_actions/E/walk/bridges/fill_000_src00000_001_src00001.png",
+       "after": "000.png",
+       "before": "001.png",
+       "inserted": "insert-1"
+      }
+     ],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28"
+     }
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:10b82bb63c5ce2f0\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"insert-1\",\n    \"001.png\",\n    \"002.png\",\n    \"003.png\",\n    \"004.png\",\n    \"005.png\",\n    \"006.png\",\n    \"007.png\"\n  ]\n}",
+    "pictures": [
+     "png:10b82bb63c5ce2f0"
+    ]
+   },
+   {
+    "out": {
+     "view": {
+      "facing": "E",
+      "action": "walk",
+      "frame_set": "8f",
+      "cell": [
+       64,
+       64
+      ],
+      "loop": true,
+      "playback": {
+       "mode": "source",
+       "loop": true,
+       "start": 0,
+       "end": 8,
+       "start_frame": null,
+       "end_frame": null,
+       "error": null
+      },
+      "tags": [],
+      "pose_marker_types": {
+       "contact": "Contact",
+       "passing": "Passing",
+       "anticipation": "Anticipation",
+       "impact": "Impact",
+       "recovery": "Recovery",
+       "idle": "Idle",
+       "key": "Key pose",
+       "loop_transition": "Loop transition"
+      },
+      "default_ms": 83,
+      "max_duration_ms": 65535,
+      "max_image_bytes": 33554432,
+      "qa_needs_review": true,
+      "unavailable": {},
+      "can_undo": true,
+      "can_redo": false,
+      "frames": [
+       {
+        "id": "000.png",
+        "name": "000.png",
+        "image": "04_pixel/E/walk/8f/frames/000.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "insert-1",
+        "name": "insert-1",
+        "image": "edits/animations/E/walk/8f/replacements/png:10b82bb63c5ce2f0.png",
+        "inserted": true,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "001.png",
+        "name": "001.png",
+        "image": "04_pixel/E/walk/8f/frames/001.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "002.png",
+        "name": "002.png",
+        "image": "04_pixel/E/walk/8f/frames/002.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "003.png",
+        "name": "003.png",
+        "image": "04_pixel/E/walk/8f/frames/003.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "004.png",
+        "name": "004.png",
+        "image": "04_pixel/E/walk/8f/frames/004.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "005.png",
+        "name": "005.png",
+        "image": "04_pixel/E/walk/8f/frames/005.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "006.png",
+        "name": "006.png",
+        "image": "04_pixel/E/walk/8f/frames/006.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "007.png",
+        "name": "007.png",
+        "image": "04_pixel/E/walk/8f/frames/007.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       }
+      ]
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0"
+    ]
+   },
+   {
+    "out": {
+     "inserted": "insert-2",
+     "after": "007.png",
+     "before": "000.png",
+     "bridge": "03_actions/E/walk/bridges/fill_007_src00007_000_src00000.png",
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_007_src00007_000_src00000.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_8f/007_src00007.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_8f/000_src00000.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_007_src00007_000_src00000.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_007_src00007_000_src00000.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_007_src00007_000_src00000.mp4",
+       "frame": 12,
+       "of": 24
+      },
+      {
+       "output": "04_pixel/E/walk/8f",
+       "fill_between": "03_actions/E/walk/bridges/fill_007_src00007_000_src00000.png",
+       "after": "007.png",
+       "before": "000.png",
+       "inserted": "insert-2"
+      }
+     ],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null,\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\"\n    ]\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:10b82bb63c5ce2f0\",\n    \"insert-2\": \"png:d3d3fb2d00b1ad0e\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"insert-1\",\n    \"001.png\",\n    \"002.png\",\n    \"003.png\",\n    \"004.png\",\n    \"005.png\",\n    \"006.png\",\n    \"007.png\",\n    \"insert-2\"\n  ]\n}",
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "The generated in-between came out empty after pixelizing. Try again.",
+     "retry": false,
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_8f/002_src00002.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_8f/003_src00003.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.mp4",
+       "frame": 12,
+       "of": 24
+      }
+     ],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "h3_action_fl2va produced no video: ['<JOB>//03_actions//E//walk//bridges//.fill_002_src00002_003_src00003_tmp//still.png']",
+     "retry": true,
+     "provenance": [],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "Choose a frame in this timeline.",
+     "retry": false,
+     "provenance": [],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "An inserted frame has no retained animation master. Choose frames that came from the clip.",
+     "retry": false,
+     "provenance": [],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "selected": "copy-1"
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null,\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ]\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:10b82bb63c5ce2f0\",\n    \"insert-2\": \"png:d3d3fb2d00b1ad0e\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"insert-1\",\n    \"001.png\",\n    \"002.png\",\n    \"003.png\",\n    \"copy-1\",\n    \"004.png\",\n    \"005.png\",\n    \"006.png\",\n    \"007.png\",\n    \"insert-2\"\n  ],\n  \"copies\": {\n    \"copy-1\": \"003.png\"\n  }\n}",
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "These two frames come from the same source frame, so there is no pose between them.",
+     "retry": false,
+     "provenance": [],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "Fill between is unavailable for flow clips.",
+     "retry": false,
+     "provenance": [],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "The retained master PNG is missing for frame 001.png. Select the source frames again.",
+     "retry": false,
+     "provenance": [],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "error": "The pixel report has no recorded master or placement for this frame.",
+     "retry": false,
+     "provenance": [],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "inserted": "insert-3",
+     "after": "004.png",
+     "before": "005.png",
+     "bridge": "03_actions/E/walk/bridges/fill_004_src00004_005_src00005.png",
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_004_src00004_005_src00005.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_8f/004_src00004.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_8f/005_src00005.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_004_src00004_005_src00005.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_004_src00004_005_src00005.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_004_src00004_005_src00005.mp4",
+       "frame": 12,
+       "of": 24
+      },
+      {
+       "output": "04_pixel/E/walk/8f",
+       "fill_between": "03_actions/E/walk/bridges/fill_004_src00004_005_src00005.png",
+       "after": "004.png",
+       "before": "005.png",
+       "inserted": "insert-3"
+      }
+     ],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_004_src00004_005_src00005.mp4": "clip",
+      "fill_004_src00004_005_src00005.png": "535e9e4f66650a28",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null,\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"copy-1\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ]\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:10b82bb63c5ce2f0\",\n    \"insert-2\": \"png:d3d3fb2d00b1ad0e\",\n    \"insert-3\": \"png:10b82bb63c5ce2f0\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"insert-1\",\n    \"001.png\",\n    \"002.png\",\n    \"003.png\",\n    \"copy-1\",\n    \"004.png\",\n    \"insert-3\",\n    \"005.png\",\n    \"006.png\",\n    \"007.png\",\n    \"insert-2\"\n  ],\n  \"copies\": {\n    \"copy-1\": \"003.png\"\n  }\n}",
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "selected": null
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null,\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ]\n  ],\n  \"redo\": [\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"copy-1\",\n      \"004.png\",\n      \"insert-3\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ]\n  ],\n  \"insertions\": {\n    \"insert-1\": \"png:10b82bb63c5ce2f0\",\n    \"insert-2\": \"png:d3d3fb2d00b1ad0e\",\n    \"insert-3\": \"png:10b82bb63c5ce2f0\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"insert-1\",\n    \"001.png\",\n    \"002.png\",\n    \"003.png\",\n    \"copy-1\",\n    \"004.png\",\n    \"005.png\",\n    \"006.png\",\n    \"007.png\",\n    \"insert-2\"\n  ],\n  \"copies\": {\n    \"copy-1\": \"003.png\"\n  }\n}",
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "view": {
+      "facing": "E",
+      "action": "walk",
+      "frame_set": "8f",
+      "cell": [
+       64,
+       64
+      ],
+      "loop": true,
+      "playback": {
+       "mode": "source",
+       "loop": true,
+       "start": 0,
+       "end": 10,
+       "start_frame": null,
+       "end_frame": null,
+       "error": null
+      },
+      "tags": [],
+      "pose_marker_types": {
+       "contact": "Contact",
+       "passing": "Passing",
+       "anticipation": "Anticipation",
+       "impact": "Impact",
+       "recovery": "Recovery",
+       "idle": "Idle",
+       "key": "Key pose",
+       "loop_transition": "Loop transition"
+      },
+      "default_ms": 83,
+      "max_duration_ms": 65535,
+      "max_image_bytes": 33554432,
+      "qa_needs_review": true,
+      "unavailable": {},
+      "can_undo": true,
+      "can_redo": true,
+      "frames": [
+       {
+        "id": "000.png",
+        "name": "000.png",
+        "image": "04_pixel/E/walk/8f/frames/000.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "insert-1",
+        "name": "insert-1",
+        "image": "edits/animations/E/walk/8f/replacements/png:10b82bb63c5ce2f0.png",
+        "inserted": true,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "001.png",
+        "name": "001.png",
+        "image": "04_pixel/E/walk/8f/frames/001.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "002.png",
+        "name": "002.png",
+        "image": "04_pixel/E/walk/8f/frames/002.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "003.png",
+        "name": "003.png",
+        "image": "04_pixel/E/walk/8f/frames/003.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "copy-1",
+        "name": "003.png",
+        "image": "04_pixel/E/walk/8f/frames/003.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "004.png",
+        "name": "004.png",
+        "image": "04_pixel/E/walk/8f/frames/004.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "005.png",
+        "name": "005.png",
+        "image": "04_pixel/E/walk/8f/frames/005.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "006.png",
+        "name": "006.png",
+        "image": "04_pixel/E/walk/8f/frames/006.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "007.png",
+        "name": "007.png",
+        "image": "04_pixel/E/walk/8f/frames/007.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "insert-2",
+        "name": "insert-2",
+        "image": "edits/animations/E/walk/8f/replacements/png:d3d3fb2d00b1ad0e.png",
+        "inserted": true,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       }
+      ]
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "inserted": "insert-4",
+     "after": "005.png",
+     "before": "006.png",
+     "bridge": "03_actions/E/walk/bridges/fill_005_src00005_006_src00006.png",
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_005_src00005_006_src00006.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_8f/005_src00005.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_8f/006_src00006.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_005_src00005_006_src00006.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_005_src00005_006_src00006.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_005_src00005_006_src00006.mp4",
+       "frame": 12,
+       "of": 24
+      },
+      {
+       "output": "04_pixel/E/walk/8f",
+       "fill_between": "03_actions/E/walk/bridges/fill_005_src00005_006_src00006.png",
+       "after": "005.png",
+       "before": "006.png",
+       "inserted": "insert-4"
+      }
+     ],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_004_src00004_005_src00005.mp4": "clip",
+      "fill_004_src00004_005_src00005.png": "535e9e4f66650a28",
+      "fill_005_src00005_006_src00006.mp4": "clip",
+      "fill_005_src00005_006_src00006.png": "9bed808cdab72614",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null,\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"copy-1\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ]\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:10b82bb63c5ce2f0\",\n    \"insert-2\": \"png:d3d3fb2d00b1ad0e\",\n    \"insert-3\": \"png:10b82bb63c5ce2f0\",\n    \"insert-4\": \"png:662b0a0e89b47cdd\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"insert-1\",\n    \"001.png\",\n    \"002.png\",\n    \"003.png\",\n    \"copy-1\",\n    \"004.png\",\n    \"005.png\",\n    \"insert-4\",\n    \"006.png\",\n    \"007.png\",\n    \"insert-2\"\n  ],\n  \"copies\": {\n    \"copy-1\": \"003.png\"\n  }\n}",
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:662b0a0e89b47cdd",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {
+     "inserted": "insert-5",
+     "after": "006.png",
+     "before": "007.png",
+     "bridge": "03_actions/E/walk/bridges/fill_006_src00006_007_src00007.png",
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_006_src00006_007_src00007.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_8f/006_src00006.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_8f/007_src00007.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_006_src00006_007_src00007.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_006_src00006_007_src00007.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_006_src00006_007_src00007.mp4",
+       "frame": 12,
+       "of": 24
+      },
+      {
+       "output": "04_pixel/E/walk/8f",
+       "fill_between": "03_actions/E/walk/bridges/fill_006_src00006_007_src00007.png",
+       "after": "006.png",
+       "before": "007.png",
+       "inserted": "insert-5"
+      }
+     ],
+     "bridges": {
+      "fill_000_src00000_001_src00001.mp4": "clip",
+      "fill_000_src00000_001_src00001.png": "535e9e4f66650a28",
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "73de165c12910c7d",
+      "fill_004_src00004_005_src00005.mp4": "clip",
+      "fill_004_src00004_005_src00005.png": "535e9e4f66650a28",
+      "fill_005_src00005_006_src00006.mp4": "clip",
+      "fill_005_src00005_006_src00006.png": "9bed808cdab72614",
+      "fill_006_src00006_007_src00007.mp4": "clip",
+      "fill_006_src00006_007_src00007.png": "9bed808cdab72614",
+      "fill_007_src00007_000_src00000.mp4": "clip",
+      "fill_007_src00007_000_src00000.png": "2f6334116ebcc7e6"
+     }
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null,\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"copy-1\",\n      \"004.png\",\n      \"005.png\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ],\n    [\n      \"000.png\",\n      \"insert-1\",\n      \"001.png\",\n      \"002.png\",\n      \"003.png\",\n      \"copy-1\",\n      \"004.png\",\n      \"005.png\",\n      \"insert-4\",\n      \"006.png\",\n      \"007.png\",\n      \"insert-2\"\n    ]\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:10b82bb63c5ce2f0\",\n    \"insert-2\": \"png:d3d3fb2d00b1ad0e\",\n    \"insert-3\": \"png:10b82bb63c5ce2f0\",\n    \"insert-4\": \"png:662b0a0e89b47cdd\",\n    \"insert-5\": \"png:662b0a0e89b47cdd\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"insert-1\",\n    \"001.png\",\n    \"002.png\",\n    \"003.png\",\n    \"copy-1\",\n    \"004.png\",\n    \"005.png\",\n    \"insert-4\",\n    \"006.png\",\n    \"insert-5\",\n    \"007.png\",\n    \"insert-2\"\n  ],\n  \"copies\": {\n    \"copy-1\": \"003.png\"\n  }\n}",
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:662b0a0e89b47cdd",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   },
+   {
+    "out": {},
+    "state": null,
+    "pictures": [
+     "png:10b82bb63c5ce2f0",
+     "png:662b0a0e89b47cdd",
+     "png:d3d3fb2d00b1ad0e"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "paint",
+  "set": "6f",
+  "steps": [
+   {
+    "op": "fill",
+    "frame": "002.png",
+    "clip": "walkpaint",
+    "seed": 7
+   },
+   {
+    "op": "fill",
+    "frame": "005.png",
+    "clip": "walkpaint",
+    "seed": 7
+   },
+   {
+    "op": "describe"
+   }
+  ],
+  "results": [
+   {
+    "out": {
+     "inserted": "insert-1",
+     "after": "002.png",
+     "before": "003.png",
+     "bridge": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.png",
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D hand-painted game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_6f/002_src00002.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_6f/003_src00003.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.mp4",
+       "frame": 12,
+       "of": 24
+      },
+      {
+       "output": "04_pixel/E/walk/6f",
+       "fill_between": "03_actions/E/walk/bridges/fill_002_src00002_003_src00003.png",
+       "after": "002.png",
+       "before": "003.png",
+       "inserted": "insert-1"
+      }
+     ],
+     "bridges": {
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "a84d47c627455733"
+     }
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:0f879ccd601c5a75\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"001.png\",\n    \"002.png\",\n    \"insert-1\",\n    \"003.png\",\n    \"004.png\",\n    \"005.png\"\n  ]\n}",
+    "pictures": [
+     "png:0f879ccd601c5a75"
+    ]
+   },
+   {
+    "out": {
+     "inserted": "insert-2",
+     "after": "005.png",
+     "before": "000.png",
+     "bridge": "03_actions/E/walk/bridges/fill_005_src00005_000_src00000.png",
+     "provenance": [
+      {
+       "output": "03_actions/E/walk/bridges/fill_005_src00005_000_src00000.mp4",
+       "slot": "h3_action_fl2va",
+       "prompt_id": "fake-1",
+       "values": {
+        "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D hand-painted game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+        "first_frame": "<JOB>/03_actions/E/walk/selected_6f/005_src00005.png",
+        "last_frame": "<JOB>/03_actions/E/walk/selected_6f/000_src00000.png",
+        "frames": 24,
+        "seed": 7
+       },
+       "files": [
+        "03_actions/E/walk/bridges/fill_005_src00005_000_src00000.mp4"
+       ]
+      },
+      {
+       "output": "03_actions/E/walk/bridges/fill_005_src00005_000_src00000.png",
+       "bridge_clip": "03_actions/E/walk/bridges/fill_005_src00005_000_src00000.mp4",
+       "frame": 12,
+       "of": 24
+      },
+      {
+       "output": "04_pixel/E/walk/6f",
+       "fill_between": "03_actions/E/walk/bridges/fill_005_src00005_000_src00000.png",
+       "after": "005.png",
+       "before": "000.png",
+       "inserted": "insert-2"
+      }
+     ],
+     "bridges": {
+      "fill_002_src00002_003_src00003.mp4": "clip",
+      "fill_002_src00002_003_src00003.png": "a84d47c627455733",
+      "fill_005_src00005_000_src00000.mp4": "clip",
+      "fill_005_src00005_000_src00000.png": "a84d47c627455733"
+     }
+    },
+    "state": "{\n  \"version\": 1,\n  \"frames\": {},\n  \"undo\": [\n    null,\n    [\n      \"000.png\",\n      \"001.png\",\n      \"002.png\",\n      \"insert-1\",\n      \"003.png\",\n      \"004.png\",\n      \"005.png\"\n    ]\n  ],\n  \"redo\": [],\n  \"insertions\": {\n    \"insert-1\": \"png:0f879ccd601c5a75\",\n    \"insert-2\": \"png:0f879ccd601c5a75\"\n  },\n  \"order\": [\n    \"000.png\",\n    \"001.png\",\n    \"002.png\",\n    \"insert-1\",\n    \"003.png\",\n    \"004.png\",\n    \"005.png\",\n    \"insert-2\"\n  ]\n}",
+    "pictures": [
+     "png:0f879ccd601c5a75"
+    ]
+   },
+   {
+    "out": {
+     "view": {
+      "facing": "E",
+      "action": "walk",
+      "frame_set": "6f",
+      "cell": [
+       256,
+       256
+      ],
+      "loop": true,
+      "playback": {
+       "mode": "source",
+       "loop": true,
+       "start": 0,
+       "end": 7,
+       "start_frame": null,
+       "end_frame": null,
+       "error": null
+      },
+      "tags": [],
+      "pose_marker_types": {
+       "contact": "Contact",
+       "passing": "Passing",
+       "anticipation": "Anticipation",
+       "impact": "Impact",
+       "recovery": "Recovery",
+       "idle": "Idle",
+       "key": "Key pose",
+       "loop_transition": "Loop transition"
+      },
+      "default_ms": 83,
+      "max_duration_ms": 65535,
+      "max_image_bytes": 33554432,
+      "qa_needs_review": true,
+      "unavailable": {},
+      "can_undo": true,
+      "can_redo": false,
+      "frames": [
+       {
+        "id": "000.png",
+        "name": "000.png",
+        "image": "04_pixel/E/walk/6f/frames/000.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "001.png",
+        "name": "001.png",
+        "image": "04_pixel/E/walk/6f/frames/001.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "002.png",
+        "name": "002.png",
+        "image": "04_pixel/E/walk/6f/frames/002.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "insert-1",
+        "name": "insert-1",
+        "image": "edits/animations/E/walk/6f/replacements/png:0f879ccd601c5a75.png",
+        "inserted": true,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "003.png",
+        "name": "003.png",
+        "image": "04_pixel/E/walk/6f/frames/003.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "004.png",
+        "name": "004.png",
+        "image": "04_pixel/E/walk/6f/frames/004.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "005.png",
+        "name": "005.png",
+        "image": "04_pixel/E/walk/6f/frames/005.png",
+        "inserted": false,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       },
+       {
+        "id": "insert-2",
+        "name": "insert-2",
+        "image": "edits/animations/E/walk/6f/replacements/png:0f879ccd601c5a75.png",
+        "inserted": true,
+        "pose_markers": [],
+        "duration_ms": 83,
+        "timing_edited": false,
+        "replaced": false,
+        "conflict": false,
+        "history": []
+       }
+      ]
+     }
+    },
+    "state": null,
+    "pictures": [
+     "png:0f879ccd601c5a75"
+    ]
+   }
+  ]
  }
 ]

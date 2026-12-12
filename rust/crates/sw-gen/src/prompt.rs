@@ -57,6 +57,17 @@ fn noun(style_name: &str) -> Result<&'static str, String> {
     })
 }
 
+/// Python's `builder.bridge_video`: the FL2VA prompt for a short clip from Picture 1's pose to Picture 2's.
+pub fn bridge_video(seconds: f64, style_name: &str) -> Result<String, String> {
+    Ok(format!("How the reference pictures align with the target video \u{2014} Picture 1 (from Shot 1) aligns with the \
+        0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the {seconds:.2}-second mark \
+        of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D {} game sprite with a \
+        locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, \
+        pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. \
+        It keeps the same facing and must not move across the screen. The flat #00FF00 background stays \
+        unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.", noun(style_name)?))
+}
+
 /// The edit prompt for one facing. <Picture 1> shows facing `first` (the anchor when S); `refs` are
 /// the facings shown in <Picture 2..n>; `note` is the person's extra detail for this view.
 pub fn facing(target: &str, refs: &[&str], first: &str, note: &str, raised: bool, style_name: &str) -> Result<String, String> {
