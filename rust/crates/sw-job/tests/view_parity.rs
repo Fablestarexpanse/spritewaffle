@@ -29,7 +29,7 @@ fn matches_python() {
     let reduced = json!({
         "anchor": !got["anchor"].is_null(),
         "facings": got["facings"].as_array().unwrap().iter()
-            .map(|f| json!({"facing": f["facing"], "has": !f["picture"].is_null(), "mirrored": f["mirrored"]})).collect::<Vec<_>>(),
+            .map(|f| json!({"facing": f["facing"], "has": !f["picture"].is_null(), "mirrored": f["mirrored"], "drift": f["drift"]})).collect::<Vec<_>>(),
         "clips": got["clips"].as_array().unwrap().iter().map(|c| json!({
             "facing": c["facing"], "action": c["action"], "status": c["status"], "has_clip": c["has_clip"],
             "sets": {"12f": {"has_frames": c["sets"]["12f"]["has_frames"], "frames": c["sets"]["12f"]["frames"]},

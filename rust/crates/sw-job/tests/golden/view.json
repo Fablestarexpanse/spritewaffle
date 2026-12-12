@@ -35,7 +35,7 @@
   "02_facings/S.png": "",
   "02_facings/E.png": "",
   "02_facings/W.png": "",
-  "02_facings/facings_report.json": "{\"mirrored\": {\"W\": \"E\"}, \"warnings\": []}",
+  "02_facings/facings_report.json": "{\"mirrored\": {\"W\": \"E\"}, \"warnings\": [], \"facings\": {\"S\": {\"color\": 0.0, \"height_ratio\": 1.0}, \"E\": {\"color\": 0.412, \"height_ratio\": 0.97}}}",
   "03_actions/S/idle/raw.mp4": "",
   "04_pixel/E/walk/12f/frames/000.png": "",
   "04_pixel/E/walk/12f/frames/001.png": "",
@@ -88,42 +88,56 @@
    {
     "facing": "S",
     "has": true,
-    "mirrored": false
+    "mirrored": false,
+    "drift": {
+     "color": 0.0,
+     "height_ratio": 1.0
+    }
    },
    {
     "facing": "E",
     "has": true,
-    "mirrored": false
+    "mirrored": false,
+    "drift": {
+     "color": 0.412,
+     "height_ratio": 0.97
+    }
    },
    {
     "facing": "N",
     "has": false,
-    "mirrored": false
+    "mirrored": false,
+    "drift": null
    },
    {
     "facing": "W",
     "has": true,
-    "mirrored": true
+    "mirrored": true,
+    "drift": null
    },
    {
     "facing": "SE",
     "has": false,
-    "mirrored": false
+    "mirrored": false,
+    "drift": null
    },
    {
     "facing": "NE",
     "has": false,
-    "mirrored": false
+    "mirrored": false,
+    "drift": null
    },
    {
     "facing": "NW",
     "has": false,
-    "mirrored": false
+    "mirrored": false,
+    "drift": null
    },
    {
     "facing": "SW",
     "has": false,
-    "mirrored": false
+    "mirrored": false,
+    "drift": null
    }
   ],
   "clips": [

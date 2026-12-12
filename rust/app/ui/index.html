@@ -54,6 +54,7 @@
   .askcard { border: 1px solid var(--gold); border-radius: var(--r3); padding: var(--s2) var(--s3); display: grid; gap: var(--s2); background: var(--raised); }
   .askcard p { margin: 0; } .askcard .line { flex-wrap: wrap; } .talk summary button { margin-left: var(--s2); padding: 0 6px; font-size: 12px; }
   .msg.bad { color: var(--bad); } .msg.quiet { color: var(--muted); }
+  .warned { margin: var(--s3) 0; border: 1px solid #6a5628; border-radius: var(--r3); padding: var(--s2) var(--s3); } .warned h3 { margin: 0 0 var(--s1); font-size: 12px; color: var(--warn); } .warned p { margin: var(--s1) 0 0; }
   .attached { display: inline-flex; align-items: center; gap: 2px; flex: none; } .attached[hidden] { display: none; }
   .attached img { height: 28px; image-rendering: pixelated; background: var(--check); border-radius: var(--r1); }
   .msg.you img { display: block; max-width: 128px; max-height: 128px; margin-top: var(--s1); image-rendering: pixelated; background: var(--check); border-radius: var(--r1); }
@@ -441,10 +442,19 @@ function drawAnchor() {
     <div class="side"><h2>Starting picture</h2><p>${stat(a.row.stages.anchor)}</p>${decide("anchor", src, true)}${said("Description", i.description)}${said("Change from the base", i.edit)}${said("Effect preset", i.preset)}
     ${a.row.base ? said("Built on", a.row.base) : ""}${a.row.item ? said("Wears", a.row.item) : ""}${a.row.profile ? said("Profile", a.row.profile) : ""}</div></div></div>`;
 }
+// Drift, as the Python app words it: a colour above 0.35 or a height more than 12% off is a re-roll, above 0.25 a check.
+const driftKind = d => !d ? "" : (d.color > 0.35 || Math.abs(d.height_ratio - 1) > 0.12) ? "bad" : d.color > 0.25 ? "warn" : "ok";
+const driftChip = d => d ? `<span class="chip ${driftKind(d)}" title="Colour ${(+d.color).toFixed(2)}, height ${(+d.height_ratio).toFixed(2)} of the anchor's">drift ${(+d.color).toFixed(2)} · ${{ok: "ok", warn: "check", bad: "re-roll"}[driftKind(d)]}</span>` : "";
+// reports carry numbers as Python wrote them: {'color': 0.39, 'height_ratio': 1.0}, and before 2026-11-27 the asymmetry as a dict
+const plainWarning = w => String(w)
+  .replace(/\{'color': ([\d.]+), 'height_ratio': ([\d.]+)\}/g, (_, c, h) => `(colour ${(+c).toFixed(2)}, height ${(+h).toFixed(2)})`)
+  .replace(/\(\{'silhouette'.*?\}\)/g, m => { const n = k => +((m.match(new RegExp(`'${k}': ([\\d.]+)`)) || [])[1] || 0); return `(silhouette ${n("silhouette").toFixed(2)}, colour ${n("color").toFixed(2)})`; });
 function drawFacings() {
-  const a = J.asset, f = J.holds.facings, any = f.some(x => x.picture);
+  const a = J.asset, f = J.holds.facings, any = f.some(x => x.picture), warned = (J.warnings && J.warnings.facings) || [];
   $("#jobBody").innerHTML = `<div class="pane"><p style="margin:0 0 12px">${stat(a.row.stages.facings)} <span class="muted">${any ? `${f.filter(x => x.picture).length} of 8 drawn` : "No facings drawn yet."}</span></p>${decide("facings", any, false)}
-    <div class="f8">${f.map(x => `<figure><div class="thumb">${x.picture ? `<img src="${esc(pic(a, x.picture))}" alt="Facing ${x.facing}">` : `<span class="faint">not drawn</span>`}</div><figcaption>${x.facing}${x.mirrored ? '<span class="chip">mirrored</span>' : ""}${x.facing !== "S" && a.row.stages.anchor === "approved" ? `<span class="sp"></span><button class="quiet" data-reroll="${x.facing}" title="Draw ${x.facing} again. The picture it replaces is kept as a take.">Re-roll</button>` : ""}</figcaption></figure>`).join("")}</div></div>`;
+    ${warned.length ? `<div class="warned" role="note"><h3>Warnings</h3>${warned.map(w => `<p>${esc(plainWarning(w))}</p>`).join("")}<p class="muted">A warning is advice, not a block: you decide whether to re-roll a direction or approve anyway.</p></div>` : ""}
+    <div class="f8">${f.map(x => `<figure><div class="thumb">${x.picture ? `<img src="${esc(pic(a, x.picture))}" alt="Facing ${x.facing}">` : `<span class="faint">not drawn</span>`}</div><figcaption>${x.facing}${x.mirrored ? '<span class="chip">mirrored</span>' : ""}${x.picture ? driftChip(x.drift) : ""}${x.facing !== "S" && a.row.stages.anchor === "approved" ? `<span class="sp"></span><button class="quiet" data-reroll="${x.facing}" title="Draw ${x.facing} again. The picture it replaces is kept as a take.">Re-roll</button>` : ""}</figcaption></figure>`).join("")}</div>
+    ${f.some(x => x.drift) ? `<p class="muted">Drift compares each direction's colours and height with the anchor: ok, check, or re-roll.</p>` : ""}</div>`;
 }
 // What a person may decide about a stage. Every button is one decision; nothing here decides for them.
 function decide(stage, has, reroll) {

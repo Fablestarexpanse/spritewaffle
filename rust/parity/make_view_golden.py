@@ -21,7 +21,8 @@ FRAMES24 = [f"24f/frames/{i:03d}.png" for i in range(5)]
 FILES = {
     "01_anchor/anchor.png": None,
     "02_facings/S.png": None, "02_facings/E.png": None, "02_facings/W.png": None,
-    "02_facings/facings_report.json": {"mirrored": {"W": "E"}, "warnings": []},
+    "02_facings/facings_report.json": {"mirrored": {"W": "E"}, "warnings": [],
+                                       "facings": {"S": {"color": 0.0, "height_ratio": 1.0}, "E": {"color": 0.412, "height_ratio": 0.97}}},
     # a raw render only
     "03_actions/S/idle/raw.mp4": b"",
     # finished frames only, with per-frame maps and a stray file next to them
@@ -81,7 +82,7 @@ def main() -> None:
             page = client.get("/api/jobs/hero/v1").json()
         name = lambda url: url.split("?")[0].rsplit("/", 1)[1]
         view = {"anchor": page["anchor"] is not None,
-                "facings": [{"facing": f["facing"], "has": f["image"] is not None, "mirrored": f["mirrored"]} for f in page["facings"]],
+                "facings": [{"facing": f["facing"], "has": f["image"] is not None, "mirrored": f["mirrored"], "drift": f["drift"]} for f in page["facings"]],
                 "clips": [{"facing": a["facing"], "action": a["action"], "status": a["status"], "has_clip": a["has_clip"],
                            "sets": {n: {"has_frames": s["has_frames"], **({"frames": [name(u) for u in s["frames"]]} if n == "12f" else {})}
                                     for n, s in a["sets"].items()}} for a in page["actions"]]}

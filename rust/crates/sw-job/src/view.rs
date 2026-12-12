@@ -105,7 +105,9 @@ pub fn job_view(job: &Job, profiles: &Path) -> Value {
         let has = root.join("02_facings").join(format!("{f}.png")).is_file();
         // the cut-out the Python app caches next to the picture, when it is there
         let picture = if has { first_file(root, &[format!("02_facings/.{f}.crop.png"), format!("02_facings/{f}.png")]) } else { Value::Null };
-        json!({"facing": f, "picture": picture, "mirrored": report["mirrored"].get(*f).is_some()})
+        // how far it is from the anchor in colour and height, as the facings run measured it
+        let drift = report["facings"].get(*f).filter(|d| d.is_object()).cloned().unwrap_or(Value::Null);
+        json!({"facing": f, "picture": picture, "mirrored": report["mirrored"].get(*f).is_some(), "drift": drift})
     }).collect();
 
     let mut pairs: Vec<(String, String)> = Vec::new();          // a clip shows when it has a raw render or finished frames
