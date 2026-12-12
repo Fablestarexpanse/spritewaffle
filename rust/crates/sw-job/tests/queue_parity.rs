@@ -73,11 +73,15 @@ fn a_queued_task_is_the_task_python_writes() {
 fn what_the_app_cannot_queue_is_refused_and_leaves_no_file() {
     let (base, root) = made_up("refuse", &golden()["start"]);
     let none = Map::new;
-    assert_eq!(queue::submit(&base, &root, "action", none(), None).unwrap_err(), "the app cannot queue action yet; it queues: anchor, facings");
+    assert_eq!(queue::submit(&base, &root, "action", none(), None).unwrap_err(), "the app cannot queue action yet; it queues: anchor, facings, select");
     let reference = json!({"project_reference_id": "r1"}).as_object().unwrap().clone();
     assert_eq!(queue::submit(&base, &root, "anchor", reference, None).unwrap_err(), "a project reference cannot be chosen from this app yet");
     assert!(queue::submit(&base, &base.join("made_up/nope"), "anchor", none(), None).unwrap_err().starts_with("no job.json in"));
     assert!(queue::list(&base).is_empty() && !base.join("_queue").exists());
+    // picking frames runs on the processor, as in Python (GPU_STAGES has no select)
+    let args = json!({"facing": "E", "action": "walk"}).as_object().unwrap().clone();
+    assert_eq!(queue::submit(&base, &root, "select", args, None).unwrap()["resource"], "cpu");
+    assert_eq!(queue::submit(&base, &root, "anchor", none(), None).unwrap()["resource"], "gpu");
     std::fs::remove_dir_all(base).unwrap();
 }
 

@@ -1,10 +1,10 @@
 //! What a person decides on the Job screen: approve, take an approval back, re-roll. Every command
 //! here is one click by a person; the app never approves on its own.
 //!
-//! A re-roll is a task added to the queue on disk. The app runs two kinds of task itself, when a
-//! person asks: a plain anchor (a description, nothing else; `sw_gen::anchor`) and plain facings
-//! (`sw_gen::facings`). Everything else is left queued for the Python worker (`spritewaffle ui` or
-//! `spritewaffle worker`).
+//! A re-roll is a task added to the queue on disk. The app runs these tasks itself, when a person
+//! asks: a plain anchor (a description, nothing else; `sw_gen::anchor`), plain facings
+//! (`sw_gen::facings`) and picking a clip's frames (`select`, `sw_gen::clip`). Everything else is left
+//! queued for the Python worker (`spritewaffle ui` or `spritewaffle worker`).
 
 use std::path::{Path, PathBuf};
 
@@ -177,15 +177,35 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
     approve_and_run(&jobs, &job_root(&jobs, &character, &job_id)?)
 }
 
-/// Whether `task` is one this app runs itself: a plain anchor or plain facings.
+/// Whether `task` is one this app runs itself: a plain anchor, plain facings, or picking frames.
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
     match task["stage"].as_str() {
         Some("anchor") => anchor::mine(&job, args),
         Some("facings") => facings::mine(&job, args),
+        Some("select") => true,
         _ => false,
     }
+}
+
+/// Whether the task draws on ComfyUI (the clip stages run on the processor).
+fn draws(task: &Value) -> bool {
+    matches!(task["stage"].as_str(), Some("anchor" | "facings"))
+}
+
+/// A clip stage from the queue: as Python's queue, the task names its facing and action.
+fn clip_stage(run: fn(&Job, &Map<String, Value>) -> Result<Value, Failed>) -> Stage {
+    Box::new(move |job, task| {
+        let args = task["args"].as_object().cloned().unwrap_or_default();
+        let missing: Vec<String> = ["facing", "action"].iter()
+            .filter(|k| args.get(**k).is_none_or(|v| v.is_null() || v == "" || v == false))
+            .map(|k| format!("'{k}'")).collect();
+        if !missing.is_empty() {
+            return Err(Failed::for_good(format!("missing args [{}]", missing.join(", "))));
+        }
+        run(job, &args)
+    })
 }
 
 /// The stages this app has code for. `home` holds `templates/` and `profiles/`.
@@ -206,7 +226,7 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
             }
         })
     };
-    HashMap::from([("anchor", stage(false)), ("facings", stage(true))])
+    HashMap::from([("anchor", stage(false)), ("facings", stage(true)), ("select", clip_stage(sw_gen::clip::select))])
 }
 
 /// Run every waiting task that is `mine`, then give the queue back. Gives how many ended.
@@ -245,14 +265,17 @@ pub(crate) fn running() -> bool {
 
 /// Start the waiting tasks this app can run, in the background.
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
-    let waiting = queue::list(&jobs).iter().filter(|t| t["status"] == "queued" && mine(t)).count();
-    if waiting == 0 {
-        return Err("Nothing in the queue is a plain anchor or plain facings; the other tasks wait for the SpriteWaffle worker.".into());
+    let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
+    if waiting.is_empty() {
+        return Err("Nothing in the queue is a plain anchor, plain facings or picking frames; the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
     }
-    comfy_ready()?;
+    if waiting.iter().any(draws) {
+        comfy_ready()?;
+    }
+    let waiting = waiting.len();
     let comfy = crate::comfy_url();
     if RUNNING.swap(true, Ordering::SeqCst) {
         return Err("This app is already running tasks.".into());
@@ -336,6 +359,32 @@ mod tests {
         assert_eq!(reroll_anchor(&jobs, &root).unwrap()["args"], json!({}));
         assert_eq!(job_root(&jobs, "..", "j1").unwrap_err(), "no job ../j1");
         assert!(job_root(&jobs, "made_up", "nope").unwrap_err().starts_with("made_up/nope: no job.json"));
+        std::fs::remove_dir_all(jobs).unwrap();
+    }
+
+    #[test]
+    fn picking_frames_runs_here_without_comfyui() {
+        let (jobs, root) = made_up("select", json!({"inputs": {"asset_type": "character", "description": "a guard"}, "stages": {}, "provenance": []}));
+        let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/sw-frames/tests/golden/clips/walk");
+        let extracted = root.join("03_actions/E/walk/extracted");
+        std::fs::create_dir_all(&extracted).unwrap();
+        for e in std::fs::read_dir(golden).unwrap() {
+            let p = e.unwrap().path();
+            std::fs::copy(&p, extracted.join(p.file_name().unwrap())).unwrap();
+        }
+        let good = queue::submit(&jobs, &root, "select", object(json!({"facing": "E", "action": "walk"})), None).unwrap();
+        let bad = queue::submit(&jobs, &root, "select", object(json!({"facing": "E"})), None).unwrap();
+        assert!(mine(&good) && !draws(&good), "a select task is the app's, and needs no ComfyUI");
+        // nothing listens on port 9: a stage that reached for ComfyUI would fail
+        assert_eq!(run_mine(&jobs, PathBuf::from("no-home"), "http://127.0.0.1:9".into()).unwrap(), 2);
+        let tasks = queue::list(&jobs);
+        let find = |id: &Value| tasks.iter().find(|t| &t["id"] == id).unwrap().clone();
+        let (good, bad) = (find(&good["id"]), find(&bad["id"]));
+        assert_eq!(good["status"], "done", "{good}");
+        assert_eq!(good["result"]["loop"], true, "walk loops");
+        assert_eq!((&bad["status"], &bad["error"]), (&json!("failed"), &json!("missing args ['action']")));
+        assert_eq!(status(&root, "select:E/walk"), "done");
+        assert_eq!(std::fs::read_dir(root.join("03_actions/E/walk/selected_24f")).unwrap().count(), 24);
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

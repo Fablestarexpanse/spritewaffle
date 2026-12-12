@@ -1,7 +1,9 @@
-//! SpriteWaffle generation stages in Rust. So far: the plain anchor (text to image) and plain facings. Everything
+//! SpriteWaffle generation stages in Rust. So far: the plain anchor (text to image), plain facings, and the clip
+//! stage `select` (picking frames). Everything
 //! else stays with the Python worker until it is ported and checked against it.
 
 pub mod anchor;
+pub mod clip;
 pub mod camera;
 pub mod facings;
 pub mod measure;

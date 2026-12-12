@@ -10,7 +10,9 @@ use serde_json::{json, Map, Value};
 use crate::Job;
 
 /// The stages the Rust app may queue. Python knows more; they are added here as their gates are ported.
-pub const STAGES: [&str; 2] = ["anchor", "facings"];
+pub const STAGES: [&str; 3] = ["anchor", "facings", "select"];
+/// Of those, the ones that draw on ComfyUI (Python's `GPU_STAGES`); the rest run on the processor.
+pub const GPU_STAGES: [&str; 2] = ["anchor", "facings"];
 
 pub fn folder(jobs: &Path) -> PathBuf {
     jobs.join("_queue")
@@ -75,7 +77,7 @@ pub fn submit(jobs: &Path, job: &Path, stage: &str, args: Map<String, Value>, pr
     std::fs::create_dir_all(&folder).map_err(|e| format!("cannot make {}: {e}", folder.display()))?;
     let id = new_id(&folder);
     let task = json!({
-        "id": id, "seq": nanos() as u64, "job": job.display().to_string(), "stage": stage, "resource": "gpu",
+        "id": id, "seq": nanos() as u64, "job": job.display().to_string(), "stage": stage, "resource": if GPU_STAGES.contains(&stage) { "gpu" } else { "cpu" },
         "args": args, "profile": profile, "after": [], "status": "queued",
         "created": chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string(),
         "started": null, "finished": null, "error": null, "result": null,

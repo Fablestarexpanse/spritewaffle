@@ -1,0 +1,14 @@
+[package]
+name = "sw-frames"
+description = "SpriteWaffle frames: the OpenCV pieces the clip stages use (area resize, grey, Laplacian), clip signals (silhouettes, motion energy, blur, frozen clip, loop point) and the frame picker (port of spritewaffle/frames)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sw-pixel = { path = "../sw-pixel" }
+png = "0.18"
+
+[dev-dependencies]
+# float_roundtrip: Python's numbers are read back to the last digit (the default parser can be one off)
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

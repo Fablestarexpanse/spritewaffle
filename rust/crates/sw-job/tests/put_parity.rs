@@ -125,3 +125,21 @@ fn a_new_job_is_made_as_python_makes_it() {
     assert!(!jobs.join("made_up").join("other").exists(), "a refused job leaves nothing behind");
     std::fs::remove_dir_all(&jobs).unwrap();
 }
+
+/// A write leaves the numbers it does not change as they were, to the last digit (serde_json reads
+/// some floats one off without `float_roundtrip`; Python's pixelize entries came back changed).
+#[test]
+fn a_write_keeps_every_digit_of_the_numbers_it_does_not_touch() {
+    let floats = ["0.9438202247191011", "1.0105263157894737", "0.9613733905579399", "0.9572649572649573", "1.0651872399445215"];
+    let meta = format!("{{\"inputs\": {{}}, \"stages\": {{\"pixelize:E/walk\": {{\"status\": \"done\", \"resample\": [{}]}}}}, \"provenance\": []}}", floats.join(", "));
+    let root = std::env::temp_dir().join(format!("sw-digits-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("job.json"), meta).unwrap();
+    sw_job::write::set_stage(&root, "select:E/walk", "done", Map::new()).unwrap();
+    let text = std::fs::read_to_string(root.join("job.json")).unwrap();
+    for f in floats {
+        assert!(text.contains(f), "{f} was changed:\n{text}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}

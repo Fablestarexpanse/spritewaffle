@@ -1,8 +1,22 @@
 [workspace]
 resolver = "2"
-members = ["crates/sw-pixel", "crates/sw-job", "crates/sw-edit", "crates/sw-comfy", "crates/sw-gen", "crates/sw-agent", "app"]
+members = ["crates/sw-pixel", "crates/sw-frames", "crates/sw-job", "crates/sw-edit", "crates/sw-comfy", "crates/sw-gen", "crates/sw-agent", "app"]
 
 [workspace.package]
 version = "0.0.1"
 edition = "2021"
 license = "MIT"
+
+# The frame picker reads and shrinks every frame of a clip: unoptimised it is 8 times slower than
+# Python. Optimised in debug builds too (with the PNG decoder): 83 s for six real clips becomes 26 s
+# (Python 10 s; a release build is faster than Python).
+[profile.dev.package.sw-frames]
+opt-level = 3
+[profile.dev.package.png]
+opt-level = 3
+[profile.dev.package.fdeflate]
+opt-level = 3
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+[profile.dev.package.crc32fast]
+opt-level = 3

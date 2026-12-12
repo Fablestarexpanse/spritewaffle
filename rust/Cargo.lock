@@ -2994,12 +2994,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "sw-frames"
+version = "0.0.1"
+dependencies = [
+ "png",
+ "serde_json",
+ "sw-pixel",
+]
+
+[[package]]
 name = "sw-gen"
 version = "0.0.1"
 dependencies = [
  "png",
  "serde_json",
+ "sha2",
  "sw-comfy",
+ "sw-frames",
  "sw-job",
  "sw-pixel",
 ]
