@@ -214,7 +214,7 @@ pub(crate) fn agent_picture(editor: Option<&Editor>) -> Result<String, String> {
             text += &format!("{letter}{} {count} px, x {} to {}, y {} to {}\n", hex(colour), at[0], at[1], at[2], at[3]);
         }
         if !grid {
-            return Ok(text + "It is too large, or has too many colours, to give pixel by pixel. A part of it, such as a tabard, is made of many shades, and one replace changes one shade. Do not guess which colour is which part: ask the person.");
+            return Ok(text + "It is too large, or has too many colours, to give pixel by pixel. A part of it, such as a tabard, is made of many shades: one replace changes one shade, so use op recolour, which changes a colour and the shades near it and keeps the shading; give at, a pixel of that part, to change only the part touching it. Do not guess which colour is which part: when you cannot tell, ask the person.");
         }
         text += "Every pixel, one letter each, a dot where it is see-through. Each line is one y, its leftmost letter is x 0:\n";
         let letter: std::collections::HashMap<Rgba, char> = table.iter().enumerate().map(|(n, (colour, ..))| (*colour, LETTERS[n] as char)).collect();
@@ -247,6 +247,9 @@ fn point_from(value: &Value, key: &str) -> Result<sw_edit::Point, String> {
         _ => None,
     }.ok_or(format!("give {key} as [x, y], two whole numbers"))
 }
+
+/// How near a colour must be to be recoloured, when the model does not say.
+const NEAR: u32 = 60;
 
 /// The most rows, and letters in a row, one grid may have.
 const GRID_MOST: usize = 256;
@@ -296,7 +299,16 @@ fn op_from(args: &Value) -> Result<Op, String> {
             Op::Stroke { points: points.iter().map(|p| point_from(p, "each point")).collect::<Result<_, _>>()?, colour: colour_from(args, "colour")?, size: 1, pixel_perfect: false, mirror: Default::default() }
         }
         Some("grid") => grid_from(args)?,
-        _ => return Err("op must be one of: replace, fill, rect, ellipse, line, pencil, grid".into()),
+        Some("recolour") => Op::Recolour {
+            from: colour_from(args, "old_colour")?,
+            to: colour_from(args, "colour")?,
+            near: match &args["near"] {
+                Value::Null => NEAR,
+                v => v.as_u64().filter(|n| (1..=255).contains(n)).ok_or("give near as a whole number from 1 to 255")? as u32,
+            },
+            at: if args["at"].is_null() { None } else { Some(point_from(&args["at"], "at")?) },
+        },
+        _ => return Err("op must be one of: replace, recolour, fill, rect, ellipse, line, pencil, grid".into()),
     })
 }
 
@@ -309,6 +321,13 @@ pub(crate) fn agent_edit(editor: Option<&Editor>, args: &Value) -> Result<(Strin
         if changed == 0 {
             return Err(match &op {
                 Op::Replace { from, .. } => format!("nothing changed: no pixel has the colour {}. The picture's colours are: {}", hex(from), colour_table(&s.doc).iter().take(16).map(|(c, ..)| hex(c)).collect::<Vec<_>>().join(", ")),
+                // the model aimed at a part and missed: say what it hit, so the next try can aim again
+                Op::Recolour { from, near, at: Some(at), .. } => match s.doc.get(at[0], at[1]) {
+                    None => format!("nothing changed: [{}, {}] is outside the picture, which is {} x {}", at[0], at[1], s.doc.width(), s.doc.height()),
+                    Some(p) if p[3] == 0 => format!("nothing changed: the pixel at [{}, {}] is see-through, not part of anything. Give at as a pixel of the part to recolour", at[0], at[1]),
+                    Some(p) => format!("nothing changed: the pixel at [{}, {}] is {}, which is {} from {}, further than near {near}. Give at as a pixel of the part to recolour, or leave at out to recolour every shade near {} in the picture", at[0], at[1], hex(&p), distance(&p, from), hex(from), hex(from)),
+                },
+                Op::Recolour { from, near, .. } => format!("nothing changed: no pixel is within {near} of {}. The picture's colours are: {}", hex(from), colour_table(&s.doc).iter().take(16).map(|(c, ..)| hex(c)).collect::<Vec<_>>().join(", ")),
                 _ => format!("nothing changed: those pixels already have that colour, or the place is outside the picture, which is {} x {}", s.doc.width(), s.doc.height()),
             });
         }
@@ -318,14 +337,28 @@ pub(crate) fn agent_edit(editor: Option<&Editor>, args: &Value) -> Result<(Strin
     })
 }
 
+/// How far apart two colours are: the straight-line distance in RGB, rounded.
+fn distance(a: &Rgba, b: &Rgba) -> u32 {
+    ((0..3).map(|c| (a[c] as f64 - b[c] as f64).powi(2)).sum::<f64>()).sqrt().round() as u32
+}
+
 /// What a see-through pixel shows as in the picture given to a model that sees.
 pub(crate) const UNDER: Rgba = [255, 0, 255, 255];
 
-/// The open picture drawn large (about 512 px on its longer side) for a model that sees.
-pub(crate) fn agent_picture_png(editor: Option<&Editor>) -> Result<(Vec<u8>, u32), String> {
+/// The open picture for a model that sees: a small one drawn large (about 512 px on its longer side), a
+/// large one drawn smaller (at most 1024 px), with words saying how a point seen maps to a pixel.
+pub(crate) fn agent_picture_png(editor: Option<&Editor>) -> Result<(Vec<u8>, String), String> {
     for_agent(editor, |s| {
-        let factor = (512 / s.doc.width().max(s.doc.height())).clamp(1, 64);
-        Ok((s.doc.large_png(factor, UNDER)?, factor))
+        let side = s.doc.width().max(s.doc.height());
+        let (up, down) = ((512 / side).clamp(1, 64), side.div_ceil(1024).clamp(1, 64));
+        let size = if up > 1 {
+            format!("each pixel drawn as a {up} x {up} block, so a point you see at (x, y) is pixel (x / {up}, y / {up})")
+        } else if down > 1 {
+            format!("drawn at 1/{down} of its size, so a point you see at (x, y) is pixel (x * {down}, y * {down})")
+        } else {
+            "drawn at its own size".to_string()
+        };
+        Ok((s.doc.view_png(up, down, UNDER)?, format!("The picture on the Draw screen, {size}; magenta is see-through.")))
     })
 }
 
@@ -466,7 +499,7 @@ mod tests {
         let large = opened(65, 2);
         with(&large, |s| s.doc.apply(&Op::Fill { at: [0, 0], colour: [1, 2, 3, 255], everywhere: false }, "You")).unwrap();
         let text = agent_picture(Some(&large)).unwrap();
-        assert!(text.contains("#010203 130 px, x 0 to 64, y 0 to 1\n") && text.ends_with("Do not guess which colour is which part: ask the person.") && !text.contains("Every pixel"), "{text}");
+        assert!(text.contains("#010203 130 px, x 0 to 64, y 0 to 1\n") && text.ends_with("Do not guess which colour is which part: when you cannot tell, ask the person.") && !text.contains("Every pixel"), "{text}");
         assert_eq!(agent_open(&large).as_deref(), Some("made up, 65 x 2 pixels"));
         assert_eq!(agent_open(&Editor::default()), None);
     }
@@ -488,8 +521,8 @@ mod tests {
         assert_eq!(edit(json!({"op": "replace", "old_colour": "#0a141e", "colour": "#ffffff"})).unwrap_err(), "nothing changed: no pixel has the colour #0a141e. The picture's colours are: #c8a040");
         assert_eq!(edit(json!({"op": "fill", "at": [99, 0], "colour": "#ffffff"})).unwrap_err(), "nothing changed: those pixels already have that colour, or the place is outside the picture, which is 6 x 4");
         for (args, why) in [
-            (json!({"op": "save"}), "op must be one of: replace, fill, rect, ellipse, line, pencil, grid"),
-            (json!({"colour": "#ffffff"}), "op must be one of: replace, fill, rect, ellipse, line, pencil, grid"),
+            (json!({"op": "save"}), "op must be one of: replace, recolour, fill, rect, ellipse, line, pencil, grid"),
+            (json!({"colour": "#ffffff"}), "op must be one of: replace, recolour, fill, rect, ellipse, line, pencil, grid"),
             (json!({"op": "fill", "at": [1, 1], "colour": "gold"}), "gold is not a colour. Write it like #336699, or erase"),
             (json!({"op": "fill", "at": [1, 1], "colour": "#ggg000"}), "#ggg000 is not a colour. Write it like #336699, or erase"),
             (json!({"op": "fill", "at": [1, 1]}), "give colour as a colour like #336699"),
@@ -504,6 +537,10 @@ mod tests {
             (json!({"op": "grid", "rows": [], "colours": {"A": "#ffffff"}}), "give rows as a list of strings, one per line of pixels, at most 256"),
             (json!({"op": "grid", "rows": ["A"]}), "give colours as an object: each letter used in rows and its colour, like {\"A\": \"#336699\"}"),
             (json!({"op": "grid", "rows": [7], "colours": {"A": "#ffffff"}}), "row 0 is not a string"),
+            (json!({"op": "recolour", "old_colour": "#000000", "colour": "#ffffff", "near": 0}), "give near as a whole number from 1 to 255"),
+            (json!({"op": "recolour", "old_colour": "#000000", "colour": "#ffffff", "near": 300}), "give near as a whole number from 1 to 255"),
+            (json!({"op": "recolour", "old_colour": "#000000", "colour": "#ffffff", "near": "lots"}), "give near as a whole number from 1 to 255"),
+            (json!({"op": "recolour", "colour": "#ffffff"}), "give old_colour as a colour like #336699"),
             (json!({"op": "pencil", "points": [[0, 0], [1]], "colour": "#ffffff"}), "give each point as [x, y], two whole numbers"),
         ] {
             assert_eq!(edit(args.clone()).unwrap_err(), why, "{args}");
@@ -541,11 +578,27 @@ mod tests {
         with(&editor, |s| { s.doc.undo(); Ok(()) }).unwrap();
 
         // a model that sees gets the picture drawn large, at the size the words say
-        let (png, factor) = agent_picture_png(Some(&editor)).unwrap();
-        assert_eq!((factor, Doc::from_png(&png).unwrap().width()), (64, 6 * 64), "a 6 px picture is drawn at most 64 times larger");
-        let (png, factor) = agent_picture_png(Some(&opened(32, 40))).unwrap();
-        assert_eq!((factor, Doc::from_png(&png).unwrap().height()), (12, 480));
+        let (png, words) = agent_picture_png(Some(&editor)).unwrap();
+        assert_eq!(Doc::from_png(&png).unwrap().width(), 6 * 64, "a 6 px picture is drawn at most 64 times larger");
+        assert_eq!(words, "The picture on the Draw screen, each pixel drawn as a 64 x 64 block, so a point you see at (x, y) is pixel (x / 64, y / 64); magenta is see-through.");
+        let (png, _) = agent_picture_png(Some(&opened(32, 40))).unwrap();
+        assert_eq!(Doc::from_png(&png).unwrap().height(), 480);
+        let (png, words) = agent_picture_png(Some(&opened(2048, 1500))).unwrap();
+        assert_eq!((Doc::from_png(&png).unwrap().width(), Doc::from_png(&png).unwrap().height()), (1024, 750));
+        assert!(words.contains("drawn at 1/2 of its size, so a point you see at (x, y) is pixel (x * 2, y * 2)"), "{words}");
+        let (_, words) = agent_picture_png(Some(&opened(700, 30))).unwrap();
+        assert!(words.contains("drawn at its own size"), "{words}");
         assert_eq!(agent_picture_png(None).unwrap_err(), NOTHING_FOR_AGENT);
+
+        // a recolour that misses its part says what it hit
+        let fresh = opened(4, 2);
+        let edit_fresh = |args: Value| agent_edit(Some(&fresh), &args);
+        edit_fresh(json!({"op": "grid", "rows": ["AB.."], "colours": {"A": "#ff0000", "B": "#0000ff"}})).unwrap();
+        assert_eq!(edit_fresh(json!({"op": "recolour", "old_colour": "#ff0000", "colour": "#00ff00", "at": [1, 0]})).unwrap_err(), "nothing changed: the pixel at [1, 0] is #0000ff, which is 361 from #ff0000, further than near 60. Give at as a pixel of the part to recolour, or leave at out to recolour every shade near #ff0000 in the picture");
+        assert_eq!(edit_fresh(json!({"op": "recolour", "old_colour": "#ff0000", "colour": "#00ff00", "at": [3, 1]})).unwrap_err(), "nothing changed: the pixel at [3, 1] is see-through, not part of anything. Give at as a pixel of the part to recolour");
+        assert_eq!(edit_fresh(json!({"op": "recolour", "old_colour": "#ff0000", "colour": "#00ff00", "at": [9, 0]})).unwrap_err(), "nothing changed: [9, 0] is outside the picture, which is 4 x 2");
+        assert_eq!(edit_fresh(json!({"op": "recolour", "old_colour": "#00ff00", "colour": "#ffffff", "near": 10})).unwrap_err(), "nothing changed: no pixel is within 10 of #00ff00. The picture's colours are: #0000ff, #ff0000");
+        assert!(edit_fresh(json!({"op": "recolour", "old_colour": "#ff0000", "colour": "#00ff00", "at": [0, 0]})).unwrap().0.starts_with("Changed 1 pixels: recolour #ff0000 to #00ff00, near 60, one part"));
 
         // the agent's own Undo: its last change only, never the person's
         assert_eq!(agent_undo_last(Some(&editor)).unwrap_err(), "the last change to the picture is the person's, not yours; Undo on the Draw screen is theirs to press");

@@ -120,12 +120,13 @@ pub(crate) fn list() -> Vec<Tool> {
         Tool {
             name: "edit_pixels",
             risk: Risk::Write,
-            description: "Change pixels of the picture open on the Draw screen; the person can undo it. One change per call. op replace turns every pixel of old_colour into colour: the sure way to recolour one part. The other ops draw at coordinates: fill (at), rect and ellipse (from, to, filled), line (from, to), pencil (points), and grid (rows, colours, at): many pixels at once, the way to draw or remake a whole sprite. To take a change back, call undo_edit; never paint it back.",
+            description: "Change pixels of the picture open on the Draw screen; the person can undo it. One change per call. op replace turns every pixel of old_colour into colour: the sure way to recolour one part of a small sprite. op recolour does that for old_colour and every shade near it (near, default 60), keeping each pixel's shading; with at, only the part touching that pixel: the way to recolour a part made of many shades. The other ops draw at coordinates: fill (at), rect and ellipse (from, to, filled), line (from, to), pencil (points), and grid (rows, colours, at): many pixels at once, the way to draw or remake a whole sprite. To take a change back, call undo_edit; never paint it back.",
             parameters: json!({"type": "object", "properties": {
-                "op": {"type": "string", "enum": ["replace", "fill", "rect", "ellipse", "line", "pencil", "grid"]},
+                "op": {"type": "string", "enum": ["replace", "recolour", "fill", "rect", "ellipse", "line", "pencil", "grid"]},
                 "colour": text("The new colour, like #336699; erase makes pixels see-through"),
-                "old_colour": text("For replace: the colour to change, exactly as the picture tool lists it"),
-                "at": {"type": "array", "items": {"type": "integer"}, "description": "For fill: [x, y], a pixel of the area to fill"},
+                "old_colour": text("For replace and recolour: the colour to change, as the picture tool lists it"),
+                "near": {"type": "integer", "description": "For recolour: how far a shade may be from old_colour and still change, 1 to 255; 60 when left out"},
+                "at": {"type": "array", "items": {"type": "integer"}, "description": "For fill: [x, y], a pixel of the area to fill. For recolour: a pixel of the one part to change. For grid: where its top-left letter goes"},
                 "from": {"type": "array", "items": {"type": "integer"}, "description": "For rect, ellipse, line: [x, y] of one corner or end"},
                 "to": {"type": "array", "items": {"type": "integer"}, "description": "For rect, ellipse, line: [x, y] of the other corner or end"},
                 "points": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}, "description": "For pencil: [[x, y], ...] in order"},

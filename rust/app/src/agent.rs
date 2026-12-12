@@ -206,9 +206,9 @@ fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec
             let done = crate::tools::act(jobs, home, &acts, name, arguments)?;
             *changed.borrow_mut() |= tools.iter().any(|t| t.name == name && t.risk != Risk::Read) || name == "wait";
             *undo.borrow_mut() = done.undo;
-            if sees && name == "picture" {
-                if let Ok((png, factor)) = crate::edit::agent_picture_png(Some(editor)) {
-                    shown.borrow_mut().push(picture_message(&format!("The picture on the Draw screen, each pixel drawn as a {factor} x {factor} block; magenta is see-through."), &png));
+            if let Some(when) = picture_after(sees, name) {
+                if let Ok((png, words)) = crate::edit::agent_picture_png(Some(editor)) {
+                    shown.borrow_mut().push(picture_message(&words.replacen("The picture on the Draw screen", &format!("The picture on the Draw screen{when}"), 1), &png));
                 }
             }
             Ok(done.text)
@@ -227,6 +227,17 @@ fn chat_at(home: &Path, jobs: &Path, editor: &crate::edit::Editor, messages: Vec
 /// Whether the model is given pictures: only one on this computer that the server says sees.
 fn shown_pictures(provider: &sw_agent::Provider, model: Option<&sw_agent::Model>) -> bool {
     provider.local() && model.and_then(|m| m.vision) == Some(true)
+}
+
+/// After which tools a model that sees is shown the open picture, and the words that say when: after a
+/// change too, so it sees what it did (a recolour that stopped at a belt, a part left grey) and can go on.
+fn picture_after(sees: bool, tool: &str) -> Option<&'static str> {
+    match tool {
+        _ if !sees => None,
+        "picture" => Some(""),
+        "edit_pixels" | "undo_edit" => Some(" after your change"),
+        _ => None,
+    }
 }
 
 /// Whether a message carries a picture (an `image_url` part).
@@ -362,6 +373,8 @@ mod tests {
             assert!(!shown_pictures(provider, Some(&model(vision))), "{} {vision:?}", provider.name);
         }
         assert!(!shown_pictures(&here, None), "a model the server does not list");
+        assert_eq!([picture_after(true, "picture"), picture_after(true, "edit_pixels"), picture_after(true, "undo_edit")], [Some(""), Some(" after your change"), Some(" after your change")]);
+        assert_eq!([picture_after(true, "list_jobs"), picture_after(false, "picture"), picture_after(false, "edit_pixels")], [None, None, None]);
         std::fs::remove_dir_all(&home).unwrap();
     }
 }

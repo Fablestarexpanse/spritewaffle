@@ -749,7 +749,7 @@ const TOOL_SAYS = {
   wait: a => `Wait for the drawing of ${a && a.job_id || ""}`,
   picture: () => "Read the picture on the Draw screen",
   undo_edit: () => "Took back its last change to the picture",
-  edit_pixels: a => `Change pixels: ${a && a.op || ""}${a && a.op === "replace" ? ` ${a.old_colour || ""} with ${a.colour || ""}` : a && a.op === "grid" ? `, ${Array.isArray(a.rows) ? a.rows.length : 0} rows` : a && a.colour ? " " + a.colour : ""}`,
+  edit_pixels: a => `Change pixels: ${a && a.op || ""}${a && (a.op === "replace" || a.op === "recolour") ? ` ${a.old_colour || ""} to ${a.colour || ""}` : a && a.op === "grid" ? `, ${Array.isArray(a.rows) ? a.rows.length : 0} rows` : a && a.colour ? " " + a.colour : ""}`,
 };
 function chatAdd(html) { const log = $("#chatLog"); log.insertAdjacentHTML("beforeend", html); log.scrollTop = log.scrollHeight; return log.lastElementChild; }
 const chatMsg = (kind, text) => { const m = chatAdd(`<p class="msg ${kind}"></p>`); m.textContent = text; return m; };

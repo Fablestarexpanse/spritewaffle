@@ -179,6 +179,8 @@ recolouring by colour, undo, and questions about the Draw screen's buttons work.
 On a model that sees (qwen4-35b-a3b, local) the agent also gets the open picture as an image, takes a picture
 the person attaches, and draws whole sprites with op grid: 11 of 14 plain asks right, a 16 x 16 potion remade 2
 of 3 times. Pictures go only to a local model that sees (question 2 still open). Numbers: DECISIONS.md.
+For large pictures (many shades per part) `edit_pixels` has op recolour: near shades, shading kept, one part
+with `at`; a model that sees gets the picture again after each change. Guard anchor asks: 3 right, 2 partly.
 
 | Step | What | Real run that ends it |
 |---|---|---|

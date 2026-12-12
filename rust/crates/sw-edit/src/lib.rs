@@ -82,6 +82,16 @@ pub enum Op {
     Replace { from: Rgba, to: Rgba },
     /// Set each listed pixel to its colour; a pixel listed twice keeps its first colour.
     Pixels { cells: Vec<(Point, Rgba)> },
+    /// Every pixel whose colour lies within `near` of `from` (straight-line distance in RGB) takes `to`
+    /// moved by its own difference from `from`, so shading stays. With `at`, only those joined by their
+    /// sides to the pixel at `at`. See-through pixels are left alone.
+    Recolour {
+        from: Rgba,
+        to: Rgba,
+        near: u32,
+        #[serde(default)]
+        at: Option<Point>,
+    },
 }
 
 fn one() -> u32 {
@@ -103,6 +113,7 @@ impl Op {
             Op::Fill { colour, everywhere, .. } => format!("fill {}{}, {px}", ink(colour), if *everywhere { " everywhere" } else { "" }),
             Op::Replace { from, to } => format!("replace {} with {}, {px}", ink(from), ink(to)),
             Op::Pixels { .. } => format!("pixels, {px}"),
+            Op::Recolour { from, to, near, at } => format!("recolour {} to {}, near {near}{}, {px}", hex(from), ink(to), if at.is_some() { ", one part" } else { "" }),
         }
     }
 }
@@ -194,15 +205,15 @@ impl Doc {
         Ok(out)
     }
 
-    /// The picture as an RGBA PNG, each pixel drawn as a `factor` x `factor` block, with `under` where
-    /// a pixel is see-through (alpha is blended over it). For showing a small sprite to a model that sees.
-    pub fn large_png(&self, factor: u32, under: Rgba) -> Result<Vec<u8>, String> {
-        let factor = factor.clamp(1, 64);
-        let (w, h) = (self.width * factor, self.height * factor);
+    /// The picture as an RGBA PNG at `up` / `down` of its size (nearest pixel, so edges stay hard), with
+    /// `under` where a pixel is see-through (alpha is blended over it). For showing it to a model that sees.
+    pub fn view_png(&self, up: u32, down: u32, under: Rgba) -> Result<Vec<u8>, String> {
+        let (up, down) = (up.clamp(1, 64), down.clamp(1, 64));
+        let (w, h) = ((self.width * up).div_ceil(down), (self.height * up).div_ceil(down));
         let mut data = Vec::with_capacity((w * h * 4) as usize);
         for y in 0..h {
             for x in 0..w {
-                let p = self.pixels[((y / factor) * self.width + x / factor) as usize];
+                let p = self.pixels[((y * down / up) * self.width + x * down / up) as usize];
                 let mix = |c: usize| ((p[c] as u32 * p[3] as u32 + under[c] as u32 * (255 - p[3] as u32)) / 255) as u8;
                 data.extend_from_slice(&[mix(0), mix(1), mix(2), 255]);
             }
@@ -296,10 +307,28 @@ impl Doc {
                 if *everywhere {
                     return Ok(self.pixels.iter().enumerate().filter(|(_, p)| **p == target).map(|(i, _)| (i, *colour)).collect());
                 }
-                return Ok(self.flood(start, target).into_iter().map(|i| (i, *colour)).collect());
+                return Ok(self.flood(start, |p| *p == target).into_iter().map(|i| (i, *colour)).collect());
             }
             Op::Replace { from, to } => {
                 return Ok(self.pixels.iter().enumerate().filter(|(_, p)| *p == from && from != to).map(|(i, _)| (i, *to)).collect());
+            }
+            Op::Recolour { from, to, near, at } => {
+                let close = |p: &Rgba| {
+                    let d: u32 = (0..3).map(|c| (p[c] as i32 - from[c] as i32).unsigned_abs().pow(2)).sum();
+                    p[3] != 0 && d <= near.saturating_mul(*near)
+                };
+                let picked: Vec<usize> = match at {
+                    None => (0..self.pixels.len()).filter(|i| close(&self.pixels[*i])).collect(),
+                    Some(at) => match self.index(at[0], at[1]) {
+                        Some(start) if close(&self.pixels[start]) => self.flood(start, close),
+                        _ => vec![],
+                    },
+                };
+                return Ok(picked.into_iter().map(|i| {
+                    let p = self.pixels[i];
+                    let moved = |c: usize| (to[c] as i32 + p[c] as i32 - from[c] as i32).clamp(0, 255) as u8;
+                    (i, if to[3] == 0 { [0, 0, 0, 0] } else { [moved(0), moved(1), moved(2), p[3]] })
+                }).collect());
             }
             Op::Pixels { cells } => {
                 let mut seen = vec![false; self.pixels.len()];
@@ -331,8 +360,8 @@ impl Doc {
         Ok(out)
     }
 
-    /// The pixels of colour `target` joined to `start` by their sides (not corners).
-    fn flood(&self, start: usize, target: Rgba) -> Vec<usize> {
+    /// The pixels that are `alike` joined to `start` by their sides (not corners).
+    fn flood(&self, start: usize, alike: impl Fn(&Rgba) -> bool) -> Vec<usize> {
         let (w, h) = (self.width as usize, self.height as usize);
         let mut seen = vec![false; self.pixels.len()];
         let (mut stack, mut out) = (vec![start], Vec::new());
@@ -341,7 +370,7 @@ impl Doc {
             out.push(i);
             let (x, y) = (i % w, i / w);
             let mut visit = |j: usize| {
-                if !seen[j] && self.pixels[j] == target {
+                if !seen[j] && alike(&self.pixels[j]) {
                     seen[j] = true;
                     stack.push(j);
                 }

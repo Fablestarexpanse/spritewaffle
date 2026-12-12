@@ -232,7 +232,7 @@ fn a_set_of_pixels_is_one_change_and_a_pixel_listed_twice_keeps_its_first_colour
 fn the_picture_drawn_large_has_square_pixels_over_a_colour() {
     let mut doc = Doc::new(2, 1).unwrap();
     doc.apply(&Op::Pixels { cells: vec![([0, 0], RED), ([1, 0], [0, 0, 255, 128])] }, "You").unwrap();
-    let png = doc.large_png(3, [255, 0, 255, 255]).unwrap();
+    let png = doc.view_png(3, 1, [255, 0, 255, 255]).unwrap();
     let mut decoder = png::Decoder::new(std::io::Cursor::new(png));
     decoder.set_transformations(png::Transformations::EXPAND);
     let mut reader = decoder.read_info().unwrap();
@@ -244,7 +244,48 @@ fn the_picture_drawn_large_has_square_pixels_over_a_colour() {
         assert_eq!((at(0, y), at(2, y)), (vec![200, 30, 30, 255], vec![200, 30, 30, 255]));
         assert_eq!(at(3, y), vec![127, 0, 255, 255], "half see-through blue over magenta");
     }
-    let empty = Doc::new(1, 1).unwrap().large_png(1, [255, 0, 255, 255]).unwrap();
+    let empty = Doc::new(1, 1).unwrap().view_png(1, 1, [255, 0, 255, 255]).unwrap();
     assert!(Doc::from_png(&empty).unwrap().pixels() == [[255, 0, 255, 255]], "a see-through pixel shows the colour under it");
+}
+
+#[test]
+fn a_large_picture_is_shown_smaller_by_taking_every_nth_pixel() {
+    let mut doc = Doc::new(5, 2).unwrap();
+    doc.apply(&Op::Pixels { cells: vec![([0, 0], RED), ([2, 0], INK), ([4, 0], RED)] }, "You").unwrap();
+    let small = Doc::from_png(&doc.view_png(1, 2, [255, 0, 255, 255]).unwrap()).unwrap();
+    assert_eq!((small.width(), small.height()), (3, 1));
+    assert_eq!(small.pixels(), [RED, INK, RED]);
+}
+
+#[test]
+fn a_recolour_keeps_the_shading_and_can_stay_in_one_part() {
+    let blue = |b: u8| [20, 60, b, 255];
+    // two blue parts with shading, split by a see-through pixel of the very same blue; a far colour at the end
+    let mut doc = Doc::new(6, 1).unwrap();
+    let start = vec![([0, 0], blue(180)), ([1, 0], blue(150)), ([2, 0], [20, 60, 180, 0]), ([3, 0], blue(170)), ([4, 0], blue(200)), ([5, 0], [0, 255, 0, 255])];
+    doc.apply(&Op::Pixels { cells: start.clone() }, "You").unwrap();
+    let red = [200, 30, 30, 255];
+    let op = |near, at| Op::Recolour { from: blue(180), to: red, near, at };
+
+    // everywhere: each pixel moves by its own difference, so the darker one stays darker
+    assert_eq!(doc.apply(&op(40, None), "Agent").unwrap(), 4);
+    assert_eq!(&doc.pixels()[..5], &[red, [200, 30, 0, 255], [20, 60, 180, 0], [200, 30, 20, 255], [200, 30, 50, 255]], "a see-through pixel is left, whatever its colour");
+    assert_eq!(doc.get(5, 0), Some([0, 255, 0, 255]), "a colour further than near is left");
+    assert_eq!(doc.history().last().unwrap().label, "recolour #143cb4 to #c81e1e, near 40, 4 px");
+    doc.undo();
+
+    // near is a distance: 25 reaches 150 and 200 from 180 only in part
+    assert_eq!(doc.apply(&op(25, None), "Agent").unwrap(), 3);
+    doc.undo();
+
+    // with at, only the part joined to that pixel
+    assert_eq!(doc.apply(&op(40, Some([4, 0])), "Agent").unwrap(), 2);
+    assert_eq!((doc.get(0, 0), doc.get(3, 0)), (Some(blue(180)), Some([200, 30, 20, 255])));
+    assert_eq!(doc.history().last().unwrap().label, "recolour #143cb4 to #c81e1e, near 40, one part, 2 px");
+    doc.undo();
+    assert_eq!(doc.apply(&op(40, Some([2, 0])), "Agent").unwrap(), 0, "a see-through pixel starts nothing");
+    assert_eq!(doc.apply(&op(40, Some([5, 0])), "Agent").unwrap(), 0, "nor a pixel that is not near");
+    assert_eq!(doc.apply(&Op::Recolour { from: blue(180), to: [0, 0, 0, 0], near: 40, at: None }, "Agent").unwrap(), 4, "erase");
+    assert_eq!(doc.get(4, 0), Some([0, 0, 0, 0]));
 }
 
