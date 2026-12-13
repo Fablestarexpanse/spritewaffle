@@ -1,0 +1,25 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "prompt_writer": "ai",
+    "action_specs": {
+      "walk": {
+        "cyclic": true,
+        "transition": "one foot up",
+        "motion": "walks in place",
+        "sound": "Taps.",
+        "writer": "qwen3vl_4b"
+      }
+    }
+  },
+  "stages": {
+    "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

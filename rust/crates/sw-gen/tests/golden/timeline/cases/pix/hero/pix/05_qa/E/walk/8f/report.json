@@ -1,0 +1,252 @@
+{
+  "status": "pass",
+  "errors": [],
+  "warnings": [],
+  "reroll": [],
+  "frame_count": 8,
+  "cell_size": [
+    64,
+    64
+  ],
+  "sheet_size": [
+    512,
+    64
+  ],
+  "layout": "preserve-canvas",
+  "placements": [
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    },
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    },
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    },
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    },
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    },
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    },
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    },
+    {
+      "scale": 1.0,
+      "crop": [
+        23,
+        6,
+        18,
+        49
+      ],
+      "paste": [
+        24,
+        14
+      ],
+      "pivot": [
+        32.0,
+        63.0
+      ]
+    }
+  ],
+  "placements_identical": true,
+  "bbox_per_frame": [
+    [
+      25,
+      14,
+      17,
+      49
+    ],
+    [
+      25,
+      14,
+      17,
+      49
+    ],
+    [
+      25,
+      14,
+      17,
+      49
+    ],
+    [
+      25,
+      14,
+      17,
+      49
+    ],
+    [
+      25,
+      14,
+      17,
+      49
+    ],
+    [
+      25,
+      14,
+      17,
+      49
+    ],
+    [
+      24,
+      14,
+      18,
+      49
+    ],
+    [
+      25,
+      14,
+      17,
+      49
+    ]
+  ],
+  "adjacent_silhouette_diff": [
+    0.1324,
+    0.0671,
+    0.0784,
+    0.1324,
+    0.1699,
+    0.1385,
+    0.1332
+  ],
+  "duplicate_frames": [],
+  "motion_pops": [],
+  "edge_contact_frames": [],
+  "height_cv": 0.0,
+  "palette_used": 6,
+  "palette_size": 6,
+  "stray_pixels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "loop": true,
+  "loop_seam_diff": 0.1742,
+  "thresholds": {
+    "pop_ratio": 3.0,
+    "pop_min": 0.15,
+    "dup_eps": 0.0,
+    "max_duplicates": 1,
+    "size_cv": 0.12,
+    "stray_px": 3,
+    "loop_seam": 0.35,
+    "loop_seam_ratio": 2.5
+  },
+  "frame_files": [
+    "000.png",
+    "001.png",
+    "002.png",
+    "003.png",
+    "004.png",
+    "005.png",
+    "006.png",
+    "007.png"
+  ]
+}

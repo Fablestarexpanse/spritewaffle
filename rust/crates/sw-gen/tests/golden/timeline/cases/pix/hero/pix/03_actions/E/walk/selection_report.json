@@ -1,0 +1,69 @@
+{
+  "loop": true,
+  "sets": {
+    "8": [
+      {
+        "out": 0,
+        "source": 0,
+        "reason": "made up"
+      },
+      {
+        "out": 1,
+        "source": 1,
+        "reason": "made up"
+      },
+      {
+        "out": 2,
+        "source": 2,
+        "reason": "made up"
+      },
+      {
+        "out": 3,
+        "source": 3,
+        "reason": "made up"
+      },
+      {
+        "out": 4,
+        "source": 4,
+        "reason": "made up"
+      },
+      {
+        "out": 5,
+        "source": 5,
+        "reason": "made up"
+      },
+      {
+        "out": 6,
+        "source": 6,
+        "reason": "made up"
+      },
+      {
+        "out": 7,
+        "source": 7,
+        "reason": "made up"
+      }
+    ],
+    "4": [
+      {
+        "out": 0,
+        "source": 0,
+        "reason": "made up"
+      },
+      {
+        "out": 1,
+        "source": 2,
+        "reason": "made up"
+      },
+      {
+        "out": 2,
+        "source": 4,
+        "reason": "made up"
+      },
+      {
+        "out": 3,
+        "source": 6,
+        "reason": "made up"
+      }
+    ]
+  }
+}

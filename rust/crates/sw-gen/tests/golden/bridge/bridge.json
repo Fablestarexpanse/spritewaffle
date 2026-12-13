@@ -1,0 +1,893 @@
+[
+ {
+  "name": "video",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "seed": 7
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 7
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/bridge.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 7
+     },
+     "files": [
+      "03_actions/E/walk/bridges/bridge.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/bridges/bridge.png",
+     "bridge_clip": "03_actions/E/walk/bridges/bridge.mp4",
+     "frame": 11,
+     "of": 22
+    }
+   ],
+   "files": {
+    "E/walk/bridges/bridge.mp4": "d1e34f6cc9031f65",
+    "E/walk/bridges/bridge.png": "fd012435a0a7754f",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "named_short",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "name": "close_loop"
+  },
+  "gives": [
+   "short.mp4"
+  ],
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/close_loop.png",
+   "calls": [
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": "SEED"
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/close_loop.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": "SEED"
+     },
+     "files": [
+      "03_actions/E/walk/bridges/close_loop.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/bridges/close_loop.png",
+     "bridge_clip": "03_actions/E/walk/bridges/close_loop.mp4",
+     "frame": 1,
+     "of": 3
+    }
+   ],
+   "files": {
+    "E/walk/bridges/close_loop.mp4": "2a05c9deb74c0a70",
+    "E/walk/bridges/close_loop.png": "7a296ef542a6932a",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "other_method",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "method": "smooth",
+   "seed": 2
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 2
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/bridge.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 2
+     },
+     "files": [
+      "03_actions/E/walk/bridges/bridge.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/bridges/bridge.png",
+     "bridge_clip": "03_actions/E/walk/bridges/bridge.mp4",
+     "frame": 11,
+     "of": 22
+    }
+   ],
+   "files": {
+    "E/walk/bridges/bridge.mp4": "d1e34f6cc9031f65",
+    "E/walk/bridges/bridge.png": "fd012435a0a7754f",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "image",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "method": "image",
+   "seed": 3
+  },
+  "gives": [
+   "pose.png"
+  ],
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "bridge_frame",
+     "values": {
+      "prompt": "<Picture 1> and <Picture 2> show the same character in two poses with the same facing. Draw the single in-between pose exactly halfway between them. Keep the identical outfit, colors, proportions, size, pixel-art style and outline, same scale and same position in the frame. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 3
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/bridge.png",
+     "slot": "bridge_frame",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> and <Picture 2> show the same character in two poses with the same facing. Draw the single in-between pose exactly halfway between them. Keep the identical outfit, colors, proportions, size, pixel-art style and outline, same scale and same position in the frame. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 3
+     },
+     "files": [
+      "03_actions/E/walk/bridges/bridge.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "E/walk/bridges/bridge.png": "233769ab9307ce7a",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "image_painted",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "method": "image",
+   "seed": 4
+  },
+  "gives": [
+   "pose.png"
+  ],
+  "inputs": {
+   "style": "painted"
+  },
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "bridge_frame",
+     "values": {
+      "prompt": "<Picture 1> and <Picture 2> show the same character in two poses with the same facing. Draw the single in-between pose exactly halfway between them. Keep the identical outfit, colors, proportions, size, hand-painted style and outline, same scale and same position in the frame. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 4
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/bridge.png",
+     "slot": "bridge_frame",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> and <Picture 2> show the same character in two poses with the same facing. Draw the single in-between pose exactly halfway between them. Keep the identical outfit, colors, proportions, size, hand-painted style and outline, same scale and same position in the frame. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 4
+     },
+     "files": [
+      "03_actions/E/walk/bridges/bridge.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "E/walk/bridges/bridge.png": "233769ab9307ce7a",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "image_again",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "method": "image",
+   "seed": 5
+  },
+  "gives": [
+   "pose.png"
+  ],
+  "old": "bridge.png",
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "bridge_frame",
+     "values": {
+      "prompt": "<Picture 1> and <Picture 2> show the same character in two poses with the same facing. Draw the single in-between pose exactly halfway between them. Keep the identical outfit, colors, proportions, size, pixel-art style and outline, same scale and same position in the frame. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 5
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/bridge.png",
+     "slot": "bridge_frame",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> and <Picture 2> show the same character in two poses with the same facing. Draw the single in-between pose exactly halfway between them. Keep the identical outfit, colors, proportions, size, pixel-art style and outline, same scale and same position in the frame. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 5
+     },
+     "files": [
+      "03_actions/E/walk/bridges/bridge.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "E/walk/bridges/bridge.png": "233769ab9307ce7a",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "video_again",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "seed": 6
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "old": "bridge.mp4",
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 6
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/bridge.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 6
+     },
+     "files": [
+      "03_actions/E/walk/bridges/bridge.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/walk/bridges/bridge.png",
+     "bridge_clip": "03_actions/E/walk/bridges/bridge.mp4",
+     "frame": 11,
+     "of": 22
+    }
+   ],
+   "files": {
+    "E/walk/bridges/bridge.mp4": "d1e34f6cc9031f65",
+    "E/walk/bridges/bridge.png": "fd012435a0a7754f",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "image_edited_prompt",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "method": "image",
+   "seed": 8
+  },
+  "gives": [
+   "pose.png"
+  ],
+  "inputs": {
+   "prompt_overrides": {
+    "03_actions/E/walk/bridges/bridge.png": "my own in-between words"
+   }
+  },
+  "result": {
+   "out": "<JOB>/03_actions/E/walk/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "bridge_frame",
+     "values": {
+      "prompt": "my own in-between words",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 8
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/walk/bridges/bridge.png",
+     "slot": "bridge_frame",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "my own in-between words",
+      "ref_images": [
+       "<JOB>/03_actions/E/walk/extracted/000.png",
+       "<JOB>/03_actions/E/walk/extracted/004.png"
+      ],
+      "seed": 8
+     },
+     "files": [
+      "03_actions/E/walk/bridges/bridge.png"
+     ],
+     "prompt_edited": true,
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "E/walk/bridges/bridge.png": "233769ab9307ce7a",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "new_action",
+  "args": {
+   "facing": "E",
+   "action": "hop",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "seed": 9
+  },
+  "gives": [
+   "walk.mp4"
+  ],
+  "result": {
+   "out": "<JOB>/03_actions/E/hop/bridges/bridge.png",
+   "calls": [
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 9
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "03_actions/E/hop/bridges/bridge.mp4",
+     "slot": "h3_action_fl2va",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 9
+     },
+     "files": [
+      "03_actions/E/hop/bridges/bridge.mp4"
+     ]
+    },
+    {
+     "output": "03_actions/E/hop/bridges/bridge.png",
+     "bridge_clip": "03_actions/E/hop/bridges/bridge.mp4",
+     "frame": 11,
+     "of": 22
+    }
+   ],
+   "files": {
+    "E/hop/bridges/bridge.mp4": "d1e34f6cc9031f65",
+    "E/hop/bridges/bridge.png": "fd012435a0a7754f",
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/hop",
+    "E/hop/bridges",
+    "E/walk",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "missing_b",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "missing args ['b']",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "nothing",
+  "args": {
+   "seed": 1
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "missing args ['facing', 'action', 'a', 'b']",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "unknown_style_video",
+  "args": {
+   "facing": "E",
+   "action": "jog",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "seed": 1
+  },
+  "gives": [],
+  "inputs": {
+   "style": "oil"
+  },
+  "result": {
+   "out": {
+    "error": "unknown style 'oil'; known: pixel, painted, anime, comic",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/jog",
+    "E/walk",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "unknown_style_image",
+  "args": {
+   "facing": "E",
+   "action": "jog",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "method": "image",
+   "seed": 1
+  },
+  "gives": [],
+  "inputs": {
+   "style": "oil"
+  },
+  "result": {
+   "out": {
+    "error": "unknown style 'oil'; known: pixel, painted, anime, comic",
+    "retry": false
+   },
+   "calls": [],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/jog",
+    "E/walk",
+    "E/walk/extracted"
+   ]
+  }
+ },
+ {
+  "name": "no_video",
+  "args": {
+   "facing": "E",
+   "action": "walk",
+   "a": "<JOB>/03_actions/E/walk/extracted/000.png",
+   "b": "<JOB>/03_actions/E/walk/extracted/004.png",
+   "seed": 1
+  },
+  "gives": [
+   "pose.png"
+  ],
+  "result": {
+   "out": {
+    "error": "h3_action_fl2va produced no video: ['<JOB>//03_actions//E//walk//bridges//.bridge_tmp//pose.png']",
+    "retry": true
+   },
+   "calls": [
+    {
+     "slot": "h3_action_fl2va",
+     "values": {
+      "prompt": "How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 1.00-second mark of the target video.\n\nintegrated_multimodal_description: [Shot 1] 2D pixel-art game sprite with a locked camera: no zoom, no pan. The character begins in the pose and position established by Picture 1, pinned to the center of the frame, and moves smoothly and evenly into the pose established by Picture 2. It keeps the same facing and must not move across the screen. The flat #00FF00 background stays unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.",
+      "first_frame": "<JOB>/03_actions/E/walk/extracted/000.png",
+      "last_frame": "<JOB>/03_actions/E/walk/extracted/004.png",
+      "frames": 24,
+      "seed": 1
+     }
+    }
+   ],
+   "stages": {
+    "facings": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {
+    "E/walk/extracted/000.png": "1e83af25199c2502",
+    "E/walk/extracted/001.png": "00f19f0abf61897a",
+    "E/walk/extracted/002.png": "3cdf0b93c0006ec7",
+    "E/walk/extracted/003.png": "00f19f0abf61897a",
+    "E/walk/extracted/004.png": "1e83af25199c2502"
+   },
+   "dirs": [
+    "E",
+    "E/walk",
+    "E/walk/bridges",
+    "E/walk/extracted"
+   ]
+  }
+ }
+]

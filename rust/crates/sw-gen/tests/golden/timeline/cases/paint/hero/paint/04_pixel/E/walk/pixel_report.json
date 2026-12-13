@@ -1,0 +1,50 @@
+{
+  "style": "painted",
+  "scale": 2.4304,
+  "processing": {
+    "version": 1,
+    "palette_override": null,
+    "profile_palette": false,
+    "inputs": {
+      "settings": {
+        "selection": {
+          "6": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "loop": true,
+        "style": "painted"
+      },
+      "files": {
+        "03_actions/E/walk/extracted/00000.png": "a7380ef51ab1affc60bebd481087e388e7ae876a73774dec5e66af309e6ab95f",
+        "03_actions/E/walk/extracted/00001.png": "8e50dec70075cdcd9a8f6e80b9efe58e8c3ad6f10a695feffcc599e8bec663ef",
+        "03_actions/E/walk/extracted/00002.png": "c2d1d9081989fda683981ecf1a8ba05e1efbcec8e8001223a2cf07db22a9646f",
+        "03_actions/E/walk/extracted/00003.png": "8e50dec70075cdcd9a8f6e80b9efe58e8c3ad6f10a695feffcc599e8bec663ef",
+        "03_actions/E/walk/extracted/00004.png": "a7380ef51ab1affc60bebd481087e388e7ae876a73774dec5e66af309e6ab95f",
+        "03_actions/E/walk/extracted/00005.png": "91da5c7f941bc3148133188c92a22b9786b8f9d4b4464f9c033f754aabe0de0e"
+      }
+    }
+  },
+  "green_gaps": true,
+  "palette": [],
+  "cell": 256,
+  "sets": {
+    "6": {
+      "frames": 6,
+      "sources": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "warnings": []
+}

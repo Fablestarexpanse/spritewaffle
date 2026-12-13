@@ -1,0 +1,20 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "action_overrides": {
+      "dance": {
+        "motion": "spins"
+      }
+    }
+  },
+  "stages": {
+    "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

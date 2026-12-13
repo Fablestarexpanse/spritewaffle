@@ -1,0 +1,17 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "item_description": "The long blue cloak featuring a hood, lined in red",
+    "base_job": "<BASES>/vest"
+  },
+  "stages": {
+    "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

@@ -1,0 +1,92 @@
+{
+  "grid": {
+    "size": 2,
+    "ox": 0,
+    "oy": 0,
+    "source": "fallback",
+    "score": 0.0,
+    "resample": 1.2151898734177216
+  },
+  "processing": {
+    "version": 1,
+    "palette_override": null,
+    "profile_palette": false,
+    "inputs": {
+      "settings": {
+        "selection": {
+          "8": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "4": [
+            0,
+            2,
+            4,
+            6
+          ]
+        },
+        "loop": true,
+        "style": "pixel",
+        "palette": [
+          "#c8a028",
+          "#3c281e",
+          "#962832",
+          "#dea080",
+          "#f0d25a",
+          "#bec8d2"
+        ]
+      },
+      "files": {
+        "03_actions/E/walk/extracted/00000.png": "3758a8986bae81905be1146df300c8852e7961974306378c8f0d2a97cc29f46d",
+        "03_actions/E/walk/extracted/00001.png": "7c365493712f915bf55b21201bd16c8a10bd7f686d47e20412d5d93d4538a9f7",
+        "03_actions/E/walk/extracted/00002.png": "88f5025a85af4f7b60cbcec003485f06517edfe6e34f0a26bdc92d64e9ae5863",
+        "03_actions/E/walk/extracted/00003.png": "5fbe52c8e922395f45627ddd861d0526c3f74cb6278e66949824e4e33c1d7e1b",
+        "03_actions/E/walk/extracted/00004.png": "11f2919ea08485d31e350e9959923861f9e5ef7de54a23b854ffb03149021943",
+        "03_actions/E/walk/extracted/00005.png": "85409742879af17405bab5df9bd2ee4f3710f0bdd5e5a859e2643772560bec0b",
+        "03_actions/E/walk/extracted/00006.png": "fe76420cbbab9dc15c63e610150232153f4f670c791fd9ce5e051eda5039459b",
+        "03_actions/E/walk/extracted/00007.png": "b0462f71e45cacc717d341c6334346a8d5d372a286973cedf0ac0b0373bee0a8"
+      }
+    }
+  },
+  "green_gaps": false,
+  "palette": [
+    "#c8a028",
+    "#3c281e",
+    "#962832",
+    "#dea080",
+    "#f0d25a",
+    "#bec8d2"
+  ],
+  "cell": 64,
+  "sets": {
+    "8": {
+      "frames": 8,
+      "sources": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "4": {
+      "frames": 4,
+      "sources": [
+        0,
+        2,
+        4,
+        6
+      ]
+    }
+  },
+  "warnings": []
+}

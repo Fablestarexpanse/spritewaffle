@@ -523,7 +523,7 @@ def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "pngs").mkdir(parents=True)
-    build(OUT / "jobs")
+    build(OUT / "cases")
     cell = Image.open(next((OUT / "jobs/pix/hero/pix/04_pixel/E/walk/8f/frames").glob("*.png"))).size
     pngs = pictures(cell)
     big = Image.open(next((OUT / "jobs/paint/hero/paint/04_pixel/E/walk/6f/frames").glob("*.png"))).size
@@ -540,7 +540,7 @@ def main() -> None:
     for name, set_name, steps in CASES:
         with tempfile.TemporaryDirectory() as tmp:
             jobs = Path(tmp) / "jobs"
-            shutil.copytree(OUT / "jobs" / name, jobs)
+            shutil.copytree(OUT / "cases" / name, jobs)
             root = jobs / "hero" / name
             runner = Runner(root, timeline.directory(root, "E", "walk", set_name))
 

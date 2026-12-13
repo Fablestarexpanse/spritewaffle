@@ -297,7 +297,7 @@ fn timeline_edits_and_frame_repair_do_what_python_does() {
         let name = case["name"].as_str().unwrap();
         let tmp = std::env::temp_dir().join(format!("sw-timeline-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
-        copy_tree(&golden_dir.join("jobs").join(name), &tmp.join("jobs"));
+        copy_tree(&golden_dir.join("cases").join(name), &tmp.join("jobs"));
         let root = tmp.join("jobs").join("hero").join(name);
         let profiles = tmp.join("profiles");
         std::fs::create_dir_all(&profiles).unwrap();

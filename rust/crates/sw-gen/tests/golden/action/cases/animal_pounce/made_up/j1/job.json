@@ -1,0 +1,15 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "animal",
+    "description": "a walker"
+  },
+  "stages": {
+    "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

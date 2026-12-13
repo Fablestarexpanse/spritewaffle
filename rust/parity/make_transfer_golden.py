@@ -119,7 +119,7 @@ def normal(v, root: Path, base: Path):
 
 def run(case: dict, tmp: Path) -> dict:
     folder = tmp / case["name"]
-    shutil.copytree(OUT / "jobs" / case["name"], folder)
+    shutil.copytree(OUT / "cases" / case["name"], folder)
     root = folder / "made_up" / "j1"
     client = StandIn(OUT / "gives", case["gives"])
     a = case["args"]
@@ -153,7 +153,7 @@ def main() -> None:
     make_gives(OUT / "gives")
     golden = []
     for case in CASES:
-        build(case, OUT / "jobs" / case["name"])
+        build(case, OUT / "cases" / case["name"])
         with tempfile.TemporaryDirectory() as tmp:
             result = run(case, Path(tmp))
         golden.append({**case, "result": result})

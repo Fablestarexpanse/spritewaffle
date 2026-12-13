@@ -1,0 +1,14 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+  },
+  "stages": {
+    "facings": {
+      "status": "review"
+    }
+  },
+  "provenance": []
+}

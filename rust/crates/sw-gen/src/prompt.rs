@@ -211,6 +211,14 @@ pub fn bridge_video(seconds: f64, style_name: &str) -> Result<String, String> {
         unchanged for the whole shot.\n\noverall_soundscape: Near silence.\n\nnon_diegetic_music: None.", noun(style_name)?))
 }
 
+/// `builder.bridge`: the image-edit in-between (the `bridge_frame` slot). Measured in Python: it copies Picture 2's
+/// pose rather than interpolating, so the video bridge is the default.
+pub fn bridge(style_name: &str) -> Result<String, String> {
+    Ok(format!("<Picture 1> and <Picture 2> show the same character in two poses with the same facing. \
+        Draw the single in-between pose exactly halfway between them. Keep the identical outfit, colors, \
+        proportions, size, {} style and outline, same scale and same position in the frame. {FRAMING} {KEY_BACKGROUND}", noun(style_name)?))
+}
+
 /// `builder.motion_transfer`: the TARA prompt (author's motion_transfer structure), identity from <Picture 1>,
 /// motion from <Video 1>.
 pub fn motion_transfer() -> &'static str {

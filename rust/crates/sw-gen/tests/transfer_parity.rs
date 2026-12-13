@@ -132,7 +132,7 @@ fn the_transfer_stage_does_what_python_does() {
         let tmp = std::env::temp_dir().join(format!("sw-transfer-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         let folder = tmp.join(name);
-        copy_tree(&golden_dir.join("jobs").join(name), &folder);
+        copy_tree(&golden_dir.join("cases").join(name), &folder);
         let root = folder.join("made_up").join("j1");
         let gives = case["gives"].as_array().unwrap().iter().map(|g| g.as_str().unwrap().to_string()).collect();
         let mut stand_in = StandIn { gives_dir: golden_dir.join("gives"), gives, calls: vec![] };

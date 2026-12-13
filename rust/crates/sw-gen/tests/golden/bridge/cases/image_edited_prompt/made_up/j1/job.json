@@ -1,0 +1,18 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "prompt_overrides": {
+      "03_actions/E/walk/bridges/bridge.png": "my own in-between words"
+    }
+  },
+  "stages": {
+    "facings": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

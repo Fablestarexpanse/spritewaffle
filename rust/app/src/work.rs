@@ -198,7 +198,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 /// the ffmpeg program is there; without it the Python worker does), mirroring a facing, swaying a prop, or
 /// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too), or drawing an in-between
 /// for the timeline (fill: a clip on ComfyUI, read with ffmpeg), drawing a clip (action) or carrying a library motion
-/// onto a facing on ComfyUI (transfer, TARA).
+/// onto a facing on ComfyUI (transfer, TARA), or drawing the in-between of two pictures (bridge: a clip read with
+/// ffmpeg, or with method "image" a picture).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -217,13 +218,14 @@ fn mine(task: &Value) -> bool {
         // a new action's text from the AI prompt writer stays with the Python worker
         Some("action") => sw_gen::action::mine(&job, args) && sw_gen::video::ffmpeg_version().is_some(),
         Some("transfer") => sw_gen::video::ffmpeg_version().is_some(),
+        Some("bridge") => args.get("method").and_then(Value::as_str) == Some("image") || sw_gen::video::ffmpeg_version().is_some(),
         _ => false,
     }
 }
 
 /// Whether the task draws on ComfyUI (the clip stages run on the processor).
 fn draws(task: &Value) -> bool {
-    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action" | "transfer"))
+    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action" | "transfer" | "bridge"))
 }
 
 /// A clip task's arguments; as Python's queue, it must name its facing and action.
@@ -317,6 +319,13 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         let mut comfy = anchor::Comfy { client, templates: transfer_home.join("templates"), timeout: RENDER_TIMEOUT };
         sw_gen::transfer::transfer(job, &mut comfy, &args)
     });
+    let (bridge_home, bridge_comfy) = (home.clone(), comfy.clone());
+    let bridge: Stage = Box::new(move |job, task| {
+        let args = task["args"].as_object().cloned().unwrap_or_default();
+        let client = sw_comfy::Client::new(&bridge_comfy).map_err(Failed::this_time)?;
+        let mut comfy = anchor::Comfy { client, templates: bridge_home.join("templates"), timeout: RENDER_TIMEOUT };
+        sw_gen::frame_repair::bridge_task(job, &bridge_home.join("profiles"), &mut comfy, &args)
+    });
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
                    ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
@@ -328,6 +337,8 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
                    // Python's "action": not one of its MANIFEST_STAGES (the pixelize after it refreshes the manifest)
                    ("action", action),
                    ("transfer", manifest(transfer)),
+                   // Python's "bridge": not one of its MANIFEST_STAGES
+                   ("bridge", bridge),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -373,7 +384,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, a bridge pose, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -627,6 +638,28 @@ mod tests {
         assert_eq!(status(&root, "export:E/walk"), "done");
         assert!(root.join("06_export/E/walk/6f/walk_E_6f.png").is_file());
         let _ = std::fs::remove_dir_all(&jobs);
+    }
+
+    /// A bridge pose is the app's to draw (an image-method one even without ffmpeg); what Python's queue refuses is
+    /// refused here with its words, before anything is sent.
+    #[test]
+    fn a_bridge_task_is_drawn_here() {
+        let (jobs, root) = made_up("bridge", json!({"inputs": {"asset_type": "character", "description": "a guard", "style": "oil"}, "stages": {}, "provenance": []}));
+        let at = |n: &str| root.join(n).display().to_string();
+        let image = queue::submit(&jobs, &root, "bridge", object(json!({"facing": "E", "action": "walk", "a": at("a.png"), "b": at("b.png"), "method": "image"})), None).unwrap();
+        let short = queue::submit(&jobs, &root, "bridge", object(json!({"facing": "E", "action": "walk", "a": at("a.png")})), None).unwrap();
+        assert!(mine(&image) && draws(&image) && image["resource"] == "gpu");
+        let stages = stages(PathBuf::from("no-home"), "http://127.0.0.1:9".into());
+        worker::acquire(&jobs, false).unwrap();
+        for _ in 0..2 {
+            worker::run_one_of(&jobs, &stages, &|t: &Value| t["stage"] == "bridge").unwrap().unwrap();
+        }
+        worker::release(&jobs);
+        let find = |id: &Value| queue::list(&jobs).into_iter().find(|t| &t["id"] == id).unwrap();
+        let (image, short) = (find(&image["id"]), find(&short["id"]));
+        assert_eq!((&short["status"], &short["error"]), (&json!("failed"), &json!("missing args ['b']")));
+        assert_eq!((&image["status"], &image["error"]), (&json!("failed"), &json!("unknown style 'oil'; known: pixel, painted, anime, comic")));
+        std::fs::remove_dir_all(jobs).unwrap();
     }
 
     /// A library motion carried onto a facing on ComfyUI (TARA) is the app's to draw; an unknown motion is refused

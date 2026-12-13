@@ -407,11 +407,57 @@ pub fn bridge(job: &Job, render: &mut dyn crate::still::Render, a: &Path, b: &Pa
         frames.push(f);
         Ok(())
     }).map_err(Failed::for_good)?;
-    let middle = &frames[count / 2];
+    // Python's IndexError on a clip with no frames (not one of its final errors: tried again)
+    let middle = frames.get(count / 2).ok_or_else(|| Failed::this_time("list index out of range"))?;
     let flat = sw_pixel::chroma::flatten_background(&middle.px, middle.w, middle.h);
     crate::still::write_rgb(dest, middle.w, middle.h, &flat).map_err(Failed::for_good)?;
     let info = Map::from_iter([("bridge_clip".to_string(), json!(clip_rel)), ("frame".into(), json!(count / 2)), ("of".into(), json!(count))]);
     write::log_provenance(&job.root, &crate::still::py_rel(&job.root, dest), info).map_err(Failed::for_good)
+}
+
+pub const BRIDGE_FRAME_SLOT: &str = "bridge_frame";
+
+/// The queue's `bridge` task (Python's `_stages` bridge with `generate.bridge`): the in-between pose of two stills
+/// `a` and `b` (paths) kept as `03_actions/<facing>/<action>/bridges/<name>.png` (name "bridge" by default). `method`
+/// "image" asks the image edit (`bridge_frame`) for it; anything else draws a short clip and keeps its middle frame.
+/// Gives the picture's path. A facing, action or name that is not a single name is refused before anything is made
+/// (Python writes wherever it points).
+pub fn bridge_task(job: &Job, profiles_dir: &Path, render: &mut dyn crate::still::Render, args: &Map<String, Value>) -> Result<Value, Failed> {
+    let falsy = |v: Option<&Value>| v.is_none_or(|v| matches!(v, Value::Null | Value::Bool(false)) || v == "" || v.as_f64() == Some(0.0)
+                                                       || v.as_array().is_some_and(Vec::is_empty) || v.as_object().is_some_and(Map::is_empty));
+    let missing: Vec<String> = ["facing", "action", "a", "b"].iter().filter(|k| falsy(args.get(**k))).map(|k| format!("'{k}'")).collect();
+    if !missing.is_empty() {
+        return Err(Failed::for_good(format!("missing args [{}]", missing.join(", "))));
+    }
+    let text = |k: &str| args[k].as_str().ok_or_else(|| Failed::for_good(format!("{k} must be text")));
+    let (facing, action, a, b) = (text("facing")?, text("action")?, text("a")?, text("b")?);
+    let name = match args.get("name") {
+        None => "bridge",
+        Some(v) => v.as_str().ok_or_else(|| Failed::for_good("name must be text"))?,
+    };
+    if !sw_job::plain(facing) || !sw_job::plain(action) {
+        return Err(Failed::for_good("Facing and action must each be a single name."));
+    }
+    if !sw_job::plain(&format!("{name}.png")) {
+        return Err(Failed::for_good("A bridge name must be a single name."));
+    }
+    let seed = args.get("seed").and_then(Value::as_u64);
+    // Python's `job.action_dir`: made before anything else is checked
+    let clip_dir = job.root.join("03_actions").join(facing).join(action);
+    std::fs::create_dir_all(&clip_dir).map_err(|e| Failed::this_time(format!("cannot make {}: {e}", clip_dir.display())))?;
+    let dest = clip_dir.join("bridges").join(format!("{name}.png"));
+    if args.get("method").and_then(Value::as_str) == Some("image") {
+        let style = crate::still::text(job.inputs().get("style")).unwrap_or("pixel");
+        let prompt = crate::prompt::bridge(style).map_err(Failed::for_good)?;
+        let folder = dest.parent().expect("a bridge has a folder");
+        std::fs::create_dir_all(folder).map_err(|e| Failed::for_good(format!("cannot make {}: {e}", folder.display())))?;
+        let values = Map::from_iter([("prompt".to_string(), json!(prompt)), ("ref_images".into(), json!([a, b])),
+                                     ("seed".into(), json!(seed.unwrap_or_else(crate::still::seed)))]);
+        crate::still::run(job, profiles_dir, render, BRIDGE_FRAME_SLOT, values, &format!("03_actions/{facing}/{action}/bridges/{name}.png"))?;
+    } else {
+        bridge(job, render, Path::new(a), Path::new(b), &dest, seed)?;
+    }
+    Ok(json!(dest.display().to_string()))
 }
 
 /// Python's `fill_between`: draw the pose between `frame` and the frame after it (the first after the last, so

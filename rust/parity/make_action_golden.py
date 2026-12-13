@@ -186,7 +186,7 @@ def normal(v, root: Path, bases: Path):
 
 def run(case: dict, tmp: Path) -> dict:
     folder = tmp / case["name"]
-    shutil.copytree(OUT / "jobs" / case["name"], folder)
+    shutil.copytree(OUT / "cases" / case["name"], folder)
     bases = tmp / "bases"
     root = folder / "made_up" / "j1"
     for meta in [root / "job.json", *bases.rglob("job.json")]:
@@ -224,7 +224,7 @@ def main() -> None:
         (b / "job.json").write_text(json.dumps(job_meta(inputs, {}), indent=2), encoding="utf-8")
     golden = []
     for case in CASES:
-        build(case, OUT / "jobs" / case["name"])
+        build(case, OUT / "cases" / case["name"])
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(OUT / "bases", Path(tmp) / "bases")
             result = run(case, Path(tmp))

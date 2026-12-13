@@ -133,7 +133,7 @@ fn the_action_stage_does_what_python_does() {
         let _ = std::fs::remove_dir_all(&tmp);
         let (folder, bases, profiles) = (tmp.join(name), tmp.join("bases"), tmp.join("profiles"));
         copy_tree(&golden_dir.join("bases"), &bases);
-        copy_tree(&golden_dir.join("jobs").join(name), &folder);
+        copy_tree(&golden_dir.join("cases").join(name), &folder);
         std::fs::create_dir_all(&profiles).unwrap();
         let root = folder.join("made_up").join("j1");
         let mut metas = vec![root.join("job.json")];
