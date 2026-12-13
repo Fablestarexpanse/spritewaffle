@@ -1,0 +1,1494 @@
+[
+ {
+  "name": "four",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "SE",
+    "E",
+    "N"
+   ]
+  },
+  "gives": [
+   "four_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ],
+    "mirrored": [
+     "SW",
+     "W"
+    ],
+    "missing": [
+     "NE",
+     "NW"
+    ],
+    "mask_coverage": 0.327
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:4",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/four.png",
+    "sheet_views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": [
+      "SW",
+      "W"
+     ],
+     "missing": [
+      "NE",
+      "NW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/four.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": [
+      "SW",
+      "W"
+     ]
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "b74594a1391e1f49",
+    "01_anchor/sheet/mask.png": "dcb34fd5fe442837",
+    "01_anchor/sheet/sam3/four_mask.png": "8188efce7863fecd",
+    "01_anchor/sheet/source.png": "2bb573e9c2ef17d3",
+    "02_facings/E.png": "39cc5f12777e7585",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {
+      "SW": {
+       "from": "SE"
+      },
+      "W": {
+       "from": "E"
+      }
+     },
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "d157485143a0c5db",
+    "02_facings/S.png": "b74594a1391e1f49",
+    "02_facings/SE.png": "cc68804ecd0d9e9b",
+    "02_facings/SW.png": "ebe7f6ce3de5824d",
+    "02_facings/W.png": "168243d6e1d0f584"
+   }
+  }
+ },
+ {
+  "name": "tall",
+  "args": {
+   "image": "<GIVES>/tall.png",
+   "views": [
+    "N",
+    "S",
+    "E"
+   ]
+  },
+  "gives": [
+   "tall_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "N",
+     "S",
+     "E"
+    ],
+    "mirrored": [
+     "W"
+    ],
+    "missing": [
+     "NE",
+     "NW",
+     "SE",
+     "SW"
+    ],
+    "mask_coverage": 0.549
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:3",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/tall.png",
+    "sheet_views": [
+     "N",
+     "S",
+     "E"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "N",
+      "S",
+      "E"
+     ],
+     "mirrored": [
+      "W"
+     ],
+     "missing": [
+      "NE",
+      "NW",
+      "SE",
+      "SW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/tall.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "N",
+      "S",
+      "E"
+     ],
+     "mirrored": [
+      "W"
+     ]
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "4e66c0f718098646",
+    "01_anchor/sheet/mask.png": "11272581e02e2940",
+    "01_anchor/sheet/sam3/tall_mask.png": "e2032c53f30bfe6b",
+    "01_anchor/sheet/source.png": "eef59b32addf3bd5",
+    "02_facings/E.png": "a7851798e00d92d0",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {
+      "W": {
+       "from": "E"
+      }
+     },
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "d6c490eed4d94c2a",
+    "02_facings/S.png": "4e66c0f718098646",
+    "02_facings/W.png": "ee71b1009cfd14c7"
+   }
+  }
+ },
+ {
+  "name": "near_one",
+  "args": {
+   "image": "<GIVES>/near_one.png",
+   "views": [
+    "S",
+    "E"
+   ]
+  },
+  "gives": [
+   "near_one_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "S",
+     "E"
+    ],
+    "mirrored": [
+     "W"
+    ],
+    "missing": [
+     "N",
+     "NE",
+     "NW",
+     "SE",
+     "SW"
+    ],
+    "mask_coverage": 0.369
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:2",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/near_one.png",
+    "sheet_views": [
+     "S",
+     "E"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "S",
+      "E"
+     ],
+     "mirrored": [
+      "W"
+     ],
+     "missing": [
+      "N",
+      "NE",
+      "NW",
+      "SE",
+      "SW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/near_one.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "S",
+      "E"
+     ],
+     "mirrored": [
+      "W"
+     ]
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "60e028eb5987e178",
+    "01_anchor/sheet/mask.png": "389d5f2342c27108",
+    "01_anchor/sheet/sam3/near_one_mask.png": "e0fa4b7e46b806d0",
+    "01_anchor/sheet/source.png": "1857652b1453df4c",
+    "02_facings/E.png": "f8a0851da239f34d",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {
+      "W": {
+       "from": "E"
+      }
+     },
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/S.png": "60e028eb5987e178",
+    "02_facings/W.png": "0927b9c6ec8fd45e"
+   }
+  }
+ },
+ {
+  "name": "eight",
+  "args": {
+   "image": "<GIVES>/eight.png",
+   "views": [
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "gives": [
+   "eight_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "SW",
+     "W",
+     "NW",
+     "N",
+     "NE",
+     "E",
+     "SE",
+     "S"
+    ],
+    "mirrored": [],
+    "missing": [],
+    "mask_coverage": 0.202
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:8",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/eight.png",
+    "sheet_views": [
+     "SW",
+     "W",
+     "NW",
+     "N",
+     "NE",
+     "E",
+     "SE",
+     "S"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S"
+     ],
+     "mirrored": [],
+     "missing": []
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/eight.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S"
+     ],
+     "mirrored": []
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "4679dd1d4269dda2",
+    "01_anchor/sheet/mask.png": "b2be668d5e146839",
+    "01_anchor/sheet/sam3/eight_mask.png": "ad5c14284ef87358",
+    "01_anchor/sheet/source.png": "ac53eef314f72123",
+    "02_facings/E.png": "2c23624e2bfd2752",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {},
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "0b055ab5934c3b3e",
+    "02_facings/NE.png": "0e79037909f88734",
+    "02_facings/NW.png": "9301097951016709",
+    "02_facings/S.png": "4679dd1d4269dda2",
+    "02_facings/SE.png": "d97a8a19aa2b27fc",
+    "02_facings/SW.png": "82365c422d6f8ae2",
+    "02_facings/W.png": "e3401eb56b74a763"
+   }
+  }
+ },
+ {
+  "name": "no_mirror",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "SE",
+    "E",
+    "N"
+   ],
+   "mirror": false
+  },
+  "gives": [
+   "four_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ],
+    "mirrored": [],
+    "missing": [
+     "W",
+     "NE",
+     "NW",
+     "SW"
+    ],
+    "mask_coverage": 0.327
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:4",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/four.png",
+    "sheet_views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": [],
+     "missing": [
+      "W",
+      "NE",
+      "NW",
+      "SW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/four.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": []
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "b74594a1391e1f49",
+    "01_anchor/sheet/mask.png": "dcb34fd5fe442837",
+    "01_anchor/sheet/sam3/four_mask.png": "8188efce7863fecd",
+    "01_anchor/sheet/source.png": "2bb573e9c2ef17d3",
+    "02_facings/E.png": "39cc5f12777e7585",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {},
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "d157485143a0c5db",
+    "02_facings/S.png": "b74594a1391e1f49",
+    "02_facings/SE.png": "cc68804ecd0d9e9b"
+   }
+  }
+ },
+ {
+  "name": "mirror_zero",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "SE",
+    "E",
+    "N"
+   ],
+   "mirror": 0
+  },
+  "gives": [
+   "four_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ],
+    "mirrored": [],
+    "missing": [
+     "W",
+     "NE",
+     "NW",
+     "SW"
+    ],
+    "mask_coverage": 0.327
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:4",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/four.png",
+    "sheet_views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": [],
+     "missing": [
+      "W",
+      "NE",
+      "NW",
+      "SW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/four.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": []
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "b74594a1391e1f49",
+    "01_anchor/sheet/mask.png": "dcb34fd5fe442837",
+    "01_anchor/sheet/sam3/four_mask.png": "8188efce7863fecd",
+    "01_anchor/sheet/source.png": "2bb573e9c2ef17d3",
+    "02_facings/E.png": "39cc5f12777e7585",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {},
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "d157485143a0c5db",
+    "02_facings/S.png": "b74594a1391e1f49",
+    "02_facings/SE.png": "cc68804ecd0d9e9b"
+   }
+  }
+ },
+ {
+  "name": "string_views",
+  "args": {
+   "image": "<GIVES>/three.png",
+   "views": "SEN"
+  },
+  "gives": [
+   "three_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": "SEN",
+    "mirrored": [
+     "W"
+    ],
+    "missing": [
+     "NE",
+     "NW",
+     "SE",
+     "SW"
+    ],
+    "mask_coverage": 0.421
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:3",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/three.png",
+    "sheet_views": "SEN"
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": "SEN",
+     "mirrored": [
+      "W"
+     ],
+     "missing": [
+      "NE",
+      "NW",
+      "SE",
+      "SW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/three.png",
+     "method": "sheet import (SAM 3)",
+     "views": "SEN",
+     "mirrored": [
+      "W"
+     ]
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "3f4a62fe76e26613",
+    "01_anchor/sheet/mask.png": "f9c43be1d9e6bce1",
+    "01_anchor/sheet/sam3/three_mask.png": "d4852699b7bd88b8",
+    "01_anchor/sheet/source.png": "3b9cf436cbae3679",
+    "02_facings/E.png": "eede2dad49283758",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {
+      "W": {
+       "from": "E"
+      }
+     },
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "b27da02176898e77",
+    "02_facings/S.png": "3f4a62fe76e26613",
+    "02_facings/W.png": "4f8d623b0332a1cd"
+   }
+  }
+ },
+ {
+  "name": "tie",
+  "args": {
+   "image": "<GIVES>/tie.png",
+   "views": [
+    "E",
+    "S"
+   ],
+   "subject": "hare character"
+  },
+  "gives": [
+   "tie_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "E",
+     "S"
+    ],
+    "mirrored": [
+     "W"
+    ],
+    "missing": [
+     "N",
+     "NE",
+     "NW",
+     "SE",
+     "SW"
+    ],
+    "mask_coverage": 0.325
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "hare character:2",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/tie.png",
+    "sheet_views": [
+     "E",
+     "S"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "E",
+      "S"
+     ],
+     "mirrored": [
+      "W"
+     ],
+     "missing": [
+      "N",
+      "NE",
+      "NW",
+      "SE",
+      "SW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/tie.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "E",
+      "S"
+     ],
+     "mirrored": [
+      "W"
+     ]
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "7d025e0675e451be",
+    "01_anchor/sheet/mask.png": "44f54ef1c4e0ee06",
+    "01_anchor/sheet/sam3/tie_mask.png": "42109aa4f7b79c21",
+    "01_anchor/sheet/source.png": "a35b15728d4323f4",
+    "02_facings/E.png": "5bb1e9a830489c98",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {
+      "W": {
+       "from": "E"
+      }
+     },
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/S.png": "7d025e0675e451be",
+    "02_facings/W.png": "a81a28201160c7cc"
+   }
+  }
+ },
+ {
+  "name": "line",
+  "args": {
+   "image": "<GIVES>/line.png",
+   "views": [
+    "S",
+    "N"
+   ],
+   "subject": 7
+  },
+  "gives": [
+   "line_mask.png"
+  ],
+  "result": {
+   "out": {
+    "views": [
+     "S",
+     "N"
+    ],
+    "mirrored": [],
+    "missing": [
+     "E",
+     "W",
+     "NE",
+     "NW",
+     "SE",
+     "SW"
+    ],
+    "mask_coverage": 0.285
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "7:2",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/line.png",
+    "sheet_views": [
+     "S",
+     "N"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "S",
+      "N"
+     ],
+     "mirrored": [],
+     "missing": [
+      "E",
+      "W",
+      "NE",
+      "NW",
+      "SE",
+      "SW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/line.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "S",
+      "N"
+     ],
+     "mirrored": []
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "eea94f2111b531e0",
+    "01_anchor/sheet/mask.png": "cd51abfda4e0437f",
+    "01_anchor/sheet/sam3/line_mask.png": "b19685bf4cb35abb",
+    "01_anchor/sheet/source.png": "0e07af399d841ae0",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {},
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "dddab20412c42fc4",
+    "02_facings/S.png": "eea94f2111b531e0"
+   }
+  }
+ },
+ {
+  "name": "again",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "SE",
+    "E",
+    "N"
+   ]
+  },
+  "gives": [
+   "four_mask.png"
+  ],
+  "old": true,
+  "inputs": {
+   "project_reference_id": "ref1",
+   "sheet": "old.png",
+   "style": "painted"
+  },
+  "result": {
+   "out": {
+    "views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ],
+    "mirrored": [
+     "SW",
+     "W"
+    ],
+    "missing": [
+     "NE",
+     "NW"
+    ],
+    "mask_coverage": 0.327
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:4",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker",
+    "sheet": "<GIVES>/four.png",
+    "style": "painted",
+    "sheet_views": [
+     "S",
+     "SE",
+     "E",
+     "N"
+    ]
+   },
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet"
+    },
+    "facings": {
+     "status": "review",
+     "time": "TIME",
+     "source": "sheet",
+     "from_sheet": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": [
+      "SW",
+      "W"
+     ],
+     "missing": [
+      "NE",
+      "NW"
+     ]
+    }
+   },
+   "provenance": [
+    {
+     "output": "01_anchor/anchor.png",
+     "template": "anchor_still",
+     "values": {
+      "seed": 1
+     }
+    },
+    {
+     "output": "01_anchor/anchor.png",
+     "source": "<GIVES>/four.png",
+     "method": "sheet import (SAM 3)",
+     "views": [
+      "S",
+      "SE",
+      "E",
+      "N"
+     ],
+     "mirrored": [
+      "SW",
+      "W"
+     ]
+    }
+   ],
+   "files": {
+    "01_anchor/anchor.png": "b74594a1391e1f49",
+    "01_anchor/sheet/mask.png": "dcb34fd5fe442837",
+    "01_anchor/sheet/sam3/four_mask.png": "8188efce7863fecd",
+    "01_anchor/sheet/source.png": "2bb573e9c2ef17d3",
+    "01_anchor/takes/anchor_STAMP.png": "bd5fc2e8c276ce23",
+    "01_anchor/takes/index.json": [
+     {
+      "take": "STAMP",
+      "of": "anchor.png",
+      "kept": "STAMP",
+      "template": "anchor_still",
+      "values": {
+       "seed": 1
+      }
+     }
+    ],
+    "02_facings/E.png": "39cc5f12777e7585",
+    "02_facings/facings_report.json": {
+     "source": "sheet",
+     "facings": {},
+     "mirrored": {
+      "SW": {
+       "from": "SE"
+      },
+      "W": {
+       "from": "E"
+      }
+     },
+     "warnings": [],
+     "diagonals": "sheet"
+    },
+    "02_facings/N.png": "d157485143a0c5db",
+    "02_facings/S.png": "b74594a1391e1f49",
+    "02_facings/SE.png": "cc68804ecd0d9e9b",
+    "02_facings/SW.png": "ebe7f6ce3de5824d",
+    "02_facings/takes/E_STAMP.png": "055419d404a59ce6",
+    "02_facings/takes/index.json": [
+     {
+      "take": "STAMP",
+      "of": "S.png",
+      "kept": "STAMP"
+     },
+     {
+      "take": "STAMP",
+      "of": "E.png",
+      "kept": "STAMP"
+     }
+    ],
+    "02_facings/takes/S_STAMP.png": "cd7922ab81be132f",
+    "02_facings/W.png": "168243d6e1d0f584"
+   }
+  }
+ },
+ {
+  "name": "missing_views",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": []
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "missing args ['views']",
+    "retry": false
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "nothing",
+  "args": {},
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "missing args ['image', 'views']",
+    "retry": false
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "bad_view",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "X",
+    3
+   ]
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "views must be distinct facings from ['S', 'N', 'E', 'W', 'NE', 'NW', 'SE', 'SW']; got ['S', 'X', 3]",
+    "retry": false
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "twice",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "E",
+    "S"
+   ]
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "views must be distinct facings from ['S', 'N', 'E', 'W', 'NE', 'NW', 'SE', 'SW']; got ['S', 'E', 'S']",
+    "retry": false
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "twice_string",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": "SES"
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "views must be distinct facings from ['S', 'N', 'E', 'W', 'NE', 'NW', 'SE', 'SW']; got SES",
+    "retry": false
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "no_front",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "E",
+    "N"
+   ]
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "one of the views must be the front (S): it becomes the anchor",
+    "retry": false
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "no_file",
+  "args": {
+   "image": "<GIVES>//./nope.png",
+   "views": [
+    "S"
+   ]
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "<GIVES>/nope.png",
+    "retry": false
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "image_number",
+  "args": {
+   "image": 5,
+   "views": [
+    "S"
+   ]
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "expected str, bytes or os.PathLike object, not int",
+    "retry": true
+   },
+   "calls": [],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "too_few",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "SE",
+    "E",
+    "N",
+    "NE"
+   ]
+  },
+  "gives": [
+   "four_mask.png"
+  ],
+  "result": {
+   "out": {
+    "error": "found 4 figures on the sheet, expected 5",
+    "retry": false
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:5",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {
+    "01_anchor/sheet/mask.png": "dcb34fd5fe442837",
+    "01_anchor/sheet/sam3/four_mask.png": "8188efce7863fecd",
+    "01_anchor/sheet/source.png": "2bb573e9c2ef17d3"
+   }
+  }
+ },
+ {
+  "name": "too_wide",
+  "args": {
+   "image": "<GIVES>/wide.png",
+   "views": [
+    "S",
+    "E"
+   ]
+  },
+  "gives": [
+   "wide_mask.png"
+  ],
+  "result": {
+   "out": {
+    "error": "operands could not be broadcast together with shapes (267,170,3) (267,2387,1) ",
+    "retry": false
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:2",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {
+    "01_anchor/sheet/mask.png": "39f2c3ef074d70ae",
+    "01_anchor/sheet/sam3/wide_mask.png": "0a20637403f30d23",
+    "01_anchor/sheet/source.png": "6f208560e56d4596"
+   }
+  }
+ },
+ {
+  "name": "comfy_gives_nothing",
+  "args": {
+   "image": "<GIVES>/four.png",
+   "views": [
+    "S",
+    "SE",
+    "E",
+    "N"
+   ]
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "the stand-in has nothing more to give",
+    "retry": true
+   },
+   "calls": [
+    {
+     "slot": "sam3_mask",
+     "values": {
+      "prompt": "character:4",
+      "ref_images": [
+       "<JOB>/01_anchor/sheet/source.png"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "asset_type": "character",
+    "description": "a walker"
+   },
+   "stages": {},
+   "provenance": [],
+   "files": {
+    "01_anchor/sheet/source.png": "2bb573e9c2ef17d3"
+   }
+  }
+ }
+]

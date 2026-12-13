@@ -1,6 +1,8 @@
-//! The three OpenCV calls the clip signals make, written out so they give OpenCV's numbers:
+//! The OpenCV calls the stages make, written out so they give OpenCV's numbers:
 //! `cv2.resize(..., interpolation=cv2.INTER_AREA)` to a smaller size, `cv2.cvtColor(RGB2GRAY)` and
-//! `cv2.Laplacian(grey, CV_64F)` (3x3, border reflected without repeating the edge).
+//! `cv2.Laplacian(grey, CV_64F)` (3x3, border reflected without repeating the edge) for the clip signals;
+//! for the sheet import, `INTER_LANCZOS4` on 8-bit pictures, a 3x3 Gaussian blur, a 3x3 dilation and the
+//! labelling of 8-connected parts (`connectedComponentsWithStats`).
 
 use std::path::Path;
 
@@ -487,3 +489,183 @@ pub fn laplacian_variance(grey: &[u8], w: usize, h: usize) -> f64 {
 }
 
 pub use sw_pixel::np::sum as np_sum;
+
+/// `cv2.dilate(mask, np.ones((3, 3)))`: on where any of the 3 x 3 around is on.
+pub fn dilate3(m: &[bool], w: usize, h: usize) -> Vec<bool> {
+    let mut out = vec![false; w * h];
+    for y in 0..h {
+        for x in 0..w {
+            out[y * w + x] = (y.saturating_sub(1)..(y + 2).min(h)).any(|yy| (x.saturating_sub(1)..(x + 2).min(w)).any(|xx| m[yy * w + xx]));
+        }
+    }
+    out
+}
+
+/// OpenCV's `interpolateLanczos4`: the 8 weights for taps `s-3..=s+4` at fraction `x`.
+fn lanczos4_weights(x: f32) -> [f32; 8] {
+    const S45: f64 = std::f64::consts::FRAC_1_SQRT_2;
+    const CS: [[f64; 2]; 8] = [[1.0, 0.0], [-S45, -S45], [0.0, 1.0], [S45, -S45], [-1.0, 0.0], [S45, S45], [0.0, -1.0], [-S45, S45]];
+    let y0 = f64::from(-(x + 3.0)) * std::f64::consts::PI * 0.25;
+    let (s0, c0) = (y0.sin(), y0.cos());
+    let mut c = [0f32; 8];
+    let mut sum = 0f32;
+    for (i, ci) in c.iter_mut().enumerate() {
+        let y0_ = x + 3.0 - i as f32;
+        *ci = if y0_.abs() >= 1e-6 {
+            let y = f64::from(-y0_) * std::f64::consts::PI * 0.25;
+            ((CS[i][0] * s0 + CS[i][1] * c0) / (y * y)) as f32
+        } else {
+            1e30
+        };
+        sum += *ci;
+    }
+    let inv = 1.0 / sum;
+    c.map(|v| v * inv)
+}
+
+/// One axis of OpenCV's fixed-point Lanczos-4: per output, the first tap and the 8 weights in 1/2048ths.
+fn lanczos4_axis(ss: usize, ds: usize) -> Vec<(isize, [i32; 8])> {
+    let scale = 1.0 / (ds as f64 / ss as f64);
+    (0..ds)
+        .map(|d| {
+            let f = ((d as f64 + 0.5) * scale - 0.5) as f32;
+            let s = f.floor();
+            let w = lanczos4_weights(f - s);
+            (s as isize - 3, w.map(|v| (v * 2048.0).round_ties_even().clamp(-32768.0, 32767.0) as i32))
+        })
+        .collect()
+}
+
+/// `cv2.resize(img, (dw, dh), interpolation=cv2.INTER_LANCZOS4)` of an 8-bit picture (any channel count):
+/// across in whole numbers, then down, rounded off 22 bits. Edges repeat. The same size is a copy.
+pub fn resize_lanczos4(img: &Img, dw: usize, dh: usize) -> Img {
+    if (dw, dh) == (img.w, img.h) {
+        return img.clone();
+    }
+    let (w, h, cn) = (img.w, img.h, img.cn);
+    let (xs, ys) = (lanczos4_axis(w, dw), lanczos4_axis(h, dh));
+    let clamp = |i: isize, n: usize| i.clamp(0, n as isize - 1) as usize;
+    let across: Vec<i32> = (0..h)
+        .flat_map(|y| {
+            let row = &img.px[y * w * cn..(y + 1) * w * cn];
+            xs.iter().flat_map(move |(s, k)| (0..cn).map(move |c| (0..8).map(|j| i32::from(row[clamp(s + j as isize, w) * cn + c]) * k[j]).sum::<i32>()))
+        })
+        .collect();
+    let row_len = dw * cn;
+    let mut px = Vec::with_capacity(dh * row_len);
+    for (s, k) in &ys {
+        let rows: Vec<usize> = (0..8).map(|j| clamp(s + j as isize, h) * row_len).collect();
+        for x in 0..row_len {
+            let v: i64 = (0..8).map(|j| i64::from(across[rows[j] + x]) * i64::from(k[j])).sum();
+            px.push(((v + (1 << 21)) >> 22).clamp(0, 255) as u8);
+        }
+    }
+    Img::new(dw, dh, cn, px)
+}
+
+/// `cv2.getGaussianKernel(3, 0.6)` as float: the centre and side weights (measured from cv2).
+const GAUSS06: (f32, f32) = (0.667_243, 0.166_378_51);
+
+/// `cv2.GaussianBlur(src, (3, 3), 0.6)` of a float picture (one channel), border reflected without repeating
+/// the edge. Across, then down; OpenCV's 8-wide vector loop fuses one multiply-add, its leftovers do not. (On a 0/1
+/// mask, the only input it gets, every product across is exact, so only the fusing down shows; the goldens pin that.)
+pub fn gaussian3_06(src: &[f32], w: usize, h: usize) -> Vec<f32> {
+    assert_eq!(src.len(), w * h);
+    let (kc, ks) = GAUSS06;
+    let reflect = |i: isize, n: usize| -> usize {
+        if n == 1 {
+            0
+        } else if i < 0 {
+            (-i) as usize
+        } else if i as usize >= n {
+            2 * n - 2 - i as usize
+        } else {
+            i as usize
+        }
+    };
+    let lanes = |n: usize| n / 8 * 8;
+    let mut across = vec![0f32; w * h];
+    for y in 0..h {
+        let row = &src[y * w..(y + 1) * w];
+        for x in 0..w {
+            let (c, sides) = (row[x], row[reflect(x as isize - 1, w)] + row[reflect(x as isize + 1, w)]);
+            across[y * w + x] = if x < lanes(w) { c.mul_add(kc, sides * ks) } else { c * kc + sides * ks };
+        }
+    }
+    let mut out = vec![0f32; w * h];
+    for y in 0..h {
+        let (up, down) = (reflect(y as isize - 1, h) * w, reflect(y as isize + 1, h) * w);
+        for x in 0..w {
+            let (c, sides) = (across[y * w + x], across[up + x] + across[down + x]);
+            out[y * w + x] = if x < lanes(w) { sides.mul_add(ks, c * kc) } else { sides * ks + c * kc };
+        }
+    }
+    out
+}
+
+/// One 8-connected part (`connectedComponentsWithStats`): its box, pixel count and centre.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Part {
+    pub left: usize,
+    pub top: usize,
+    pub width: usize,
+    pub height: usize,
+    pub area: usize,
+    pub centre: (f64, f64),
+}
+
+/// `cv2.connectedComponentsWithStats(mask, connectivity=8)` without the background: a label per pixel (0
+/// off, 1.. on) and the parts. OpenCV numbers parts by the first 2 x 2 block (rows of blocks, top to bottom,
+/// then left to right) holding one of their pixels; measured on random masks, small and large.
+pub fn components8(on: &[bool], w: usize, h: usize) -> (Vec<u32>, Vec<Part>) {
+    assert_eq!(on.len(), w * h);
+    let mut labels = vec![0u32; w * h];
+    let mut found: Vec<((usize, usize), Part, (f64, f64))> = Vec::new();
+    let mut stack = Vec::new();
+    for start in 0..w * h {
+        if !on[start] || labels[start] != 0 {
+            continue;
+        }
+        let id = found.len() as u32 + 1;
+        let (mut x0, mut y0, mut x1, mut y1, mut area, mut sx, mut sy) = (w, h, 0, 0, 0usize, 0u64, 0u64);
+        let mut first = (usize::MAX, usize::MAX);
+        labels[start] = id;
+        stack.push(start);
+        while let Some(i) = stack.pop() {
+            let (x, y) = (i % w, i / w);
+            (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+            area += 1;
+            sx += x as u64;
+            sy += y as u64;
+            first = first.min((y / 2, x / 2));
+            for ny in y.saturating_sub(1)..(y + 2).min(h) {
+                for nx in x.saturating_sub(1)..(x + 2).min(w) {
+                    let n = ny * w + nx;
+                    if on[n] && labels[n] == 0 {
+                        labels[n] = id;
+                        stack.push(n);
+                    }
+                }
+            }
+        }
+        let part = Part { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1, area, centre: (0.0, 0.0) };
+        found.push((first, part, (sx as f64, sy as f64)));
+    }
+    let mut order: Vec<usize> = (0..found.len()).collect();
+    order.sort_by_key(|&i| found[i].0);
+    let mut renumber = vec![0u32; found.len() + 1];
+    for (new, &old) in order.iter().enumerate() {
+        renumber[old + 1] = new as u32 + 1;
+    }
+    for l in labels.iter_mut() {
+        *l = renumber[*l as usize];
+    }
+    let parts = order
+        .into_iter()
+        .map(|i| {
+            let (_, p, (sx, sy)) = &found[i];
+            Part { centre: (sx / p.area as f64, sy / p.area as f64), ..p.clone() }
+        })
+        .collect();
+    (labels, parts)
+}

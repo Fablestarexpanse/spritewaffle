@@ -199,7 +199,7 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 /// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too), or drawing an in-between
 /// for the timeline (fill: a clip on ComfyUI, read with ffmpeg), drawing a clip (action) or carrying a library motion
 /// onto a facing on ComfyUI (transfer, TARA), or drawing the in-between of two pictures (bridge: a clip read with
-/// ffmpeg, or with method "image" a picture).
+/// ffmpeg, or with method "image" a picture), or importing a character sheet of PNG (sheet: SAM 3 cuts the views out).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -219,13 +219,15 @@ fn mine(task: &Value) -> bool {
         Some("action") => sw_gen::action::mine(&job, args) && sw_gen::video::ffmpeg_version().is_some(),
         Some("transfer") => sw_gen::video::ffmpeg_version().is_some(),
         Some("bridge") => args.get("method").and_then(Value::as_str) == Some("image") || sw_gen::video::ffmpeg_version().is_some(),
+        // a sheet in another format than PNG stays with the Python worker
+        Some("sheet") => sw_gen::sheet_import::mine(args),
         _ => false,
     }
 }
 
 /// Whether the task draws on ComfyUI (the clip stages run on the processor).
 fn draws(task: &Value) -> bool {
-    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action" | "transfer" | "bridge"))
+    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action" | "transfer" | "bridge" | "sheet"))
 }
 
 /// A clip task's arguments; as Python's queue, it must name its facing and action.
@@ -326,6 +328,13 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         let mut comfy = anchor::Comfy { client, templates: bridge_home.join("templates"), timeout: RENDER_TIMEOUT };
         sw_gen::frame_repair::bridge_task(job, &bridge_home.join("profiles"), &mut comfy, &args)
     });
+    let (sheet_home, sheet_comfy) = (home.clone(), comfy.clone());
+    let sheet: Stage = Box::new(move |job, task| {
+        let args = task["args"].as_object().cloned().unwrap_or_default();
+        let client = sw_comfy::Client::new(&sheet_comfy).map_err(Failed::this_time)?;
+        let mut comfy = anchor::Comfy { client, templates: sheet_home.join("templates"), timeout: RENDER_TIMEOUT };
+        sw_gen::sheet_import::import(job, &mut comfy, &args)
+    });
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
                    ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
@@ -339,6 +348,7 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
                    ("transfer", manifest(transfer)),
                    // Python's "bridge": not one of its MANIFEST_STAGES
                    ("bridge", bridge),
+                   ("sheet", manifest(sheet)),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -384,7 +394,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, a bridge pose, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, a bridge pose, importing a PNG character sheet, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -659,6 +669,35 @@ mod tests {
         let (image, short) = (find(&image["id"]), find(&short["id"]));
         assert_eq!((&short["status"], &short["error"]), (&json!("failed"), &json!("missing args ['b']")));
         assert_eq!((&image["status"], &image["error"]), (&json!("failed"), &json!("unknown style 'oil'; known: pixel, painted, anime, comic")));
+        std::fs::remove_dir_all(jobs).unwrap();
+    }
+
+    /// A PNG character sheet is the app's to import (a sheet in another format is left to the Python worker); what
+    /// Python refuses is refused here with its words, before anything is sent.
+    #[test]
+    fn a_sheet_task_is_imported_here() {
+        let (jobs, root) = made_up("sheet", json!({"inputs": {"asset_type": "character", "description": "a guard"}, "stages": {}, "provenance": []}));
+        let png = root.join("sheet.png");
+        sw_gen::still::write_rgb(&png, 4, 2, &[9; 24]).unwrap();
+        std::fs::write(root.join("sheet.jpg"), b"\xff\xd8\xff\xe0 not a png").unwrap();
+        let path = |p: &Path| p.display().to_string();
+        let no_front = queue::submit(&jobs, &root, "sheet", object(json!({"image": path(&png), "views": ["E", "N"]})), None).unwrap();
+        let no_views = queue::submit(&jobs, &root, "sheet", object(json!({"image": path(&png)})), None).unwrap();
+        let jpeg = queue::submit(&jobs, &root, "sheet", object(json!({"image": path(&root.join("sheet.jpg")), "views": ["S"]})), None).unwrap();
+        assert!(mine(&no_front) && draws(&no_front) && no_front["resource"] == "gpu");
+        assert!(!mine(&jpeg), "a sheet that is not a PNG waits for the Python worker");
+        let stages = stages(PathBuf::from("no-home"), "http://127.0.0.1:9".into());
+        worker::acquire(&jobs, false).unwrap();
+        for _ in 0..2 {
+            worker::run_one_of(&jobs, &stages, &|t: &Value| t["stage"] == "sheet" && mine(t)).unwrap().unwrap();
+        }
+        worker::release(&jobs);
+        let find = |id: &Value| queue::list(&jobs).into_iter().find(|t| &t["id"] == id).unwrap();
+        let (no_front, no_views, jpeg) = (find(&no_front["id"]), find(&no_views["id"]), find(&jpeg["id"]));
+        assert_eq!((&no_front["status"], &no_front["error"]), (&json!("failed"), &json!("one of the views must be the front (S): it becomes the anchor")));
+        assert_eq!((&no_views["status"], &no_views["error"]), (&json!("failed"), &json!("missing args ['views']")));
+        assert_eq!(jpeg["status"], "queued");
+        assert!(!root.join("01_anchor/sheet").exists(), "nothing is made before the views are checked");
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

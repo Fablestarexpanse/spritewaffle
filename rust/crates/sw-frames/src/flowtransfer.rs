@@ -142,17 +142,6 @@ pub fn nearest_opaque(alpha: &Mask) -> Vec<usize> {
     labels.into_iter().map(|l| if l > 0 { opaque[l as usize - 1] } else { 0 }).collect()
 }
 
-/// `cv2.dilate(mask, np.ones((3, 3)))`: on where any of the 3 x 3 around is on.
-fn dilate3(m: &[bool], w: usize, h: usize) -> Vec<bool> {
-    let mut out = vec![false; w * h];
-    for y in 0..h {
-        for x in 0..w {
-            out[y * w + x] = (y.saturating_sub(1)..(y + 2).min(h)).any(|yy| (x.saturating_sub(1)..(x + 2).min(w)).any(|xx| m[yy * w + xx]));
-        }
-    }
-    out
-}
-
 /// `warp`: animate `target` (RGBA art) with the motion of the driving clip whose masks and backward flows are
 /// given. Frames are RGBA on `canvas` (w, h; default the target's size), every opaque pixel copied from the
 /// target; opacity follows the target's own silhouette, and inside the driver's silhouette 1-pixel gaps next to
@@ -190,7 +179,7 @@ pub fn warp(target: &Img, masks: &[Mask], flows: &[Vec<f32>], canvas: Option<(us
                 hit[y * cw + x] = valid && t_alpha.on[qyi * tw + qxi];
             }
         }
-        let near = dilate3(&hit, cw, ch);
+        let near = cv::dilate3(&hit, cw, ch);
         let mut px = vec![0u8; cw * ch * 4];
         for y in 0..ch {
             for x in 0..cw {

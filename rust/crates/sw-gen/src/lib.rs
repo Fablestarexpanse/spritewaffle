@@ -19,6 +19,7 @@ pub mod profile;
 pub mod qa;
 pub mod receipt;
 pub mod sheet;
+pub mod sheet_import;
 pub mod prompt;
 mod pyunicode;
 pub mod still;
