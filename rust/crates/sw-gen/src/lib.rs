@@ -14,6 +14,7 @@ pub mod manifest;
 pub mod measure;
 pub mod mirror;
 pub mod motion;
+pub mod ortho;
 pub mod pixel;
 pub mod profile;
 pub mod qa;

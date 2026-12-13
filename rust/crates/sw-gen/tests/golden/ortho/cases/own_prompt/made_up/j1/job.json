@@ -1,0 +1,18 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "prop",
+    "description": "a walker",
+    "prompt_overrides": {
+      "02_ortho/top.png": "the prop from above, my words"
+    }
+  },
+  "stages": {
+    "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

@@ -314,3 +314,17 @@ pub fn item_anchor(description: &str, profile: &Profile, style_name: &str) -> Re
     Ok(format!("Single game inventory item sprite, shown on its own: {}. Show the complete object. If no view is specified, show it from the front. No person, hands or mannequin. {} Center it with wide empty margins. {KEY_BACKGROUND}",
         subject(description), style_text(profile, style_name)?))
 }
+
+/// `stack.stage.VIEWS`: the three views drawn for a sprite stack, and how each is asked for.
+pub const ORTHO_VIEWS: [(&str, &str); 3] = [
+    ("back", "a flat orthographic back view, seen straight from behind with no perspective"),
+    ("right", "a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image"),
+    ("top", "a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image"),
+];
+
+/// `stack.stage.ortho_prompt`: one orthographic view of the prop in the anchor (`view` is one of `ORTHO_VIEWS`).
+pub fn ortho(view: &str) -> String {
+    let how = ORTHO_VIEWS.iter().find(|(v, _)| *v == view).map_or("", |(_, h)| h);
+    format!("<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as {how}. Keep the identical shape, \
+             proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. {FRAMING} {KEY_BACKGROUND}")
+}

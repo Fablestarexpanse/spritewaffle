@@ -1,0 +1,16 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "prop",
+    "description": "a walker",
+    "style": "painted"
+  },
+  "stages": {
+    "anchor": {
+      "status": "approved",
+      "time": "2026-01-01T00:00:00"
+    }
+  },
+  "provenance": []
+}

@@ -199,7 +199,8 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 /// moving a facing with a library motion (flow, which reads the motion's clip with ffmpeg too), or drawing an in-between
 /// for the timeline (fill: a clip on ComfyUI, read with ffmpeg), drawing a clip (action) or carrying a library motion
 /// onto a facing on ComfyUI (transfer, TARA), or drawing the in-between of two pictures (bridge: a clip read with
-/// ffmpeg, or with method "image" a picture), or importing a character sheet of PNG (sheet: SAM 3 cuts the views out).
+/// ffmpeg, or with method "image" a picture), or importing a character sheet of PNG (sheet: SAM 3 cuts the views out), or drawing a prop's back, right and top
+/// views for a sprite stack (ortho).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -221,13 +222,14 @@ fn mine(task: &Value) -> bool {
         Some("bridge") => args.get("method").and_then(Value::as_str) == Some("image") || sw_gen::video::ffmpeg_version().is_some(),
         // a sheet in another format than PNG stays with the Python worker
         Some("sheet") => sw_gen::sheet_import::mine(args),
+        Some("ortho") => true,
         _ => false,
     }
 }
 
 /// Whether the task draws on ComfyUI (the clip stages run on the processor).
 fn draws(task: &Value) -> bool {
-    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action" | "transfer" | "bridge" | "sheet"))
+    matches!(task["stage"].as_str(), Some("anchor" | "facings" | "fill" | "action" | "transfer" | "bridge" | "sheet" | "ortho"))
 }
 
 /// A clip task's arguments; as Python's queue, it must name its facing and action.
@@ -335,6 +337,13 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         let mut comfy = anchor::Comfy { client, templates: sheet_home.join("templates"), timeout: RENDER_TIMEOUT };
         sw_gen::sheet_import::import(job, &mut comfy, &args)
     });
+    let (ortho_home, ortho_comfy) = (home.clone(), comfy.clone());
+    let ortho: Stage = Box::new(move |job, task| {
+        let args = task["args"].as_object().cloned().unwrap_or_default();
+        let client = sw_comfy::Client::new(&ortho_comfy).map_err(Failed::this_time)?;
+        let mut comfy = anchor::Comfy { client, templates: ortho_home.join("templates"), timeout: RENDER_TIMEOUT };
+        sw_gen::ortho::ortho(job, &ortho_home.join("profiles"), &mut comfy, &args)
+    });
     HashMap::from([("anchor", manifest(stage(false))), ("facings", manifest(stage(true))), ("select", clip_stage(sw_gen::clip::select)),
                    ("extract", Box::new(|job, task| sw_gen::video::extract(job, &task["args"].as_object().cloned().unwrap_or_default()))),
                    ("pixelize", manifest(with_profile(sw_gen::pixel::pixelize))), ("qa", with_profile(sw_gen::qa::qa)),
@@ -349,6 +358,8 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
                    // Python's "bridge": not one of its MANIFEST_STAGES
                    ("bridge", bridge),
                    ("sheet", manifest(sheet)),
+                   // Python's "ortho": not one of its MANIFEST_STAGES
+                   ("ortho", ortho),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -394,7 +405,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, a bridge pose, importing a PNG character sheet, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, a bridge pose, importing a PNG character sheet, a prop's views for a sprite stack, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -669,6 +680,24 @@ mod tests {
         let (image, short) = (find(&image["id"]), find(&short["id"]));
         assert_eq!((&short["status"], &short["error"]), (&json!("failed"), &json!("missing args ['b']")));
         assert_eq!((&image["status"], &image["error"]), (&json!("failed"), &json!("unknown style 'oil'; known: pixel, painted, anime, comic")));
+        std::fs::remove_dir_all(jobs).unwrap();
+    }
+
+    /// A prop's views for a sprite stack are the app's to draw; what Python refuses for good is refused here with its
+    /// words, before anything is sent.
+    #[test]
+    fn an_ortho_task_is_drawn_here() {
+        let approved = json!({"anchor": {"status": "approved", "time": "2026-01-01T00:00:00"}});
+        let (jobs, root) = made_up("ortho", json!({"inputs": {"asset_type": "prop", "description": "a crate", "style": "oil"}, "stages": approved, "provenance": []}));
+        let oil = queue::submit(&jobs, &root, "ortho", object(json!({"seed": 1})), None).unwrap();
+        assert!(mine(&oil) && draws(&oil) && oil["resource"] == "gpu");
+        let stages = stages(PathBuf::from("no-home"), "http://127.0.0.1:9".into());
+        worker::acquire(&jobs, false).unwrap();
+        worker::run_one_of(&jobs, &stages, &|t: &Value| t["stage"] == "ortho").unwrap().unwrap();
+        worker::release(&jobs);
+        let oil = queue::list(&jobs).into_iter().find(|t| t["id"] == oil["id"]).unwrap();
+        assert_eq!((&oil["status"], &oil["error"]), (&json!("failed"), &json!("unknown style 'oil'; known: pixel, painted, anime, comic")));
+        assert!(!root.join("02_ortho").exists(), "nothing is made before the style is checked");
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

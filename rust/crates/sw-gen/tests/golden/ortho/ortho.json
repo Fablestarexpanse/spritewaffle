@@ -1,0 +1,1144 @@
+[
+ {
+  "name": "all",
+  "args": {
+   "seed": 5
+  },
+  "gives": [
+   "side.png",
+   "side.png",
+   "side.png"
+  ],
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 5
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 5
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 5
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/back.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 5
+     },
+     "files": [
+      "02_ortho/back.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/right.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 5
+     },
+     "files": [
+      "02_ortho/right.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/top.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-3",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 5
+     },
+     "files": [
+      "02_ortho/top.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "back.png": "ccf9d683d137d8f4",
+    "front.png": "60ade89ec2dd855d",
+    "right.png": "ccf9d683d137d8f4",
+    "top.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "no_seed",
+  "args": {},
+  "gives": [
+   "side.png",
+   "side.png",
+   "side.png"
+  ],
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": "SEED"
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": "SEED"
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": "SEED"
+     }
+    }
+   ],
+   "seeds": {
+    "count": 3,
+    "distinct": true,
+    "in_range": true
+   },
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/back.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": "SEED"
+     },
+     "files": [
+      "02_ortho/back.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/right.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": "SEED"
+     },
+     "files": [
+      "02_ortho/right.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/top.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-3",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": "SEED"
+     },
+     "files": [
+      "02_ortho/top.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "back.png": "ccf9d683d137d8f4",
+    "front.png": "60ade89ec2dd855d",
+    "right.png": "ccf9d683d137d8f4",
+    "top.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "only_top",
+  "args": {
+   "seed": 2,
+   "only": [
+    "top"
+   ]
+  },
+  "gives": [
+   "side.png"
+  ],
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 2
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/top.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 2
+     },
+     "files": [
+      "02_ortho/top.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "front.png": "60ade89ec2dd855d",
+    "top.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "only_string",
+  "args": {
+   "seed": 3,
+   "only": "back,right"
+  },
+  "gives": [
+   "side.png",
+   "side.png"
+  ],
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 3
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 3
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/back.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 3
+     },
+     "files": [
+      "02_ortho/back.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/right.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 3
+     },
+     "files": [
+      "02_ortho/right.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "back.png": "ccf9d683d137d8f4",
+    "front.png": "60ade89ec2dd855d",
+    "right.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "only_empty",
+  "args": {
+   "seed": 4,
+   "only": []
+  },
+  "gives": [
+   "side.png",
+   "side.png",
+   "side.png"
+  ],
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 4
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 4
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 4
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/back.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 4
+     },
+     "files": [
+      "02_ortho/back.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/right.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 4
+     },
+     "files": [
+      "02_ortho/right.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/top.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-3",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 4
+     },
+     "files": [
+      "02_ortho/top.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "back.png": "ccf9d683d137d8f4",
+    "front.png": "60ade89ec2dd855d",
+    "right.png": "ccf9d683d137d8f4",
+    "top.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "painted",
+  "args": {
+   "seed": 6
+  },
+  "gives": [
+   "side.png",
+   "side.png",
+   "side.png"
+  ],
+  "inputs": {
+   "style": "painted"
+  },
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 6
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 6
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 6
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/back.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 6
+     },
+     "files": [
+      "02_ortho/back.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/right.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-2",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 6
+     },
+     "files": [
+      "02_ortho/right.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    },
+    {
+     "output": "02_ortho/top.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-3",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic top-down plan view, looking straight down from directly above with no perspective; the front of the object points to the BOTTOM edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 6
+     },
+     "files": [
+      "02_ortho/top.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "back.png": "ccf9d683d137d8f4",
+    "front.png": "60ade89ec2dd855d",
+    "right.png": "ccf9d683d137d8f4",
+    "top.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "own_prompt",
+  "args": {
+   "seed": 7,
+   "only": [
+    "top"
+   ]
+  },
+  "gives": [
+   "side.png"
+  ],
+  "inputs": {
+   "prompt_overrides": {
+    "02_ortho/top.png": "the prop from above, my words"
+   }
+  },
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "the prop from above, my words",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 7
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/top.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "the prop from above, my words",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 7
+     },
+     "files": [
+      "02_ortho/top.png"
+     ],
+     "prompt_edited": true,
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "front.png": "60ade89ec2dd855d",
+    "top.png": "ccf9d683d137d8f4"
+   }
+  }
+ },
+ {
+  "name": "again",
+  "args": {
+   "seed": 8,
+   "only": [
+    "back"
+   ]
+  },
+  "gives": [
+   "side.png"
+  ],
+  "old": true,
+  "result": {
+   "out": {
+    "front": "<JOB>/02_ortho/front.png",
+    "back": "<JOB>/02_ortho/back.png",
+    "right": "<JOB>/02_ortho/right.png",
+    "top": "<JOB>/02_ortho/top.png"
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 8
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    },
+    "ortho": {
+     "status": "review",
+     "time": "TIME"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/back.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 8
+     },
+     "files": [
+      "02_ortho/back.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "back.png": "ccf9d683d137d8f4",
+    "front.png": "60ade89ec2dd855d",
+    "top.png": "33e50bc090920146"
+   }
+  }
+ },
+ {
+  "name": "not_approved",
+  "args": {
+   "seed": 1
+  },
+  "gives": [],
+  "stages": {
+   "anchor": {
+    "status": "review",
+    "time": "2026-01-01T00:00:00"
+   }
+  },
+  "result": {
+   "out": {
+    "error": "stage 'anchor' is review; approve it first",
+    "retry": true
+   },
+   "calls": [],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "review",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "no_anchor_stage",
+  "args": {
+   "seed": 1
+  },
+  "gives": [],
+  "stages": {},
+  "result": {
+   "out": {
+    "error": "stage 'anchor' is not run yet; approve it first",
+    "retry": true
+   },
+   "calls": [],
+   "seeds": null,
+   "stages": {},
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "unknown_style",
+  "args": {
+   "seed": 1
+  },
+  "gives": [],
+  "inputs": {
+   "style": "oil"
+  },
+  "result": {
+   "out": {
+    "error": "unknown style 'oil'; known: pixel, painted, anime, comic",
+    "retry": false
+   },
+   "calls": [],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": null
+  }
+ },
+ {
+  "name": "anchor_gone",
+  "args": {
+   "seed": 1
+  },
+  "gives": [],
+  "no_anchor": true,
+  "result": {
+   "out": {
+    "error": "[Errno 2] No such file or directory: '<JOB>//01_anchor//anchor.png'",
+    "retry": false
+   },
+   "calls": [],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {}
+  }
+ },
+ {
+  "name": "only_number",
+  "args": {
+   "seed": 1,
+   "only": 3
+  },
+  "gives": [],
+  "result": {
+   "out": {
+    "error": "argument of type 'int' is not iterable",
+    "retry": true
+   },
+   "calls": [],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [],
+   "files": {
+    "front.png": "60ade89ec2dd855d"
+   }
+  }
+ },
+ {
+  "name": "comfy_stops",
+  "args": {
+   "seed": 9
+  },
+  "gives": [
+   "side.png"
+  ],
+  "result": {
+   "out": {
+    "error": "the stand-in has nothing more to give",
+    "retry": true
+   },
+   "calls": [
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 9
+     }
+    },
+    {
+     "slot": "facing_multiref",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic side view of its right side, seen exactly side-on with no perspective; the front of the object points to the LEFT edge of the image. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 9
+     }
+    }
+   ],
+   "seeds": null,
+   "stages": {
+    "anchor": {
+     "status": "approved",
+     "time": "2026-01-01T00:00:00"
+    }
+   },
+   "provenance": [
+    {
+     "output": "02_ortho/back.png",
+     "slot": "facing_multiref",
+     "prompt_id": "p-1",
+     "values": {
+      "prompt": "<Picture 1> shows a game prop seen straight from the front. Draw this exact same object as a flat orthographic back view, seen straight from behind with no perspective. Keep the identical shape, proportions, colours, pixel-art style, outline and scale as <Picture 1>; it is one rigid object. The character is centered and occupies about 45 percent of the image height, with wide empty margins on all sides; nothing within the outer quarter of the frame. Background is one perfectly flat solid pure green #00FF00: uniform, no floor, no shadow, no gradient, no texture, no text.",
+      "ref_images": [
+       "<JOB>/01_anchor/anchor.png"
+      ],
+      "seed": 9
+     },
+     "files": [
+      "02_ortho/back.png"
+     ],
+     "camera": {
+      "source": "implied",
+      "camera_elevation_degrees": 0.0,
+      "framing": 0.45,
+      "character_scale": 48,
+      "light_yaw": 45.0,
+      "light_elevation": 50.0,
+      "background_mode": "green",
+      "canvas_border_px": 2,
+      "style_notes": ""
+     }
+    }
+   ],
+   "files": {
+    "back.png": "ccf9d683d137d8f4",
+    "front.png": "60ade89ec2dd855d"
+   }
+  }
+ }
+]
