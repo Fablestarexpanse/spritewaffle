@@ -110,6 +110,24 @@ impl Rng {
         cdf.partition_point(|&c| c <= u)
     }
 
+    /// `rng.choice(len(p), n, p=p)`: as `choice` n times, the running totals made once.
+    pub fn choice_n(&mut self, p: &[f64], n: usize) -> Vec<usize> {
+        let mut cdf = Vec::with_capacity(p.len());
+        let mut total = 0.0;
+        for v in p {
+            total += v;
+            cdf.push(total);
+        }
+        let last = *cdf.last().expect("choice from nothing");
+        for v in cdf.iter_mut() {
+            *v /= last;
+        }
+        (0..n).map(|_| {
+            let u = self.random();
+            cdf.partition_point(|&c| c <= u)
+        }).collect()
+    }
+
     /// `rng.integers(n)` (int64): 0..n, Lemire's method on 32 bits as numpy does for n <= 2^32.
     pub fn integers(&mut self, n: u64) -> u64 {
         assert!(n >= 1, "integers(0)");

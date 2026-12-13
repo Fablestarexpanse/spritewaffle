@@ -194,7 +194,7 @@ fn median_cut(pixels: Vec<[u8; 3]>, k: usize) -> Vec<[u8; 3]> {
 
 /// The GIF preview: index 255 transparent, each frame cleared after it shows (`disposal=2`), consecutive
 /// frames that look the same merged into one, as Pillow writes them. Delays in centiseconds, rounded down.
-fn write_gif(path: &Path, frames: &[Rgba], durations: &[i64], looped: bool) -> Result<(), String> {
+pub(crate) fn write_gif(path: &Path, frames: &[Rgba], durations: &[i64], looped: bool) -> Result<(), String> {
     let mut merged: Vec<(Vec<u8>, &Rgba, i64)> = Vec::new();
     for (f, ms) in frames.iter().zip(durations) {
         let v = visible(f);

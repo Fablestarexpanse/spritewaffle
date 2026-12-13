@@ -200,7 +200,7 @@ pub fn approve_and_go(character: String, job_id: String) -> Result<Value, String
 /// for the timeline (fill: a clip on ComfyUI, read with ffmpeg), drawing a clip (action) or carrying a library motion
 /// onto a facing on ComfyUI (transfer, TARA), or drawing the in-between of two pictures (bridge: a clip read with
 /// ffmpeg, or with method "image" a picture), or importing a character sheet of PNG (sheet: SAM 3 cuts the views out), or drawing a prop's back, right and top
-/// views for a sprite stack (ortho).
+/// views for a sprite stack (ortho), or building the sprite stack from its 3D model or those views (stack).
 fn mine(task: &Value) -> bool {
     let Some(args) = task["args"].as_object() else { return false };
     let Ok(job) = Job::open(task["job"].as_str().unwrap_or_default()) else { return false };
@@ -223,6 +223,7 @@ fn mine(task: &Value) -> bool {
         // a sheet in another format than PNG stays with the Python worker
         Some("sheet") => sw_gen::sheet_import::mine(args),
         Some("ortho") => true,
+        Some("stack") => true,
         _ => false,
     }
 }
@@ -300,6 +301,7 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
         })
     };
     let sway_profiles = home.join("profiles");
+    let stack_profiles = home.join("profiles");
     let (fill_home, fill_comfy) = (home.clone(), comfy.clone());
     let fill: Stage = Box::new(move |job, task| {
         let args = need(task, &["facing", "action", "frame"])?;
@@ -360,6 +362,11 @@ pub(crate) fn stages(home: PathBuf, comfy: String) -> HashMap<&'static str, Stag
                    ("sheet", manifest(sheet)),
                    // Python's "ortho": not one of its MANIFEST_STAGES
                    ("ortho", ortho),
+                   // Python's "stack": a CPU stage, not one of its MANIFEST_STAGES
+                   ("stack", Box::new(move |job, task| {
+                       let args = task["args"].as_object().cloned().unwrap_or_default();
+                       sw_gen::stack::task(job, &task_profile(job, task, &stack_profiles)?, &args)
+                   })),
                    // as in Python: the facing is optional (no facing: every one that can sway)
                    ("sway", Box::new(move |job, task| {
                        let args = task["args"].as_object().cloned().unwrap_or_default();
@@ -405,7 +412,7 @@ pub(crate) fn running() -> bool {
 pub(crate) fn start(jobs: PathBuf) -> Result<Value, String> {
     let waiting: Vec<Value> = queue::list(&jobs).into_iter().filter(|t| t["status"] == "queued" && mine(t)).collect();
     if waiting.is_empty() {
-        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, a bridge pose, importing a PNG character sheet, a prop's views for a sprite stack, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
+        return Err("Nothing in the queue is one this app runs (a plain anchor, plain facings, reading a clip's frames, picking frames, mirroring, swaying, moving a facing with a library motion (flow or TARA), drawing an in-between or a clip, a bridge pose, importing a PNG character sheet, a prop's views for a sprite stack or the stack itself, pixelizing a clip, QA or exporting); the other tasks wait for the SpriteWaffle worker.".into());
     }
     if let Some(lock) = queue::worker(&jobs) {
         return Err(format!("A worker already holds the queue ({lock}); it will run these."));
@@ -698,6 +705,25 @@ mod tests {
         let oil = queue::list(&jobs).into_iter().find(|t| t["id"] == oil["id"]).unwrap();
         assert_eq!((&oil["status"], &oil["error"]), (&json!("failed"), &json!("unknown style 'oil'; known: pixel, painted, anime, comic")));
         assert!(!root.join("02_ortho").exists(), "nothing is made before the style is checked");
+        std::fs::remove_dir_all(jobs).unwrap();
+    }
+
+    /// Building a sprite stack runs here on the processor; what Python refuses is refused with its words, and a
+    /// walk-through stand point is kept on the job first, as Python's queue does.
+    #[test]
+    fn a_stack_task_is_built_here() {
+        let (jobs, root) = made_up("stack", json!({"character": "made_up", "inputs": {"asset_type": "prop", "description": "a crate"}, "stages": {}, "provenance": []}));
+        let t = queue::submit(&jobs, &root, "stack", object(json!({"height": 12, "front": {"x": 0.5, "z": 0.25}})), None).unwrap();
+        assert!(mine(&t) && !draws(&t) && t["resource"] == "cpu");
+        let stages = stages(PathBuf::from("no-home"), "http://127.0.0.1:9".into());
+        worker::acquire(&jobs, false).unwrap();
+        worker::run_one_of(&jobs, &stages, &|t: &Value| t["stage"] == "stack").unwrap().unwrap();
+        worker::release(&jobs);
+        let t = queue::list(&jobs).into_iter().find(|x| x["id"] == t["id"]).unwrap();
+        assert_eq!((&t["status"], &t["error"]), (&json!("failed"), &json!("no 3D model yet: run the 3D model step first")));
+        let meta: Value = serde_json::from_str(&std::fs::read_to_string(root.join("job.json")).unwrap()).unwrap();
+        assert_eq!(meta["inputs"]["stack_front"], json!({"x": 0.5, "z": 0.25}));
+        assert!(!root.join("06_export/stack").exists());
         std::fs::remove_dir_all(jobs).unwrap();
     }
 

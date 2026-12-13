@@ -1,0 +1,11 @@
+{
+  "character": "made_up",
+  "job_id": "j1",
+  "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop",
+    "style": "painted"
+  },
+  "stages": {},
+  "provenance": []
+}

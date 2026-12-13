@@ -73,7 +73,7 @@ fn a_queued_task_is_the_task_python_writes() {
 fn what_the_app_cannot_queue_is_refused_and_leaves_no_file() {
     let (base, root) = made_up("refuse", &golden()["start"]);
     let none = Map::new;
-    assert_eq!(queue::submit(&base, &root, "stack", none(), None).unwrap_err(), "the app cannot queue stack yet; it queues: anchor, facings, extract, select, pixelize, qa, export, mirror, sway, flow, fill, action, transfer, bridge, sheet, ortho");
+    assert_eq!(queue::submit(&base, &root, "model3d", none(), None).unwrap_err(), "the app cannot queue model3d yet; it queues: anchor, facings, extract, select, pixelize, qa, export, mirror, sway, flow, fill, action, transfer, bridge, sheet, ortho, stack");
     assert_eq!(queue::submit_after(&base, &root, "qa", none(), None, &["nope".to_string()]).unwrap_err(), "unknown task in after: nope");
     let reference = json!({"project_reference_id": "r1"}).as_object().unwrap().clone();
     assert_eq!(queue::submit(&base, &root, "anchor", reference, None).unwrap_err(), "a project reference cannot be chosen from this app yet");

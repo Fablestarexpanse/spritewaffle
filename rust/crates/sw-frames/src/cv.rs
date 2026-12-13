@@ -2,7 +2,8 @@
 //! `cv2.resize(..., interpolation=cv2.INTER_AREA)` to a smaller size, `cv2.cvtColor(RGB2GRAY)` and
 //! `cv2.Laplacian(grey, CV_64F)` (3x3, border reflected without repeating the edge) for the clip signals;
 //! for the sheet import, `INTER_LANCZOS4` on 8-bit pictures, a 3x3 Gaussian blur, a 3x3 dilation and the
-//! labelling of 8-connected parts (`connectedComponentsWithStats`).
+//! labelling of 8-connected parts (`connectedComponentsWithStats`); for the sprite stack,
+//! `getRotationMatrix2D` and `warpAffine(..., INTER_NEAREST, BORDER_CONSTANT)`.
 
 use std::path::Path;
 
@@ -668,4 +669,49 @@ pub fn components8(on: &[bool], w: usize, h: usize) -> (Vec<u32>, Vec<Part>) {
         })
         .collect();
     (labels, parts)
+}
+
+/// `cv2.getRotationMatrix2D(centre, angle, 1.0)`: the centre is a float32 point, the angle turned to radians
+/// as `angle * (pi / 180)` (measured: `(angle * pi) / 180` differs in the last bit at 202.5 degrees).
+/// Row-major 2 x 3.
+pub fn rotation_matrix(cx: f64, cy: f64, angle: f64) -> [f64; 6] {
+    let (cx, cy) = (cx as f32 as f64, cy as f32 as f64);
+    let t = angle * (std::f64::consts::PI / 180.0);
+    let (a, b) = (t.cos(), t.sin());
+    [a, b, (1.0 - a) * cx - b * cy, -b, a, b * cx + (1.0 - a) * cy]
+}
+
+/// `cv2.warpAffine(src, m, (dw, dh), flags=INTER_NEAREST, borderMode=BORDER_CONSTANT, borderValue=0)`: the
+/// matrix inverted as OpenCV inverts it, then each output pixel's source found in fixed point (10 fraction
+/// bits, `cvRound` of the row start and of each column step, half a pixel added, shifted down); outside the
+/// source is 0. Measured equal to OpenCV 4.10 with and without its optimised code.
+pub fn warp_affine_nearest(src: &Img, m: &[f64; 6], dw: usize, dh: usize) -> Img {
+    let mut m = *m;
+    let d = m[0] * m[4] - m[1] * m[3];
+    let d = if d != 0.0 { 1.0 / d } else { 0.0 };
+    let (a11, a22) = (m[4] * d, m[0] * d);
+    m[0] = a11;
+    m[1] *= -d;
+    m[3] *= -d;
+    m[4] = a22;
+    let (b1, b2) = (-m[0] * m[2] - m[1] * m[5], -m[3] * m[2] - m[4] * m[5]);
+    m[2] = b1;
+    m[5] = b2;
+    let round = |v: f64| v.round_ties_even() as i32;
+    let ad: Vec<i32> = (0..dw).map(|x| round(m[0] * x as f64 * 1024.0)).collect();
+    let bd: Vec<i32> = (0..dw).map(|x| round(m[3] * x as f64 * 1024.0)).collect();
+    let cn = src.cn;
+    let mut px = vec![0u8; dw * dh * cn];
+    for y in 0..dh {
+        let x0 = round((m[1] * y as f64 + m[2]) * 1024.0) + 512;
+        let y0 = round((m[4] * y as f64 + m[5]) * 1024.0) + 512;
+        for x in 0..dw {
+            let (sx, sy) = ((x0 + ad[x]) >> 10, (y0 + bd[x]) >> 10);
+            if sx >= 0 && sy >= 0 && (sx as usize) < src.w && (sy as usize) < src.h {
+                let s = (sy as usize * src.w + sx as usize) * cn;
+                px[(y * dw + x) * cn..(y * dw + x + 1) * cn].copy_from_slice(&src.px[s..s + cn]);
+            }
+        }
+    }
+    Img::new(dw, dh, cn, px)
 }

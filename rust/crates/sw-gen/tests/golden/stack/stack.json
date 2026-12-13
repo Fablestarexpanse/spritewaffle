@@ -1,0 +1,2453 @@
+[
+ {
+  "name": "box",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     11,
+     9
+    ],
+    "voxels": 960,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      11,
+      9
+     ],
+     "voxels": 960,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    17,\n    31\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      17,\n      31\n    ],\n    [\n      17,\n      0,\n      17,\n      31\n    ],\n    [\n      34,\n      0,\n      17,\n      31\n    ],\n    [\n      51,\n      0,\n      17,\n      31\n    ],\n    [\n      68,\n      0,\n      17,\n      31\n    ],\n    [\n      85,\n      0,\n      17,\n      31\n    ],\n    [\n      102,\n      0,\n      17,\n      31\n    ],\n    [\n      119,\n      0,\n      17,\n      31\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels fb63bb4fe20466b99bfea934c11b6156677469b4bb8c3049a193cf14e9d09802",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    11,\n    9\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 960,\n  \"rects\": [\n    [\n      0,\n      0,\n      11,\n      9\n    ],\n    [\n      11,\n      0,\n      11,\n      9\n    ],\n    [\n      22,\n      0,\n      11,\n      9\n    ],\n    [\n      33,\n      0,\n      11,\n      9\n    ],\n    [\n      44,\n      0,\n      11,\n      9\n    ],\n    [\n      55,\n      0,\n      11,\n      9\n    ],\n    [\n      66,\n      0,\n      11,\n      9\n    ],\n    [\n      77,\n      0,\n      11,\n      9\n    ],\n    [\n      88,\n      0,\n      11,\n      9\n    ],\n    [\n      99,\n      0,\n      11,\n      9\n    ],\n    [\n      110,\n      0,\n      11,\n      9\n    ],\n    [\n      121,\n      0,\n      11,\n      9\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#d78de2\",\n    \"#bde9d9\",\n    \"#ec9f9d\",\n    \"#a7b381\",\n    \"#e6acdf\",\n    \"#e6d5a7\",\n    \"#e6d4e3\",\n    \"#87aeb1\",\n    \"#ecbaab\",\n    \"#e58db6\",\n    \"#9fcfe8\",\n    \"#9c98dc\",\n    \"#a2b3eb\",\n    \"#c9eb9d\",\n    \"#b3929b\",\n    \"#a7d68e\"\n  ]\n}",
+    "made_up_slices.png": "pixels 64e5bf4b0999827cd9851e1332ae8d6fca55f6f7641a1ba4285124a493a95f1a",
+    "made_up_top.png": "pixels 374620eddc9add31b99f5a51bc2a114fd53529d3fdeae521922d63405eafe69f",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "e8e3376ad4be46c7115d91534f2f3aa741c1d53b2a59091c525892a1f352a05e",
+       90
+      ],
+      [
+       "b891b9b19ac1f205f1112d26f3ba45f69a232575acbae3c02de28ea0fe0fd34b",
+       90
+      ],
+      [
+       "5bf7767b9da226338168639dafbcaedf1f07063d37909497930d0a56491ebd23",
+       90
+      ],
+      [
+       "07aa14cc9c6cc83d6fa735ff644090325f93f4095cde1ece65103215ea7ce734",
+       90
+      ],
+      [
+       "aa365665e9f47887263fbc244d7af85857982e1f0038544d7949b80a9992aaaa",
+       90
+      ],
+      [
+       "9712a3f3011cc4d0fbb0931b9863e97522102d4a9a47d5babc6519dd1a8a162c",
+       90
+      ],
+      [
+       "1e65bfd2be6c596bd3945d651d2ab6c7ecf10a3248e88d0585f27ac3954d19e2",
+       90
+      ],
+      [
+       "24cb51a8a65f918ec122ff88907cf03afceef0ef5849ceb7c177dd8226a9f86d",
+       90
+      ],
+      [
+       "8f758e8577368f8ddb1ab4434bfde9bc0cf9fb018ee638424350c244d1699fbf",
+       90
+      ],
+      [
+       "03de694f3ac61681cb1652cd8f4b986a64361c1a5ab3cab16e71691f4b50467a",
+       90
+      ],
+      [
+       "4b3eaf8d0b0f96859c6e36c41444953effb30ea97787a38d596a6531256a1b08",
+       90
+      ],
+      [
+       "fea4400cca4f31679a2c018342b0b67048eb8c1ec9829dad75603d1eb1409c91",
+       90
+      ],
+      [
+       "7398cb6b3bb71f38dd0aecb49a45e722acfb2f050c7ed6c7d52766a2908bcdf0",
+       90
+      ],
+      [
+       "3a3b3b063ab3f3c538ed55436a9444b2ee446eecba8bf55eda9305dc052962b0",
+       90
+      ],
+      [
+       "5740ea244c3b2edadc0d1d722c44e6905d185f43f937ff3a556de3fa7f267c6d",
+       90
+      ],
+      [
+       "3d491f69927c14701cae92474c0e5892047e784006e2d45eab4a4256adf704c2",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "defaults",
+  "args": {},
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 24,
+    "slice_size": [
+     21,
+     17
+    ],
+    "voxels": 7680,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 24,
+     "size": [
+      21,
+      17
+     ],
+     "voxels": 7680,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    30,\n    56\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      30,\n      56\n    ],\n    [\n      30,\n      0,\n      30,\n      56\n    ],\n    [\n      60,\n      0,\n      30,\n      56\n    ],\n    [\n      90,\n      0,\n      30,\n      56\n    ],\n    [\n      120,\n      0,\n      30,\n      56\n    ],\n    [\n      150,\n      0,\n      30,\n      56\n    ],\n    [\n      180,\n      0,\n      30,\n      56\n    ],\n    [\n      210,\n      0,\n      30,\n      56\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 69877b0dcf96aaeefd5ce5cf5ba57cf70b647b9528ff1efc9bde9bc46f5af4b1",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 24,\n  \"slice_size\": [\n    21,\n    17\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 7680,\n  \"rects\": [\n    [\n      0,\n      0,\n      21,\n      17\n    ],\n    [\n      21,\n      0,\n      21,\n      17\n    ],\n    [\n      42,\n      0,\n      21,\n      17\n    ],\n    [\n      63,\n      0,\n      21,\n      17\n    ],\n    [\n      84,\n      0,\n      21,\n      17\n    ],\n    [\n      105,\n      0,\n      21,\n      17\n    ],\n    [\n      126,\n      0,\n      21,\n      17\n    ],\n    [\n      147,\n      0,\n      21,\n      17\n    ],\n    [\n      168,\n      0,\n      21,\n      17\n    ],\n    [\n      189,\n      0,\n      21,\n      17\n    ],\n    [\n      210,\n      0,\n      21,\n      17\n    ],\n    [\n      231,\n      0,\n      21,\n      17\n    ],\n    [\n      252,\n      0,\n      21,\n      17\n    ],\n    [\n      273,\n      0,\n      21,\n      17\n    ],\n    [\n      294,\n      0,\n      21,\n      17\n    ],\n    [\n      315,\n      0,\n      21,\n      17\n    ],\n    [\n      336,\n      0,\n      21,\n      17\n    ],\n    [\n      357,\n      0,\n      21,\n      17\n    ],\n    [\n      378,\n      0,\n      21,\n      17\n    ],\n    [\n      399,\n      0,\n      21,\n      17\n    ],\n    [\n      420,\n      0,\n      21,\n      17\n    ],\n    [\n      441,\n      0,\n      21,\n      17\n    ],\n    [\n      462,\n      0,\n      21,\n      17\n    ],\n    [\n      483,\n      0,\n      21,\n      17\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#edafa1\",\n    \"#c7a282\",\n    \"#bd8edd\",\n    \"#94ac88\",\n    \"#dde7a4\",\n    \"#a4e3da\",\n    \"#e695e0\",\n    \"#9cc8e7\",\n    \"#a7c688\",\n    \"#e6dbdf\",\n    \"#aee390\",\n    \"#a993a3\",\n    \"#e8cda9\",\n    \"#93a4e2\",\n    \"#e7b9e1\",\n    \"#ec94a8\"\n  ]\n}",
+    "made_up_slices.png": "pixels a10775e5529e7238010476fe6aaa32525da4d3171e50674a1698965855f0558b",
+    "made_up_top.png": "pixels 105e3fe82627374869f9277ba7fd83a6717c34947b055e0621481d3aaa9fb061",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "2d2dc53d84754ec9a624e9d847d503782a1e46b316d3647e9bf2833631aeef87",
+       90
+      ],
+      [
+       "659a63093463e2b63e0432b98004f2808e1f2db94ea16afc7f965eff6476ad9c",
+       90
+      ],
+      [
+       "1566aa6296a6bbe6a0a39d4b504bfe7542e732aae01085d6e4fa0283ead4c6d1",
+       90
+      ],
+      [
+       "f57f2b4de444409d4c6118b199e8fbfb92f4010f8f2137de9e289383e78ab9ad",
+       90
+      ],
+      [
+       "76f7f8320f4fef8baf84f081e49d88d8fc0d40b2972f97854c5b76db378a5a31",
+       90
+      ],
+      [
+       "41b6fcd182ac6e41c48ba06c4dde096fd1062b5d15e7b54f4cfa26be074df463",
+       90
+      ],
+      [
+       "b42e392b1d6545506f387d1e460b2e8666ee7851b8bf61b1c12943088520e734",
+       90
+      ],
+      [
+       "9588c86e997d313cc540cfdef280e2c4269cd83e29505d87cfbd4da400365039",
+       90
+      ],
+      [
+       "cd377f45491e16ea429464a6499edc731547fd860fcc8da0252c63ceb526b90f",
+       90
+      ],
+      [
+       "33c9b351be3cb52a1c5fe320933fe688fe3f766b0acf3d4b9065ff34f8eea6a4",
+       90
+      ],
+      [
+       "8e88c15b900a00ad3bfc6d376338f548bd24544b89d487830e7955f62513c4db",
+       90
+      ],
+      [
+       "ceb1a3e578c8963278dbc9f3a2666250c3ef94e1a07fd76129f88d1b9c8349bf",
+       90
+      ],
+      [
+       "7ccf692792eee92e181dcbac2bf586626ad29bc7d5f987225cce21ea273b62b7",
+       90
+      ],
+      [
+       "6fd9f60538c84823569cbe203f49925bbba35ca013f33cd602d54988a9d74cf4",
+       90
+      ],
+      [
+       "2673a51e711c054f00ea80810c0242f1366e52a34413c00e9a998247a4892ab2",
+       90
+      ],
+      [
+       "9b29970a6d2b6b238ee431b5954ead353227d509e1963b9c2d96498b7d27ccc4",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "box_32bit",
+  "args": {
+   "height": 10,
+   "layer_px": 2
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 10,
+    "slice_size": [
+     10,
+     8
+    ],
+    "voxels": 630,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 10,
+     "size": [
+      10,
+      8
+     ],
+     "voxels": 630,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    15,\n    37\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      15,\n      37\n    ],\n    [\n      15,\n      0,\n      15,\n      37\n    ],\n    [\n      30,\n      0,\n      15,\n      37\n    ],\n    [\n      45,\n      0,\n      15,\n      37\n    ],\n    [\n      60,\n      0,\n      15,\n      37\n    ],\n    [\n      75,\n      0,\n      15,\n      37\n    ],\n    [\n      90,\n      0,\n      15,\n      37\n    ],\n    [\n      105,\n      0,\n      15,\n      37\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 23ee0e428b55156c7c0dd6c8af1693bfd90dd99271d4c545001b8f27f5f5b8b3",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 10,\n  \"slice_size\": [\n    10,\n    8\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 2,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 630,\n  \"rects\": [\n    [\n      0,\n      0,\n      10,\n      8\n    ],\n    [\n      10,\n      0,\n      10,\n      8\n    ],\n    [\n      20,\n      0,\n      10,\n      8\n    ],\n    [\n      30,\n      0,\n      10,\n      8\n    ],\n    [\n      40,\n      0,\n      10,\n      8\n    ],\n    [\n      50,\n      0,\n      10,\n      8\n    ],\n    [\n      60,\n      0,\n      10,\n      8\n    ],\n    [\n      70,\n      0,\n      10,\n      8\n    ],\n    [\n      80,\n      0,\n      10,\n      8\n    ],\n    [\n      90,\n      0,\n      10,\n      8\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#e0dce6\",\n    \"#e08bdd\",\n    \"#90a49a\",\n    \"#ec9aa8\",\n    \"#bf8ea0\",\n    \"#90a4de\",\n    \"#bce28f\",\n    \"#e1aae7\",\n    \"#e9be9f\",\n    \"#adaf7e\",\n    \"#aae6dc\",\n    \"#dce5b0\",\n    \"#9ac9e6\",\n    \"#9fca91\",\n    \"#e8bfd9\",\n    \"#b18fdc\"\n  ]\n}",
+    "made_up_slices.png": "pixels d9b9b846d60cfe88c09c578b8d7586a96b894d1bce662584af195091ed016502",
+    "made_up_top.png": "pixels 4b93bb7e26155332f664aebefaacd4e85b750be6d015ffad3c1464af2f4728ef",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "e69cb1593ef44890345224eb602fa948f47aeb5849699d2f0019770fbc7b7eb9",
+       90
+      ],
+      [
+       "adec23c67698a604ccfb3fc9d48360dd922b7ba7c77a8e5e84455bd77f1ad0e7",
+       90
+      ],
+      [
+       "b1bf2cefc2ec926efe01dc0d364d103211bcdbd073853f7af26760c6c83da561",
+       90
+      ],
+      [
+       "e6dd77aeb467fdf296fed42e77a95f0d7b4b2b8e4fee7a61aeb2885d915ae72c",
+       90
+      ],
+      [
+       "3d901efedcc5f46b4e6213f83e700d60529ff3b1488d966c9e223defe37102b8",
+       90
+      ],
+      [
+       "3051b24b4e2472a836240749d721645b06813107432a0d5165088ef989d2823e",
+       90
+      ],
+      [
+       "5b40575e3dfb6a3d780e2e89171017d44cdc21dfc5c4129bfa34200779786a0b",
+       90
+      ],
+      [
+       "7d8fc02938d560a2d1981a52eeb534ad177f9d935f591db3c58139d536b50948",
+       90
+      ],
+      [
+       "21166ff2e7755d23a258f554ae1ab6d2d2f776afabfdf482063dd75239eeed60",
+       90
+      ],
+      [
+       "b4236bdab70c61925cc662d1d2bd065ea283f92c3328c79ffcf0210e4531745c",
+       90
+      ],
+      [
+       "34cbdfcc5774fca1b0487d8cf726640c6cbc0ae5ee4be59ba2d2c453d78a8fc4",
+       90
+      ],
+      [
+       "927834d6e3c868277cd9b020d3b92786dd643601bc77fdb623a0dd994a0264e6",
+       90
+      ],
+      [
+       "e3fe00528c0a6ad66a47c64c5e57e59d3370a5906e9055c4920e0f3c9dc2b257",
+       90
+      ],
+      [
+       "6ea3620246140e1516529c85704b4b436c2404e93f500c027c6a4e58e4779426",
+       90
+      ],
+      [
+       "a3a9a4e196ad3c55ba44c44d21c96b50b41a0e78e054d3a55e87abe8c9fd4d4a",
+       90
+      ],
+      [
+       "8d6106a190934ddc491489b705426a77caa113676d8c8df4032e2550a2a0e0b9",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "arch_walk",
+  "args": {
+   "height": 14,
+   "front": {
+    "x": 0.5,
+    "z": 0.5
+   }
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 14,
+    "slice_size": [
+     17,
+     6
+    ],
+    "voxels": 720,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop",
+    "stack_front": {
+     "x": 0.5,
+     "z": 0.5
+    }
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 14,
+     "size": [
+      17,
+      6
+     ],
+     "voxels": 720,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    21,\n    37\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      21,\n      37\n    ],\n    [\n      21,\n      0,\n      21,\n      37\n    ],\n    [\n      42,\n      0,\n      21,\n      37\n    ],\n    [\n      63,\n      0,\n      21,\n      37\n    ],\n    [\n      84,\n      0,\n      21,\n      37\n    ],\n    [\n      105,\n      0,\n      21,\n      37\n    ],\n    [\n      126,\n      0,\n      21,\n      37\n    ],\n    [\n      147,\n      0,\n      21,\n      37\n    ]\n  ],\n  \"walk_through\": {\n    \"back\": \"made_up_rotations_back.png\",\n    \"front\": \"made_up_rotations_front.png\",\n    \"stand\": {\n      \"x\": 0.5,\n      \"z\": 0.5\n    },\n    \"draw\": \"back, then the character standing there, then front\",\n    \"feet_px\": [\n      [\n        10,\n        26\n      ],\n      [\n        10,\n        26\n      ],\n      [\n        10,\n        26\n      ],\n      [\n        10,\n        26\n      ],\n      [\n        10,\n        26\n      ],\n      [\n        10,\n        26\n      ],\n      [\n        10,\n        26\n      ],\n      [\n        10,\n        26\n      ]\n    ]\n  }\n}",
+    "made_up_rotations.png": "pixels a752e9f49c331731965e0730156d78195e900da9744e25cba1474cf41fd9f65c",
+    "made_up_rotations_back.png": "pixels e0866e57ca775e0845f1a1e538a040547c517f3b48452a326580c9f1c2dbe661",
+    "made_up_rotations_front.png": "pixels 3c56dc5df9ed6d795b998d88c2f2fe29f9fc066e70859c59691d7138ef2ecff7",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 14,\n  \"slice_size\": [\n    17,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 720,\n  \"rects\": [\n    [\n      0,\n      0,\n      17,\n      6\n    ],\n    [\n      17,\n      0,\n      17,\n      6\n    ],\n    [\n      34,\n      0,\n      17,\n      6\n    ],\n    [\n      51,\n      0,\n      17,\n      6\n    ],\n    [\n      68,\n      0,\n      17,\n      6\n    ],\n    [\n      85,\n      0,\n      17,\n      6\n    ],\n    [\n      102,\n      0,\n      17,\n      6\n    ],\n    [\n      119,\n      0,\n      17,\n      6\n    ],\n    [\n      136,\n      0,\n      17,\n      6\n    ],\n    [\n      153,\n      0,\n      17,\n      6\n    ],\n    [\n      170,\n      0,\n      17,\n      6\n    ],\n    [\n      187,\n      0,\n      17,\n      6\n    ],\n    [\n      204,\n      0,\n      17,\n      6\n    ],\n    [\n      221,\n      0,\n      17,\n      6\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#a1cb9c\",\n    \"#d58de1\",\n    \"#cc7a9f\",\n    \"#8ea798\",\n    \"#dec7de\",\n    \"#c8e6e0\",\n    \"#d6afe0\",\n    \"#a6ef9d\",\n    \"#9da1e7\",\n    \"#deeca3\",\n    \"#dfae9e\",\n    \"#9c879a\",\n    \"#e3cba1\",\n    \"#b7a48d\",\n    \"#9dc9e5\",\n    \"#da90a2\"\n  ]\n}",
+    "made_up_slices.png": "pixels e350d25e9322752a0d04debe857d7ab4fcd9c2e7abe496dc3f25ffefc7429e59",
+    "made_up_top.png": "pixels f2056f93ff3de48f33360b042ae2fcee45d3107cbb80944417cefc581f0cd46d",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "6ff6175c6ab0261f58934c485ad3325424e6b54d7e962265d75c42c83add837d",
+       90
+      ],
+      [
+       "b291f101e09cc454a3468627cb3936d5bcb604add5c25557aedb0fdb885a7d12",
+       90
+      ],
+      [
+       "5928000f8220b3a8e2f78c0bb3950f6f379a626f02b62a306329557450e77f8d",
+       90
+      ],
+      [
+       "3404b8f58a82bad74a35c4fcd0d6331e49013669f2c2473417ba3720af538b94",
+       90
+      ],
+      [
+       "eaeb18e561fa32a29329af825d59ccb508c39906dd918a9c4338cf038a8cc5fd",
+       90
+      ],
+      [
+       "ea8f35fbc4c4d00f9aecb18ca613080854e689afac2ea80ebe8cd2e2fba73f8d",
+       90
+      ],
+      [
+       "d3b855b2cd9a3bf75ae8a1cab7288e08dc0baf1814d4ac84425c3c582c344e86",
+       90
+      ],
+      [
+       "18b1898b436c067f09951ce663c12c01e50805ca3ceea1421b39782f8e19d79e",
+       90
+      ],
+      [
+       "38db35968d534fe139c27f9f577d55321abbae508964d48f159327e1bb5a2897",
+       90
+      ],
+      [
+       "027774a50e2b320af3faccf2ca6fde6413a5d1553a41406501c6a6419e4aeffa",
+       90
+      ],
+      [
+       "5492b2f333d1dcfa95b6ff5ebb474d78d53e2f210ef2f99b68a7f14e32e133c8",
+       90
+      ],
+      [
+       "f195485897fb9aef2c9338cdd55e8f94168cf0ceef114149f402edc503f7cad1",
+       90
+      ],
+      [
+       "3055e6ed8362b41b974fb7196c00b06cd1276f0318c3a97d2c61e1c0176d80fd",
+       90
+      ],
+      [
+       "12751390df0fcf7df59f80557b7c56ab763aa807a9eb13a04caa901c0f3c980b",
+       90
+      ],
+      [
+       "b5b224de709cc0e9a08e0d4ea44d7ed374cb138203ba7faf2cb38e390fbe9816",
+       90
+      ],
+      [
+       "bf2d1a5dcb0bcac8de4dba0625a77593a4b9865c82d2e877b3287cc0bcbe0111",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "arch_corner",
+  "args": {
+   "height": 14,
+   "front": {
+    "x": "0.25",
+    "z": 1
+   }
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 14,
+    "slice_size": [
+     17,
+     6
+    ],
+    "voxels": 720,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop",
+    "stack_front": {
+     "x": 0.25,
+     "z": 1.0
+    }
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 14,
+     "size": [
+      17,
+      6
+     ],
+     "voxels": 720,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    21,\n    37\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      21,\n      37\n    ],\n    [\n      21,\n      0,\n      21,\n      37\n    ],\n    [\n      42,\n      0,\n      21,\n      37\n    ],\n    [\n      63,\n      0,\n      21,\n      37\n    ],\n    [\n      84,\n      0,\n      21,\n      37\n    ],\n    [\n      105,\n      0,\n      21,\n      37\n    ],\n    [\n      126,\n      0,\n      21,\n      37\n    ],\n    [\n      147,\n      0,\n      21,\n      37\n    ]\n  ],\n  \"walk_through\": {\n    \"back\": \"made_up_rotations_back.png\",\n    \"front\": \"made_up_rotations_front.png\",\n    \"stand\": {\n      \"x\": 0.25,\n      \"z\": 1.0\n    },\n    \"draw\": \"back, then the character standing there, then front\",\n    \"feet_px\": [\n      [\n        6,\n        28\n      ],\n      [\n        10,\n        31\n      ],\n      [\n        13,\n        30\n      ],\n      [\n        16,\n        26\n      ],\n      [\n        15,\n        22\n      ],\n      [\n        11,\n        20\n      ],\n      [\n        8,\n        21\n      ],\n      [\n        5,\n        25\n      ]\n    ]\n  }\n}",
+    "made_up_rotations.png": "pixels a752e9f49c331731965e0730156d78195e900da9744e25cba1474cf41fd9f65c",
+    "made_up_rotations_back.png": "pixels 33be23613c3ea5e521e01ba637d063730d41c08621ea84249a09d4d9c9ede1ec",
+    "made_up_rotations_front.png": "pixels c614566d756e4516a4e6de9f140b4ea6cfe00825b9fac1d0c0bd91bd333597eb",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 14,\n  \"slice_size\": [\n    17,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 720,\n  \"rects\": [\n    [\n      0,\n      0,\n      17,\n      6\n    ],\n    [\n      17,\n      0,\n      17,\n      6\n    ],\n    [\n      34,\n      0,\n      17,\n      6\n    ],\n    [\n      51,\n      0,\n      17,\n      6\n    ],\n    [\n      68,\n      0,\n      17,\n      6\n    ],\n    [\n      85,\n      0,\n      17,\n      6\n    ],\n    [\n      102,\n      0,\n      17,\n      6\n    ],\n    [\n      119,\n      0,\n      17,\n      6\n    ],\n    [\n      136,\n      0,\n      17,\n      6\n    ],\n    [\n      153,\n      0,\n      17,\n      6\n    ],\n    [\n      170,\n      0,\n      17,\n      6\n    ],\n    [\n      187,\n      0,\n      17,\n      6\n    ],\n    [\n      204,\n      0,\n      17,\n      6\n    ],\n    [\n      221,\n      0,\n      17,\n      6\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#a1cb9c\",\n    \"#d58de1\",\n    \"#cc7a9f\",\n    \"#8ea798\",\n    \"#dec7de\",\n    \"#c8e6e0\",\n    \"#d6afe0\",\n    \"#a6ef9d\",\n    \"#9da1e7\",\n    \"#deeca3\",\n    \"#dfae9e\",\n    \"#9c879a\",\n    \"#e3cba1\",\n    \"#b7a48d\",\n    \"#9dc9e5\",\n    \"#da90a2\"\n  ]\n}",
+    "made_up_slices.png": "pixels e350d25e9322752a0d04debe857d7ab4fcd9c2e7abe496dc3f25ffefc7429e59",
+    "made_up_top.png": "pixels f2056f93ff3de48f33360b042ae2fcee45d3107cbb80944417cefc581f0cd46d",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "6ff6175c6ab0261f58934c485ad3325424e6b54d7e962265d75c42c83add837d",
+       90
+      ],
+      [
+       "b291f101e09cc454a3468627cb3936d5bcb604add5c25557aedb0fdb885a7d12",
+       90
+      ],
+      [
+       "5928000f8220b3a8e2f78c0bb3950f6f379a626f02b62a306329557450e77f8d",
+       90
+      ],
+      [
+       "3404b8f58a82bad74a35c4fcd0d6331e49013669f2c2473417ba3720af538b94",
+       90
+      ],
+      [
+       "eaeb18e561fa32a29329af825d59ccb508c39906dd918a9c4338cf038a8cc5fd",
+       90
+      ],
+      [
+       "ea8f35fbc4c4d00f9aecb18ca613080854e689afac2ea80ebe8cd2e2fba73f8d",
+       90
+      ],
+      [
+       "d3b855b2cd9a3bf75ae8a1cab7288e08dc0baf1814d4ac84425c3c582c344e86",
+       90
+      ],
+      [
+       "18b1898b436c067f09951ce663c12c01e50805ca3ceea1421b39782f8e19d79e",
+       90
+      ],
+      [
+       "38db35968d534fe139c27f9f577d55321abbae508964d48f159327e1bb5a2897",
+       90
+      ],
+      [
+       "027774a50e2b320af3faccf2ca6fde6413a5d1553a41406501c6a6419e4aeffa",
+       90
+      ],
+      [
+       "5492b2f333d1dcfa95b6ff5ebb474d78d53e2f210ef2f99b68a7f14e32e133c8",
+       90
+      ],
+      [
+       "f195485897fb9aef2c9338cdd55e8f94168cf0ceef114149f402edc503f7cad1",
+       90
+      ],
+      [
+       "3055e6ed8362b41b974fb7196c00b06cd1276f0318c3a97d2c61e1c0176d80fd",
+       90
+      ],
+      [
+       "12751390df0fcf7df59f80557b7c56ab763aa807a9eb13a04caa901c0f3c980b",
+       90
+      ],
+      [
+       "b5b224de709cc0e9a08e0d4ea44d7ed374cb138203ba7faf2cb38e390fbe9816",
+       90
+      ],
+      [
+       "bf2d1a5dcb0bcac8de4dba0625a77593a4b9865c82d2e877b3287cc0bcbe0111",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "mixed",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     16,
+     16
+    ],
+    "voxels": 1412,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      16,
+      16
+     ],
+     "voxels": 1412,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    25,\n    39\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      25,\n      39\n    ],\n    [\n      25,\n      0,\n      25,\n      39\n    ],\n    [\n      50,\n      0,\n      25,\n      39\n    ],\n    [\n      75,\n      0,\n      25,\n      39\n    ],\n    [\n      100,\n      0,\n      25,\n      39\n    ],\n    [\n      125,\n      0,\n      25,\n      39\n    ],\n    [\n      150,\n      0,\n      25,\n      39\n    ],\n    [\n      175,\n      0,\n      25,\n      39\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels cc7ed2bbbdc319b57812002312a58e43807e946d975a4bbd601b38acb76ab668",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    16,\n    16\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 1412,\n  \"rects\": [\n    [\n      0,\n      0,\n      16,\n      16\n    ],\n    [\n      16,\n      0,\n      16,\n      16\n    ],\n    [\n      32,\n      0,\n      16,\n      16\n    ],\n    [\n      48,\n      0,\n      16,\n      16\n    ],\n    [\n      64,\n      0,\n      16,\n      16\n    ],\n    [\n      80,\n      0,\n      16,\n      16\n    ],\n    [\n      96,\n      0,\n      16,\n      16\n    ],\n    [\n      112,\n      0,\n      16,\n      16\n    ],\n    [\n      128,\n      0,\n      16,\n      16\n    ],\n    [\n      144,\n      0,\n      16,\n      16\n    ],\n    [\n      160,\n      0,\n      16,\n      16\n    ],\n    [\n      176,\n      0,\n      16,\n      16\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#aceaac\",\n    \"#b094e2\",\n    \"#8791ac\",\n    \"#f0a2a3\",\n    \"#818381\",\n    \"#88a98c\",\n    \"#f0c8d3\",\n    \"#ecb3e1\",\n    \"#b7c5f1\",\n    \"#88adb4\",\n    \"#dae5dc\",\n    \"#e8dc9b\",\n    \"#ecba9d\",\n    \"#e89bdb\",\n    \"#adc98f\",\n    \"#c88f91\"\n  ]\n}",
+    "made_up_slices.png": "pixels c092710fc7b1144fe750a63f876041c13687e9498841b84a3a56dfec58007008",
+    "made_up_top.png": "pixels 5f6962f2e0ebb4cdbfedf19f144c9a80bff141458fe96d1b924466f6c4bf2af8",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "391da5acbfefd2225a8fbe72671c39d9673ee1a9e786c4da87f1ea8b3a3351a8",
+       90
+      ],
+      [
+       "b490e76f5c6ab527604002735b095b975b715f42fe9435779a1d1a55db914b33",
+       90
+      ],
+      [
+       "f20fd7b3bef84697c951e552ae9876f84405f5668bfcb08f21ebf0193738362f",
+       90
+      ],
+      [
+       "546c2771bcb2810bebaaa5bced27273b3483e5c05f63dc0c71dbc1b75376b361",
+       90
+      ],
+      [
+       "95ed70c6705b526101c84a22f00f46f9d4c3d374117fdf65dc7f56cc9aaff3c6",
+       90
+      ],
+      [
+       "f6ff1f412db630c677dfa0e2946781739d7e7e18f9ffd6c68aa36048c290eeec",
+       90
+      ],
+      [
+       "a50456478a02eeb1a45b8e929abf01ecd32c72baadc1477d2d309ede6e3c4cf4",
+       90
+      ],
+      [
+       "3593fc4257e70e2fcc1d18af100bf62453d9d1d88cb43ec4db994966e6eaad0c",
+       90
+      ],
+      [
+       "a62453de94c065f6c9979d549108cf1cacde3a0a1c387c9a5db863d959632cad",
+       90
+      ],
+      [
+       "e5f07a024ade61b9d3f7c7a56f8962ef1d2bc825d157bcb2a1a26eea6c2d7870",
+       90
+      ],
+      [
+       "1d47db6f9dc2088bf81a44d21aef47a929cf9b66d226f7ed954a920e0317fe55",
+       90
+      ],
+      [
+       "366211e238cdb9457483e4cbfd0aef42ab07577441368d224ad7c7dbcd769684",
+       90
+      ],
+      [
+       "c406a09c0a6288a17782243ff01ae7fe3aceac88a3fa5efb866d16c40289ba69",
+       90
+      ],
+      [
+       "d6ae8487e33cb4227a43f4ddf0dcb3e17dc40a4f8a142a0ac58bcbf0cab8eaf4",
+       90
+      ],
+      [
+       "757d4d8e3d0d8c26dd1c5453d71a594c5e77b829fa6d19070b63b838bba064ac",
+       90
+      ],
+      [
+       "daa058268dceb099e8cb7ba51ba8bbb30181c48842f06554a933f53804b3a7ad",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "colours_255",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     9,
+     9
+    ],
+    "voxels": 576,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      9,
+      9
+     ],
+     "voxels": 576,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    15,\n    29\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      15,\n      29\n    ],\n    [\n      15,\n      0,\n      15,\n      29\n    ],\n    [\n      30,\n      0,\n      15,\n      29\n    ],\n    [\n      45,\n      0,\n      15,\n      29\n    ],\n    [\n      60,\n      0,\n      15,\n      29\n    ],\n    [\n      75,\n      0,\n      15,\n      29\n    ],\n    [\n      90,\n      0,\n      15,\n      29\n    ],\n    [\n      105,\n      0,\n      15,\n      29\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 94d6a4e42dfea300e63d6f3cfca350973b96ae14ced785a050a1c918bcf7c951",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    9,\n    9\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 576,\n  \"rects\": [\n    [\n      0,\n      0,\n      9,\n      9\n    ],\n    [\n      9,\n      0,\n      9,\n      9\n    ],\n    [\n      18,\n      0,\n      9,\n      9\n    ],\n    [\n      27,\n      0,\n      9,\n      9\n    ],\n    [\n      36,\n      0,\n      9,\n      9\n    ],\n    [\n      45,\n      0,\n      9,\n      9\n    ],\n    [\n      54,\n      0,\n      9,\n      9\n    ],\n    [\n      63,\n      0,\n      9,\n      9\n    ],\n    [\n      72,\n      0,\n      9,\n      9\n    ],\n    [\n      81,\n      0,\n      9,\n      9\n    ],\n    [\n      90,\n      0,\n      9,\n      9\n    ],\n    [\n      99,\n      0,\n      9,\n      9\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#9993d9\",\n    \"#d4d3d8\",\n    \"#99c99b\",\n    \"#c194e7\",\n    \"#96c6e7\",\n    \"#a7eee2\",\n    \"#bbefa6\",\n    \"#cb8ea3\",\n    \"#cbaadc\",\n    \"#a4a89f\",\n    \"#dab9cb\",\n    \"#c688be\",\n    \"#d3b2a4\",\n    \"#d5d2ab\",\n    \"#95a9ec\",\n    \"#8de59b\"\n  ]\n}",
+    "made_up_slices.png": "pixels 53e742032d4d096c1a95e7e1308807fdeb201866b62ab62d9b7df859046e604e",
+    "made_up_top.png": "pixels b3b2ed7160e5701b334b92677cf1995401dac125a3e0a48b381c3ffa0ac40e05",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "e2c2b759af90ade78494bf16e1338a831e4e89befc71f8f138bb04a7372aaa36",
+       90
+      ],
+      [
+       "cd696d6c497d2f910ef71f279b7dce2eae5881f5d42f5432af424014a70725c0",
+       90
+      ],
+      [
+       "1aa017dccf7559109395c8af628f204a5b89cc09e6db3446bc6c1d91042d1d65",
+       90
+      ],
+      [
+       "b41df80ff28b6610d8ec47f3a20f2afafacfef167fb29c060acc689b221dddb3",
+       90
+      ],
+      [
+       "6e2f5bfeeee76850d4a918aa813041c6215db2727a67c7e79f66cd12c1cf955f",
+       90
+      ],
+      [
+       "b8ee5a118bdb91ee4a4fa9de237bd343a42d9851997b581c4edd26afab270ce7",
+       90
+      ],
+      [
+       "600b53c13d8ab9e5e7caf4e0588e9ca311e7506928d934a76bf7677989cf2d37",
+       90
+      ],
+      [
+       "05152e2ea53e326412a589742d80e7add8313821a1b38b8d27b2aca695bd152f",
+       90
+      ],
+      [
+       "da417234e4bc5393a98b3d69936e8af277af4f74c43cb3372b4bd47deaa4e5b0",
+       90
+      ],
+      [
+       "6565b73ec1f94c51fc7c195dcb438af6a8e21efbcfc61048eb9a73621453979e",
+       90
+      ],
+      [
+       "382d8698684f9ee40cac9a3538ae5962cc914e94c8c59ca2e5ed4c5ecf1cf199",
+       90
+      ],
+      [
+       "9e9949fb819d44437abe4722251eb262882aa5d484da39c609b717b41e50817c",
+       90
+      ],
+      [
+       "a980a4a02be53b3db69019804bbcc1e2eb03346d2447eaf0c8d6b63964827812",
+       90
+      ],
+      [
+       "2e0eaaba4560edcedf307bfc7aee505c91eaa8614932130e8d65796581716afd",
+       90
+      ],
+      [
+       "0bed68135b5c421095d324262a3296b43dd29c8a353050c500ee8317e9307e22",
+       90
+      ],
+      [
+       "45686773e9a1898d24f57efc2606b572623e92704fb1f664866a19d65b3ec8b3",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "hollow",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     13,
+     13
+    ],
+    "voxels": 2016,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      13,
+      13
+     ],
+     "voxels": 2016,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    21,\n    35\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      21,\n      35\n    ],\n    [\n      21,\n      0,\n      21,\n      35\n    ],\n    [\n      42,\n      0,\n      21,\n      35\n    ],\n    [\n      63,\n      0,\n      21,\n      35\n    ],\n    [\n      84,\n      0,\n      21,\n      35\n    ],\n    [\n      105,\n      0,\n      21,\n      35\n    ],\n    [\n      126,\n      0,\n      21,\n      35\n    ],\n    [\n      147,\n      0,\n      21,\n      35\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 0dc7e9e6fd5f9708c9a50bd93cfb31408fbdc16ea967d6d165d6ea19b32e658b",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    13,\n    13\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 2016,\n  \"rects\": [\n    [\n      0,\n      0,\n      13,\n      13\n    ],\n    [\n      13,\n      0,\n      13,\n      13\n    ],\n    [\n      26,\n      0,\n      13,\n      13\n    ],\n    [\n      39,\n      0,\n      13,\n      13\n    ],\n    [\n      52,\n      0,\n      13,\n      13\n    ],\n    [\n      65,\n      0,\n      13,\n      13\n    ],\n    [\n      78,\n      0,\n      13,\n      13\n    ],\n    [\n      91,\n      0,\n      13,\n      13\n    ],\n    [\n      104,\n      0,\n      13,\n      13\n    ],\n    [\n      117,\n      0,\n      13,\n      13\n    ],\n    [\n      130,\n      0,\n      13,\n      13\n    ],\n    [\n      143,\n      0,\n      13,\n      13\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#a0c894\",\n    \"#a69fdf\",\n    \"#e57caf\",\n    \"#acb39a\",\n    \"#acdedf\",\n    \"#dfdfd6\",\n    \"#e681e3\",\n    \"#e4c48b\",\n    \"#a9bfe2\",\n    \"#ebe296\",\n    \"#e1bed0\",\n    \"#ac948e\",\n    \"#afe19c\",\n    \"#e2807e\",\n    \"#e2a4d9\",\n    \"#e3a28d\"\n  ]\n}",
+    "made_up_slices.png": "pixels 6952fe02649b2b17a3dd793beed2f468a640bf9630d2c5e04ba79743bb2aec63",
+    "made_up_top.png": "pixels 96898fc161ee8e953ddeececfd27c1dab6f27d1b270f8fe163926d6aa3db9166",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "5a1e36bbe4f4fc3e0b943046d8efda93a5ab2c10e77994b521fd47eac3e2bfcc",
+       90
+      ],
+      [
+       "94745266fd1184d280c756135314543e2cd23966f20d784b475f4c37505cbb35",
+       90
+      ],
+      [
+       "fedb8569e5a9f670816c594a0c4299407223f3b8b66a760c85dd3a67a3ff20f9",
+       90
+      ],
+      [
+       "1c22c1f43d269df34e5a79ebfafb6e0ce37442b88f9427c01a03a2c927e1a418",
+       90
+      ],
+      [
+       "fcf47ef6f86b625eef66b1a99a0fe31382e20caa8bd1a803a237de66f5e8af07",
+       90
+      ],
+      [
+       "1c165c4c8551a3ec35238e8e66f0e1de295899cc67543903c467986c1f6eb88a",
+       90
+      ],
+      [
+       "fe16db90bd5f6ad7312909dc87b3f1fada271ef0ef525fc043c607ac1cfaa0a7",
+       90
+      ],
+      [
+       "74c333e36c3912c475d88642c3c0f64027ff6e3b67235a96eb993c0a9db88981",
+       90
+      ],
+      [
+       "7ffeb77565afa186d8cb903994b857b1764be045989030dbf5a0f7cc4cfb2120",
+       90
+      ],
+      [
+       "8cf70277001ffef74104b91acea14b3d7ee7b9bc27499049e468d04bb72be313",
+       90
+      ],
+      [
+       "cbbd8ce4c4da9a0d2b8a322e11253d3b6f10637567c55a706dcbd153dd9ff605",
+       90
+      ],
+      [
+       "c4e6fcb13a00a0d1268aaee170325e5a72a1090e30fd2c55d0282086db610939",
+       90
+      ],
+      [
+       "fdcfb3516de6d342bc6df8a1b9438cdb2aa7098964eea337396687ddd5540061",
+       90
+      ],
+      [
+       "dc3253a1bb3bacb99f9935dc316ecf8eef00df222a36ae1b187dc7ad095fc0c1",
+       90
+      ],
+      [
+       "0c40f5539ac108ff8dddc8af959d04e64d4dcbe2e389f6ecf372cbd1806ddb43",
+       90
+      ],
+      [
+       "1630fe5119c8aa9c02dd4d55fbaaad3e44f25f66400cafd8c54aa7fa5de88a35",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "tall",
+  "args": {
+   "height": 40
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 40,
+    "slice_size": [
+     41,
+     41
+    ],
+    "voxels": 11797,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 23
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 40,
+     "size": [
+      41,
+      41
+     ],
+     "voxels": 11797,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    60,\n    102\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      60,\n      102\n    ],\n    [\n      60,\n      0,\n      60,\n      102\n    ],\n    [\n      120,\n      0,\n      60,\n      102\n    ],\n    [\n      180,\n      0,\n      60,\n      102\n    ],\n    [\n      240,\n      0,\n      60,\n      102\n    ],\n    [\n      300,\n      0,\n      60,\n      102\n    ],\n    [\n      360,\n      0,\n      60,\n      102\n    ],\n    [\n      420,\n      0,\n      60,\n      102\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 3165d880fcbac4a2d4aac09a65eaae5c2503b0dfbe01b7d77df6c1cc86ed1ca5",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 40,\n  \"slice_size\": [\n    41,\n    41\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 11797,\n  \"rects\": [\n    [\n      0,\n      0,\n      41,\n      41\n    ],\n    [\n      41,\n      0,\n      41,\n      41\n    ],\n    [\n      82,\n      0,\n      41,\n      41\n    ],\n    [\n      123,\n      0,\n      41,\n      41\n    ],\n    [\n      164,\n      0,\n      41,\n      41\n    ],\n    [\n      205,\n      0,\n      41,\n      41\n    ],\n    [\n      246,\n      0,\n      41,\n      41\n    ],\n    [\n      287,\n      0,\n      41,\n      41\n    ],\n    [\n      328,\n      0,\n      41,\n      41\n    ],\n    [\n      369,\n      0,\n      41,\n      41\n    ],\n    [\n      410,\n      0,\n      41,\n      41\n    ],\n    [\n      451,\n      0,\n      41,\n      41\n    ],\n    [\n      492,\n      0,\n      41,\n      41\n    ],\n    [\n      533,\n      0,\n      41,\n      41\n    ],\n    [\n      574,\n      0,\n      41,\n      41\n    ],\n    [\n      615,\n      0,\n      41,\n      41\n    ],\n    [\n      656,\n      0,\n      41,\n      41\n    ],\n    [\n      697,\n      0,\n      41,\n      41\n    ],\n    [\n      738,\n      0,\n      41,\n      41\n    ],\n    [\n      779,\n      0,\n      41,\n      41\n    ],\n    [\n      820,\n      0,\n      41,\n      41\n    ],\n    [\n      861,\n      0,\n      41,\n      41\n    ],\n    [\n      902,\n      0,\n      41,\n      41\n    ],\n    [\n      943,\n      0,\n      41,\n      41\n    ],\n    [\n      984,\n      0,\n      41,\n      41\n    ],\n    [\n      1025,\n      0,\n      41,\n      41\n    ],\n    [\n      1066,\n      0,\n      41,\n      41\n    ],\n    [\n      1107,\n      0,\n      41,\n      41\n    ],\n    [\n      1148,\n      0,\n      41,\n      41\n    ],\n    [\n      1189,\n      0,\n      41,\n      41\n    ],\n    [\n      1230,\n      0,\n      41,\n      41\n    ],\n    [\n      1271,\n      0,\n      41,\n      41\n    ],\n    [\n      1312,\n      0,\n      41,\n      41\n    ],\n    [\n      1353,\n      0,\n      41,\n      41\n    ],\n    [\n      1394,\n      0,\n      41,\n      41\n    ],\n    [\n      1435,\n      0,\n      41,\n      41\n    ],\n    [\n      1476,\n      0,\n      41,\n      41\n    ],\n    [\n      1517,\n      0,\n      41,\n      41\n    ],\n    [\n      1558,\n      0,\n      41,\n      41\n    ],\n    [\n      1599,\n      0,\n      41,\n      41\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#dfcb8c\",\n    \"#a3bb91\",\n    \"#dd83e7\",\n    \"#a29ce4\",\n    \"#a79992\",\n    \"#dc7dad\",\n    \"#dcc7d9\",\n    \"#a0dd94\",\n    \"#a5d5e1\",\n    \"#cea7ba\",\n    \"#cae9da\",\n    \"#dde991\",\n    \"#dca881\",\n    \"#9eb9e8\",\n    \"#dba8e5\",\n    \"#dd837b\"\n  ]\n}",
+    "made_up_slices.png": "pixels cbedcc12fc0275bfedebfcac9ee60fe90fe428e25e9cafb4aec0c1bc485e56de",
+    "made_up_top.png": "pixels 1946db72336d05c1741bf815111a1049d84b86bbe378c9ddf9fb6c56a0f820f5",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "c38bd3aa02395fb0220e33267f5aa83bf4b1d8eeb48f93df9092d70c903743d6",
+       90
+      ],
+      [
+       "ddeeab11c18de7e663eecb6090ab6b972e86a1a0257f4d16e37532eb0794b7ac",
+       90
+      ],
+      [
+       "4967ed86dbb78b110202d8a6162c12ee407804c8b4374d38741878c0d587988c",
+       90
+      ],
+      [
+       "804d3c99a8881a4e53019105aaf5b8968f70a2138ea004f85f28e847976045ea",
+       90
+      ],
+      [
+       "f976890f19a053bdc383050850da70628b1067f8d4670a5707484d446b5a95f6",
+       90
+      ],
+      [
+       "9e081a5e1152aea1c311e1d751a3d3f436c9dd539769f7bf0e5b996db690bffe",
+       90
+      ],
+      [
+       "38a69fc09538645842f745e17cf89c40f0bffc95601270d0e1ade0c46d6cec4a",
+       90
+      ],
+      [
+       "2659db8634e98215a81c71716e6c02cd9546543404b0154a5ee6e929fd2b0d53",
+       90
+      ],
+      [
+       "88c38de5f51a1e9f0113b1f4edc0ddee4464ed8c44e1a8c2c88720d76a9948d0",
+       90
+      ],
+      [
+       "4d28df0b7b57745ce9db10448fe9b00c4a54bff696c9fa762df0e3da92a14ec5",
+       90
+      ],
+      [
+       "013d8ec85f5c7ebaf3cf6f0553cb07ee5087b5dcf733679120e286b7700967aa",
+       90
+      ],
+      [
+       "2f26e1ca206501ac30e85f2e08cd1acfcf4c04e58990c7d4bd833c54b188381f",
+       90
+      ],
+      [
+       "143f7fc1bb1a50b36a0097f378fe960503e96b0cf0434059166113b6a7495258",
+       90
+      ],
+      [
+       "53e64b5dbf5c4a1a675c5d78707003b44dc3492e6e8caa8e8fc39e24ac2f9d9d",
+       90
+      ],
+      [
+       "bb468728280eeddb98305c42676deea9cdd7e6c60aa9c200ee730731da85d9ca",
+       90
+      ],
+      [
+       "6a3a200ef2af51ed1d50c5e2ef36bee8dc680a8296970780d6318ba485045fc4",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "strand",
+  "args": {
+   "height": 16
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 16,
+    "slice_size": [
+     22,
+     6
+    ],
+    "voxels": 412,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 4
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 16,
+     "size": [
+      22,
+      6
+     ],
+     "voxels": 412,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    25,\n    43\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      25,\n      43\n    ],\n    [\n      25,\n      0,\n      25,\n      43\n    ],\n    [\n      50,\n      0,\n      25,\n      43\n    ],\n    [\n      75,\n      0,\n      25,\n      43\n    ],\n    [\n      100,\n      0,\n      25,\n      43\n    ],\n    [\n      125,\n      0,\n      25,\n      43\n    ],\n    [\n      150,\n      0,\n      25,\n      43\n    ],\n    [\n      175,\n      0,\n      25,\n      43\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 19483131f5dd65c7105216f418a289e0a63bc368f3fc6dee7de60224edc89d10",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 16,\n  \"slice_size\": [\n    22,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 412,\n  \"rects\": [\n    [\n      0,\n      0,\n      22,\n      6\n    ],\n    [\n      22,\n      0,\n      22,\n      6\n    ],\n    [\n      44,\n      0,\n      22,\n      6\n    ],\n    [\n      66,\n      0,\n      22,\n      6\n    ],\n    [\n      88,\n      0,\n      22,\n      6\n    ],\n    [\n      110,\n      0,\n      22,\n      6\n    ],\n    [\n      132,\n      0,\n      22,\n      6\n    ],\n    [\n      154,\n      0,\n      22,\n      6\n    ],\n    [\n      176,\n      0,\n      22,\n      6\n    ],\n    [\n      198,\n      0,\n      22,\n      6\n    ],\n    [\n      220,\n      0,\n      22,\n      6\n    ],\n    [\n      242,\n      0,\n      22,\n      6\n    ],\n    [\n      264,\n      0,\n      22,\n      6\n    ],\n    [\n      286,\n      0,\n      22,\n      6\n    ],\n    [\n      308,\n      0,\n      22,\n      6\n    ],\n    [\n      330,\n      0,\n      22,\n      6\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#cc84bc\",\n    \"#9eedba\",\n    \"#bcc5b8\",\n    \"#93b5bf\",\n    \"#eaabbd\",\n    \"#d1e3c0\",\n    \"#a2dfbe\",\n    \"#bf97c0\",\n    \"#ed91bf\",\n    \"#a38ab6\",\n    \"#98c9bc\",\n    \"#8fa8cc\",\n    \"#b9a9b4\",\n    \"#e6c0bc\",\n    \"#8a94bc\",\n    \"#c5b9ce\"\n  ]\n}",
+    "made_up_slices.png": "pixels bd8c191b527c64628f1af2bf28b1a5abdcb90b878c2996206398636e3231f794",
+    "made_up_top.png": "pixels b2d21e8d70edbcc11dbe473a96d3905dd87ac4b54ffa3ffcfc3b57ff2997ad0e",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "d6d706b6b5673e5816bfd8da01519e22bdf3327b2be2832b6008dc3e2276afaf",
+       90
+      ],
+      [
+       "619d3b980f452a72a46fa90be38b8f9d7dd9e51af7f4418dc468fea845cef231",
+       90
+      ],
+      [
+       "fb095aeb59b6315bf757334ba6bcac744e68f340fea599c82b6d0bf62235df8f",
+       90
+      ],
+      [
+       "b6093f2fdb1b38c4bf3452f97e34b7c37f1f46a6bb9332e0a8b2fd073fb3a27b",
+       90
+      ],
+      [
+       "86931ff5a7f9b3d5fa307f5ebeb9012a2afd6bc3d98bcaaf9782b4b541edc32e",
+       90
+      ],
+      [
+       "ac1f2320cf0b292602d3423ccbae9d23547b2305d3dbce32001d7ae3edc19ef3",
+       90
+      ],
+      [
+       "396dc3ec1fb86761e578b8cc784d8f9f27a6d7dd2fa04916c8730664fd4c18ba",
+       90
+      ],
+      [
+       "6c4153a5d2f2868ec56bad208564da6073db98042eb2310b11699e50cfad587f",
+       90
+      ],
+      [
+       "1883d6db7844321aef0f72a63a0dd895e780a1451acb3e4afe696cadce5d767e",
+       90
+      ],
+      [
+       "7e96363b06a34af0e2ea42f6faded844e7cc22d534c5c89cf7be77c082a2e75d",
+       90
+      ],
+      [
+       "512cc35b526e78fcd11aecb5da8f9503da8f98e8079b9399fd1d2a0a1b55b47b",
+       90
+      ],
+      [
+       "229f5e7e16951d13907c76abd9ff56b6582ba1c5a6ea4b326491f72b68f6fba5",
+       90
+      ],
+      [
+       "a81b48bcb4b2dd46d6166bd80b1292fed70bc02e55d3272151b9e2b929b6615d",
+       90
+      ],
+      [
+       "3eb5b8921a1ac2325e7ec95bfe40d33f15536094a328e4e50f30c977895d0331",
+       90
+      ],
+      [
+       "572f0206b8d4a55271a460b8910a355e3b45ec3019779f8a51c1b42f5119ed96",
+       90
+      ],
+      [
+       "9febb37eeea3999ff5932fbbff091f70b2aa4482d064d21e4e72c1c7694daf41",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "fixed_palette",
+  "args": {
+   "height": 12
+  },
+  "profile": {
+   "palette": [
+    "#1a1c2c",
+    "#5d275d",
+    "#b13e53",
+    "#ef7d57",
+    "#ffcd75",
+    "#a7f070",
+    "#38b764",
+    "#257179"
+   ]
+  },
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     11,
+     9
+    ],
+    "voxels": 960,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      11,
+      9
+     ],
+     "voxels": 960,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    17,\n    31\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      17,\n      31\n    ],\n    [\n      17,\n      0,\n      17,\n      31\n    ],\n    [\n      34,\n      0,\n      17,\n      31\n    ],\n    [\n      51,\n      0,\n      17,\n      31\n    ],\n    [\n      68,\n      0,\n      17,\n      31\n    ],\n    [\n      85,\n      0,\n      17,\n      31\n    ],\n    [\n      102,\n      0,\n      17,\n      31\n    ],\n    [\n      119,\n      0,\n      17,\n      31\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels cd7eb6f0b85455e159b535407cecadccb4ada5b4e827ad7327c402e86e60c9d4",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    11,\n    9\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 960,\n  \"rects\": [\n    [\n      0,\n      0,\n      11,\n      9\n    ],\n    [\n      11,\n      0,\n      11,\n      9\n    ],\n    [\n      22,\n      0,\n      11,\n      9\n    ],\n    [\n      33,\n      0,\n      11,\n      9\n    ],\n    [\n      44,\n      0,\n      11,\n      9\n    ],\n    [\n      55,\n      0,\n      11,\n      9\n    ],\n    [\n      66,\n      0,\n      11,\n      9\n    ],\n    [\n      77,\n      0,\n      11,\n      9\n    ],\n    [\n      88,\n      0,\n      11,\n      9\n    ],\n    [\n      99,\n      0,\n      11,\n      9\n    ],\n    [\n      110,\n      0,\n      11,\n      9\n    ],\n    [\n      121,\n      0,\n      11,\n      9\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#1a1c2c\",\n    \"#5d275d\",\n    \"#b13e53\",\n    \"#ef7d57\",\n    \"#ffcd75\",\n    \"#a7f070\",\n    \"#38b764\",\n    \"#257179\"\n  ]\n}",
+    "made_up_slices.png": "pixels 9b7f33462546d5aa4709613a8528dbf3cfc6a11730e17ed7e058fee6b715da18",
+    "made_up_top.png": "pixels 15daf0fb690a21dee11e2167e97af4bf306fb896fa8328366313d19e323f961e",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "84e2bd4d612b922d2a40c6a3d78abc1617ea04f4842affe56d7a143831e4f4a3",
+       90
+      ],
+      [
+       "19d514f6459dbb42152fd2800a37cde0dbe4d2300a4542542c0988dfd52a8ba0",
+       90
+      ],
+      [
+       "27ee007e615a228949b96e7a053c6532ce8e973197fc17311f4546b69a0bf24c",
+       90
+      ],
+      [
+       "8704197af30801a1a4a9c47800644d3e10535ef2be90367a0753889abcbd7ed7",
+       90
+      ],
+      [
+       "f416397b700a15aded2031dcd81bdb7917529cefd426485e9aad22af8e0cc70e",
+       90
+      ],
+      [
+       "393a4fb990c565383be096c2a71eff92d99759802248ab76ea341f478d6c2ded",
+       90
+      ],
+      [
+       "5763428437c7e70c9d399839237c9af6cebae034ad2828aa0128d954da551f81",
+       90
+      ],
+      [
+       "45e068837e691eeba61d2862b2db0bc7c06da44399ac5852fb1de885c957a1f9",
+       90
+      ],
+      [
+       "d9d3761a38ea99a17d38993087e5540c440e83d43ddfb589339447ed21a8a901",
+       90
+      ],
+      [
+       "aab93261a0e6fa5b46cf0283e49aee9362aca6807c7eb12f0bccd91565630120",
+       90
+      ],
+      [
+       "ece3adcda9392d53146808a8e990a4885f2b33937151aade95cacf1a3ccb23c3",
+       90
+      ],
+      [
+       "0a7f35e508262669676827a4a529048e429d3ffc9bc0cacf3862b3cb3f9b05ee",
+       90
+      ],
+      [
+       "880bcb96f36029ac701e999b497c81ba7d4a52a247c41e8dcc3e3ffb5ab7fd2c",
+       90
+      ],
+      [
+       "f90ab598983601f038af08e457e14a77e4e0f92550aec514e9251a8065cebc71",
+       90
+      ],
+      [
+       "2db39519ababb8930ba6de63453b0dec4ba5f0c2ef93462cd7a5f97bac844382",
+       90
+      ],
+      [
+       "cde6cb5441ef0bbb55b8e9d9a24a7017b10bba9344c4ce9ce3f14ca86de4b9bc",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "job_palette",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     11,
+     9
+    ],
+    "voxels": 960,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      11,
+      9
+     ],
+     "voxels": 960,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    17,\n    31\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      17,\n      31\n    ],\n    [\n      17,\n      0,\n      17,\n      31\n    ],\n    [\n      34,\n      0,\n      17,\n      31\n    ],\n    [\n      51,\n      0,\n      17,\n      31\n    ],\n    [\n      68,\n      0,\n      17,\n      31\n    ],\n    [\n      85,\n      0,\n      17,\n      31\n    ],\n    [\n      102,\n      0,\n      17,\n      31\n    ],\n    [\n      119,\n      0,\n      17,\n      31\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels ef666d01a74403c219a0cae4dc957daae56b41eb8f15532a8fba0e533af62e84",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    11,\n    9\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 960,\n  \"rects\": [\n    [\n      0,\n      0,\n      11,\n      9\n    ],\n    [\n      11,\n      0,\n      11,\n      9\n    ],\n    [\n      22,\n      0,\n      11,\n      9\n    ],\n    [\n      33,\n      0,\n      11,\n      9\n    ],\n    [\n      44,\n      0,\n      11,\n      9\n    ],\n    [\n      55,\n      0,\n      11,\n      9\n    ],\n    [\n      66,\n      0,\n      11,\n      9\n    ],\n    [\n      77,\n      0,\n      11,\n      9\n    ],\n    [\n      88,\n      0,\n      11,\n      9\n    ],\n    [\n      99,\n      0,\n      11,\n      9\n    ],\n    [\n      110,\n      0,\n      11,\n      9\n    ],\n    [\n      121,\n      0,\n      11,\n      9\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#1a1c2c\",\n    \"#5d275d\",\n    \"#b13e53\",\n    \"#ef7d57\",\n    \"#ffcd75\"\n  ]\n}",
+    "made_up_slices.png": "pixels 4ed736cfad23c0a5e333c6e8457dd6fd94df99b126e0b37940fe0d25ab340acb",
+    "made_up_top.png": "pixels e2c1a542b716e691fe63edd8520ac5b047d35351a5a8a24fd9f906baa786da80",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "0c0df52dc2a3c67d4c4a90d9482a0fac76458040f5bc95a2c0f6e8efb21a82e5",
+       90
+      ],
+      [
+       "d4b6714cab5eff4cb5ae62779adf2029a1abdef624c260d628a4ea8b86d6e033",
+       90
+      ],
+      [
+       "572385b5c9fbfc10fd93306dd1b64fa9cc345c5f9faaedfee41ec0d2650e54a2",
+       90
+      ],
+      [
+       "88954e9084afd0fab4d592863f94b181140701b5338c92afc241e11646c1604b",
+       90
+      ],
+      [
+       "382b26fa77086bd77564b44038d3694bfad393b350fb0ac1de674710f3eea2fa",
+       90
+      ],
+      [
+       "045404b31c1e6f9d2bdf572e47d78746a425e2c67f57542f3e5ab5dc7eec4915",
+       90
+      ],
+      [
+       "996170e396fbcd8211874392494315096d2b0d170e6457cea8b3740fda6adcc3",
+       90
+      ],
+      [
+       "3c70981a4a46055ac7bc6c42e8c28a843e26eb7aa656e52081a9203aec8580d2",
+       90
+      ],
+      [
+       "774d39d8a3f446a1d285ee7ac49724a9d0518827e0d9a8cf2ea8af81e978d2b5",
+       90
+      ],
+      [
+       "1b5f74f38b79476c232c19eb559383c480b169b36c344bbc2c94b2cbd6789085",
+       90
+      ],
+      [
+       "baf05904429ad3c1be92ef4843679ccf9254cf0b075b2ced914e636552940e4b",
+       90
+      ],
+      [
+       "bffd572fc99295306c7313124e454a89260f8974d3edb7420fe524328e2656a4",
+       90
+      ],
+      [
+       "6c57ac802bdcd86fc46f3a38bab3ea4d0f74e4860bc418becbbb6db5f4558fc7",
+       90
+      ],
+      [
+       "082a5a1586b0c75e0454fb46b64f156906b3069aaeab1fae72ca7e5b631b7691",
+       90
+      ],
+      [
+       "c1ea893cd708a058ba462e9054f4d4a8ac46e11e025fb4946a778106eebf0460",
+       90
+      ],
+      [
+       "4d1687d4b2d5a304db0d35492352bf5b956d3b578e69c2af70e7b3fada6b642a",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "small_palette",
+  "args": {
+   "height": 12
+  },
+  "profile": {
+   "palette": 4
+  },
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     15,
+     6
+    ],
+    "voxels": 525,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      15,
+      6
+     ],
+     "voxels": 525,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    19,\n    33\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      19,\n      33\n    ],\n    [\n      19,\n      0,\n      19,\n      33\n    ],\n    [\n      38,\n      0,\n      19,\n      33\n    ],\n    [\n      57,\n      0,\n      19,\n      33\n    ],\n    [\n      76,\n      0,\n      19,\n      33\n    ],\n    [\n      95,\n      0,\n      19,\n      33\n    ],\n    [\n      114,\n      0,\n      19,\n      33\n    ],\n    [\n      133,\n      0,\n      19,\n      33\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 2f92468f2c511444be59201942fe12042748b408d57f804d51fddc4f5557e0b6",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    15,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 525,\n  \"rects\": [\n    [\n      0,\n      0,\n      15,\n      6\n    ],\n    [\n      15,\n      0,\n      15,\n      6\n    ],\n    [\n      30,\n      0,\n      15,\n      6\n    ],\n    [\n      45,\n      0,\n      15,\n      6\n    ],\n    [\n      60,\n      0,\n      15,\n      6\n    ],\n    [\n      75,\n      0,\n      15,\n      6\n    ],\n    [\n      90,\n      0,\n      15,\n      6\n    ],\n    [\n      105,\n      0,\n      15,\n      6\n    ],\n    [\n      120,\n      0,\n      15,\n      6\n    ],\n    [\n      135,\n      0,\n      15,\n      6\n    ],\n    [\n      150,\n      0,\n      15,\n      6\n    ],\n    [\n      165,\n      0,\n      15,\n      6\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#c2e0b2\",\n    \"#b98f96\",\n    \"#cbc1cc\",\n    \"#c398e2\"\n  ]\n}",
+    "made_up_slices.png": "pixels b9a5b14f4b3ac0cca1907cb1b1e19a2cce4b18774a0e269a5c8dc32c814e1a04",
+    "made_up_top.png": "pixels 4b57bf4a2bb9b058241987b87e05f8d4bd193aa6eb8b49cb8cc67bb73ac67fc0",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "b00699ef97f8d7374626ddcb3f63f263d015f9f40752f3d1be6f248690506dfc",
+       90
+      ],
+      [
+       "40228a0e921d47437d6781e1d7eb76a292a6677e634338330b90a712dbcd7b43",
+       90
+      ],
+      [
+       "e8e2f1eb30d7c299f39747ec7d1d7e48ffee2a31276cdf1e7beb66d435b8c08b",
+       90
+      ],
+      [
+       "907b7ca09197e422980e1782d6ba332bb66394de8258ab6307c46b9fea59ee1e",
+       90
+      ],
+      [
+       "751bb58b8a4fbdeb8e295aa3b93081f9411bb9550452d21c9743de4bd04e622e",
+       90
+      ],
+      [
+       "102cac33ec9107ae20f277d72c73cf55b3e6edfbc3ea520c9d61b922ccd258fe",
+       90
+      ],
+      [
+       "69f0fcefdd3b5a4103825fbebb348841501fe8a9c8e07711733b0de421722988",
+       90
+      ],
+      [
+       "7062cce3697df1184890ad1396eca20cd25507ec839b72898e4d04f67007b091",
+       90
+      ],
+      [
+       "649e9c0f432a8ef52039d4c5f9e76a9c817e22204139b5fe0f312d8e6ca8dd1c",
+       90
+      ],
+      [
+       "5247b9cd8a5a85b4bbeae3c6c86b03816f2207bdcc8d46bacf403e93b87137d6",
+       90
+      ],
+      [
+       "3d8b2552ecf3377eb776c277f000b0ffee65859defc5fae9d9295a1beb32253f",
+       90
+      ],
+      [
+       "cead5e6a4b5e8a9e4220557fa235b55cc21a4d15d412e2a231bd920c4c53099d",
+       90
+      ],
+      [
+       "0c60b962deb7ee74d46c5a6d1fd8e6fe80da146388c8b1ba476f7dab340d9808",
+       90
+      ],
+      [
+       "3f92c4f78aeedbf7925cb83668f222996676dfe9f18b23dc021df3751ad8dfc5",
+       90
+      ],
+      [
+       "c5f2d1027e383916e1b7907a2c1ef3493a09719b0842f17f4f24685474ef1ea4",
+       90
+      ],
+      [
+       "5c88d5a66615581d2728df91b76a7737a70e3925b5beb5487b81d1a9d8d5d9b3",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "front_off",
+  "args": {
+   "height": 12,
+   "front": null
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     15,
+     6
+    ],
+    "voxels": 525,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      15,
+      6
+     ],
+     "voxels": 525,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    19,\n    33\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      19,\n      33\n    ],\n    [\n      19,\n      0,\n      19,\n      33\n    ],\n    [\n      38,\n      0,\n      19,\n      33\n    ],\n    [\n      57,\n      0,\n      19,\n      33\n    ],\n    [\n      76,\n      0,\n      19,\n      33\n    ],\n    [\n      95,\n      0,\n      19,\n      33\n    ],\n    [\n      114,\n      0,\n      19,\n      33\n    ],\n    [\n      133,\n      0,\n      19,\n      33\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 0a59d96de5e4e92180e98483887826801f8701ba6e9a3b89b080697cfa37b602",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    15,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 525,\n  \"rects\": [\n    [\n      0,\n      0,\n      15,\n      6\n    ],\n    [\n      15,\n      0,\n      15,\n      6\n    ],\n    [\n      30,\n      0,\n      15,\n      6\n    ],\n    [\n      45,\n      0,\n      15,\n      6\n    ],\n    [\n      60,\n      0,\n      15,\n      6\n    ],\n    [\n      75,\n      0,\n      15,\n      6\n    ],\n    [\n      90,\n      0,\n      15,\n      6\n    ],\n    [\n      105,\n      0,\n      15,\n      6\n    ],\n    [\n      120,\n      0,\n      15,\n      6\n    ],\n    [\n      135,\n      0,\n      15,\n      6\n    ],\n    [\n      150,\n      0,\n      15,\n      6\n    ],\n    [\n      165,\n      0,\n      15,\n      6\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#cf7e9e\",\n    \"#dfeb9e\",\n    \"#98ade3\",\n    \"#a0c997\",\n    \"#daa5dd\",\n    \"#abe8e0\",\n    \"#dee4df\",\n    \"#db9f99\",\n    \"#e0c59d\",\n    \"#a2ae97\",\n    \"#a7c9e2\",\n    \"#9d96ea\",\n    \"#d48be5\",\n    \"#a5ed9b\",\n    \"#9d8b97\",\n    \"#e0c1dd\"\n  ]\n}",
+    "made_up_slices.png": "pixels f009a152558c90005c0ab528958c16c32ca74f389d77e41da8dfa8942226d8e6",
+    "made_up_top.png": "pixels 878849c69510cb4076182fdfa4d7b4be00b288649c5498bac14337c2c92e1f08",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "e789bab242af3595d9182c69baf75073581d9c8035284677f0a235adcfd24583",
+       90
+      ],
+      [
+       "3834d8770dc12550e4753e1ae38a9047541daff540fce3a24e6834e299d15500",
+       90
+      ],
+      [
+       "cfac99bbca1e30a0b440183a74ff36fd198806df8d6c729aa85e83aeb5476ce9",
+       90
+      ],
+      [
+       "1ec6bde195ab82b249150b1b9e2196e1e2df93168b7bf63c85ea3f0b5d70fa76",
+       90
+      ],
+      [
+       "cb3a67bfa23503d623244ab6a25225567d2486997c9ffeb6d29e18cc8bd0c785",
+       90
+      ],
+      [
+       "5ee9d657e56710cd489f403db93d27cfce9a727dbe25a4d80b8663f0965e08b4",
+       90
+      ],
+      [
+       "afec2ae4e0da3823e34deca887ff6a7bcd99213011d222e0aa6487e495f062c9",
+       90
+      ],
+      [
+       "5e5c3bc7e3db75a33a9c055e9129c67154aa37a546f84f2185b6d831a84faf71",
+       90
+      ],
+      [
+       "a9042edc8969a09c10e8b216051f33c74bfcf0f5759f693699c4d3d9d2e33331",
+       90
+      ],
+      [
+       "8da9abf6cad684181efc71eb52aefe57b9e9d079f53cb9595ec3c466e2454943",
+       90
+      ],
+      [
+       "d470247fd5fdd852dd6bba50c1633d0b29e9d83b4db51b242e8b5fe208c091b3",
+       90
+      ],
+      [
+       "ff8ccb515f170ebc4fd884c445560b280b1b7be6276c661e92cd52c47f4eb394",
+       90
+      ],
+      [
+       "fe253b38bf704aa8f42792b51bbe0379ac54fc233ce3b6451e3199db5f2ab461",
+       90
+      ],
+      [
+       "548e31130ae9db47b46ffe4b80ab1122754aaf04af394619d2b7801ccb9c2e17",
+       90
+      ],
+      [
+       "ca78e14833c6a716b4e831c91ea87637989f9df62d2f75508101a88dbf454849",
+       90
+      ],
+      [
+       "82d918d41359eda7a9f578f0cce6a3df250b0fe858a69cfa4acdee7de37594b2",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "front_kept",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     15,
+     6
+    ],
+    "voxels": 525,
+    "dir": "<JOB>/06_export/stack",
+    "method": "3d",
+    "strands_trimmed": 0
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop",
+    "stack_front": {
+     "x": 0.4,
+     "z": 0.6
+    }
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      15,
+      6
+     ],
+     "voxels": 525,
+     "method": "3d"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    19,\n    33\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      19,\n      33\n    ],\n    [\n      19,\n      0,\n      19,\n      33\n    ],\n    [\n      38,\n      0,\n      19,\n      33\n    ],\n    [\n      57,\n      0,\n      19,\n      33\n    ],\n    [\n      76,\n      0,\n      19,\n      33\n    ],\n    [\n      95,\n      0,\n      19,\n      33\n    ],\n    [\n      114,\n      0,\n      19,\n      33\n    ],\n    [\n      133,\n      0,\n      19,\n      33\n    ]\n  ],\n  \"walk_through\": {\n    \"back\": \"made_up_rotations_back.png\",\n    \"front\": \"made_up_rotations_front.png\",\n    \"stand\": {\n      \"x\": 0.4,\n      \"z\": 0.6\n    },\n    \"draw\": \"back, then the character standing there, then front\",\n    \"feet_px\": [\n      [\n        8,\n        23\n      ],\n      [\n        9,\n        24\n      ],\n      [\n        10,\n        24\n      ],\n      [\n        11,\n        23\n      ],\n      [\n        11,\n        22\n      ],\n      [\n        10,\n        21\n      ],\n      [\n        9,\n        21\n      ],\n      [\n        8,\n        22\n      ]\n    ]\n  }\n}",
+    "made_up_rotations.png": "pixels 0a59d96de5e4e92180e98483887826801f8701ba6e9a3b89b080697cfa37b602",
+    "made_up_rotations_back.png": "pixels e63e4e77696f6f1b522219c3230b21b45b597e361735b75ae9618af81eb0c09b",
+    "made_up_rotations_front.png": "pixels fae904c1da85ff1deeae0dfef95ca5ca48dab386cc1659bb7c3d57b8ddb5a081",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    15,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 525,\n  \"rects\": [\n    [\n      0,\n      0,\n      15,\n      6\n    ],\n    [\n      15,\n      0,\n      15,\n      6\n    ],\n    [\n      30,\n      0,\n      15,\n      6\n    ],\n    [\n      45,\n      0,\n      15,\n      6\n    ],\n    [\n      60,\n      0,\n      15,\n      6\n    ],\n    [\n      75,\n      0,\n      15,\n      6\n    ],\n    [\n      90,\n      0,\n      15,\n      6\n    ],\n    [\n      105,\n      0,\n      15,\n      6\n    ],\n    [\n      120,\n      0,\n      15,\n      6\n    ],\n    [\n      135,\n      0,\n      15,\n      6\n    ],\n    [\n      150,\n      0,\n      15,\n      6\n    ],\n    [\n      165,\n      0,\n      15,\n      6\n    ]\n  ],\n  \"method\": \"3d\",\n  \"palette\": [\n    \"#cf7e9e\",\n    \"#dfeb9e\",\n    \"#98ade3\",\n    \"#a0c997\",\n    \"#daa5dd\",\n    \"#abe8e0\",\n    \"#dee4df\",\n    \"#db9f99\",\n    \"#e0c59d\",\n    \"#a2ae97\",\n    \"#a7c9e2\",\n    \"#9d96ea\",\n    \"#d48be5\",\n    \"#a5ed9b\",\n    \"#9d8b97\",\n    \"#e0c1dd\"\n  ]\n}",
+    "made_up_slices.png": "pixels f009a152558c90005c0ab528958c16c32ca74f389d77e41da8dfa8942226d8e6",
+    "made_up_top.png": "pixels 878849c69510cb4076182fdfa4d7b4be00b288649c5498bac14337c2c92e1f08",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "e789bab242af3595d9182c69baf75073581d9c8035284677f0a235adcfd24583",
+       90
+      ],
+      [
+       "3834d8770dc12550e4753e1ae38a9047541daff540fce3a24e6834e299d15500",
+       90
+      ],
+      [
+       "cfac99bbca1e30a0b440183a74ff36fd198806df8d6c729aa85e83aeb5476ce9",
+       90
+      ],
+      [
+       "1ec6bde195ab82b249150b1b9e2196e1e2df93168b7bf63c85ea3f0b5d70fa76",
+       90
+      ],
+      [
+       "cb3a67bfa23503d623244ab6a25225567d2486997c9ffeb6d29e18cc8bd0c785",
+       90
+      ],
+      [
+       "5ee9d657e56710cd489f403db93d27cfce9a727dbe25a4d80b8663f0965e08b4",
+       90
+      ],
+      [
+       "afec2ae4e0da3823e34deca887ff6a7bcd99213011d222e0aa6487e495f062c9",
+       90
+      ],
+      [
+       "5e5c3bc7e3db75a33a9c055e9129c67154aa37a546f84f2185b6d831a84faf71",
+       90
+      ],
+      [
+       "a9042edc8969a09c10e8b216051f33c74bfcf0f5759f693699c4d3d9d2e33331",
+       90
+      ],
+      [
+       "8da9abf6cad684181efc71eb52aefe57b9e9d079f53cb9595ec3c466e2454943",
+       90
+      ],
+      [
+       "d470247fd5fdd852dd6bba50c1633d0b29e9d83b4db51b242e8b5fe208c091b3",
+       90
+      ],
+      [
+       "ff8ccb515f170ebc4fd884c445560b280b1b7be6276c661e92cd52c47f4eb394",
+       90
+      ],
+      [
+       "fe253b38bf704aa8f42792b51bbe0379ac54fc233ce3b6451e3199db5f2ab461",
+       90
+      ],
+      [
+       "548e31130ae9db47b46ffe4b80ab1122754aaf04af394619d2b7801ccb9c2e17",
+       90
+      ],
+      [
+       "ca78e14833c6a716b4e831c91ea87637989f9df62d2f75508101a88dbf454849",
+       90
+      ],
+      [
+       "82d918d41359eda7a9f578f0cce6a3df250b0fe858a69cfa4acdee7de37594b2",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "carve",
+  "args": {
+   "height": 12,
+   "method": "carve"
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     8,
+     6
+    ],
+    "voxels": 576,
+    "dir": "<JOB>/06_export/stack",
+    "method": "carve"
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      8,
+      6
+     ],
+     "voxels": 576,
+     "method": "carve"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    12,\n    26\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      12,\n      26\n    ],\n    [\n      12,\n      0,\n      12,\n      26\n    ],\n    [\n      24,\n      0,\n      12,\n      26\n    ],\n    [\n      36,\n      0,\n      12,\n      26\n    ],\n    [\n      48,\n      0,\n      12,\n      26\n    ],\n    [\n      60,\n      0,\n      12,\n      26\n    ],\n    [\n      72,\n      0,\n      12,\n      26\n    ],\n    [\n      84,\n      0,\n      12,\n      26\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 7db33f0c83efd9722faeb33282ad4fc611744e99043f77f67f659df3fe397d6a",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    8,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 576,\n  \"rects\": [\n    [\n      0,\n      0,\n      8,\n      6\n    ],\n    [\n      8,\n      0,\n      8,\n      6\n    ],\n    [\n      16,\n      0,\n      8,\n      6\n    ],\n    [\n      24,\n      0,\n      8,\n      6\n    ],\n    [\n      32,\n      0,\n      8,\n      6\n    ],\n    [\n      40,\n      0,\n      8,\n      6\n    ],\n    [\n      48,\n      0,\n      8,\n      6\n    ],\n    [\n      56,\n      0,\n      8,\n      6\n    ],\n    [\n      64,\n      0,\n      8,\n      6\n    ],\n    [\n      72,\n      0,\n      8,\n      6\n    ],\n    [\n      80,\n      0,\n      8,\n      6\n    ],\n    [\n      88,\n      0,\n      8,\n      6\n    ]\n  ],\n  \"method\": \"carve\",\n  \"palette\": [\n    \"#926030\",\n    \"#46463c\",\n    \"#5a3c1e\",\n    \"#e6d25a\",\n    \"#c8b43c\",\n    \"#785028\",\n    \"#aa7846\",\n    \"#402511\"\n  ]\n}",
+    "made_up_slices.png": "pixels bb9115aab517a6a3799cb9d96e04c137369b28cb9a5931b695f5a962abba0deb",
+    "made_up_top.png": "pixels afab5a13e20402f341222f564ba0013d1fa70d8a8b65d71a4f478e2afd6a0b87",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "ea69a82c20949ba082b6e0106a1aee146a86e3ea06d6565a835ef93211f39516",
+       90
+      ],
+      [
+       "64c3f363fa2c8b990b3711f3b4f4510f8f5ec04dbf940fedfa919281bc109788",
+       90
+      ],
+      [
+       "5fd34e37e7267c193dc5bfb87acdbdc7e99e69f2bacec4d480513477fb9d2f0e",
+       90
+      ],
+      [
+       "fb3887378789fd4289b3944388815b874379e70affe9e8c6a0c1591a71735207",
+       90
+      ],
+      [
+       "95c300f15048e17d9ce0e71d09d6a1b96432b0bfa184f15dd21573946849a56b",
+       90
+      ],
+      [
+       "70a3804fb66880a84bcd3ffd83d64fb863a268f13a07d957efdeaf4f2d58e4ff",
+       90
+      ],
+      [
+       "060b4a30976e664a7d44a0c905b258eecdbd79aed1ed059218958cbe24740e52",
+       90
+      ],
+      [
+       "f99d9b55e2ae597dafb1184a0f446aa5edbb18dafe8b00a5e6acd3ffc40f1451",
+       90
+      ],
+      [
+       "34b16a436fb94d0a9edf1f2ea802578d25f8ba1f920e8df50946eeb9eef2a546",
+       90
+      ],
+      [
+       "1fcf37241475876df7b81bf49d04742cda189aa237b3b02f4044c9f4efc98d41",
+       90
+      ],
+      [
+       "80b130ec591596f4d880be8420b9fa4e42707b4897593cec249b92154e02af44",
+       90
+      ],
+      [
+       "fea28c8591b4533e165eceeab1dfa1df7c0c1c52dde5178d254087e36166a0a9",
+       90
+      ],
+      [
+       "6ee9d2158728cdfc407e8eadd788740a97154beb30b6fdaad7351a13fd7d0d72",
+       90
+      ],
+      [
+       "6e58062a964b1073b1444685bc790fc1501ab343dfd59cf5f306bc86aa2da06e",
+       90
+      ],
+      [
+       "93c96e2392d7eb4d6e3eb391af8f5a7d339bdccb8711414dd1c39cf65cd034f0",
+       90
+      ],
+      [
+       "9c1198499daeacd2c56fa3ff65db2bea590af624a81b734233c1697a4e5a9713",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "carve_walk",
+  "args": {
+   "height": 12,
+   "method": "carve",
+   "front": {
+    "x": 0.5,
+    "z": 0.5
+   },
+   "layer_px": 2
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 12,
+    "slice_size": [
+     8,
+     6
+    ],
+    "voxels": 576,
+    "dir": "<JOB>/06_export/stack",
+    "method": "carve"
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop",
+    "stack_front": {
+     "x": 0.5,
+     "z": 0.5
+    }
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 12,
+     "size": [
+      8,
+      6
+     ],
+     "voxels": 576,
+     "method": "carve"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    12,\n    38\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      12,\n      38\n    ],\n    [\n      12,\n      0,\n      12,\n      38\n    ],\n    [\n      24,\n      0,\n      12,\n      38\n    ],\n    [\n      36,\n      0,\n      12,\n      38\n    ],\n    [\n      48,\n      0,\n      12,\n      38\n    ],\n    [\n      60,\n      0,\n      12,\n      38\n    ],\n    [\n      72,\n      0,\n      12,\n      38\n    ],\n    [\n      84,\n      0,\n      12,\n      38\n    ]\n  ],\n  \"walk_through\": {\n    \"back\": \"made_up_rotations_back.png\",\n    \"front\": \"made_up_rotations_front.png\",\n    \"stand\": {\n      \"x\": 0.5,\n      \"z\": 0.5\n    },\n    \"draw\": \"back, then the character standing there, then front\",\n    \"feet_px\": [\n      [\n        6,\n        31\n      ],\n      [\n        6,\n        31\n      ],\n      [\n        6,\n        31\n      ],\n      [\n        6,\n        31\n      ],\n      [\n        6,\n        31\n      ],\n      [\n        6,\n        31\n      ],\n      [\n        6,\n        31\n      ],\n      [\n        6,\n        31\n      ]\n    ]\n  }\n}",
+    "made_up_rotations.png": "pixels ccab3fa2fe54848ab7285c26d65f90ddb23957f5636e71b8f8a0544a75f322d5",
+    "made_up_rotations_back.png": "pixels 197b38458294ae5a73c67e91a225cf17ddb2244baa59522994674195d09f8595",
+    "made_up_rotations_front.png": "pixels cbf40721c08af75a8bad32fbf9e5d52ba98a5f35fe8d9e8ad2433ac14c27f24a",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 12,\n  \"slice_size\": [\n    8,\n    6\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 2,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 576,\n  \"rects\": [\n    [\n      0,\n      0,\n      8,\n      6\n    ],\n    [\n      8,\n      0,\n      8,\n      6\n    ],\n    [\n      16,\n      0,\n      8,\n      6\n    ],\n    [\n      24,\n      0,\n      8,\n      6\n    ],\n    [\n      32,\n      0,\n      8,\n      6\n    ],\n    [\n      40,\n      0,\n      8,\n      6\n    ],\n    [\n      48,\n      0,\n      8,\n      6\n    ],\n    [\n      56,\n      0,\n      8,\n      6\n    ],\n    [\n      64,\n      0,\n      8,\n      6\n    ],\n    [\n      72,\n      0,\n      8,\n      6\n    ],\n    [\n      80,\n      0,\n      8,\n      6\n    ],\n    [\n      88,\n      0,\n      8,\n      6\n    ]\n  ],\n  \"method\": \"carve\",\n  \"palette\": [\n    \"#926030\",\n    \"#46463c\",\n    \"#5a3c1e\",\n    \"#e6d25a\",\n    \"#c8b43c\",\n    \"#785028\",\n    \"#aa7846\",\n    \"#402511\"\n  ]\n}",
+    "made_up_slices.png": "pixels bb9115aab517a6a3799cb9d96e04c137369b28cb9a5931b695f5a962abba0deb",
+    "made_up_top.png": "pixels afab5a13e20402f341222f564ba0013d1fa70d8a8b65d71a4f478e2afd6a0b87",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "afa97eb89fb00dd9088f859a24591411d8ae62da5570b5129a29d980705298f0",
+       90
+      ],
+      [
+       "1e18f7f48d3dc15beaddaf803f080c05feb7dbc042cf82baf7636408d4cbd6a3",
+       90
+      ],
+      [
+       "f043f202cb8e6067a5954a5ed49cacaebd7032382981872125f8767ca3374243",
+       90
+      ],
+      [
+       "2f321067d2b71ea16eef1fdc94bd0c8936d026742280ed40cbb70b974eb7a1ab",
+       90
+      ],
+      [
+       "19ad843ed350a2024c461267f222e8c10bc72e8daabdf3242f3ad9f573dc0cc9",
+       90
+      ],
+      [
+       "db6fe5be999bd0c88ad3d8bc46ace9b348195abb9e57dd49834a9e971fedbb9d",
+       90
+      ],
+      [
+       "fe5a045e6ac49b7eecd47602bdea87dee8dfef4457648a0d3e05a12b81a5f69d",
+       90
+      ],
+      [
+       "f5f3f8d1148a03ecb46782bb03c08fc7dac9e3c5e7d0953de2ce45dd0e7223e7",
+       90
+      ],
+      [
+       "82b25e4ac73d467efbd9a797f3e5efaeaf189979a55e13a654d482a160e6bdde",
+       90
+      ],
+      [
+       "fea5c437410449a64a58180af22a488fcf581ad4b528e6ca464892098f5580d4",
+       90
+      ],
+      [
+       "a3f14998f565d99baa8a344ace39767468c1b061f460e27491383be2902f7689",
+       90
+      ],
+      [
+       "691ccf063994712a90c44c5d9b8fe3ccca3a2155106da8da66760f2a3b2480e8",
+       90
+      ],
+      [
+       "24b5a2daad0c150cc5bf9bd52cb123599fb30487853dfabb6fc2b13045b5c90d",
+       90
+      ],
+      [
+       "5a73724a675a671759836662008917a323a249075f7740d7577dac6d764f57e8",
+       90
+      ],
+      [
+       "88f30893aecd6fdccbdb33f66416f2a4099a3e3551fe92ce13747e4e6df4d052",
+       90
+      ],
+      [
+       "11187229c2282b85ad051f9f84b4388d917ecab3deca90c0fc4d753bd66aed05",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "carve_fixed",
+  "args": {
+   "height": 10,
+   "method": "carve"
+  },
+  "profile": {
+   "palette": [
+    "#1a1c2c",
+    "#5d275d",
+    "#b13e53",
+    "#ef7d57",
+    "#ffcd75",
+    "#a7f070",
+    "#38b764",
+    "#257179"
+   ],
+   "despill": "edge"
+  },
+  "result": {
+   "out": {
+    "slices": 10,
+    "slice_size": [
+     8,
+     4
+    ],
+    "voxels": 310,
+    "dir": "<JOB>/06_export/stack",
+    "method": "carve"
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 10,
+     "size": [
+      8,
+      4
+     ],
+     "voxels": 310,
+     "method": "carve"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    11,\n    23\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      11,\n      23\n    ],\n    [\n      11,\n      0,\n      11,\n      23\n    ],\n    [\n      22,\n      0,\n      11,\n      23\n    ],\n    [\n      33,\n      0,\n      11,\n      23\n    ],\n    [\n      44,\n      0,\n      11,\n      23\n    ],\n    [\n      55,\n      0,\n      11,\n      23\n    ],\n    [\n      66,\n      0,\n      11,\n      23\n    ],\n    [\n      77,\n      0,\n      11,\n      23\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 2e6b8d07ea157c4fcf5a1e7ae05417e57cf1fb59ada47fe4872682637396751a",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 10,\n  \"slice_size\": [\n    8,\n    4\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 310,\n  \"rects\": [\n    [\n      0,\n      0,\n      8,\n      4\n    ],\n    [\n      8,\n      0,\n      8,\n      4\n    ],\n    [\n      16,\n      0,\n      8,\n      4\n    ],\n    [\n      24,\n      0,\n      8,\n      4\n    ],\n    [\n      32,\n      0,\n      8,\n      4\n    ],\n    [\n      40,\n      0,\n      8,\n      4\n    ],\n    [\n      48,\n      0,\n      8,\n      4\n    ],\n    [\n      56,\n      0,\n      8,\n      4\n    ],\n    [\n      64,\n      0,\n      8,\n      4\n    ],\n    [\n      72,\n      0,\n      8,\n      4\n    ]\n  ],\n  \"method\": \"carve\",\n  \"palette\": [\n    \"#1a1c2c\",\n    \"#5d275d\",\n    \"#b13e53\",\n    \"#ef7d57\",\n    \"#ffcd75\",\n    \"#a7f070\",\n    \"#38b764\",\n    \"#257179\"\n  ]\n}",
+    "made_up_slices.png": "pixels 3b3486198c3374b1b3423e10fda8379a9ff2b933161e6779ce5fdc41c8c63c08",
+    "made_up_top.png": "pixels 63fead1acdaf6f3cbd2708e8b4fe7da9275f1952ba4eca4e4c8ed87856b8f86f",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "9bf5ecbbf00effc8f6a21c72520730b37a3505d3af070069cd7ad5d18297d830",
+       90
+      ],
+      [
+       "46006901d9867fc79bc9c892163c917e892eaca2cc5ba75a767e3b41197ddd87",
+       90
+      ],
+      [
+       "e0952ab7c640212a37d15f4963e07db540365a1ccfea47ddbd505990c8df4ecc",
+       90
+      ],
+      [
+       "fe24ee84ab41a3b80d024aeff344cead742865ecc80aae4e6a06b02720ab4dc1",
+       90
+      ],
+      [
+       "871af64459441f6ea05e7a6e2efee44749b49e64a669a34f6c742b1e7ac4b8c8",
+       90
+      ],
+      [
+       "0d28ad30329fb93fdbfbe53bb5f5ab3fc9c08853d9e3dbc1749e50e7c67f23fa",
+       90
+      ],
+      [
+       "d4b0080123b62701198359430e22d788215814e6c4fa4a9720642b18c8de3563",
+       90
+      ],
+      [
+       "8e352f357cf34e82661a54b65c8c8c5073c19c4b2c48e7e283bd1a11bde859a6",
+       90
+      ],
+      [
+       "ecd850d5b3d9429252733b7262c9d2f78f122ec15f3d834128cc0ef05078b64a",
+       90
+      ],
+      [
+       "e3bc80279d6370d4501f9463d04b1a877b4a1e4116258f79d6e00544adda850a",
+       90
+      ],
+      [
+       "524c0adc8610ab7b09efd9ab62e474c1b91b25c99685c03a0dfaa0881addc6b7",
+       90
+      ],
+      [
+       "f29e4ec318c951c97356f980c0a2139775ce510896da13fedc0431a040765c18",
+       90
+      ],
+      [
+       "b62e41377564927b72b5266a2e39046137ec59eea30d2319e7d7eefcf29dcce9",
+       90
+      ],
+      [
+       "5ea1c581acb0b0ee99c529fca65ac327ac1d158ea3cc4e85bc562d60e879e721",
+       90
+      ],
+      [
+       "50abf434eb7aeef57c26e811f0fe19e3f6baf821ef44dfd8d2157b16087f687c",
+       90
+      ],
+      [
+       "e7db76622dd3e70d06d85444b3d6d7903855f49f7e1da419ff7f4bbb78296ca7",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "carve_odd",
+  "args": {
+   "height": 9,
+   "method": "carve"
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "slices": 9,
+    "slice_size": [
+     8,
+     4
+    ],
+    "voxels": 280,
+    "dir": "<JOB>/06_export/stack",
+    "method": "carve"
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {
+    "stack": {
+     "status": "done",
+     "time": "TIME",
+     "slices": 9,
+     "size": [
+      8,
+      4
+     ],
+     "voxels": 280,
+     "method": "carve"
+    }
+   },
+   "files": {
+    "made_up_rotations.json": "{\n  \"angles\": [\n    0,\n    45,\n    90,\n    135,\n    180,\n    225,\n    270,\n    315\n  ],\n  \"cell\": [\n    11,\n    22\n  ],\n  \"rects\": [\n    [\n      0,\n      0,\n      11,\n      22\n    ],\n    [\n      11,\n      0,\n      11,\n      22\n    ],\n    [\n      22,\n      0,\n      11,\n      22\n    ],\n    [\n      33,\n      0,\n      11,\n      22\n    ],\n    [\n      44,\n      0,\n      11,\n      22\n    ],\n    [\n      55,\n      0,\n      11,\n      22\n    ],\n    [\n      66,\n      0,\n      11,\n      22\n    ],\n    [\n      77,\n      0,\n      11,\n      22\n    ]\n  ]\n}",
+    "made_up_rotations.png": "pixels 04291fa892132297cee5cec8c9f1d336de045ef269a84c93e753c353f9202cb6",
+    "made_up_slices.json": "{\n  \"name\": \"made_up\",\n  \"slices\": 9,\n  \"slice_size\": [\n    8,\n    4\n  ],\n  \"order\": \"bottom_to_top\",\n  \"layer_px\": 1,\n  \"front\": \"bottom edge of each slice\",\n  \"voxels\": 280,\n  \"rects\": [\n    [\n      0,\n      0,\n      8,\n      4\n    ],\n    [\n      8,\n      0,\n      8,\n      4\n    ],\n    [\n      16,\n      0,\n      8,\n      4\n    ],\n    [\n      24,\n      0,\n      8,\n      4\n    ],\n    [\n      32,\n      0,\n      8,\n      4\n    ],\n    [\n      40,\n      0,\n      8,\n      4\n    ],\n    [\n      48,\n      0,\n      8,\n      4\n    ],\n    [\n      56,\n      0,\n      8,\n      4\n    ],\n    [\n      64,\n      0,\n      8,\n      4\n    ]\n  ],\n  \"method\": \"carve\",\n  \"palette\": [\n    \"#b49646\",\n    \"#643c23\",\n    \"#764528\",\n    \"#c8aa3c\"\n  ]\n}",
+    "made_up_slices.png": "pixels 5e0fea8e8ce118cbaa3e7d29ea588aff5eb56b84d9bf4b4b8677a62c6d1d567c",
+    "made_up_top.png": "pixels 5b6b3a539951c8572d081f44715af3274451b04dea7247d55123a2f7e629f12a",
+    "made_up_turntable.gif": {
+     "loop": 0,
+     "frames": [
+      [
+       "b085970d3ee8b06990e72ce8c027d6f44d52aba35bc9b1f6f6b47e7bf125b644",
+       90
+      ],
+      [
+       "2c1de0b3d58eb1aa2c1aac68ae3b6fd74307c063a7becd708051b343a7707028",
+       90
+      ],
+      [
+       "daec56dc9cf05805347239d20877da263c9ed91b74382adca5b3d722680b3cb1",
+       90
+      ],
+      [
+       "b18198dd6e38afff64b8d45dd6be546033760effa5c811e6af405d8eb8e27fd0",
+       90
+      ],
+      [
+       "bd26aa8d7fef3876ac8bd639bb7e089384d10061929c0a30784625d14e6e6dba",
+       90
+      ],
+      [
+       "87e7d391a6351821e672cbcae645979067e8799c45a2b575f7bd52de0da09d00",
+       90
+      ],
+      [
+       "b16d0855c0ace2b2acbbc0b9b271f5aaefc695f4cc5dc965f4a58aa14fb03a63",
+       90
+      ],
+      [
+       "54c6a8fb0c33c268c13bb8eb93f849ab7e9e84916a03875370892f8d68b9c6ee",
+       90
+      ],
+      [
+       "8f6b977fbf1e58850ed9b1a28ec8911ad063cebb5953a26db255f50c72e803ea",
+       90
+      ],
+      [
+       "7c7a5d555732326565dd49ab3fa28ce5f74bd2615e42b6f389d6498686b3aa9c",
+       90
+      ],
+      [
+       "c3d016ec132c402a20527c1e46b14c13479cb6583895df6cdc53e73aa0ff3df1",
+       90
+      ],
+      [
+       "74a8f490e8ff14fb3269d92d6f28c110a28bcaca09c609fcb5f6e23bda6718d9",
+       90
+      ],
+      [
+       "cb491c83defdc6d44ff0520212be6b0c9b0859e10c73bf933726d6900d3fb6df",
+       90
+      ],
+      [
+       "eb77859dfe00836cba44f803da2e87e5b15a2e8598afe0eebfa2b3d254b5cb80",
+       90
+      ],
+      [
+       "59b2c917aa14ac72c2f73101a1c3031c2e2114c3a5d7380546a434c4b34d959b",
+       90
+      ],
+      [
+       "4fad1d9cde57c23da90c0bc978de13f513c398a628c034692ce0fba47824b32a",
+       90
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "carve_no_back",
+  "args": {
+   "height": 12,
+   "method": "carve"
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "orthographic views missing: ['back']",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "carve_empty_front",
+  "args": {
+   "height": 12,
+   "method": "carve"
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "index -1 is out of bounds for axis 0 with size 0",
+    "retry": true
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "carve_empty_top",
+  "args": {
+   "height": 12,
+   "method": "carve"
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "empty view",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "no_model",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "no 3D model yet: run the 3D model step first",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "not_glb",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "<JOB>/02_ortho/model.glb is not a glTF 2 binary",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "only_lines",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "<JOB>/02_ortho/model.glb has no triangle meshes",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "bad_method",
+  "args": {
+   "height": 12,
+   "method": "voxel"
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "method must be '3d' or 'carve'",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "painted",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "sprite stacking is pixel art only; this job's style is 'painted'",
+    "retry": true
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop",
+    "style": "painted"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "unknown_style",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "unknown style 'oil'; known: pixel, painted, anime, comic",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop",
+    "style": "oil"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "front_outside",
+  "args": {
+   "height": 12,
+   "front": {
+    "x": 1.5,
+    "z": 0.5
+   }
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "stand point must be 0..1 across and in depth",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "front_text",
+  "args": {
+   "height": 12,
+   "front": {
+    "x": "left",
+    "z": 0.5
+   }
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "could not convert string to float: 'left'",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ },
+ {
+  "name": "palette_no_colours",
+  "args": {
+   "height": 12
+  },
+  "profile": {},
+  "result": {
+   "out": {
+    "error": "'colours'",
+    "retry": false
+   },
+   "inputs": {
+    "asset_type": "prop",
+    "description": "a made-up prop"
+   },
+   "stages": {},
+   "files": null
+  }
+ }
+]
